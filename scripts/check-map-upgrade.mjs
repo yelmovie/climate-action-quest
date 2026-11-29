@@ -1,0 +1,114 @@
+// Map upgrade check (2026-11-30): place dots, weather + climate band, future-city props, villains, workbench.
+// Three saves (fresh, mid, finished), three screen sizes, reduced motion; console errors and 4xx/5xx responses fail.
+// Run against a server: BASE_URL=http://127.0.0.1:5357 node scripts/check-map-upgrade.mjs
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir} from 'node:fs/promises';
+import {world,nodePoint} from '../src/world.js';
+const {chromium}=createRequire(import.meta.url)('../.tools/node_modules/playwright-core');
+const base=(process.env.BASE_URL||'http://127.0.0.1:5357').replace(/\/$/,''),out='.tmp/map-upgrade-20261130/check';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--mute-audio']});
+const problems=[],requested=new Set();
+const done=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i,{done:true}]));
+const saves={
+ fresh:{version:1,introSeen:true,route:'map',position:{x:500,y:603}},
+ mid:{version:1,introSeen:true,route:'map',completed:[0,1,2,3],records:done(4),mapHits:{1:2},position:{x:500,y:603}},
+ finished:{version:1,introSeen:true,route:'map',completed:[0,1,2,3,4,5,6,7,8,9],records:done(10),finalized:true,finalizedAt:1,mapHits:{0:3,1:3,2:3,3:3,4:3},position:{x:500,y:603}},
+};
+async function open(save,{width=1280,height=800,reduced=false,shot}={}){
+ const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:reduced?'reduce':'no-preference'});
+ const page=await context.newPage();
+ page.on('pageerror',e=>problems.push('pageerror '+e.message));
+ page.on('console',m=>{if(m.type()==='error')problems.push('console '+m.text());});
+ page.on('response',r=>{requested.add(new URL(r.url()).pathname);if(r.status()>=400)problems.push(r.status()+' '+r.url());});
+ await page.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('climate-future:v1',JSON.stringify(s));sessionStorage.setItem('seeded','1');}},save);
+ await page.goto(base+'/#map');await page.locator('.map-place-dot').first().waitFor({timeout:30000});await page.waitForTimeout(900);
+ if(shot)await page.screenshot({path:`${out}/${shot}.png`});
+ return {page,context};
+}
+const states=page=>page.locator('.map-place-dot').evaluateAll(d=>d.map(e=>e.dataset.state));
+// The strip and the place dots must not sit under (or on) a screen control; the strip stays on screen.
+async function layout(page,label){
+ const r=await page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+  const strip=box(document.querySelector('.climate-strip')),controls=[...document.querySelectorAll('.screen-hud button,.map-bottom button,.map-repair summary,[data-map-attack-dock]')].filter(e=>e.offsetWidth).map(box);
+  return {inside:strip.left>=0&&strip.top>=0&&strip.right<=innerWidth&&strip.bottom<=innerHeight,stripHits:controls.filter(c=>hit(strip,c)).length,dpad:document.querySelectorAll('.dpad,[data-key]').length,weather:document.querySelector('.map-light-layer').dataset.weather,text:document.querySelector('.climate-strip').innerText};});
+ assert.ok(r.inside,label+': strip off screen');assert.equal(r.stripHits,0,label+': strip covers a control');assert.equal(r.dpad,0,label+': direction pad still shown');
+ assert.match(r.text,/오늘 날씨 · (맑음|흐림|비|눈|바람)/);assert.ok(r.weather,label+': no weather overlay');
+ return r;
+}
+// Fresh: one open dot, a weather that changes between visits, a dot tap walks in.
+{
+ const {page,context}=await open(saves.fresh,{shot:'fresh-1280'});
+ assert.deepEqual(await states(page),['open','locked','locked','locked','locked','locked']);
+ const first=(await layout(page,'fresh')).weather;
+ await page.reload();await page.locator('.map-place-dot').first().waitFor();await page.waitForTimeout(500);
+ assert.notEqual((await layout(page,'fresh reload')).weather,first,'weather must change on a new visit');
+ assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/아직 모은 기록이 없어요/);
+ await page.locator('[data-place="2"]').tap();await page.waitForTimeout(600);assert.match(page.url(),/#map$/,'locked dot must not open');
+ // Keyboard walking stays after the direction pad left the screen.
+ const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).position);
+ await page.locator('#map-viewport').focus();await page.keyboard.down('ArrowUp');await page.waitForTimeout(1500);await page.keyboard.up('ArrowUp');await page.waitForTimeout(200);
+ const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).position);
+ assert.ok(Math.hypot(after.x-before.x,after.y-before.y)>40,'arrow keys must still walk');
+ await page.locator('[data-place="0"]').tap();await page.waitForURL(/#facility\/0$/,{timeout:20000});
+ await context.close();
+}
+// Mid: two cleared districts, one villain fight to the end, the card leaves the band, then the workbench builds props.
+{
+ const {page,context}=await open(saves.mid,{shot:'mid-1280'});
+ assert.deepEqual(await states(page),['done','done','open','locked','locked','locked']);
+ assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/눈송이 카드가 2곳/);
+ assert.equal(await page.locator('.trend-card:not(.is-off)').count(),2);
+ // Stand by the stage-0 villain (same anchor rule as map.js) and attack three times.
+ const b=world.buildings[0],anchor=nodePoint(b.node),n=world.edges.find(e=>e.includes(b.node)).find(i=>i!==b.node),q=nodePoint(n),d=Math.hypot(q.x-anchor.x,q.y-anchor.y);
+ const spot={x:anchor.x+(q.x-anchor.x)*Math.min(1,72/d)+12,y:anchor.y+(q.y-anchor.y)*Math.min(1,72/d)};
+ await page.evaluate(p=>{const s=JSON.parse(localStorage.getItem('climate-future:v1'));s.position=p;localStorage.setItem('climate-future:v1',JSON.stringify(s));},spot);
+ await page.reload();await page.locator('.map-place-dot').first().waitFor();await page.mouse.click(5,400);
+ await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
+ for(let i=0;i<3;i++){await page.locator('[data-map-attack-dock]').click();await page.waitForTimeout(450);}
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits['0']===3,null,{timeout:5000});
+ assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/눈송이 카드가 1곳/);
+ await page.locator('.rc-take').click({timeout:15000});await page.waitForTimeout(1200);
+ await page.screenshot({path:`${out}/mid-after-villain.png`});
+ await page.locator('.map-repair summary').click();
+ const zone=page.locator('.map-repair select');await zone.selectOption('1');
+ for(let i=0;i<3;i++){await page.locator('.repair-items button').nth(2-i).click();await page.locator('.repair-slots button').nth(i).click();}
+ await page.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('climate-future:v1')).mapRepairLayouts?.['1']||{}).length===3);
+ await page.locator('.map-repair summary').click();await page.locator('[data-map-overview]').click();await page.waitForTimeout(1300);
+ await page.screenshot({path:`${out}/mid-workbench-overview.png`});
+ await context.close();
+}
+// Finished: everything done and clear, the central dot opens the report.
+{
+ const {page,context}=await open(saves.finished,{shot:'finished-1280'});
+ assert.deepEqual(await states(page),Array(6).fill('done'));
+ assert.equal(await page.locator('.trend-card:not(.is-off)').count(),0);assert.equal(await page.locator('.trend-fog').count(),0);
+ await page.locator('[data-place="5"]').tap();await page.waitForURL(/#ending$/,{timeout:20000});
+ await context.close();
+}
+// Sizes and reduced motion.
+for(const [width,height] of [[1024,768],[873,580]])for(const name of ['fresh','mid']){
+ const {page,context}=await open(saves[name],{width,height,shot:`${name}-${width}`});await layout(page,`${name} ${width}x${height}`);
+ const dots=await page.locator('.map-place-dot').evaluateAll(d=>d.filter(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0').map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);}));
+ assert.ok(dots.every(s=>s>=48),'dot target under 48px');
+ await context.close();
+}
+// A new dot tap while walking changes the destination.
+{
+ const {page,context}=await open(saves.mid);
+ await page.locator('[data-place="2"]').tap();await page.waitForTimeout(400);
+ // The far dot is off screen while the camera follows, so pick it the keyboard way (focus + Enter).
+ await page.locator('[data-place="0"]').focus();await page.keyboard.press('Enter');
+ await page.waitForURL(/#facility\/0$/,{timeout:20000});
+ await context.close();
+}
+{
+ const {page,context}=await open(saves.mid,{reduced:true});
+ await page.locator('[data-place="2"]').tap();await page.waitForURL(/#facility\/2$/,{timeout:5000});
+ await context.close();
+}
+await browser.close();
+for(const path of ['/src/map-upgrade.css','/src/map-weather.js','/src/future-city.js','/assets/future-city/solar.webp','/assets/future-city/tree-park.webp','/assets/village.webp'])assert.ok(requested.has(path),'not requested: '+path);
+assert.deepEqual(problems,[],problems.join('\n'));
+console.log('map upgrade check: pass ·',requested.size,'paths requested');

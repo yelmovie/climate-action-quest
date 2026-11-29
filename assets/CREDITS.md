@@ -222,3 +222,8 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 
 - `certificate-frame-20261122.webp`(1800×1273, 167226바이트): Codex 기본 이미지 도구(GPT 이미지)로 1회 생성했다. 해·구름·온도계·잎·잎새 깃털·풍력 날개·강을 바깥에 두고 가운데를 비웠다. 참고는 이 프로젝트 `home.webp`·`ipsae-parrot.webp`와 05 인증서 테두리다. 글자는 그림에 넣지 않고 코드로 올린다.
 - 원본: `references/certificate/certificate-frame-20261122.png`, 전체 프롬프트: `references/certificate/PROMPT-16.txt`. 생성 계정의 요금제·이용 조건 증빙은 기존 장부의 미확인 항목을 그대로 유지한다.
+
+## 미래 도시 소품 · 2026-11-30 (`assets/future-city/*.webp`)
+
+- 태양광판·옥상 정원·빗물 정원·물막이·나무 공원·작은 풍력기 6종: Codex 기본 이미지 도구(GPT 이미지, `gpt-imagegen` 스킬)로 3×2 소품 시트 1장을 생성했다. 참고 그림은 이 프로젝트의 지도 캡처(`_scratch/map-ideas-20261129/refs/ref-16.png`)다. 글자 없음.
+- 원본: `references/generated/map-upgrade-20261130/future-props-sheet.png`(1536×1024, 투명 배경). `scripts/prepare-future-props.mjs`로 칸마다 잘라 높이 176px 이하 WebP(합계 약 112KB)로 만들었다. 생성 계정의 요금제·이용 조건 증빙은 기존 장부의 미확인 항목을 그대로 따른다.
