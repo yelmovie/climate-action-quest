@@ -23,18 +23,20 @@ async function open(save,{width=1280,height=800,reduced=false,shot}={}){
  page.on('console',m=>{if(m.type()==='error')problems.push('console '+m.text());});
  page.on('response',r=>{requested.add(new URL(r.url()).pathname);if(r.status()>=400)problems.push(r.status()+' '+r.url());});
  await page.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('climate-future:v1',JSON.stringify(s));sessionStorage.setItem('seeded','1');}},save);
- await page.goto(base+'/#map');await page.locator('.map-place-dot').first().waitFor({timeout:30000});await page.waitForTimeout(900);
+ await page.goto(base+'/#map');await page.locator('.map-node').first().waitFor({timeout:30000});await page.waitForTimeout(900);
  if(shot)await page.screenshot({path:`${out}/${shot}.png`});
  return {page,context};
 }
-const states=page=>page.locator('.map-place-dot').evaluateAll(d=>d.map(e=>e.dataset.state));
-// The strip and the place dots must not sit under (or on) a screen control; the strip stays on screen.
+const states=page=>page.locator('.map-node').evaluateAll(d=>d.map(e=>e.dataset.state));
+// The board stays on screen and nothing visible sits on top of anything else (HUD, signs, speech, tools).
 async function layout(page,label){
- const r=await page.evaluate(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
-  const strip=box(document.querySelector('.climate-strip')),controls=[...document.querySelectorAll('.screen-hud button,.map-bottom button,.map-repair summary,[data-map-attack-dock]')].filter(e=>e.offsetWidth).map(box);
-  return {inside:strip.left>=0&&strip.top>=0&&strip.right<=innerWidth&&strip.bottom<=innerHeight,stripHits:controls.filter(c=>hit(strip,c)).length,dpad:document.querySelectorAll('.dpad,[data-key]').length,weather:document.querySelector('.map-light-layer').dataset.weather,text:document.querySelector('.climate-strip').innerText};});
- assert.ok(r.inside,label+': strip off screen');assert.equal(r.stripHits,0,label+': strip covers a control');assert.equal(r.dpad,0,label+': direction pad still shown');
- assert.match(r.text,/오늘 날씨 · (맑음|흐림|비|눈|바람)/);assert.ok(r.weather,label+': no weather overlay');
+ const r=await page.evaluate(()=>{const seen=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>2&&r.height>2&&c.visibility!=='hidden'&&c.display!=='none'&&!e.closest('[hidden]')&&[e,...(function*(){for(let n=e.parentElement;n;n=n.parentElement)yield n;})()].every(n=>getComputedStyle(n).opacity!=='0');};
+  const boxes=[];for(const [kind,selector] of [['board','.climate-board'],['hud','.screen-hud button,.screen-hud .rc-slots,.screen-hud [class*=slot]'],['tool','.map-bottom button,.map-repair summary,[data-map-attack-dock]'],['sign','.map-label'],['speech','.map-encounter-say,.map-encounter-clear']])for(const e of document.querySelectorAll(selector))if(seen(e)){const b=e.getBoundingClientRect();boxes.push({kind,name:(e.getAttribute('aria-label')||e.textContent||e.className).trim().slice(0,18),l:b.left,t:b.top,r:b.right,b:b.bottom});}
+  const hits=[];for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a.kind===b.kind&&a.kind!=='sign'&&a.kind!=='speech')continue;const w=Math.min(a.r,b.r)-Math.max(a.l,b.l),h=Math.min(a.b,b.b)-Math.max(a.t,b.t);if(w>3&&h>3)hits.push(`${a.kind}:${a.name} × ${b.kind}:${b.name}`);}
+  const board=document.querySelector('.climate-board').getBoundingClientRect();
+  return {inside:board.left>=0&&board.top>=0&&board.right<=innerWidth&&board.bottom<=innerHeight,hits,dpad:document.querySelectorAll('.dpad,[data-key],.map-place-dot').length,weather:document.querySelector('.map-light-layer').dataset.weather,text:document.querySelector('.board-tag-today').textContent,medals:[...document.querySelectorAll('.medal-face')].filter(i=>i.complete&&i.naturalWidth).length,size:Math.min(...[...document.querySelectorAll('.map-medal')].map(e=>e.getBoundingClientRect().width))};});
+ assert.ok(r.inside,label+': board off screen');assert.deepEqual(r.hits,[],label+': overlapping pieces');assert.equal(r.dpad,0,label+': direction pad or old dots still shown');
+ assert.match(r.text,/오늘 날씨 · (맑음|흐림|비|눈|바람)/);assert.ok(r.weather,label+': no weather');assert.equal(r.medals,6,label+': medal pictures missing');
  return r;
 }
 // Fresh: one open dot, a weather that changes between visits, a dot tap walks in.
@@ -42,35 +44,37 @@ async function layout(page,label){
  const {page,context}=await open(saves.fresh,{shot:'fresh-1280'});
  assert.deepEqual(await states(page),['open','locked','locked','locked','locked','locked']);
  const first=(await layout(page,'fresh')).weather;
- await page.reload();await page.locator('.map-place-dot').first().waitFor();await page.waitForTimeout(500);
+ await page.reload();await page.locator('.map-node').first().waitFor();await page.waitForTimeout(500);
  assert.notEqual((await layout(page,'fresh reload')).weather,first,'weather must change on a new visit');
- assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/아직 모은 기록이 없어요/);
- await page.locator('[data-place="2"]').tap();await page.waitForTimeout(600);assert.match(page.url(),/#map$/,'locked dot must not open');
+ assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/아직 모은 기록이 없어요/);
+ await page.locator('[data-building="2"]').tap();await page.waitForTimeout(600);assert.match(page.url(),/#map$/,'locked dot must not open');
  // Keyboard walking stays after the direction pad left the screen.
  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).position);
  await page.locator('#map-viewport').focus();await page.keyboard.down('ArrowUp');await page.waitForTimeout(1500);await page.keyboard.up('ArrowUp');await page.waitForTimeout(200);
  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).position);
  assert.ok(Math.hypot(after.x-before.x,after.y-before.y)>40,'arrow keys must still walk');
- await page.locator('[data-place="0"]').tap();await page.waitForURL(/#facility\/0$/,{timeout:20000});
+ await page.locator('[data-building="0"]').tap();await page.waitForURL(/#facility\/0$/,{timeout:20000});
  await context.close();
 }
 // Mid: two cleared districts, one villain fight to the end, the card leaves the band, then the workbench builds props.
 {
  const {page,context}=await open(saves.mid,{shot:'mid-1280'});
  assert.deepEqual(await states(page),['done','done','open','locked','locked','locked']);
- assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/눈송이 카드가 2곳/);
- assert.equal(await page.locator('.trend-card:not(.is-off)').count(),2);
+ assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/눈송이 카드가 2곳/);
+ assert.equal(await page.locator('.trend-seg[data-kind=covered]').count(),2);await layout(page,'mid');
  // Stand by the stage-0 villain (same anchor rule as map.js) and attack three times.
  const b=world.buildings[0],anchor=nodePoint(b.node),n=world.edges.find(e=>e.includes(b.node)).find(i=>i!==b.node),q=nodePoint(n),d=Math.hypot(q.x-anchor.x,q.y-anchor.y);
  const spot={x:anchor.x+(q.x-anchor.x)*Math.min(1,72/d)+12,y:anchor.y+(q.y-anchor.y)*Math.min(1,72/d)};
  await page.evaluate(p=>{const s=JSON.parse(localStorage.getItem('climate-future:v1'));s.position=p;localStorage.setItem('climate-future:v1',JSON.stringify(s));},spot);
- await page.reload();await page.locator('.map-place-dot').first().waitFor();await page.mouse.click(5,400);
+ await page.reload();await page.locator('.map-node').first().waitFor();await page.mouse.click(5,400);
  await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
+ await page.waitForTimeout(900);await layout(page,'mid with villain speech');await page.screenshot({path:`${out}/mid-villain-speech.png`});
  for(let i=0;i<3;i++){await page.locator('[data-map-attack-dock]').click();await page.waitForTimeout(450);}
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits['0']===3,null,{timeout:5000});
- assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/눈송이 카드가 1곳/);
+ assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/눈송이 카드가 1곳/);
  // Tap the card button where it stands (a locator click scrolls the 1px-taller page and lands on the scrim).
  await page.locator('.rc-take.is-ready').waitFor({timeout:40000});await page.waitForTimeout(600);
+ assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.climate-board,.map-node,.map-repair')].every(e=>getComputedStyle(e).opacity==='0')),true,'map signs and HUD pieces show through the card');
  {const r=await page.locator('.rc-take').boundingBox();assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('.rc-take')!==null,[r.x+r.width/2,r.y+r.height/2]),true,'card button covered');await page.mouse.click(r.x+r.width/2,r.y+r.height/2);}
  await page.locator('.rc-take').waitFor({state:'detached',timeout:10000});await page.waitForTimeout(1200);
  await page.screenshot({path:`${out}/mid-after-villain.png`});
@@ -86,32 +90,32 @@ async function layout(page,label){
 {
  const {page,context}=await open(saves.finished,{shot:'finished-1280'});
  assert.deepEqual(await states(page),Array(6).fill('done'));
- assert.equal(await page.locator('.trend-card:not(.is-off)').count(),0);assert.equal(await page.locator('.trend-fog').count(),0);
- await page.locator('[data-place="5"]').tap();await page.waitForURL(/#ending$/,{timeout:20000});
+ assert.equal(await page.locator('.trend-seg[data-kind=clear]').count(),5);const big=await layout(page,'finished');assert.ok(big.size>=80,'medal under 80px at 1280x800: '+big.size);
+ await page.locator('[data-building="5"]').tap();await page.waitForURL(/#ending$/,{timeout:20000});
  await context.close();
 }
 // Sizes and reduced motion.
 for(const [width,height] of [[1024,768],[873,580]])for(const name of ['fresh','mid']){
  const {page,context}=await open(saves[name],{width,height,shot:`${name}-${width}`});await layout(page,`${name} ${width}x${height}`);
- const dots=await page.locator('.map-place-dot').evaluateAll(d=>d.filter(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0').map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);}));
+ const dots=await page.locator('.map-node').evaluateAll(d=>d.filter(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0').map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);}));
  assert.ok(dots.every(s=>s>=48),'dot target under 48px');
  await context.close();
 }
 // A new dot tap while walking changes the destination.
 {
  const {page,context}=await open(saves.mid);
- await page.locator('[data-place="2"]').tap();await page.waitForTimeout(400);
+ await page.locator('[data-building="2"]').tap();await page.waitForTimeout(400);
  // The far dot is off screen while the camera follows, so pick it the keyboard way (focus + Enter).
- await page.locator('[data-place="0"]').focus();await page.keyboard.press('Enter');
+ await page.locator('[data-building="0"]').focus();await page.keyboard.press('Enter');
  await page.waitForURL(/#facility\/0$/,{timeout:20000});
  await context.close();
 }
 {
  const {page,context}=await open(saves.mid,{reduced:true});
- await page.locator('[data-place="2"]').tap();await page.waitForURL(/#facility\/2$/,{timeout:5000});
+ await page.locator('[data-building="2"]').tap();await page.waitForURL(/#facility\/2$/,{timeout:5000});
  await context.close();
 }
 await browser.close();
-for(const path of ['/src/map-upgrade.css','/src/map-weather.js','/src/future-city.js','/assets/future-city/solar.webp','/assets/future-city/tree-park.webp','/assets/village.webp'])assert.ok(requested.has(path),'not requested: '+path);
+for(const path of ['/src/map-upgrade.css','/src/map-weather.js','/src/future-city.js','/assets/future-city/solar.webp','/assets/map-upgrade/medal-0.webp','/assets/map-upgrade/board.webp','/assets/map-upgrade/trendline.webp','/assets/map-upgrade/bead.webp','/assets/map-upgrade/ribbon.webp','/assets/map-upgrade/workbench.webp','/assets/village.webp'])assert.ok(requested.has(path),'not requested: '+path);
 assert.deepEqual(problems,[],problems.join('\n'));
 console.log('map upgrade check: pass ·',requested.size,'paths requested');

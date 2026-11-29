@@ -227,3 +227,9 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 
 - 태양광판·옥상 정원·빗물 정원·물막이·나무 공원·작은 풍력기 6종: Codex 기본 이미지 도구(GPT 이미지, `gpt-imagegen` 스킬)로 3×2 소품 시트 1장을 생성했다. 참고 그림은 이 프로젝트의 지도 캡처(`_scratch/map-ideas-20261129/refs/ref-16.png`)다. 글자 없음.
 - 원본: `references/generated/map-upgrade-20261130/future-props-sheet.png`(1536×1024, 투명 배경). `scripts/prepare-future-props.mjs`로 칸마다 잘라 높이 176px 이하 WebP(합계 약 112KB)로 만들었다. 생성 계정의 요금제·이용 조건 증빙은 기존 장부의 미확인 항목을 그대로 따른다.
+
+## 지도 메달·기후 보드·날씨 스프라이트 · 2026-11-30 (`assets/map-upgrade/*.webp`)
+
+- Codex 기본 이미지 도구(GPT 이미지, `gpt-imagegen` 스킬)로 시트 7장을 생성했다. 참고 그림은 이 프로젝트의 지도 캡처와 위 소품 시트, 메달은 노드 지도 시안(`_scratch/map-ideas-20261129/11-combo-1-4-7.png`)이다. 글자·숫자 없음.
+  - `medals`(장소 메달 6종) · `board`(날씨 다이얼과 빈 양피지 틀) · `trendline`(들쭉날쭉한 선과 굵은 추세선, 수치 없음) · `bits1`(체크 배지, 자물쇠 배지, 금 구슬, 반짝이, 다이얼 바늘, 작업대 메달) · `bits2`(눈송이 카드, 빈 부지, 안개, 두루마리 이름표, 금빛 고리, 핀) · `weather`(해·구름·비·눈·바람 아이콘, 잎) · `particles`(빗줄기, 물 튐, 눈 결정, 눈 알갱이, 바람결, 구름)
+- 원본과 전체 프롬프트: `references/generated/map-upgrade-20261130/*.png`, `PROMPTS.txt`. `scripts/prepare-future-props.mjs`로 칸마다 잘라 옅은 번짐을 걷고 WebP 32개(합계 약 444KB)로 만들었다. 생성 계정의 요금제·이용 조건 증빙은 기존 장부의 미확인 항목을 그대로 따른다.

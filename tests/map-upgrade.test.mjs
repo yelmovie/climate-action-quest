@@ -15,10 +15,11 @@ test('climate band follows records and villain fights, never the weather',()=>{
  assert.deepEqual(trendSegments(s),['clear','covered','unseen','unseen','unseen']);
 });
 const stub=()=>{const calls={drawImage:0,ellipse:0};return {calls,ctx:new Proxy({},{get:(_,k)=>k in calls?()=>calls[k]++:k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true})};};
-test('cleared districts grow their props; others keep planned-site rings; workbench layout wins',()=>{
+test('cleared districts grow their props; others keep empty sites; workbench layout wins',()=>{
  const image={complete:true,naturalWidth:20,naturalHeight:20},images=Array(6).fill(image);
  const {calls,ctx}=stub();paintFutureCity(ctx,{images,completed:id=>id===1});
  assert.equal(calls.drawImage,FUTURE_PLOTS[1].length);
- assert.equal(calls.ellipse,FUTURE_PLOTS.flat().length-FUTURE_PLOTS[1].length);
+ const all=stub();paintFutureCity(all.ctx,{images,plot:image,completed:id=>id===1});
+ assert.equal(all.calls.drawImage,FUTURE_PLOTS.flat().length,'every other plot shows the empty site');
  assert.equal(plotItem(2,0,{2:{0:2}}),2);assert.equal(plotItem(2,0,{2:{0:9}}),FUTURE_PLOTS[2][0][2]);
 });
