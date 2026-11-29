@@ -69,7 +69,10 @@ async function layout(page,label){
  for(let i=0;i<3;i++){await page.locator('[data-map-attack-dock]').click();await page.waitForTimeout(450);}
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits['0']===3,null,{timeout:5000});
  assert.match(await page.locator('.trend-band').getAttribute('aria-label'),/눈송이 카드가 1곳/);
- await page.locator('.rc-take').click({timeout:15000});await page.waitForTimeout(1200);
+ // Tap the card button where it stands (a locator click scrolls the 1px-taller page and lands on the scrim).
+ await page.locator('.rc-take.is-ready').waitFor({timeout:40000});await page.waitForTimeout(600);
+ {const r=await page.locator('.rc-take').boundingBox();assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('.rc-take')!==null,[r.x+r.width/2,r.y+r.height/2]),true,'card button covered');await page.mouse.click(r.x+r.width/2,r.y+r.height/2);}
+ await page.locator('.rc-take').waitFor({state:'detached',timeout:10000});await page.waitForTimeout(1200);
  await page.screenshot({path:`${out}/mid-after-villain.png`});
  await page.locator('.map-repair summary').click();
  const zone=page.locator('.map-repair select');await zone.selectOption('1');
