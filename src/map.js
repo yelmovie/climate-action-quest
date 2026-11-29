@@ -110,8 +110,19 @@ export function mountMap(host,{state,save,go,icon,announce,tone,talkToIpsae,take
   if(key!==lastRestoration){land.clearRect(0,0,world.width,world.height);paintRestoredBuildings(land,{width:world.width,height:world.height,completed:isRestored,progress,art:mapArt,burst:art.burst});paintFutureCity(land,{images:futureProps,plot:art.plot,sparkle:art.sparkle,completed:isRestored,progress:grow,layouts});lastRestoration=key;}}
   // Golden beads: the walking route, or (standing still) the trail to the next place.
   {const path=route.length?route:guide,bead=art.bead;if(path.length&&bead.complete&&bead.naturalWidth){const gap=route.length?19:24,size=route.length?17:14,shift=reduced?0:(time/55)%gap;let carry=gap-shift,from=p;ctx.save();ctx.globalAlpha=route.length?1:.9;for(const q of path){const d=Math.hypot(q.x-from.x,q.y-from.y);for(let t=carry;t<d;t+=gap)ctx.drawImage(bead,from.x+(q.x-from.x)*t/d-size/2,from.y+(q.y-from.y)*t/d-size/2,size,size);carry=((carry-d)%gap+gap)%gap;from=q;}ctx.restore();}}
+  if(frame%6===0)tuckFoes();
   const reactions=encounters.update({hero:p,ally:follower,project:q=>({x:q.x*camera.scale+camera.x,y:q.y*camera.scale+camera.y}),scale:camera.scale,now:time});
   const col=walk&&!reduced?Math.floor(time/140)%4:0;const actors=[{p:follower,bird:true,size:64},{p,row:direction,size:91}].sort((a,b)=>a.p.y-b.p.y);actors.forEach(a=>{ctx.fillStyle='rgba(17,59,48,.18)';ctx.beginPath();ctx.ellipse(a.p.x,a.p.y-3,a.size*.2,6,0,0,Math.PI*2);ctx.fill();if(a.bird){if(!drawEncounterActor(ctx,allyPose,a.p,a.size,reactions.ally))drawParrot(a.p);}else if(!drawEncounterActor(ctx,heroPose,a.p,a.size,reactions.hero,{native:-1}))sprite(a.p,a.row,col,a.size);});weather.sky(ctx,{x:-camera.x/camera.scale,y:-camera.y/camera.scale,w:viewport.clientWidth/camera.scale,h:viewport.clientHeight/camera.scale},time,reduced);talk.style.left=`${follower.x/world.width*100}%`;talk.style.top=`${(follower.y-67)/world.height*100}%`;}
+ // A villain standing under the top HUD (climate board, cards, buttons) keeps its hit meter and prop hidden with it,
+ // so the meter never floats alone over the board.
+ function tuckFoes(){
+  const foes=viewport.querySelectorAll('.map-encounter-foe:not([hidden])');if(!foes.length)return;
+  const huds=[...document.querySelectorAll('.climate-board,.screen-hud .hud-left,.screen-hud .hud-right')].map(e=>e.getBoundingClientRect());
+  for(const foe of foes){const b=foe.querySelector('.map-encounter-body').getBoundingClientRect(),m=foe.querySelector('.map-encounter-meter').getBoundingClientRect(),cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2;
+   // Body under the HUD (with a small margin, so no sliver peeks past its edge): the whole villain rests; only the meter over it: the meter rests.
+   const state=huds.some(h=>cx>h.left-28&&cx<h.right+28&&cy>h.top-28&&cy<h.bottom+28)?'all':huds.some(h=>m.left<h.right&&m.right>h.left&&m.top<h.bottom&&m.bottom>h.top)?'meter':'';
+   if(state)foe.dataset.underHud=state;else delete foe.dataset.underHud;}
+ }
  function busy(active){
   if(active===nextButton.hasAttribute('aria-busy'))return;
   if(active){nextButton.setAttribute('aria-busy','true');nextButton.setAttribute('aria-disabled','true');nextButton.textContent='길을 따라 이동 중…';}
