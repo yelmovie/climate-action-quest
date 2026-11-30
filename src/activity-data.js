@@ -12,6 +12,12 @@ export const evidenceSites = [
   {id:'storm',name:'어제의 소나기',x:49,y:45,past:[0,0,0,0],now:[0,0,0,6],unit:'내린 비의 양',periods:['그저께','어제'],groups:['아침','낮','저녁','밤'],climate:false,clue:'어제 한 번 내린 소나기 기록뿐이에요.',judgment:'어제 소나기 한 번으로 기후변화를 확정할 수 있어요.',why:'한 번의 사건만으로 확정하지 않아요. 오랜 기록과 다른 근거도 필요해요.'},
 ];
 
+// +1 check after the eight judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
+export const evidenceTransfer={claim:'여러 해에 걸쳐 매우 더운 날이 늘어나는 경향이 있어요.',cards:[
+  {id:'rise',unit:'여름철 매우 더운 날의 수',past:[2,3,3,4],now:[5,6,7,8],supports:true},
+  {id:'mixed',unit:'여름철 매우 더운 날의 수',past:[4,5,4,5],now:[5,4,5,4],supports:false},
+]};
+
 export const humanSites = [
   {categoryId:'electricity',name:'교실의 빈자리',scene:'아무도 없는 교실에 조명이 켜져 있어요.',resource:'전기',mechanism:'쓰지 않는 전기 사용을 줄일 수 있어요.',answer:0,x:17,y:22},
   {categoryId:'transport-fuel',name:'등굣길 자동차',scene:'가까운 거리를 한 명씩 자동차로 가요.',resource:'연료',mechanism:'연료를 쓰는 이동과 관련이 있어요.',answer:1,x:38,y:20},

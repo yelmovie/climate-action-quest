@@ -108,7 +108,7 @@ async function boundaryCopies(checkpoint){
    await p.locator('.retest').tap();await p.locator('.run').tap();
    const record=(await saved(p)).records[9];
    assert.equal(record.after.heat.total,item.heat);assert.equal(record.after.rain.total,item.rain);
-   assert.equal(await p.locator('.run').textContent(),item.pass?'검증 기록 제출':'설계를 다시 살펴보기');
+   assert.equal(await p.locator('.run').textContent(),item.pass?'대응 설명 남기기 →':'설계를 다시 살펴보기');
    if(!item.pass){
     assert.match(await p.locator('.activity-feedback').innerText(),/합계를 1 더 줄여/);
     await p.locator('.run').tap();assert.deepEqual((await saved(p)).records[9].plan,item.plan);
@@ -151,8 +151,21 @@ try{
  await page.locator('.submit').tap();await done(0);
  for(const [i,site] of evidenceSites.entries()){
   if(i===0){await page.locator('[data-answer="1"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);}
-  await page.locator(`[data-answer="${site.climate?0:1}"]`).tap();await page.locator('.check').tap();units++;
+  await page.locator(`[data-answer="${site.climate?0:1}"]`).tap();
+  // 2026-11-30: one front/back bar pair must be named before the next judgment; a pair of equal bars is sent back.
+  assert.equal(await page.locator('.check').isDisabled(),true);
+  if(site.id==='snow'){await page.locator('[data-pick="pair:0"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/높이가 같아요/);
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-pick="pair:0"]').waitFor();assert.equal((await saved()).records[1].checked,true);await capture(page,'pair-retry-after-reload');}
+  await page.locator(`[data-pick="pair:${site.past.findIndex((v,j)=>v!==site.now[j])}"]`).tap();await page.locator('.check').tap();units++;
  }
+ // +1 check: two multi-year records, only one supports the claim. Wrong card first, reload, then the right one.
+ {const order=(await saved()).records[1].plus.order,right=order?1:0;
+  assert.equal(await page.locator('.plus-grid .ov-context').count(),2);assert.match(await page.locator('.plus-grid').innerText(),/가상 자료/);
+  await page.locator(`[data-pick="card:${1-right}"]`).tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간은 같아요/);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.plus-grid').waitFor();assert.equal((await saved()).records[1].plus.order,order,'card order survives a refresh');
+  for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="card:${i}"]`);await capture(page,`plus-evidence-${w}x${h}`);}
+  await page.locator(`[data-pick="card:${right}"]`).tap();const plus=(await saved()).records[1].plus;assert.equal(plus.ok,true);assert.equal(plus.firstTry,false);assert.equal(plus.tries,2);
+  await page.locator('.submit').tap();}
  await done(1);
  for(let i=0;i<humanSites.length;i++){
   if(i===0){
@@ -226,7 +239,18 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.retest').waitFor();assert.deepEqual((await saved()).records[9].plan,good);
  await page.locator('.retest').tap();await page.locator('.run').tap();units+=2;
  assert.equal((await saved()).records[9].after.heat.total,5);assert.equal((await saved()).records[9].after.rain.total,9);
- await page.locator('.run').tap();await done(9);
+ await page.locator('.run').tap();
+ // +1: one response in one district (school front + shade shelter): eases heat, heat and rain both remain. Wrong first, reload, then fix.
+ {assert.equal((await saved()).records[9].phase,5);assert.deepEqual((await saved()).completed.includes(9),false,'the city record is not earned before the +1 note');
+  await page.locator('[data-pick="district:0"]').tap();await page.locator('[data-pick="relief:rain"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/줄어든 쪽/);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-pick="relief:heat"]').waitFor();assert.equal((await saved()).records[9].note.district,0);
+  for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const id of ['heat','rain','both'])await inViewport(page,`[data-pick="relief:${id}"]`);await capture(page,`plus-response-${w}x${h}`);}
+  await page.locator('[data-pick="relief:heat"]').tap();await page.locator('[data-pick="limit:none"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);
+  await page.locator('[data-pick="limit:rain"]').press('Enter');const note=(await saved()).records[9].note;
+  assert.equal(note.firstTry,false);assert.equal(note.tries,4);assert.equal(note.sentence,'학교 앞의 그늘 쉼터는 더위의 영향을 덜어 주지만, 빗물의 영향은 아직 남아요.');
+  assert.match(await page.locator('.note-layout').innerText(),/가상 도시의 사례/);await capture(page,'plus-response-done');
+  await page.locator('.submit').tap();}
+ await done(9);
  assert.equal(units,72);
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();await page.waitForURL(/#ending$/,{timeout:90000});
  await page.locator('#finalize').tap();await page.locator('.story-film,.certificate-dialog').first().waitFor();

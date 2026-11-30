@@ -43,7 +43,10 @@ html body #app .map-screen .map-node.locked .map-label{color:#4c5550;filter:gray
 
 /* ── Climate board at the top centre: weather dial + painted long-term record ── */
 .climate-board{--dial-x:13.5%;--dial-y:50%;--dial-w:21.2%;--paper-x:32.4%;--paper-y:33%;--paper-w:62.4%;--paper-h:40%;position:absolute;z-index:13;top:max(4px,calc(var(--edge,16px) - 10px));left:calc(50% - 100px);width:min(560px,calc(100vw - 530px));transform:translateX(-50%);pointer-events:none;transition:opacity .2s}
-.board-face{position:relative;filter:drop-shadow(0 6px 7px rgba(18,45,35,.4))}
+.board-face{position:relative;filter:drop-shadow(0 6px 7px rgba(18,45,35,.4));transition:opacity .2s}
+/* Folded (map.js foldBoard): the picture steps aside for the place under it; its two name tags wait at the bottom edge. */
+.climate-board[data-folded] .board-face{opacity:0}
+.climate-board[data-folded] .board-tag{display:block;top:calc(100dvh - 2 * var(--edge,16px) - 34px)}
 .board-art{display:block;width:100%;height:auto}
 .board-dial{position:absolute;left:var(--dial-x);top:var(--dial-y);width:var(--dial-w);aspect-ratio:1;transform:translate(-50%,-50%)}
 .dial-needle{position:absolute;left:50%;bottom:44%;height:38%;transform-origin:50% 84%;transform:translateX(-50%) rotate(var(--turn));animation:needle-spin 1.5s cubic-bezier(.2,.9,.3,1.12) both}

@@ -20,7 +20,7 @@ export function trendSegments(state){
 }
 const label=segments=>{
  const seen=segments.filter(k=>k!=='unseen').length,covered=segments.filter(k=>k==='covered').length;
- return `여러 해 기후 기록. ${seen?`${seen}구역의 긴 기록이 보여요.`:'아직 모은 기록이 없어요.'}${covered?` 악당의 눈송이 카드가 ${covered}곳을 가리고 있어요.`:''} 오늘 날씨는 들쭉날쭉해도 긴 흐름은 천천히 변해요.`;
+ return `여러 해 기후 기록. 게임 속 가상 기록을 그림으로 나타냈어요. ${seen?`${seen}구역의 긴 기록이 보여요.`:'아직 모은 기록이 없어요.'}${covered?` 악당의 눈송이 카드가 ${covered}곳을 가리고 있어요.`:''} 오늘 날씨는 들쭉날쭉해도 긴 흐름은 천천히 변해요.`;
 };
 const frac=v=>v-Math.floor(v),wrap=(v,size)=>((v%size)+size)%size;
 const SEEDS=Array.from({length:90},(_,i)=>({u:frac(i*.6180339+.11),v:frac(i*.7548777+.37),k:frac(i*.5698403+.73)}));

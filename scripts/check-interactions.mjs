@@ -39,6 +39,14 @@ async function video(index,preview=false){
  if(index===8){await page.screenshot({path:out+'/concept-design.png'});}
  await page.locator('.dialog-close').click();await page.locator('video').waitFor({state:'detached'});await page.locator('.continue-activity').waitFor();checks.push('activity '+index+': completion + '+CONCEPT_DURATION+'s video + caption + cleanup + continue');
 }
+// +1 check of the judging room: the supporting card is found from the saved card order, never from its place.
+// A teacher preview is not saved, so there the two cards are simply tried in turn.
+async function plusEvidence(){
+ await page.locator('.plus-grid').waitFor();const order=(await record(1))?.plus?.order;
+ if(order===undefined){for(const i of [0,1]){if(await page.locator('.submit').isEnabled())break;await page.locator(`[data-pick="card:${i}"]`).click();}}
+ else{await page.locator(`[data-pick="card:${order?1:0}"]`).click();assert.equal((await record(1)).plus.firstTry,true);}
+ await page.locator('.submit').click();
+}
 try{
  if(!process.argv.includes('--media-only')){
  await load(0);
@@ -55,9 +63,14 @@ try{
   const target=`[data-answer="${evidenceSites[i].climate?0:1}"]`;
   if(i===0)await drag('.evidence-card',target,true);else if(i===1){await page.locator(target).focus();await page.keyboard.press('Enter');}else await page.locator(target).click();
   assert.equal((await record(1)).checked,true);assert.equal((await record(1)).round,i,'answer feedback stays until deliberate next');
+  // 2026-11-30: the bar pair the judgment rests on is named before the next step (keyboard on the second round).
+  const pair=`[data-pick="pair:${evidenceSites[i].past.findIndex((v,j)=>v!==evidenceSites[i].now[j])}"]`;assert.equal(await page.locator('.check').isDisabled(),true);
+  if(i===1){await page.locator(pair).focus();await page.keyboard.press('Enter');}else await page.locator(pair).click();
+  assert.equal((await record(1)).pairOk,true);
   if(i===1)assert.equal(await page.locator('.check').evaluate(e=>e===document.activeElement),true,'keyboard focus follows the completed answer');
   await page.locator('.check').click();
  }
+ await plusEvidence();
  await video(1);assert.equal((await record(1)).answers.length,8);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','a finished chapter returns to the map to show the restored building (e83c991)');checks.push('instant judgment, wrong answer, keyboard/touch and chapter end back to the map');
  await load(2);
  for(let i=0;i<10;i++){
@@ -86,9 +99,13 @@ try{
  await load(9,{}, {8:{done:true,workComplete:true,plan:Array(6).fill('shade')}});for(let i=0;i<3;i++)await page.locator('.run').click();assert.equal((await record(9)).phase,2);assert.deepEqual(Object.keys((await record(9)).before).sort(),['heat','rain']);
  await page.locator('.retest').click();assert.ok((await record(9)).after.heat);await page.locator('.run').click();assert.ok((await record(9)).after.rain);await page.locator('.run').click();assert.equal((await record(9)).phase,2,'unsuitable plan returns to editing');assert.equal(!!(await record(9)).verified,false);
  for(let i=0;i<6;i++)await drag(`[data-tool="${good[i]}"]`,`[data-district="${i}"]`);
- await page.locator('.retest').click();assert.ok((await record(9)).after.heat);await page.reload();assert.equal((await record(9)).phase,3);for(let i=0;i<2;i++)await page.locator('.run').click();await video(9);assert.equal((await record(9)).verified,true);assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);checks.push('combined test actions preserve both hazards, failed design retry and saved retest');
+ await page.locator('.retest').click();assert.ok((await record(9)).after.heat);await page.reload();assert.equal((await record(9)).phase,3);for(let i=0;i<2;i++)await page.locator('.run').click();
+ // 2026-11-30 +1: school front + shade shelter eases heat; heat still remains. Pointer for the district, keyboard for the rest.
+ assert.equal((await record(9)).phase,5);assert.equal(!!(await record(9)).verified,false);await page.locator('[data-pick="district:0"]').click();
+ await page.locator('[data-pick="relief:heat"]').focus();await page.keyboard.press('Enter');await page.locator('[data-pick="limit:heat"]').focus();await page.keyboard.press('Enter');
+ assert.equal((await record(9)).note.firstTry,true);assert.equal(await page.locator('.submit').evaluate(e=>e===document.activeElement),true,'keyboard focus reaches the submit button');await page.locator('.submit').click();await video(9);assert.equal((await record(9)).verified,true);assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);checks.push('combined test actions preserve both hazards, failed design retry and saved retest');
  await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','the last chapter also returns to the map first (e83c991)');await page.evaluate(()=>{location.hash='#ending';});await page.locator('.ending-screen').waitFor();assert.equal(new URL(page.url()).hash,'#ending','earned records open the final report');assert.equal(await page.locator('.report-record.connected').count(),5);assert.equal(await page.locator('#finalize').isEnabled(),true);await page.locator('#finalize').click();await page.waitForTimeout(220);await page.screenshot({path:out+'/certificate.png'});assert.equal(await page.locator('.certificate-dialog').count(),1);await page.locator('.dialog-close').click();checks.push('earned records connect without five extra clicks and issue certificate');
- await load(1,{round:7,answers:[]},{},true);await page.locator('[data-answer="1"]').click();await page.locator('.check').click();await video(1,true);assert.notEqual((await record(1))?.done,true,'teacher preview is never saved');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).completed),[]);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#facility/0');await page.goto(base+'/#ending');await page.waitForURL('**/#map');checks.push('preview completion returns to facility and never earns a certificate');
+ await load(1,{round:7,answers:[]},{},true);await page.locator('[data-answer="1"]').click();await page.locator('[data-pick="pair:3"]').click();await page.locator('.check').click();await plusEvidence();await video(1,true);assert.notEqual((await record(1))?.done,true,'teacher preview is never saved');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).completed),[]);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#facility/0');await page.goto(base+'/#ending');await page.waitForURL('**/#map');checks.push('preview completion returns to facility and never earns a certificate');
  }
  // Failure and reduced-motion paths are tested in isolated contexts.
  await load(0,{done:true,workComplete:true,collected:evidenceSites.map(s=>s.id)});await page.route('**/assets/concepts/*.{webm,mp4}',r=>r.abort());await page.locator('.guide-avatar').click();await page.locator('.concept-revisit').click();await page.locator('.concept-fallback').waitFor();await page.screenshot({path:out+'/concept-fallback.png'});assert.equal(await page.locator('.concept-next').isEnabled(),true);await page.locator('.dialog-close').click();await page.unroute('**/assets/concepts/*.{webm,mp4}');checks.push('media failure poster + all captions + continue');

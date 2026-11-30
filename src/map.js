@@ -60,7 +60,17 @@ export function mountMap(host,{state,save,go,icon,announce,tone,talkToIpsae,take
  });
  const encounters=mountMapEncounters({requiredFoes:5,host:viewport,clearStage:()=>restoredIds.filter(id=>id!==5).at(-1),stages:encounterStages,progress:state.mapHits,onSave:patch=>{const before=state.mapHits;state.mapHits={...before,...patch};save();weather.update();onMapHits(before,state.mapHits);},blocked:()=>blocked()||performance.now()<openHold,celebrating,speaking:isVillainSpeaking,ready:voiceReady,reduced:()=>reduced,tone,voice:text=>{const id=Object.keys(voiceLines).find(k=>voiceLines[k].text===text);if(id)playVillainVoice(id,()=>!blocked());},reach:92,contact:23,...encounterLook});
  const heroPose=encounterStages.length?loadEncounterActor('hero'):null,allyPose=encounterStages.length?loadEncounterActor('ally'):null;
- const guardLabels=mapLabelGuard(viewport,'.map-node,.map-label','.screen-hud button,.map-bottom button,.map-repair summary,.climate-board');
+ // Only the board pieces that show count as cover: a folded board is its two tags.
+ const BOARD_SHOWN='.climate-board:not([data-folded]) .board-face,.climate-board .board-tag';
+ const guardLabels=mapLabelGuard(viewport,'.map-node,.map-label','.screen-hud button,.map-bottom button,.map-repair summary,'+BOARD_SHOWN);
+ // The board folds while its picture (or the tag row under it) would cover a place the walker can enter now,
+ // or any place in the whole-map view. The faded picture keeps its box, so the test does not flicker.
+ const boardFace=host.querySelector('.board-face');
+ function foldBoard(){
+  const f=boardFace.getBoundingClientRect();if(!f.width)return;
+  const places=camera.mode==='overview'?'.map-node,.map-node .map-label':'.map-node[data-state=open],.map-node[data-state=open] .map-label';
+  boardFace.parentElement.toggleAttribute('data-folded',[...viewport.querySelectorAll(places)].some(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<f.right&&r.right>f.left&&r.top<f.bottom+30&&r.bottom>f.top;}));
+ }
  let lastScale=0,lastTransform='';
  const cameraEvents=new AbortController(),{signal}=cameraEvents;
  // Restoration and future-city props live on their own canvas between the map art and the medals; it is repainted only when they change.
@@ -71,9 +81,9 @@ export function mountMap(host,{state,save,go,icon,announce,tone,talkToIpsae,take
  function updateGuide(){const b=next?world.buildings.find(b=>b.stage===next.id):certificateEligible(state)&&!state.finalized?world.buildings.find(b=>b.stage===5):null;
   if(!b){guide=[];return;}if(guideFrom&&Math.hypot(guideFrom.x-p.x,guideFrom.y-p.y)<6)return;guideFrom={...p};const door=nodePoint(b.node);guide=Math.hypot(door.x-p.x,door.y-p.y)<60?[]:routeTo(p,door);}
  function apply(){
-  if(lastScale!==camera.scale){guardLabels();lastScale=camera.scale;layer.style.width=world.width*lastScale+'px';layer.style.height=world.height*lastScale+'px';}
+  if(lastScale!==camera.scale){guardLabels();lastScale=camera.scale;layer.style.width=world.width*lastScale+'px';layer.style.height=world.height*lastScale+'px';lastTransform='';}
   const transform=`translate3d(${camera.x}px,${camera.y}px,0)`;
-  if(transform!==lastTransform){layer.style.transform=transform;lastTransform=transform;guardLabels();}
+  if(transform!==lastTransform){layer.style.transform=transform;lastTransform=transform;foldBoard();guardLabels();}
  }
  function tools(){
   const overview=camera.mode==='overview',hand=camera.mode==='hand';
@@ -117,7 +127,7 @@ export function mountMap(host,{state,save,go,icon,announce,tone,talkToIpsae,take
  // so the meter never floats alone over the board.
  function tuckFoes(){
   const foes=viewport.querySelectorAll('.map-encounter-foe:not([hidden])');if(!foes.length)return;
-  const huds=[...document.querySelectorAll('.climate-board,.screen-hud .hud-left,.screen-hud .hud-right')].map(e=>e.getBoundingClientRect());
+  const huds=[...document.querySelectorAll('.climate-board:not([data-folded]) .board-face,.screen-hud .hud-left,.screen-hud .hud-right')].map(e=>e.getBoundingClientRect());
   for(const foe of foes){const b=foe.querySelector('.map-encounter-body').getBoundingClientRect(),m=foe.querySelector('.map-encounter-meter').getBoundingClientRect(),cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2;
    // Body under the HUD (with a small margin, so no sliver peeks past its edge): the whole villain rests; only the meter over it: the meter rests.
    const state=huds.some(h=>cx>h.left-28&&cx<h.right+28&&cy>h.top-28&&cy<h.bottom+28)?'all':huds.some(h=>m.left<h.right&&m.right>h.left&&m.top<h.bottom&&m.bottom>h.top)?'meter':'';

@@ -678,3 +678,24 @@
   #app .activity-page.activity-9 .test-city .district-tile > span:not(.district-name):not(.risk-track) { grid-column: 1 / -1; grid-row: 3; }
   #app .activity-page.activity-9 .test-city .district-tile > .risk-track { grid-column: 1 / -1; grid-row: 4; }
 }
+
+/* 2026-11-30: bar-pair pick and the two +1 checks. Options in one group share one look, so neither place nor colour hints at the answer. */
+#app .activity-page.activity-1 .comparison-grid > .choice-grid.pair-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#app .activity-page:is(.activity-1,.activity-9) :is(.pair-grid,.note-grid) > p { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
+#app .activity-page:is(.activity-1,.activity-9) :is(.pair-grid,.note-grid,.plus-grid) .choice-card { min-height: 56px; height: auto; max-height: none; }
+#app .activity-page.activity-1 .comparison-grid.plus-grid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto minmax(0,1fr); gap: 10px 16px; align-items: stretch; }
+#app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; }
+#app .activity-page.activity-1 .plus-grid > .evidence-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+#app .activity-page.activity-1 .plus-grid .choice-card { width: 100%; }
+#app .activity-page.activity-9 .note-layout { align-items: center; height: 100%; }
+#app .activity-page.activity-9 .note-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
+#app .activity-page.activity-9 .note-layout > .note-grid:only-child { grid-column: 1 / -1; }
+
+/* Compact +1 charts keep both evidence choices above the action row. */
+@media (max-height:460px) and (min-width:601px) {
+  #app .activity-page.activity-1 .comparison-grid.plus-grid { gap: 4px 10px; }
+  #app .activity-page.activity-1 .plus-grid > .evidence-card { padding: 4px 6px; gap: 2px; align-self: start; }
+  #app .activity-page.activity-1 .plus-grid .ov-chart { --ov-unit: 3px; padding-top: 15px; }
+  #app .activity-page.activity-1 .plus-grid .ov-pair { gap: 1px; }
+  #app .activity-page.activity-1 .plus-grid .choice-card { min-height: 44px; padding-block: 4px; }
+}

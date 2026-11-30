@@ -14,6 +14,20 @@ export function gradeRelation(item,reasonId){
  return {accepted,text:offered?relationReasons[reasonId]:null,feedback};
 }
 
+// A front/back bar pair is evidence for a claim of change only when its two heights differ.
+export const pairIsEvidence=(site,i)=>Number.isInteger(i)&&site.past[i]!==undefined&&site.past[i]!==site.now[i];
+
+// What one facility does in one district of the game's model: which impact shrinks and which is still left.
+export function responseFacts(district,facility){
+ const heat=Math.max(0,district.heat-facility.heat),rain=Math.max(0,district.rain-facility.rain),lessHeat=heat<district.heat,lessRain=rain<district.rain;
+ return {heat,rain,relief:lessHeat&&lessRain?'both':lessHeat?'heat':lessRain?'rain':'none',limits:heat||rain?[heat?'heat':'',rain?'rain':''].filter(Boolean):['none']};
+}
+export const responseWords={relief:{heat:'더위',rain:'빗물',both:'더위와 빗물'},limit:{heat:'더위의 영향은 아직 남아요.',rain:'빗물의 영향은 아직 남아요.',none:'날씨 자체를 바꾸지는 못해요.'}};
+export function responseSentence(district,facility,relief,limit){
+ const name=facility.name,topic=(name.charCodeAt(name.length-1)-0xAC00)%28>0?'은':'는';
+ return `${district.name}의 ${name}${topic} ${responseWords.relief[relief]}의 영향을 덜어 주지만, ${responseWords.limit[limit]}`;
+}
+
 // An in-progress v1 save used a semantic source index (before display shuffling).
 export function savedRelationId(item,record){
  if(record.selectedId!==undefined)return item.choices.includes(record.selectedId)?record.selectedId:null;

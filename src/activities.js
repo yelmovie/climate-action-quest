@@ -1,14 +1,14 @@
 import {sourceActivityRecord} from './activity-record.js';
-import {gradeResource,gradeRelation,savedRelationId,cityTestCriteria,cityTestFeedback} from './activity-rules.js';
+import {gradeResource,gradeRelation,savedRelationId,cityTestCriteria,cityTestFeedback,pairIsEvidence,responseFacts,responseWords,responseSentence} from './activity-rules.js';
 import {ipsaeArt} from './characters.js';
 import {voiceControl} from './narration.js';
 import {voiceLines} from './voice-lines.js';
 import {npcPortrait} from './npc-conversation.js';
-import {activityTitles,evidenceSites,humanSites,resourceCategories,relationReasons,relationCases,coastDistricts,experimentLevels,effectChains,dailyCases,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET,activityLearning} from './activity-data.js';
+import {activityTitles,evidenceSites,evidenceTransfer,humanSites,resourceCategories,relationReasons,relationCases,coastDistricts,experimentLevels,effectChains,dailyCases,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET,activityLearning} from './activity-data.js';
 import {activityGuide,activityAction} from './activity-guide.js';
 import {bindManipulation} from './manipulation.js';
 import {conceptArt,artImage,dailyArt,humanArt,effectArt} from './concept-art.js';
-import {enhanceObservation as enhanceObservationVisuals} from './observation-visuals.js';
+import {enhanceObservation as enhanceObservationVisuals,observationChart} from './observation-visuals.js';
 import {enhanceImpact} from './impact-visuals.js';
 import {enhanceCityVisuals} from './city-visuals.js';
 import {createActivityPlayback} from './activity-playback.js';
@@ -16,6 +16,8 @@ import {createActivityPlayback} from './activity-playback.js';
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=value=>Array.isArray(value)?value:[];
 const bounded=(value,max)=>Math.max(0,Math.min(max,Number.isFinite(+value)?Math.floor(+value):0));
+// The time handle is practised on the first two notes; later notes open with both records side by side.
+const HAND_COMPARISONS=2;
 const threeOrders=[[0,2,1],[1,0,2],[2,1,0],[2,0,1],[0,1,2],[1,2,0]];
 export const activityChoiceOrder=round=>[...threeOrders[bounded(round,10000)%threeOrders.length]];
 export const waterAffected=level=>coastDistricts.filter(d=>d.height<=bounded(level,4)).map(d=>d.id);
@@ -68,7 +70,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function finish(summary){if(finishing)return;finishing=true;playback?.stop();host.querySelector('.activity-help')?.close();rec.workComplete=true;commit();complete(summary);draw();}
   function recordRound(total,summary){commit();if(rec.round>=total)finish(summary);else draw();}
   function instruction(){if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool==='erase'?'비울 구역을 눌러요.':rec.tool?'놓을 구역을 눌러요.':'시설을 골라 구역에 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
-  function playbackAvailable(){return !rec.workComplete&&((index===0&&rec.collected?.length!==8)||(index===4&&!(rec.ran&&rec.round===5))||(index===9&&![2,4].includes(rec.phase)));}
+  function playbackAvailable(){return !rec.workComplete&&((index===0&&rec.collected?.length!==8)||(index===4&&!(rec.ran&&rec.round===5))||(index===9&&![2,4,5].includes(rec.phase)));}
   function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
     const guide=activityGuide(index,rec),learning=activityLearning[index];
@@ -79,7 +81,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function draw(){
     if(disposed)return;
     const active=host.contains(document.activeElement)?document.activeElement:null;
-    const key=active&&Object.keys(active.dataset).find(k=>['site','answer','resource','link','predict','reflect','part','remove','choice','practice','compare','tool','district'].includes(k));
+    const key=active&&Object.keys(active.dataset).find(k=>['site','answer','resource','link','predict','reflect','part','remove','choice','practice','compare','tool','district','pick'].includes(k));
     const action=active&&['check','next','run','submit','retest','redesign','finish','replay','next-site'].find(c=>active.classList.contains(c));
     const focusSelector=active?.matches('[data-playback]')?'[data-playback]':active?.matches('.playback-speed select')?'.playback-speed select':active?.matches('[data-city-tool]')?'[data-city-tool]':key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
     controller?.abort();controller=new AbortController();
@@ -89,7 +91,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     presentActivity();
     playback?.refresh();
     host.querySelectorAll('.choice-card,.flood-district,.scan-hotspot,.facility-button,[data-district]').forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('selected')||el.classList.contains('correct'))));
-    if(focusSelector){const target=host.querySelector(focusSelector);if(target&&!target.disabled)target.focus({preventScroll:true});else host.querySelector('.activity-next .button:not(:disabled)')?.focus({preventScroll:true});}
+    if(focusSelector){const target=host.querySelector(focusSelector);if(target&&!target.disabled)target.focus({preventScroll:true});else (host.querySelector('.activity-next .button:not(:disabled)')||host.querySelector('[data-pick]:not(:disabled)'))?.focus({preventScroll:true});}
   }
   function reset(){finishing=false;rec=freshActivityRecord(rec,example);state.records[index]=rec;commit();draw();}
   function enhance(){
@@ -112,7 +114,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     on('.playback-speed select','change',e=>playback.setSpeed(Number(e.target.value)));
     if(rec.done&&!rec.example){const watch=document.createElement('button');watch.className='concept-revisit';watch.textContent='개념 영상 다시 보기';watch.onclick=()=>{host.querySelector('.activity-help').close();watchConcept();};host.querySelector('.guide-deeper').after(watch);}
     const drag=(el,value)=>{if(el){el.dataset.drag=value;el.classList.add('can-drag');}};
-    if(index===1){drag(host.querySelector('.evidence-card'),'evidence');host.querySelectorAll('[data-answer]').forEach(el=>el.dataset.drop='judgment');}
+    if(index===1&&rec.round<8&&!rec.checked){drag(host.querySelector('.evidence-card'),'evidence');host.querySelectorAll('[data-answer]').forEach(el=>el.dataset.drop='judgment');}
     if(index===2&&!rec.collected?.includes(rec.open)){drag(host.querySelector('.evidence-card'),'resource');host.querySelectorAll('[data-resource]').forEach(el=>el.dataset.drop='resource');}
     if(index===3){host.querySelectorAll('[data-link]').forEach(el=>drag(el,'link:'+el.dataset.link));const slot=host.querySelectorAll('.chain-slot')[1];if(slot)slot.dataset.drop='link';}
     if(index===5){host.querySelectorAll('[data-part]').forEach(el=>{el.hidden=el.disabled;if(!rec.checked)drag(el,'part:'+el.dataset.part);});if(rec.order.length===3)host.querySelector('.chain-options').hidden=true;host.querySelectorAll('[data-remove]').forEach((el,i)=>{el.dataset.drop='part';if(rec.order[i]!==undefined&&!rec.checked)drag(el,'part:'+rec.order[i]);});}
@@ -145,7 +147,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     enhanceCityVisuals({host,index,rec,icon});
     host.querySelectorAll('.activity-next .button:disabled').forEach(el=>el.setAttribute('aria-description',activityGuide(index,rec).basic));
     // One local feedback per action; no delayed state updates or duplicated rewards.
-    host.addEventListener('click',e=>{const button=e.target.closest('button');if(!button||button.disabled||button.matches('.guide-avatar,.concept-revisit,[data-answer],[data-resource],[data-link],[data-compare],[data-district],[data-part],[data-remove]'))return;effect(button.matches('.run,.retest')?'experiment':'tap');},{signal,capture:true});
+    host.addEventListener('click',e=>{const button=e.target.closest('button');if(!button||button.disabled||button.matches('.guide-avatar,.concept-revisit,[data-answer],[data-resource],[data-link],[data-compare],[data-district],[data-part],[data-remove],[data-pick]'))return;effect(button.matches('.run,.retest')?'experiment':'tap');},{signal,capture:true});
   }
   function playbackStep(){
     const key=`${index}:${rec.open??0}:${rec.round??0}:${rec.phase??0}`;
@@ -161,7 +163,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       return rec.round===5?{key,kind:'stop'}:{key:key+':result',kind:'advance',target:'.next',delay:2600};
     }
     if(index===9){
-      if(rec.phase===2||rec.phase===4)return {key,kind:'stop'};
+      if(rec.phase===2||rec.phase>=4)return {key,kind:'stop'};
       const result=rec.phase===0?rec.before?.heat:rec.phase===1?rec.before?.rain:rec.after?.heat;
       return {key:key+(result?':result':':run'),kind:result?'advance':'run',target:'.run',delay:result?2600:900};
     }
@@ -243,7 +245,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     page.dataset.action=next?'continue':'choose';
     if(next)next.classList.add('next-action');
     else {
-      const selector=index===0?'.compare-slider':index===1?'[data-answer]':index===2?'[data-resource]:not(:disabled)':index===3?'[data-link]':index===4?(rec.prediction?.length?'.run':'[data-predict]'):index===5?'[data-part]:not(:disabled)':index===6?'[data-choice]':index===7?(rec.round>=4?'[data-practice]':'.comparison-card'):!rec.tool?'[data-tool],[data-city-tool]':'[data-district]';
+      const selector=index===0?'.compare-slider':index===1?'[data-answer],[data-pick]:not(:disabled)':index===9&&rec.phase===5?'[data-pick]:not(:disabled)':index===2?'[data-resource]:not(:disabled)':index===3?'[data-link]':index===4?(rec.prediction?.length?'.run':'[data-predict]'):index===5?'[data-part]:not(:disabled)':index===6?'[data-choice]':index===7?(rec.round>=4?'[data-practice]':'.comparison-card'):!rec.tool?'[data-tool],[data-city-tool]':'[data-district]';
       host.querySelectorAll(selector).forEach(e=>e.classList.add('action-ready'));
       const target=host.querySelector(selector);
       target?.closest('.choice-grid,.facility-palette,.city-board,.water-control,.compact-city-tools')?.classList.add('action-zone');
@@ -266,6 +268,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     rec.collected=arr(rec.collected).filter(id=>evidenceSites.some(s=>s.id===id));
     rec.open=bounded(rec.open,7);rec.compared=arr(rec.compared).filter(id=>evidenceSites.some(s=>s.id===id));const site=evidenceSites[rec.open];
     const collected=[...new Set([...rec.collected,...rec.compared])];if(collected.length!==rec.collected.length){rec.collected=collected;commit();}
+    if(rec.collected.length>=HAND_COMPARISONS&&!rec.collected.includes(site.id)){rec.reveal=100;rec.collected.push(site.id);rec.feedback=`${site.name}의 두 기록을 나란히 펼쳐 수첩에 담았어요. 손잡이로 앞·뒤 기록을 다시 볼 수 있어요.`;commit();}
     const done=rec.collected.length===8,nextSite=evidenceSites.findIndex(s=>!rec.collected.includes(s.id));
     const values=rec.reveal>=90?site.now:site.past;
     frame('두 시기의 기록을 살펴보세요','시간 손잡이를 끝까지 밀면 두 기록이 자동으로 수첩에 담겨요.',`<div class="scan-layout"><div class="scan-scene" style="background-image:url('${conceptArt['scene-observe'].src}')" aria-label="관측소 그림과 여덟 관측 기록 선택">${evidenceSites.map((s,i)=>`<button class="scan-hotspot ${rec.open===i?'selected':''} ${rec.collected.includes(s.id)?'correct':''}" style="--pin-x:${s.x}%;--pin-y:${s.y}%;--label-shift:${s.x<25?'0':s.x>75?'-100%':'-50%'}" data-site="${i}" aria-label="${escapeText(s.name)} ${rec.collected.includes(s.id)?'기록 완료':'살펴보기'}"><span class="scan-marker" aria-hidden="true">${i+1}</span><span class="scan-label">${escapeText(s.name)}</span></button>`).join('')}</div><article class="evidence-card"><div class="scene-brief observation-heading">${artImage(site.id==='snow'?'scene-snow-day':'scene-observe','observation-art',true)}<div><span class="eyebrow">관측 수첩</span><h2>${escapeText(site.name)}</h2><p>${escapeText(site.clue)}</p></div></div><div class="evidence-data"><strong class="period-label">${rec.reveal>=90?'나중 기록':'이전 기록'}</strong><div class="mini-chart" aria-label="${escapeText(site.unit)}">${values.map((v,i)=>`<div style="height:${28+v*9}px"><span>${i+1}묶음</span></div>`).join('')}</div><p>${escapeText(site.unit)}</p></div><label class="water-control">이전 기록 ← 비교 → 나중 기록<input class="compare-slider" type="range" min="0" max="100" value="${bounded(rec.reveal,100)}" aria-label="관측 시기 비교" /></label><p class="observation-status ${rec.collected.includes(site.id)?'recorded':''}">${rec.collected.includes(site.id)?'✓ 수첩에 자동 기록했어요':'두 시기를 끝까지 비교해 보세요'}</p></article></div>`,`관측 수첩 ${rec.collected.length} / 8`,done?b('관측 마무리','primary submit'):b('다음 관측 지점 →','primary next-site',!rec.collected.includes(site.id)));
@@ -276,11 +279,28 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     on('.submit','click',()=>{if(rec.collected.length===8)finish('여덟 관측 지점의 이전·나중 기록을 비교했어요. 다음에는 긴 변화의 근거를 찾아요.');});
   }
   function judgeEvidence(){
-    rec.round=bounded(rec.round,8);rec.answers=arr(rec.answers);if(rec.round>=8){replay('오랜 기록과 하루 날씨를 구별하며 여덟 가지 판단의 근거를 확인했어요.');return;}
+    rec.round=bounded(rec.round,8);rec.answers=arr(rec.answers);
+    const summary='오랜 기록과 하루 날씨를 구별하며 여덟 가지 판단의 근거를 확인했어요.';
+    // Saves finished before the +1 check existed stay finished; a new run ends with the +1 check.
+    if(rec.round>=8){if(rec.workComplete)replay(summary);else transferEvidence(summary);return;}
     const site=evidenceSites[rec.round];rec.selected=rec.selected===0||rec.selected===1?rec.selected:null;
-    frame('이 판단을 자료로 뒷받침할 수 있나요?','모은 관측 기록을 읽고, 판단과 근거를 차례로 확인해요.',`<div class="comparison-grid"><article class="evidence-card"><div class="judgment-heading">${artImage(site.id==='snow'?'scene-snow-day':'scene-observe','observation-art',true)}<span class="eyebrow">${example?'예시 관측 자료':'내 관측 수첩'} · ${escapeText(site.name)}</span></div><h2>${escapeText(site.judgment)}</h2><p>${escapeText(site.clue)}</p><div class="comparison-data"><div><b>이전 기록</b><p>${site.past.join(' · ')}</p></div><div><b>나중 기록</b><p>${site.now.join(' · ')}</p></div></div><p class="science-note">숫자는 가상 상대 단계예요.</p></article><div class="choice-grid">${['긴 변화의 근거가 있어요','이 자료만으로 판단하기 어려워요'].map((t,i)=>b(`<span class="choice-indicator" aria-hidden="true">${rec.selected===i?'●':'○'}</span>${t}`,`choice-card ${rec.selected===i?'selected':''}`,rec.checked).replace('<button ',`<button data-answer="${i}" `)).join('')}</div></div>`,`판단 ${rec.round+1} / 8`,b(rec.checked?'근거 읽고 다음 →':'판단을 골라요','primary check',!rec.checked));
+    const answers=['긴 변화의 근거가 있어요','이 자료만으로 판단하기 어려워요'];
+    // After the judgment the learner points at one front/back bar pair it rests on. Every pair button looks the same.
+    const choices=rec.checked?`<div class="choice-grid pair-grid"><p>${rec.pairOk?'내 판단과 고른 근거':'내 판단'}: ${answers[rec.selected??(site.climate?0:1)]}${rec.pairOk?'':' · 이 판단이 기대는 앞·뒤 막대 한 짝을 골라요.'}</p>${site.past.map((_,i)=>b(escapeText(site.groups?.[i]||`${i+1}묶음`)+' 짝',`choice-card ${rec.pairOk&&rec.pair===i?'selected':''}`,!!rec.pairOk).replace('<button ',`<button data-pick="pair:${i}" `)).join('')}</div>`:`<div class="choice-grid">${answers.map((t,i)=>b(`<span class="choice-indicator" aria-hidden="true">${rec.selected===i?'●':'○'}</span>${t}`,`choice-card ${rec.selected===i?'selected':''}`).replace('<button ',`<button data-answer="${i}" `)).join('')}</div>`;
+    frame('이 판단을 자료로 뒷받침할 수 있나요?','모은 관측 기록을 읽고, 판단과 근거를 차례로 확인해요.',`<div class="comparison-grid"><article class="evidence-card"><div class="judgment-heading">${artImage(site.id==='snow'?'scene-snow-day':'scene-observe','observation-art',true)}<span class="eyebrow">${example?'예시 관측 자료':'내 관측 수첩'} · ${escapeText(site.name)}</span></div><h2>${escapeText(site.judgment)}</h2><p>${escapeText(site.clue)}</p><div class="comparison-data"><div><b>이전 기록</b><p>${site.past.join(' · ')}</p></div><div><b>나중 기록</b><p>${site.now.join(' · ')}</p></div></div><p class="science-note">숫자는 가상 상대 단계예요.</p></article>${choices}</div>`,`판단 ${rec.round+1} / 8`,b(rec.checked&&rec.pairOk?'근거 읽고 다음 →':rec.checked?'막대 한 짝을 골라요':'판단을 골라요','primary check',!(rec.checked&&rec.pairOk)));
+    on('[data-pick]','click',e=>{if(!rec.checked||rec.pairOk)return;rec.pair=+e.currentTarget.dataset.pick.split(':')[1];rec.pairTries=(rec.pairTries||0)+1;rec.pairOk=pairIsEvidence(site,rec.pair);rec.feedback=!rec.pairOk?'이 짝은 앞·뒤 막대의 높이가 같아요. 높이가 달라진 짝을 다시 찾아요.':site.climate?'이 짝처럼 다른 짝도 같은 방향으로 달라졌는지 함께 봐요. 여러 해의 여러 짝이 같은 방향일 때 경향이라고 해요.':'달라진 것은 짧은 기간의 이 기록뿐이에요. 이것만으로 긴 변화를 판단하기는 어려워요.';commit();effect(rec.pairOk?'success':'retry');draw();});
     on('[data-answer]','click',e=>{if(rec.checked)return;rec.selected=+e.currentTarget.dataset.answer;rec.checked=(rec.selected===0)===site.climate;rec.feedback=rec.checked?site.why:'기록의 기간을 다시 살펴보세요. '+site.clue;commit();effect(rec.checked?'success':'retry');draw();});
-    on('.check','click',()=>{if(!rec.checked)return;rec.answers.push({site:site.id,climate:site.climate,reason:site.why});rec.round++;rec.selected=null;rec.checked=false;rec.feedback='';recordRound(8,'오랜 기록과 하루 날씨를 구별하며 여덟 가지 판단의 근거를 확인했어요.');});
+    on('.check','click',()=>{if(!rec.checked||!rec.pairOk)return;rec.answers.push({site:site.id,climate:site.climate,reason:site.why,pair:rec.pair,pairTries:rec.pairTries});rec.round++;rec.selected=null;rec.checked=false;delete rec.pair;delete rec.pairOk;delete rec.pairTries;rec.feedback='';commit();draw();});
+  }
+  // +1 check: both records cover several years, so the length of the period cannot decide; only the direction of change can.
+  function transferEvidence(summary){
+    // Which card stands first is drawn once and saved, so a refresh shows the same two cards in the same places.
+    if(!rec.plus||typeof rec.plus!=='object'){rec.plus={order:Math.random()<.5?0:1,tries:0};commit();}
+    const plus=rec.plus;
+    const cards=plus.order?[...evidenceTransfer.cards].reverse():evidenceTransfer.cards,names=['첫째 기록','둘째 기록'];
+    frame('같은 기간의 두 기록 중 어느 쪽이 주장을 뒷받침하나요?','두 기록은 모두 여러 해 기록이에요. 앞·뒤 막대가 주장과 같은 방향으로 달라졌는지 비교해요.',`<div class="comparison-grid plus-grid"><p class="plus-claim">주장: ${escapeText(evidenceTransfer.claim)}</p>${cards.map((card,i)=>`<article class="evidence-card"><span class="eyebrow">${names[i]} · 여러 해 · 가상 자료</span><div class="ov-data">${observationChart(card)}</div>${b(names[i]+'이 뒷받침해요',`choice-card ${plus.ok&&plus.picked===i?'selected':''}`,!!plus.ok).replace('<button ',`<button data-pick="card:${i}" `)}</article>`).join('')}</div>`,'+1 확인',b('판독 기록 제출','primary submit',!plus.ok),'두 기록 모두 이 게임을 위해 만든 가상 자료예요. 실제 관측값이 아니에요.');
+    on('[data-pick]','click',e=>{if(plus.ok)return;plus.picked=+e.currentTarget.dataset.pick.split(':')[1];plus.tries++;plus.ok=cards[plus.picked]?.supports===true;if(plus.ok)plus.firstTry=plus.tries===1;rec.feedback=plus.ok?'기간이 길다고 모두 근거가 되지는 않아요. 여러 짝이 주장과 같은 방향으로 달라진 기록이 근거예요.':'두 기록 모두 여러 해 기록이라 기간은 같아요. 앞·뒤 막대가 짝마다 같은 방향으로 달라졌는지 다시 봐요.';commit();effect(plus.ok?'success':'retry');draw();});
+    on('.submit','click',()=>{if(plus.ok)finish(summary);});
   }
   function scanHuman(){
     rec.collected=arr(rec.collected).filter(n=>Number.isInteger(n)&&n>=0&&n<10);rec.open=bounded(rec.open,9);const site=humanSites[rec.open];
@@ -382,7 +402,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       rec=freshActivityRecord(rec,example);commit();
     }
     rec.sourcePlan=[...effectiveSource];
-    rec.phase=bounded(rec.phase,4);rec.before??={};rec.after??={};
+    rec.phase=bounded(rec.phase,5);rec.before??={};rec.after??={};
     if(!rec.baseline)rec.baseline=[...effectiveSource];
     rec.baseline=normalizePlan(rec.baseline);rec.plan=normalizePlan(rec.plan||rec.baseline);
     // Recompute model outputs from saved plans; never trust stale result numbers.
@@ -391,7 +411,9 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       if(rec.after[hazard])rec.after[hazard]=evaluateCity(rec.plan,hazard);
     }
     if(rec.phase>=2&&(!rec.before.heat||!rec.before.rain))rec.phase=0;
+    if(rec.phase===5&&!canCompleteStress(rec.before,rec.after))rec.phase=4;
     const phase=rec.phase;
+    if(phase===5){responseNote();return;}
     if(phase<2){
       const hazard=phase===0?'heat':'rain',label=hazard==='heat'?'폭염':'많은 비';const result=rec.before[hazard];
       frame('내가 만든 도시를 시험해요',`${label} 조건에서 어느 구역이 더 취약한지 확인해요.`,stressBoard(rec.baseline,result,hazard,'첫 설계'),`첫 설계 시험 ${phase+1} / 2`,b(result?(phase===0?'많은 비 시험 →':'결과 보고 설계 검토'):label+' 시험 시작','primary run'),'교육용 스트레스 모형이에요. 실제 재난의 발생 확률이나 피해 규모를 예측하지 않아요.');
@@ -405,9 +427,32 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     }
     const hazard=phase===3?'heat':'rain',label=hazard==='heat'?'폭염':'많은 비',result=rec.after[hazard];
     const valid=phase===4&&canCompleteStress(rec.before,rec.after);
-    frame('처음과 같은 조건에서 다시 확인해요',`${label} 조건은 그대로예요. 바꾼 것은 도시의 설계뿐이에요.`,`${stressBoard(rec.plan,result,hazard,'검토한 설계')}${phase===4&&result?`<div class="comparison-grid"><article class="comparison-card"><h2>첫 설계</h2><p>더위 ${rec.before.heat?.total} · 빗물 ${rec.before.rain?.total}</p></article><article class="comparison-card"><h2>검토한 설계</h2><p>더위 ${rec.after.heat?.total} · 빗물 ${rec.after.rain?.total}</p></article></div>${valid?'<p class="notice">두 위험 모두 기준을 지키고, 처음보다 합계가 커지지 않았어요. 대응안을 보관할 수 있어요.</p>':`<p class="notice">아직 한쪽 위험이 많이 남았거나 합계가 커졌어요. 더위에는 그늘·도시숲, 빗물에는 저류지·흡수 길을 비교해 보세요.</p>`}`:''}`,`재시험 ${phase===3?1:2} / 2`,b(!result?'재시험 시작':phase===3?'많은 비 재시험 →':valid?'검증 기록 제출':'설계를 다시 살펴보기','primary run'),'숫자는 남아 있는 영향을 합친 가상 단계예요. 낮을수록 이 모형에서 영향이 적어요.');
-    on('.run','click',()=>{if(!result){rec.after[hazard]=evaluateCity(rec.plan,hazard);rec.feedback='첫 설계와 같은 조건으로 결과를 기록했어요.';commit();draw();}else if(phase===3){rec.phase=4;rec.after.rain=evaluateCity(rec.plan,'rain');rec.feedback=cityTestFeedback(rec.before,rec.after);effect(canCompleteStress(rec.before,rec.after)?'success':'retry');commit();draw();}else if(valid){state.records[8]??={};sourceActivityRecord(state.records[8]).plan=[...rec.plan];rec.sourcePlan=[...rec.plan];rec.testedPlan=[...rec.plan];rec.verified=true;finish('내 설계를 폭염과 많은 비에 각각 두 번 시험했어요. 같은 조건에서 두 위험에 대비한 최종 도시 설계도를 얻었어요.');}else {rec.phase=2;rec.feedback='';commit();draw();}});
+    frame('처음과 같은 조건에서 다시 확인해요',`${label} 조건은 그대로예요. 바꾼 것은 도시의 설계뿐이에요.`,`${stressBoard(rec.plan,result,hazard,'검토한 설계')}${phase===4&&result?`<div class="comparison-grid"><article class="comparison-card"><h2>첫 설계</h2><p>더위 ${rec.before.heat?.total} · 빗물 ${rec.before.rain?.total}</p></article><article class="comparison-card"><h2>검토한 설계</h2><p>더위 ${rec.after.heat?.total} · 빗물 ${rec.after.rain?.total}</p></article></div>${valid?'<p class="notice">두 위험 모두 기준을 지키고, 처음보다 합계가 커지지 않았어요. 대응안을 보관할 수 있어요.</p>':`<p class="notice">아직 한쪽 위험이 많이 남았거나 합계가 커졌어요. 더위에는 그늘·도시숲, 빗물에는 저류지·흡수 길을 비교해 보세요.</p>`}`:''}`,`재시험 ${phase===3?1:2} / 2`,b(!result?'재시험 시작':phase===3?'많은 비 재시험 →':valid?'대응 설명 남기기 →':'설계를 다시 살펴보기','primary run'),'숫자는 남아 있는 영향을 합친 가상 단계예요. 낮을수록 이 모형에서 영향이 적어요.');
+    on('.run','click',()=>{if(!result){rec.after[hazard]=evaluateCity(rec.plan,hazard);rec.feedback='첫 설계와 같은 조건으로 결과를 기록했어요.';commit();draw();}else if(phase===3){rec.phase=4;rec.after.rain=evaluateCity(rec.plan,'rain');rec.feedback=cityTestFeedback(rec.before,rec.after);effect(canCompleteStress(rec.before,rec.after)?'success':'retry');commit();draw();}else if(valid){rec.phase=5;rec.feedback='';commit();draw();}else {rec.phase=2;rec.feedback='';commit();draw();}});
     on('.redesign','click',()=>{rec.phase=2;rec.feedback='';commit();draw();});
+  }
+  // +1 after a passed test: one response in one district of the learner's own (invented) city — what it eases and what stays.
+  // The answers are a learning record of their own (rec.note); city props on the map still open by chapter completion only.
+  function responseNote(){
+    const note=rec.note&&typeof rec.note==='object'?rec.note:(rec.note={tries:0});
+    const d=cityDistricts[note.district],f=d&&facilities.find(n=>n.id===rec.plan[note.district]),facts=f&&responseFacts(d,f);
+    const done=!!(facts&&note.reliefOk&&note.limitOk),ask=!facts?'district':!note.reliefOk?'relief':'limit';
+    const pick=(id,text)=>b(escapeText(text),'choice-card').replace('<button ',`<button data-pick="${ask}:${id}" `);
+    const options=done?'':ask==='district'?cityDistricts.map((x,i)=>pick(i,`${x.name} · ${facilities.find(n=>n.id===rec.plan[i])?.name||'시설 없음'}`)).join(''):Object.entries(responseWords[ask]).map(([id,text])=>pick(id,text)).join('');
+    const question=done?'내가 남긴 이유':ask==='district'?'설명할 구역 하나를 골라요.':ask==='relief'?'이 시설은 이 구역에서 무엇의 영향을 덜어 주나요?':'이 구역에는 어떤 한계가 남나요?';
+    frame('대응 하나를 골라 이유를 남겨요','검증한 도시에서 구역 하나를 골라, 그 시설이 무엇을 덜어 주고 어떤 한계가 있는지 차례로 골라요.',`<div class="comparison-grid note-layout">${facts?`<article class="evidence-card"><span class="eyebrow">가상 도시의 사례 · ${escapeText(d.name)}</span><h2>${escapeText(f.name)}</h2><p>${escapeText(d.clue)} ${escapeText(f.reason)}</p><p class="science-note">가상 영향 단계 · 더위 ${d.heat} → ${facts.heat} · 빗물 ${d.rain} → ${facts.rain}</p>${done?`<p class="notice">${escapeText(note.sentence)}</p>`:''}</article>`:''}<div class="choice-grid note-grid"><p>${question}</p>${options}</div></div>`,'+1 확인',b('검증 기록 제출','primary submit',!done),'내가 만든 가상 도시의 사례예요. 영향 단계는 게임 안의 상대값이며 실제 시설의 효과를 잰 값이 아니에요.');
+    on('[data-pick]','click',e=>{
+      const [kind,id]=e.currentTarget.dataset.pick.split(':');let good=true;
+      if(kind==='district'){note.district=+id;rec.feedback='';}
+      else{
+        note.tries++;good=kind==='relief'?id===facts.relief:facts.limits.includes(id);note[kind]=id;note[kind+'Ok']=good;
+        if(good&&kind==='limit'){note.firstTry=note.tries===2;note.sentence=responseSentence(d,f,note.relief,id);}
+        rec.feedback=!good?(kind==='relief'?'가상 영향 단계에서 숫자가 줄어든 쪽을 다시 봐요. '+f.reason:'가상 영향 단계의 화살표 뒤 숫자를 다시 봐요. 0이 아니면 그 영향이 아직 남아 있어요.'):kind==='relief'?'덜어 주는 것을 찾았어요. 이제 이 구역에 남는 한계를 골라요.':note.sentence;
+        effect(good?'success':'retry');
+      }
+      commit();draw();
+    });
+    on('.submit','click',()=>{if(!done)return;state.records[8]??={};sourceActivityRecord(state.records[8]).plan=[...rec.plan];rec.sourcePlan=[...rec.plan];rec.testedPlan=[...rec.plan];rec.verified=true;finish('내 설계를 폭염과 많은 비에 각각 두 번 시험했어요. 같은 조건에서 두 위험에 대비한 최종 도시 설계도를 얻고, 한 구역의 대응이 덜어 주는 것과 한계를 설명했어요.');});
   }
   function stressBoard(plan,result,hazard,label){
     return `<div class="city-board test-city" style="background-image:url('${asset(hazard==='heat'?'city':'storm')}')">${cityDistricts.map((d,i)=>{const f=facilities.find(n=>n.id===plan[i]);const risk=result?.districts[i]?.risk;return `<article class="district-tile ${result&&risk>2?'at-risk':''}">${f?artImage(f.id,'district-art',true):''}<span class="eyebrow">${escapeText(d.name)}</span><strong>${escapeText(f?.name||'미배치')}</strong><span>${result?`남은 영향 ${bounded(risk,4)}단계`:'아직 시험하지 않았어요'}</span></article>`;}).join('')}</div>${result?`<article class="evidence-card compact"><h2>${escapeText(label)} · ${hazard==='heat'?'더위':'빗물'} 영향 합계 ${result.total}</h2><p>가장 영향이 큰 곳: ${escapeText(result.districts.filter(d=>d.risk===Math.max(...result.districts.map(n=>n.risk))).map(d=>d.name).join(', '))}</p></article>`:''}`;

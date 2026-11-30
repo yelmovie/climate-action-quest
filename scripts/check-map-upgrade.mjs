@@ -31,7 +31,7 @@ const states=page=>page.locator('.map-node').evaluateAll(d=>d.map(e=>e.dataset.s
 // The board stays on screen and nothing visible sits on top of anything else (HUD, signs, speech, tools).
 async function layout(page,label){
  const r=await page.evaluate(()=>{const seen=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>2&&r.height>2&&c.visibility!=='hidden'&&c.display!=='none'&&!e.closest('[hidden]')&&[e,...(function*(){for(let n=e.parentElement;n;n=n.parentElement)yield n;})()].every(n=>getComputedStyle(n).opacity!=='0');};
-  const boxes=[];for(const [kind,selector] of [['board','.climate-board'],['zone','.screen-hud .hud-left,.screen-hud .hud-right'],['hud','.screen-hud button,.screen-hud .rc-slots,.screen-hud [class*=slot]'],['tool','.map-bottom button,.map-repair summary,[data-map-attack-dock]'],['sign','.map-label'],['speech','.map-encounter-say,.map-encounter-clear'],['meter','.map-encounter-foe:not([hidden]) .map-encounter-meter']])for(const e of document.querySelectorAll(selector))if(seen(e)){const b=e.getBoundingClientRect();boxes.push({kind,name:(e.getAttribute('aria-label')||e.textContent||e.className).trim().slice(0,18),l:b.left,t:b.top,r:b.right,b:b.bottom});}
+  const boxes=[];for(const [kind,selector] of [['board','.climate-board:not([data-folded]) .board-face,.climate-board .board-tag'],['zone','.screen-hud .hud-left,.screen-hud .hud-right'],['hud','.screen-hud button,.screen-hud .rc-slots,.screen-hud [class*=slot]'],['tool','.map-bottom button,.map-repair summary,[data-map-attack-dock]'],['sign','.map-label'],['speech','.map-encounter-say,.map-encounter-clear'],['meter','.map-encounter-foe:not([hidden]) .map-encounter-meter']])for(const e of document.querySelectorAll(selector))if(seen(e)){const b=e.getBoundingClientRect();boxes.push({kind,name:(e.getAttribute('aria-label')||e.textContent||e.className).trim().slice(0,18),l:b.left,t:b.top,r:b.right,b:b.bottom});}
   const hits=[];for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a.kind===b.kind&&a.kind!=='sign'&&a.kind!=='speech')continue;if((a.kind==='zone')!==(b.kind==='zone')&&a.kind!=='meter'&&b.kind!=='meter')continue;const w=Math.min(a.r,b.r)-Math.max(a.l,b.l),h=Math.min(a.b,b.b)-Math.max(a.t,b.t);if(w>3&&h>3)hits.push(`${a.kind}:${a.name} × ${b.kind}:${b.name}`);}
   const board=document.querySelector('.climate-board').getBoundingClientRect();
   return {inside:board.left>=0&&board.top>=0&&board.right<=innerWidth&&board.bottom<=innerHeight,hits,dpad:document.querySelectorAll('.dpad,[data-key],.map-place-dot').length,weather:document.querySelector('.map-light-layer').dataset.weather,text:document.querySelector('.board-tag-today').textContent,medals:[...document.querySelectorAll('.medal-face')].filter(i=>i.complete&&i.naturalWidth).length,size:Math.min(...[...document.querySelectorAll('.map-medal')].map(e=>e.getBoundingClientRect().width))};});
@@ -99,6 +99,29 @@ for(const [width,height] of [[1024,768],[873,580]])for(const name of ['fresh','m
  const {page,context}=await open(saves[name],{width,height,shot:`${name}-${width}`});await layout(page,`${name} ${width}x${height}`);
  const dots=await page.locator('.map-node').evaluateAll(d=>d.filter(e=>e.offsetWidth&&getComputedStyle(e).opacity!=='0').map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);}));
  assert.ok(dots.every(s=>s>=48),'dot target under 48px');
+ await context.close();
+}
+// 2026-11-30: the board never covers the place that can be entered now. Fresh save, walking view and whole-map view,
+// at the 1280x720 classroom board and the two other sizes: name plate and medal of the first place stay clear,
+// both board names stay on screen, and the place still takes a tap (pointer) and Enter (keyboard).
+for(const [width,height] of [[1280,720],[1280,800],[1024,768],[873,580]]){
+ const {page,context}=await open(saves.fresh,{width,height,shot:`fold-${width}x${height}-walk`});
+ const clear=async label=>{
+  const r=await page.evaluate(()=>{const box=e=>{const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom};},over=(a,b)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>3&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>3;
+   const board=document.querySelector('.climate-board'),cover=[...document.querySelectorAll('.climate-board:not([data-folded]) .board-face,.climate-board .board-tag')].map(box);
+   const node=document.querySelector('[data-building="0"]'),name=node.querySelector('.map-label'),n=box(node),at=document.elementFromPoint(Math.min(innerWidth-2,Math.max(2,(n.l+n.r)/2)),Math.min(innerHeight-2,Math.max(2,(n.t+n.b)/2)));
+   const tags=[...document.querySelectorAll('.board-tag')].map(e=>{const b=box(e);return getComputedStyle(e).display!=='none'&&b.l>=0&&b.t>=0&&b.r<=innerWidth&&b.b<=innerHeight;});
+   return {folded:board.hasAttribute('data-folded'),covered:[node,name].some(e=>cover.some(c=>over(box(e),c))),hiddenName:name.hasAttribute('data-map-label-covered'),tap:!!at?.closest('[data-building="0"]'),tags,text:[...document.querySelectorAll('.board-tag')].map(e=>e.textContent).join(' | ')};});
+  assert.equal(r.covered,false,label+': board over the first place');assert.equal(r.hiddenName,false,label+': first place name hidden');assert.equal(r.tap,true,label+': first place not on top at its centre');
+  assert.match(r.text,/오늘 날씨 · .+ \| 여러 해 기후/,label+': weather and climate names');if(r.folded)assert.deepEqual(r.tags,[true,true],label+': folded name tags off screen');
+  return r;
+ };
+ await clear(`${width}x${height} walking view`);
+ await page.locator('[data-map-overview]').click();await page.waitForTimeout(500);await clear(`${width}x${height} whole map`);await page.screenshot({path:`${out}/fold-${width}x${height}-overview.png`});
+ assert.ok(await page.locator('.map-action').isVisible(),'move button gone');
+ // Whole map: a place that is still to do takes the tap (the locked one answers without leaving the map).
+ await page.locator('[data-building="1"]').click();await page.waitForTimeout(400);assert.match(page.url(),/#map$/);
+ await page.locator('[data-building="0"]').focus();await page.keyboard.press('Enter');await page.waitForURL(/#facility\/0$/,{timeout:20000});
  await context.close();
 }
 // A new dot tap while walking changes the destination.
