@@ -195,7 +195,8 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       host.querySelectorAll('[data-predict]').forEach(button=>{
         const district=coastDistricts.find(d=>d.id===button.dataset.predict),copy=button.querySelector('.flood-copy');
         copy.querySelector(':scope > span').textContent='높이 '+district.height;
-        const result=copy.querySelector('small');result.textContent=rec.ran?'예상 '+(rec.prediction?.includes(district.id)?'✓':'—')+' · 물 '+(district.height<=experimentLevels[rec.round]?'✓':'—'):button.classList.contains('selected')?'✓':'';
+        // Two unbreakable halves: on a narrow tile they stack instead of splitting mid-phrase.
+        const result=copy.querySelector('small');if(rec.ran)result.innerHTML='<span>예상 '+(rec.prediction?.includes(district.id)?'✓':'—')+'</span><i> · </i><span>물 '+(district.height<=experimentLevels[rec.round]?'✓':'—')+'</span>';else result.textContent=button.classList.contains('selected')?'✓':'';
         result.title='예상 표시 / 실제 물이 닿았는지';
       });
     }
@@ -336,7 +337,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
 
   function runWater(observe=false){
     if(rec.ran||rec.round>=experimentLevels.length||(!observe&&!rec.prediction?.length))return;
-    rec.ran=true;rec.level=experimentLevels[rec.round];{const dry=coastDistricts.find(d=>d.height>rec.level);rec.feedback=`수위 ${rec.level}단계: 땅 높이가 ${rec.level} 이하인 ${waterAffected(rec.level).length}곳에 물이 닿았어요.${dry?` 높이 ${dry.height}인 ${dry.name}부터는 닿지 않았어요.`:''}`;}
+    rec.ran=true;rec.level=experimentLevels[rec.round];{const dry=coastDistricts.find(d=>d.height>rec.level);rec.feedback=`수위 ${rec.level}단계: 높이 ${rec.level}까지 물이 닿았어요.${dry?` 높이 ${dry.height}인 ${dry.name}부터는 닿지 않았어요.`:''}`;}
     commit();draw();
   }
   function waterExperiment(){

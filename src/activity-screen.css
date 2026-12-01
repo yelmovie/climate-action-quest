@@ -750,3 +750,44 @@
   #app .activity-page.activity-0 .evidence-card:has(.see-grid) .ov-context { display: none; }
   #app .activity-page.activity-0 .see-grid .choice-card { min-height: 44px; padding: 2px 4px; line-height: 1.15; }
 }
+
+/* 2026-12-01 phone landscape: the voice control sits beside the feedback, so a voiced hint no longer doubles the footer. */
+@media (max-height:460px) and (min-width:601px) {
+  #app .activity-page .guide-message:has(> .voice-replay) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 8px; }
+  #app .activity-page .guide-message:has(> .voice-replay) > p { grid-column: 1; grid-row: 1 / span 2; }
+  #app .activity-page .guide-message > .voice-replay { grid-column: 2; grid-row: 1; min-height: 44px; padding: 2px 10px; }
+  #app .activity-page .guide-message > .voice-status { grid-column: 2; grid-row: 2; text-align: center; line-height: 1.1; }
+  /* Chains (activities 4 and 6): slots and option cards share a short screen without touching. */
+  #app .activity-page:is(.activity-3,.activity-5) .activity-workspace { gap: 6px; }
+  #app .activity-page:is(.activity-3,.activity-5) .chain-slot { min-height: 0; padding: 6px 8px; gap: 2px; }
+  #app .activity-page:is(.activity-3,.activity-5) .chain-slot p { line-height: 1.25; }
+  #app .activity-page:is(.activity-3,.activity-5) .chain-options { gap: 6px; }
+  #app .activity-page:is(.activity-3,.activity-5) .chain-options .choice-card { min-height: 48px; padding-block: 3px; line-height: 1.2; }
+  #app .activity-page.activity-3 .chain-slot .relation-art { width: 52px; flex-basis: 52px; height: 40px; }
+  #app .activity-page.activity-3 .chain-slot .scene-brief { gap: 6px; }
+  #app .activity-page.activity-5 .effect-context { padding: 3px 8px; gap: 6px; }
+  #app .activity-page.activity-5 .effect-context .effect-art { width: 54px; flex-basis: 54px; height: 38px; }
+  #app .activity-page.activity-5 .chain-slot { min-height: 60px; }
+  #app .activity-page.activity-6 .daily-layout > div:last-child,
+  #app .activity-page.activity-6 .daily-layout > div:last-child > .choice-grid { gap: 4px; }
+  #app .activity-page.activity-6 .choice-card { padding: 2px 8px; line-height: 1.2; }
+  #app .activity-page.activity-6 .metric-row { margin: 0; padding: 0 8px; }
+  /* Coast model (activity 5): the footer keeps the play button only, the tested profile drops its legend line. */
+  #app .activity-page .playback-speed { display: none; }
+  #app .activity-page.activity-4 .coast-profile.is-tested figcaption { display: none; }
+  #app .activity-page.activity-4 .experiment-layout > .evidence-card .notice { margin: 2px 0 0; padding: 4px 8px; line-height: 1.2; }
+  #app .activity-page.activity-4 .flood-copy small > i { display: none; }
+  #app .activity-page.activity-4 .coast-profile.is-tested .coast-profile-land { height: 66px; }
+  #app .activity-page.activity-4 .coast-profile-names { margin-top: 4px; }
+  #app .activity-page.activity-4 .coast-profile-ground { display: flex; align-items: flex-end; justify-content: center; }
+  #app .activity-page.activity-4 .coast-profile-names span { line-height: 1.1; overflow-wrap: normal; letter-spacing: -.04em; }
+  #app .activity-page.activity-4 .flood-copy strong { font-size: 18px; }
+  #app .activity-page.activity-4 .flood-district { grid-template-columns: 46px minmax(0,1fr); column-gap: 6px; }
+  #app .activity-page.activity-4 .flood-district .coast-art { width: 46px; }
+  #app .activity-page.activity-4 .flood-copy small > span { display: block; }
+  #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 2px 8px; line-height: 1.2; }
+  #app .activity-page.activity-9 .note-layout .evidence-card { padding: 6px 8px; gap: 2px; }
+  #app .activity-page.activity-9 .note-layout .evidence-card :is(h2,p) { margin: 0; line-height: 1.25; }
+}
+#app .activity-page.activity-4 .flood-copy small > span { white-space: nowrap; }
+#app .activity-page.activity-4 .flood-copy small > i { font-style: normal; }
