@@ -786,6 +786,8 @@
   #app .activity-page.activity-4 .flood-district .coast-art { width: 46px; }
   #app .activity-page.activity-4 .flood-copy small > span { display: block; }
   #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 2px 8px; line-height: 1.2; }
+  /* After the judgment the footer carries the reason; the record's caption makes room for the pair buttons. */
+  #app .activity-page.activity-1 .comparison-grid:has(.pair-grid) .ov-evidence-clue { display: none; }
   #app .activity-page.activity-9 .note-layout .evidence-card { padding: 6px 8px; gap: 2px; }
   #app .activity-page.activity-9 .note-layout .evidence-card :is(h2,p) { margin: 0; line-height: 1.25; }
 }
