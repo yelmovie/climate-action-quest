@@ -739,6 +739,8 @@
   #app .activity-page .done-card .done-art { flex-basis: 34%; width: 34%; max-height: 40dvh; }
   #app .activity-page :is(.pair-grid,.note-grid,.ask-grid,.see-grid) > p,
   #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 6px 10px; }
+  #app .activity-page.activity-1 .claim-lead { display: none; }
+  #app .activity-page.activity-6 .metric-row { padding: 2px 8px; }
   #app .activity-page.activity-1 .ask-grid { gap: 6px; }
   #app .activity-page.activity-1 .ask-grid > p { padding: 3px 8px; line-height: 1.2; }
   #app .activity-page.activity-1 .ask-grid .choice-card { min-height: 48px; padding-block: 4px; }
