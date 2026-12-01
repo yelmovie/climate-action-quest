@@ -27,8 +27,9 @@
 .ach-copy h3 { font-size: 23px; line-height: 1.2; }
 .ach-words { font-size: 18px; margin-top: 2px; }
 .ach-acts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 8px 0 0; padding: 0; }
-.ach-act { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 16px; line-height: 1.25; }
-.ach-mini { width: 32px; height: 32px; flex: 0 0 auto; }
+/* Badge on the left, activity name on the first line and its record under it. */
+.ach-act { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; align-items: center; min-width: 0; font-size: 16px; line-height: 1.25; }
+.ach-mini { width: 32px; height: 32px; grid-row: span 2; }
 .ach-act-name { font-weight: 800; }
 .ach-act-state { color: var(--ink-soft); }
 .ach-note { font-size: 16px; color: var(--ink-soft); margin-top: 10px; }
