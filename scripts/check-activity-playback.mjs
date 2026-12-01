@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
+import {evidenceSites} from '../src/activity-data.js';
+import {recordChange} from '../src/activity-rules.js';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out='.tmp/activity-playback';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),headless:true});
@@ -21,9 +23,9 @@ try{
  for(const [i,site] of evidenceSites.entries()){
   const pick=page.locator(`[data-pick="see:${recordChange(site)}"]`);await pick.waitFor({timeout:8000});
   if(i===0){await page.waitForTimeout(700);assert.equal((await record(0)).collected?.length||0,0,'autoplay never answers');assert.match(await page.locator('[data-playback]').innerText(),/답 기다림/);}
+  if(i===1)assert.equal(await page.locator('.playback-speed select').inputValue(),'2','2x survives the redraw');
   await pick.click();
  }
- assert.equal(await page.locator('.playback-speed select').inputValue(),'2');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[0].collected?.length===8,{},{timeout:25000});
  assert.equal((await record(0)).done,undefined);assert.equal(await page.locator('.submit').isEnabled(),true);await page.reload();assert.equal((await record(0)).collected.length,8);
  checks.push('observation plays the handle and waits for each answer, pause holds, 2x persists across DOM redraw, final submission stays manual, refresh preserves evidence');
