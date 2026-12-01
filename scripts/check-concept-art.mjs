@@ -11,7 +11,7 @@ let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=requ
 const out='.tmp/concept-art-check';await mkdir(out,{recursive:true});
 const base=process.env.BASE_URL||'http://localhost:4175',checks=[],errors=[],failedAssets=[],requests=[];
 const manifest=JSON.parse(await readFile('docs/concept-art-manifest.json','utf8'));
-assert.equal(Object.keys(conceptArt).length,28,'all planned illustrations are registered');
+assert.equal(Object.keys(conceptArt).length,31,'all planned illustrations are registered (2026-12-01: bus, school forest, blossom)');
 // The manifest also keeps retired versions (scene-observe v1 → v2, 2026-11-08); each registered file must be listed.
 assert.ok(manifest.assets.length>=28,'all planned illustrations were optimized');
 for(const [id,art] of Object.entries(conceptArt)){
@@ -58,10 +58,12 @@ try{
  assert.deepEqual([...new Set(requests)],[conceptArt['scene-observe'].src],'facility loads only its own illustration');
  checks.push('home requests no new activity art; first facility requests only its own concept image');
 
- for(const index of [0,1]){await fixture(index);await rendered('scene-observe');}
+ // Since 2026-11-25 the observation screen shows the station as its large scene (a background), not as a thumbnail.
+ await fixture(0);assert.ok((await page.locator('.scan-scene').evaluate(el=>getComputedStyle(el).backgroundImage)).includes(conceptArt['scene-observe'].src),'observation scene is the weather station');
+ await fixture(1);await rendered('scene-observe');
  checks.push('observation and evidence judgment display the weather observation context');
 
- for(const index of [0,1]){await fixture(index,index===0?{open:2}:{round:2});await rendered('scene-snow-day');}
+ await fixture(1,{round:2});await rendered('scene-snow-day');
  checks.push('the short snowy-day records use the newly generated local weather illustration');
 
  for(let index=0;index<10;index++){
@@ -88,13 +90,15 @@ try{
  for(let round=0;round<daily.length;round++){await fixture(6,{round,choices:[]});await rendered(daily[round],page.locator('.daily-scene'));assert.equal(await page.locator('.daily-scene img.concept-art').count(),1,'one scene for daily situation '+round);}
  checks.push('all 10 daily situations display the matching scene instead of the shared bedroom');
 
- const human=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-commute','scene-repair','park','scene-power'];
+ const human=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-bus','scene-repair','scene-school-forest','scene-power'];
  for(let open=0;open<human.length;open++){await fixture(2,{open,collected:[]});await rendered(human[open],page.locator('.evidence-card'));}
  checks.push('all 10 human activity observations display their relevant context');
 
  await fixture(5,{round:5,order:[],chains:[]});await rendered('scene-drought');
  assert.equal(await page.locator(`img.concept-art[src="${conceptArt['scene-forest'].src}"]`).count(),0,'drought is not illustrated as tree clearing');
  checks.push('drought impact uses the drought scene rather than the deforestation scene');
+ await fixture(5,{round:7,order:[],chains:[]});await rendered('scene-blossom');
+ checks.push('the flowering-time impact shows blossoms and insects, not the hill park');
 
  await fixture(4);
  for(const id of ['beach','road','wetland','homes','park','school'])await rendered(id,page.locator(`[data-predict="${id}"]`));
@@ -118,9 +122,9 @@ try{
 
  // This deliberate library-wide decode happens last, after demand-loading assertions.
  const decoded=await page.evaluate(async entries=>Promise.all(entries.map(async ([id,art])=>{const image=new Image();image.src=art.src;await image.decode();return {id,width:image.naturalWidth,height:image.naturalHeight};})),Object.entries(conceptArt));
- assert.equal(decoded.length,28);assert.ok(decoded.every(image=>image.width>0&&image.height>0));
+ assert.equal(decoded.length,31);assert.ok(decoded.every(image=>image.width>0&&image.height>0));
  assert.deepEqual(failedAssets,[]);assert.deepEqual(errors,[]);
- checks.push('all 28 shipped images decode successfully with no missing art requests or page errors');
+ checks.push('all 31 shipped images decode successfully with no missing art requests or page errors');
  await writeFile(out+'/art.json',JSON.stringify({checks,decoded,errors,failedAssets},null,2)+'\n');
  console.log(JSON.stringify({passed:checks.length,checks,errors,failedAssets},null,2));
 }catch(error){console.error('Concept art validation failed:',error);await page.screenshot({path:out+'/failure.png',timeout:5000}).catch(()=>{});throw error;}finally{await browser.close();}
