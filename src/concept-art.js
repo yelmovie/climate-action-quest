@@ -30,15 +30,18 @@ const scenes={
   heat:'더운 날 그늘과 물을 이용하는 쉼터',
   power:'어른과 안전하게 전원을 정리하는 장면',
   home:'밝은 자연 빛이 들어오는 집 안',
+  bus:'여러 사람이 함께 타고 있는 버스',
+  'school-forest':'학생들이 어린 나무를 돌보는 학교 숲',
+  blossom:'꽃을 찾아온 벌과 나비를 살펴보는 봄 언덕',
 };
 export const conceptArt=Object.freeze(Object.fromEntries([
   ...Object.entries(objects).map(([id,alt])=>[id,Object.freeze({src:`/assets/concept-art/${id}.webp`,alt,kind:'object'})]),
   ...Object.entries(scenes).map(([id,alt])=>['scene-'+id,Object.freeze({src:`/assets/concept-art/scene-${id}${id==='observe'?'-v2':''}.webp`,alt,kind:'scene'})]),
 ]));
 export const dailyArt=['scene-home','scene-commute','scene-classroom','scene-meal','scene-heat','scene-reuse','scene-repair','scene-cooling','scene-bottle','scene-power'];
-export const humanArt=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-commute','scene-repair','park','scene-power'];
+export const humanArt=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-bus','scene-repair','scene-school-forest','scene-power'];
 // A place illustration is context, not a generated prediction of flooding or drought.
-export const effectArt=['road','wetland','homes','beach','scene-heat','scene-drought','scene-rain-safety','park'];
+export const effectArt=['road','wetland','homes','beach','scene-heat','scene-drought','scene-rain-safety','scene-blossom'];
 export const chapterArt=['scene-observe','scene-classroom','scene-coast-landscape','scene-home','trees'];
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function artImage(id,className='',decorative=false){

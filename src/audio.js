@@ -33,11 +33,23 @@ export const CARD_CUES={
  'card-slot':[{src:sfx('pickup-01'),gain:.8}],
  'card-complete':[{src:sfx('victory-jingle-01'),gain:.8}],
 };
+// Activity cues, same CC0 library: each kind of handling has its own short sound (collect = a notebook page and a
+// small bell, experiment = water for the coast model, test = wind for the city test). Taps stay the interface tone.
+export const ACTIVITY_CUES={
+ success:[{src:sfx('correct-04'),gain:.8}],
+ retry:[{src:sfx('retry-01'),gain:.7}],
+ collect:[{src:sfx('page-01'),gain:.9},{src:sfx('twinkle-02'),at:.12,gain:.5}],
+ connect:[{src:sfx('pickup-02'),gain:.8}],
+ place:[{src:sfx('drop-01'),gain:.9}],
+ experiment:[{src:sfx('water-splash-04'),gain:.9}],
+ test:[{src:sfx('wind-whoosh-03'),gain:.6}],
+ hint:[{src:sfx('open-01'),gain:.6}],
+};
 export function createAudio(storage){
  let settings={bgm:true,sfx:true,voice:true,volume:25,sfxVolume:25},quiet=false,voiceQuiet=false,unlocked=false,last=0,scene='main',finale=false,finalDone=false,stepTurn=0,ringUntil=0;
  const players={};
  // Effects follow their own size; the music size applies to the background tracks only.
- const effects=createThemeEffects('climate',()=>({enabled:settings.sfx,muted:quiet,volume:settings.sfxVolume/100}),{samples:{...MAP_CUES,...CARD_CUES,...STEP_CUES}});
+ const effects=createThemeEffects('climate',()=>({enabled:settings.sfx,muted:quiet,volume:settings.sfxVolume/100}),{samples:{...MAP_CUES,...CARD_CUES,...STEP_CUES,...ACTIVITY_CUES}});
  try{const s=JSON.parse(storage.getItem(SOUND_KEY));if(s){settings.bgm=s.bgm!==false;settings.sfx=s.sfx!==false;settings.volume=Number.isFinite(s.volume)?Math.max(0,Math.min(100,s.volume)):25;
  // Saves from before the split kept one shared size; start the effect size from it.
  settings.sfxVolume=Number.isFinite(s.sfxVolume)?Math.max(0,Math.min(100,s.sfxVolume)):settings.volume;

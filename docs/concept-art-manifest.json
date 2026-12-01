@@ -391,6 +391,45 @@
       "generatedOn": "2026-11-12",
       "tool": "built-in image_gen",
       "promptRecord": "docs/generated-prompts-learning-20261112.json"
+    },
+    {
+      "id": "scene-bus",
+      "kind": "scene",
+      "src": "assets/concept-art/scene-bus.webp",
+      "original": "references/generated/concept-art/scene-bus.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 241718,
+      "hasAlpha": false,
+      "sourceWidth": 1672,
+      "sourceHeight": 941,
+      "sourceSha256": "4bb4eeeebc7bc7a9c5aa2b24978764e52e270d1567123b33e3af803b3670a2e8"
+    },
+    {
+      "id": "scene-school-forest",
+      "kind": "scene",
+      "src": "assets/concept-art/scene-school-forest.webp",
+      "original": "references/generated/concept-art/scene-school-forest.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 282244,
+      "hasAlpha": false,
+      "sourceWidth": 1672,
+      "sourceHeight": 941,
+      "sourceSha256": "4234d9e78c3dfe7e3a3bcfc58deea1f36a6110f6b3feed97473aaf3e52a8a8f5"
+    },
+    {
+      "id": "scene-blossom",
+      "kind": "scene",
+      "src": "assets/concept-art/scene-blossom.webp",
+      "original": "references/generated/concept-art/scene-blossom.png",
+      "width": 1280,
+      "height": 720,
+      "bytes": 286684,
+      "hasAlpha": false,
+      "sourceWidth": 1672,
+      "sourceHeight": 941,
+      "sourceSha256": "9b6e1b3dc62a8388396bc9e2a5222de21f2468686bbdccc9068b3de2049d8159"
     }
   ]
 }

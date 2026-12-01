@@ -233,3 +233,27 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 - Codex 기본 이미지 도구(GPT 이미지, `gpt-imagegen` 스킬)로 시트 7장을 생성했다. 참고 그림은 이 프로젝트의 지도 캡처와 위 소품 시트, 메달은 노드 지도 시안(`_scratch/map-ideas-20261129/11-combo-1-4-7.png`)이다. 글자·숫자 없음.
   - `medals`(장소 메달 6종) · `board`(날씨 다이얼과 빈 양피지 틀) · `trendline`(들쭉날쭉한 선과 굵은 추세선, 수치 없음) · `bits1`(체크 배지, 자물쇠 배지, 금 구슬, 반짝이, 다이얼 바늘, 작업대 메달) · `bits2`(눈송이 카드, 빈 부지, 안개, 두루마리 이름표, 금빛 고리, 핀) · `weather`(해·구름·비·눈·바람 아이콘, 잎) · `particles`(빗줄기, 물 튐, 눈 결정, 눈 알갱이, 바람결, 구름)
 - 원본과 전체 프롬프트: `references/generated/map-upgrade-20261130/*.png`, `PROMPTS.txt`. `scripts/prepare-future-props.mjs`로 칸마다 잘라 옅은 번짐을 걷고 WebP 32개(합계 약 444KB)로 만들었다. 생성 계정의 요금제·이용 조건 증빙은 기존 장부의 미확인 항목을 그대로 따른다.
+
+## 활동 장면 그림 3장 · 2026-12-01 (`assets/concept-art/scene-bus.webp`, `scene-school-forest.webp`, `scene-blossom.webp`)
+
+- 활동 3 「공동 버스」·「초록 학교」, 활동 6 「기온 변화」가 다른 장면의 그림을 다시 쓰고 있어 그 장면의 그림을 새로 만들었다. Codex 기본 이미지 도구(GPT 이미지, `gpt-imagegen` 스킬), 참고 그림은 이 프로젝트의 `references/generated/concept-art/scene-commute.png`다. 글자·숫자 없음.
+- 원본과 전체 프롬프트: `references/generated/concept-art/scene-bus.png`, `scene-school-forest.png`, `scene-blossom.png`, `PROMPTS-20261201.txt`. 기존 장면과 같은 설정(1280×720, WebP 품질 82)으로 줄였고 `docs/concept-art-manifest.json`에 원본 해시를 적었다. 생성 계정의 요금제·이용 조건 증빙은 기존 장부의 미확인 항목을 그대로 따른다.
+
+## 활동 조작 효과음 · CC0 · 2026-12-01
+
+활동 화면의 조작 소리(맞음·다시 보기·수첩에 담기·카드 집기·시설 놓기·물 실험·도움말 열기). 과학34 공통 효과음 라이브러리(`_shared/sfx-library-20261117`, `manifest.json`·`CREDITS.md`)에서 그대로 복사했다(가공은 라이브러리에서 한 앞뒤 무음 제거·짧은 페이드·음량 맞춤뿐). 모두 **CC0 1.0**이며 라이브러리 작성 때(2026-11-17) 원본 페이지에서 라이선스를 다시 확인한 파일이다. 도시 시험의 바람 소리는 이미 있던 `wind-whoosh-03.mp3`를 쓴다. 효과음 크기 설정(`sfxVolume`)을 그대로 따른다.
+
+| 파일 | 쓰는 곳 | 원본 이름 · 만든 이 | 원본 주소 | SHA-256 앞 16자 |
+|---|---|---|---|---|
+| `correct-04.mp3` | 맞혔을 때, 활동 완료 | confirmation_002 · Kenney | https://kenney.nl/assets/interface-sounds | 44de4688012f7a7d |
+| `retry-01.mp3` | 다시 볼 때 | question_002 · Kenney | https://kenney.nl/assets/interface-sounds | c445e6e4a49c8cd2 |
+| `page-01.mp3` | 수첩에 담을 때 | paper flip 1.wav · gynation | https://freesound.org/people/gynation/sounds/82377 | ce598fe372a55a8c |
+| `twinkle-02.mp3` | 수첩에 담을 때(작은 종) | anime.wav · 1urker | https://freesound.org/people/1urker/sounds/457306 | 1990f3839a7807aa |
+| `pickup-02.mp3` | 카드를 집어 놓을 때 | Item or Material Pickup Pop 1 of 3 · el_boss | https://freesound.org/people/el_boss/sounds/665183 | e05abc891948889b |
+| `drop-01.mp3` | 시설을 놓을 때 | drop_003 · Kenney | https://kenney.nl/assets/interface-sounds | db64c35b9c0c1fcd |
+| `water-splash-04.mp3` | 해수면 실험 시작 | Water drop / Splash · bxyorna | https://freesound.org/people/bxyorna/sounds/410335 | bb55693a70fddfa8 |
+| `open-01.mp3` | 도움말 열기 | maximize_008 · Kenney | https://kenney.nl/assets/interface-sounds | 97a1d190f691160a |
+
+## 다시 만든 음성 1줄 · 2026-12-01
+
+- `assets/audio/voices/el-brief-0-v2.mp3`: 활동 1 도움말의 첫 안내 문장이 바뀌어(관찰 질문이 생김) 같은 목소리(잎새 · ElevenLabs Bee, `eleven_v4`, 공식 API)로 다시 만들었다. 받아쓰기 일치 1.0. 기록은 `docs/VOICE-FILL-20261118.json`의 `brief-0`(requestId 포함). 요금제는 2026-12-01 계정 조회에서 Creator였다.

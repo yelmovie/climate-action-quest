@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAudio, MAP_CUES, CARD_CUES, STEP_CUES } from '../src/audio.js';
+import { createAudio, MAP_CUES, CARD_CUES, STEP_CUES, ACTIVITY_CUES } from '../src/audio.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { createThemeEffects } from '../src/theme-effects.js';
 
@@ -177,5 +177,17 @@ test('the footstep and stage-open files ship with the app and are credited', () 
  for (const parts of [...Object.values(STEP_CUES), MAP_CUES['map-open']]) for (const { src } of parts) {
   assert.ok(existsSync(new URL('.' + src, root)), src);
   assert.ok(credits.includes('`' + src.split('/').pop() + '`'), src);
+ }
+});
+
+test('each kind of activity handling has its own shipped, credited cue', () => {
+ const root = new URL('../', import.meta.url), credits = readFileSync(new URL('assets/CREDITS.md', root), 'utf8');
+ assert.deepEqual(Object.keys(ACTIVITY_CUES).sort(), ['collect', 'connect', 'experiment', 'hint', 'place', 'retry', 'success', 'test']);
+ // Success, retry, collect, connect and place must not share a first sound.
+ assert.equal(new Set(['success', 'retry', 'collect', 'connect', 'place'].map(kind => ACTIVITY_CUES[kind][0].src)).size, 5);
+ for (const parts of Object.values(ACTIVITY_CUES)) for (const { src, gain } of parts) {
+  assert.ok(existsSync(new URL('.' + src, root)), src);
+  assert.ok(credits.includes('`' + src.split('/').pop() + '`'), src);
+  assert.ok(gain > 0 && gain <= 1, src);
  }
 });

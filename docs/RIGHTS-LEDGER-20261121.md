@@ -120,3 +120,13 @@
   - VOX-05: Higgsfield 요금제·이용 조건(쓰지 않는 파일이라 배포본에서 빼는 결정도 가능).
   - VID-01, VID-02, VID-03: 들어간 생성 그림의 요금제·약관에 따라 정해진다(IMG 줄과 같이 풀린다).
 - 사용자 자료 대기: 이미지 도구(Codex/ChatGPT) 요금제 화면과 이용 약관 캡처, 영상 도구(Flow·Gemini) 요금제와 생성물 이용 약관 캡처, 사용자 제공 그림 23장의 생성 계정·요금제 또는 받은 경위, ElevenLabs Starter 조건 캡처, 위의 「사용자가 줘야 하는 자료」 1~13번 중 남은 것.
+
+## 2026-12-01 추가 (세부 활동 고도화)
+
+출처와 해시는 `assets/CREDITS.md` 맨 아래 세 절에 적었다. 기존 줄과 같은 조건이다.
+
+| 새 파일 | 종류 | 이어지는 기존 줄의 조건 |
+|---|---|---|
+| `assets/concept-art/scene-bus.webp`, `scene-school-forest.webp`, `scene-blossom.webp` | GPT 이미지(Codex 기본 이미지 도구) | 기존 Codex 생성 그림과 같음. 요금제·이용 약관 캡처는 「사용자가 줘야 하는 자료」 2번에 생성일 2026-12-01을 더한다 |
+| `assets/audio/sfx/correct-04.mp3`, `retry-01.mp3`, `page-01.mp3`, `twinkle-02.mp3`, `pickup-02.mp3`, `drop-01.mp3`, `water-splash-04.mp3`, `open-01.mp3` | CC0 효과음(공용 라이브러리) | 기존 CC0 효과음과 같음 |
+| `assets/audio/voices/el-brief-0-v2.mp3` | ElevenLabs 음성(잎새 · Bee) | VOX-01과 같음(2026-12-01 계정 조회 Creator) |
