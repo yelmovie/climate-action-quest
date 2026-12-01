@@ -37,14 +37,18 @@ async function completed(index){
 
 try{
  await load(0,{open:0,compared:['summer'],collected:[],reveal:100});
- assert.deepEqual((await record(0)).collected,['summer'],'old compared evidence is collected automatically');
+ assert.deepEqual((await record(0)).collected,[],'a compared record waits for the learner\'s own observation');
+ await page.locator('[data-pick="see:up"]').click();
+ assert.deepEqual((await record(0)).collected,['summer']);
  assert.equal(await page.locator('.next-site').isEnabled(),true);
  await page.locator('.next-site').click();
  assert.equal(await page.locator('.compare-slider').evaluate(el=>el===document.activeElement),true);
  await page.keyboard.press('End');
+ assert.equal(await page.locator('[data-pick="see:up"]').evaluate(el=>el===document.activeElement),true,'keyboard comparison hands focus to the observation answers');
+ await page.keyboard.press('Enter');
  assert.deepEqual((await record(0)).collected,['summer','rain']);
- assert.equal(await page.locator('.next-site').evaluate(el=>el===document.activeElement),true,'keyboard comparison hands focus to the next site');
- checks.push('legacy compared evidence restores automatically and keyboard focus follows observation');
+ assert.equal(await page.locator('.next-site').evaluate(el=>el===document.activeElement),true,'the answered record hands focus to the next site');
+ checks.push('legacy compared evidence asks for the observation and keyboard focus follows it');
 
  await load(5,{round:0,chains:[],order:[0,1,2],checked:false});
  assert.equal((await record(5)).checked,true,'old complete order is recognized without another check');

@@ -477,8 +477,8 @@ export const voiceLines = {
   },
   "brief-0": {
     "speaker": "ipsae",
-    "text": "시간 손잡이를 끝까지 밀면 두 기록이 자동으로 수첩에 담겨요.",
-    "target": "assets/audio/voices/el-brief-0.mp3"
+    "text": "시간 손잡이를 끝까지 밀고, 두 기록에서 달라진 점을 골라 수첩에 담아요.",
+    "target": "assets/audio/voices/el-brief-0-v2.mp3"
   },
   "brief-1": {
     "speaker": "ipsae",

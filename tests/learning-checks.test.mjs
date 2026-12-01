@@ -59,7 +59,8 @@ test('learning judgments are kept in the activity records; city props still open
 });
 
 test('next-action lines name the new steps',()=>{
- assert.match(activityAction(1,{checked:true}),/막대 한 짝/);
+ assert.match(activityAction(1,{checked:true}),/달라진 짝/);
+ assert.match(activityAction(0,{open:0,compared:['summer'],collected:[]}),/알맞은 말/);
  assert.match(activityAction(1,{checked:true,pairOk:true}),/다음 버튼/);
  assert.match(activityAction(1,{round:8}),/뒷받침하는 기록/);
  assert.match(activityAction(1,{round:8,plus:{ok:true}}),/제출/);
@@ -67,4 +68,18 @@ test('next-action lines name the new steps',()=>{
  assert.match(activityAction(9,{phase:5,note:{district:2}}),/덜어 주는/);
  assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true}}),/한계/);
  assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true,limitOk:true}}),/제출/);
+});
+
+// 2026-12-01: an observation note is kept only after the learner says how the later bars stand against the earlier ones.
+test('each observation record has one readable change, a sentence that says it back and hints that never name the answer',async()=>{
+ const {recordChange,recordSentence,recordHints,seeWords}=await import('../src/activity-rules.js');
+ const {evidenceSites}=await import('../src/activity-data.js');
+ const byId=Object.fromEntries(evidenceSites.map(site=>[site.id,recordChange(site)]));
+ assert.deepEqual(byId,{summer:'up',rain:'up',snow:'few',flower:'down',sea:'up',cold:'few',warm:'up',storm:'few'});
+ // Day or week weather records are exactly the ones where only one or two bars move.
+ for(const site of evidenceSites)assert.equal(recordChange(site)==='few',!site.climate,site.id);
+ assert.match(recordSentence(evidenceSites[2]),/달라진 곳은 밤뿐이에요\. 어제와 오늘/);
+ assert.match(recordSentence(evidenceSites[5]),/화·수뿐/);
+ assert.match(recordSentence(evidenceSites[3]),/4묶음 모두 나중 막대가 더 낮아요\. .*일찍 피었다/);
+ for(const site of evidenceSites){const hints=recordHints(site);assert.equal(hints.length,3);for(const hint of hints)assert.ok(!hint.includes(seeWords[recordChange(site)]),site.id+' hint names the answer');}
 });

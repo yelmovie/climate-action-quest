@@ -4,6 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
 import {concepts,CONCEPT_DURATION} from '../src/concept-data.js';
 import {evidenceSites,humanSites,experimentLevels} from '../src/activity-data.js';
+import {recordChange} from '../src/activity-rules.js';
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
 const out='.tmp/experience-check';await mkdir(out,{recursive:true});
@@ -51,13 +52,16 @@ try{
  if(!process.argv.includes('--media-only')){
  await load(0);
  for(let i=0;i<8;i++){
-  assert.equal((await record(0)).open??0,i);await page.locator('.compare-slider').focus();await page.keyboard.press('End');
-  assert.equal((await record(0)).collected.length,i+1,'comparison saves once without a collect click');
+  assert.equal((await record(0)).open??0,i);if(i<2){await page.locator('.compare-slider').focus();await page.keyboard.press('End');}
+  assert.equal((await record(0)).collected.length,i,'a record is kept only after the learner says what changed');
+  if(i===0){for(const [n,hint] of [/짝끼리/,/1묶음 짝: 줄무늬 2 → 단색 5/,/4곳 가운데 4곳/].entries()){await page.locator('[data-pick="see:few"]').click();assert.match(await page.locator('.activity-feedback').innerText(),hint,'hint '+(n+1));}assert.equal((await record(0)).collected.length,0);await page.reload();await page.locator('[data-pick="see:up"]').waitFor();}
+  await page.locator(`[data-pick="see:${recordChange(evidenceSites[i])}"]`).click();
+  assert.equal((await record(0)).collected.length,i+1,'the right observation saves the record once');
   if(i===0){await page.locator('.compare-slider').focus();await page.keyboard.press('Home');await page.locator('.compare-slider').focus();await page.keyboard.press('End');assert.equal((await record(0)).collected.length,1);await page.reload();assert.equal((await record(0)).collected.length,1);}
   if(i<7)await page.locator('.next-site').click();
  }
  assert.equal(await page.locator('.collect').count(),0);await page.locator('.submit').click();await video(0);
- await page.reload();assert.equal((await record(0)).collected.length,8);assert.equal(await page.locator('.concept-dialog').count(),0);checks.push('automatic observation capture, duplicate input, next site and refresh');
+ await page.reload();assert.equal((await record(0)).collected.length,8);assert.equal(await page.locator('.concept-dialog').count(),0);checks.push('observation answer with three-step hints, duplicate input, next site and refresh');
  await load(1);await page.locator('[data-answer="1"]').click();assert.equal(!!(await record(1)).checked,false);assert.equal((await record(1)).round,0);
  for(let i=0;i<8;i++){
   const target=`[data-answer="${evidenceSites[i].climate?0:1}"]`;

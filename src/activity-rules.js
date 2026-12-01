@@ -17,6 +17,25 @@ export function gradeRelation(item,reasonId){
 // A front/back bar pair is evidence for a claim of change only when its two heights differ.
 export const pairIsEvidence=(site,i)=>Number.isInteger(i)&&site.past[i]!==undefined&&site.past[i]!==site.now[i];
 
+// What a learner can read off one record: how the later bars stand against the earlier ones.
+export const seeWords={up:'거의 모두 높아졌어요',down:'거의 모두 낮아졌어요',few:'한두 곳만 달라졌어요'};
+export function recordChange(site){
+ const up=site.now.filter((v,i)=>v>site.past[i]).length,down=site.now.filter((v,i)=>v<site.past[i]).length;
+ return up+down<=site.past.length/2?'few':up>down?'up':'down';
+}
+const groupName=(site,i)=>site.groups?.[i]||`${i+1}묶음`;
+// Said back after the learner names the change: the bars they just compared, then what kind of record it is.
+export function recordSentence(site){
+ const change=recordChange(site);
+ if(change==='few')return `달라진 곳은 ${site.past.map((v,i)=>v!==site.now[i]?groupName(site,i):'').filter(Boolean).join('·')}뿐이에요. ${site.clue}`;
+ return `${site.past.length}묶음 모두 ${(site.periods||['이전','나중'])[1]} 막대가 더 ${change==='up'?'높아요':'낮아요'}. ${site.seenNote||site.clue}`;
+}
+// Three wrong tries: where to look, one pair read out as a model, then how many pairs moved. The direction stays the learner's to say.
+export function recordHints(site){
+ const moved=site.past.filter((v,i)=>v!==site.now[i]).length;
+ return ['줄무늬 막대와 단색 막대를 짝끼리 하나씩 견줘 봐요.',`${groupName(site,0)} 짝: 줄무늬 ${site.past[0]} → 단색 ${site.now[0]}. 나머지 짝도 이렇게 하나씩 견줘요.`,`높이가 달라진 짝은 ${site.past.length}곳 가운데 ${moved}곳이에요. ${moved>site.past.length/2?'달라진 짝에서 단색 막대는 더 높은가요, 낮은가요?':'‘거의 모두’ 달라졌다고 할 수 있을까요?'}`];
+}
+
 // What one facility does in one district of the game's model: which impact shrinks and which is still left.
 export function responseFacts(district,facility){
  const heat=Math.max(0,district.heat-facility.heat),rain=Math.max(0,district.rain-facility.rain),lessHeat=heat<district.heat,lessRain=rain<district.rain;

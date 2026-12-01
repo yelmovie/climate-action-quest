@@ -17,10 +17,16 @@ try{
  await load(0);await page.locator('[data-playback]').click();await page.waitForFunction(()=>Number(document.querySelector('.compare-slider').value)>5);
  await page.locator('[data-playback]').click();const paused=(await record(0)).reveal;await page.waitForTimeout(250);assert.equal((await record(0)).reveal,paused);
  await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[0].open===1);assert.equal(await page.locator('[data-playback]').evaluate(e=>e===document.activeElement),true);
+ // 2026-12-01: the handle plays by itself; saying what changed is always the learner's own answer.
+ for(const [i,site] of evidenceSites.entries()){
+  const pick=page.locator(`[data-pick="see:${recordChange(site)}"]`);await pick.waitFor({timeout:8000});
+  if(i===0){await page.waitForTimeout(700);assert.equal((await record(0)).collected?.length||0,0,'autoplay never answers');assert.match(await page.locator('[data-playback]').innerText(),/답 기다림/);}
+  await pick.click();
+ }
+ assert.equal(await page.locator('.playback-speed select').inputValue(),'2');
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[0].collected?.length===8,{},{timeout:25000});
  assert.equal((await record(0)).done,undefined);assert.equal(await page.locator('.submit').isEnabled(),true);await page.reload();assert.equal((await record(0)).collected.length,8);
- checks.push('observation plays every comparison, pause holds, 2x persists across DOM redraw, final submission stays manual, refresh preserves evidence');
+ checks.push('observation plays the handle and waits for each answer, pause holds, 2x persists across DOM redraw, final submission stays manual, refresh preserves evidence');
  await load(4);assert.equal(await page.locator('.run').isDisabled(),true);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].ran===true);assert.equal((await record(4)).prediction,undefined);
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].round===1);await page.locator('[data-playback]').click();assert.deepEqual((await record(4)).trials[0].prediction,[]);

@@ -699,3 +699,40 @@
   #app .activity-page.activity-1 .plus-grid .ov-pair { gap: 1px; }
   #app .activity-page.activity-1 .plus-grid .choice-card { min-height: 44px; padding-block: 4px; }
 }
+
+/* 2026-12-01 activity polish: questions sit on panels, observed pictures are large, a finished record has a summary card. */
+#app .activity-page :is(.pair-grid,.note-grid,.ask-grid,.see-grid) > p,
+#app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
+#app .activity-page.activity-1 .ask-grid { align-content: center; gap: 12px; }
+#app .activity-page.activity-1 .claim-lead { margin: 0; color: var(--ink-soft); font-size: var(--type-note,18px); font-weight: 800; }
+#app .activity-page.activity-1 h2.claim { margin: 0; }
+#app .activity-page.activity-0 .see-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
+#app .activity-page.activity-0 .see-grid > p { padding: 6px 10px; box-shadow: none; background: var(--surface-quiet,var(--mint)); }
+#app .activity-page.activity-0 .see-grid .choice-card { min-height: 52px; height: auto; padding: 6px 8px; justify-content: center; text-align: center; line-height: 1.25; }
+#app .activity-page.activity-3 .chain-slot:not(.filled):has(.relation-retry) { background: var(--surface-control,var(--paper)); }
+#app .activity-page.activity-6 .metric-row { padding: 10px 12px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; }
+#app .activity-page .done-card { display: flex; align-items: center; gap: clamp(14px,2.4vw,32px); width: min(100%,920px); height: auto; margin: auto; padding: clamp(12px,2.4vw,28px); }
+#app .activity-page .activity-workspace:has(> .done-card) { display: grid; place-items: center; }
+#app .activity-page .done-card .done-art { flex: 0 0 42%; width: 42%; height: auto; max-height: 46dvh; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--activity-scene-radius,18px); }
+#app .activity-page .done-card .done-art.art-object { object-fit: contain; background: var(--surface-quiet,var(--mint)); }
+#app .activity-page .done-card > div { display: grid; gap: 8px; min-width: 0; justify-items: start; }
+#app .activity-page .done-card :is(h2,p) { margin: 0; }
+#app .activity-page .done-card .done-key { padding: 8px 12px; border-radius: 12px; background: var(--surface-quiet,var(--mint)); font-weight: 800; }
+#app .activity-page .done-card .done-key strong { color: var(--forest); }
+@media (min-width: 1000px) and (min-height: 700px) {
+  #app .activity-page.activity-0 .ov-chart { --ov-unit: clamp(14px,3.4dvh,32px); }
+  #app .activity-page.activity-5 .effect-context { gap: 16px; padding: 10px 14px; }
+  #app .activity-page.activity-5 .effect-context .effect-art { width: clamp(180px,20vw,280px); flex-basis: clamp(180px,20vw,280px); height: clamp(104px,17dvh,160px); object-fit: contain; }
+  #app .activity-page.activity-5 .effect-context .effect-art.art-scene { object-fit: cover; border-radius: 12px; }
+  #app .activity-page.activity-7 .choice-grid:has(.practice-choice) { grid-template-columns: repeat(4,minmax(0,1fr)); align-self: start; gap: 12px; }
+  #app .activity-page.activity-7 .practice-choice { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 8px; height: auto; padding: 10px; text-align: center; }
+  #app .activity-page.activity-7 .practice-art { width: 100%; height: clamp(120px,24dvh,210px); object-fit: cover; border-radius: 12px; }
+  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .district-tile > .district-art:not(.empty-plot) { height: clamp(64px,10dvh,92px); max-height: none; }
+  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .tool-art { width: 60px; height: 52px; }
+}
+@media (max-width: 999px), (max-height: 699px) {
+  #app .activity-page .done-card .done-art { flex-basis: 34%; width: 34%; max-height: 40dvh; }
+  #app .activity-page :is(.pair-grid,.note-grid,.ask-grid,.see-grid) > p,
+  #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 6px 10px; }
+  #app .activity-page.activity-0 .see-grid .choice-card { min-height: 44px; padding: 4px 6px; }
+}

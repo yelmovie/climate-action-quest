@@ -4,8 +4,8 @@ import {evidenceSites,dailyCases} from './activity-data.js';
 export function activityAction(index,r){
  if(r.workComplete&&r.done)return '다음 탐구 버튼을 눌러 기록을 이어 가요.';
  switch(index){
-  case 0:return r.collected?.length===8?'관측 마무리를 눌러요.':r.collected?.includes(evidenceSites[r.open||0]?.id)?'다음 관측 지점을 눌러요.':'시간 손잡이를 오른쪽 끝까지 밀어요.';
-  case 1:return r.round>=8?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'주장을 뒷받침하는 기록 한 장을 눌러요.'):r.checked?(r.pairOk?'근거를 읽고 다음 버튼을 눌러요.':'이 판단이 기대는 앞·뒤 막대 한 짝을 눌러요.'):'자료를 보고 알맞은 판단을 눌러요.';
+  case 0:return r.collected?.length===8?'관측 마무리를 눌러요.':r.collected?.includes(evidenceSites[r.open||0]?.id)?'다음 관측 지점을 눌러요.':r.compared?.includes(evidenceSites[r.open||0]?.id)?'두 기록을 견주어 보고 알맞은 말을 눌러요.':'시간 손잡이를 오른쪽 끝까지 밀어요.';
+  case 1:return r.round>=8?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'주장을 뒷받침하는 기록 한 장을 눌러요.'):r.checked?(r.pairOk?'근거를 읽고 다음 버튼을 눌러요.':'막대 높이가 달라진 짝을 하나 눌러요.'):'자료를 보고 알맞은 판단을 눌러요.';
   case 2:return r.collected?.length===10?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'장면에서 직접 조사할 주제를 눌러요.';
   case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'가운데 칸에 맞는 이유 카드를 눌러요.';
   case 4:return r.ran?'예상과 결과를 보고 다음 버튼을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
@@ -22,7 +22,7 @@ export function activityAction(index,r){
 export function activityGuide(index,r){
  const has=k=>Array.isArray(r[k])&&r[k].length>0;
  const basic=[
-  r.collected?.length===8?'관측 기록이 모였어! 관측 마무리로 발견을 정리해 봐!':has('collected')?'자동으로 수첩에 담았어! 다음 관측 지점에서 변화를 찾아봐!':'시간 손잡이를 끝까지 밀면 두 기록을 자동으로 모을 수 있어!',
+  r.collected?.length===8?'관측 기록이 모였어! 관측 마무리로 발견을 정리해 봐!':has('collected')?'수첩에 담았어! 다음 관측 지점에서도 달라진 점을 찾아봐!':'시간 손잡이를 끝까지 밀고, 두 기록에서 달라진 점을 골라 봐!',
   r.checked&&!r.pairOk&&!(r.round>=8)?'앞·뒤 막대의 높이가 달라진 짝을 찾아 눌러 봐!':r.checked?'근거를 확인했으면 오른쪽 버튼으로 기록을 이어 가!':'자료 카드를 알맞은 판단 쪽으로 끌어 봐. 눌러 골라도 돼!',
   r.collected?.length===10?'열 곳의 조사를 마쳤어! 조사 마무리로 기록을 정리해 봐!':'조사 카드를 관련 자원에 연결해 봐. 다음 조사 지점으로 계속 탐험할 수 있어!',
   r.checked?'연결된 이유를 읽고 다음 관계를 찾아봐!':'이유 카드를 가운데 빈칸으로 끌어 두 설명을 이어 봐!',

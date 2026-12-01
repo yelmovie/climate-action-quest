@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {evidenceSites,humanSites,relationCases,relationReasons,effectChains,dailyCases,compareCaseIndices,experimentLevels} from '../src/activity-data.js';
 import {voiceLines} from '../src/voice-lines.js';
+import {recordChange} from '../src/activity-rules.js';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require('../.tools/node_modules/playwright-core');
@@ -130,7 +131,11 @@ try{
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();
  await page.locator('[data-activity="0"]').tap({timeout:90000});
  for(let i=0;i<8;i++){
-  await page.locator('.compare-slider').press('End');
+  // 2026-12-01: the handle is practised on the first two notes; every note is kept only after the learner says what changed.
+  if(i<2)await page.locator('.compare-slider').press('End');
+  assert.equal((await saved()).records[0].collected.length,i);
+  if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/짝끼리/);}
+  await page.locator(`[data-pick="see:${recordChange(evidenceSites[i])}"]`).tap();
   assert.equal((await saved()).records[0].collected.length,i+1);units++;
   if(i===3){
    for(const [w,h] of [[844,390],[915,412],[1024,768],[1280,800],[1920,1080]]){
@@ -170,7 +175,7 @@ try{
  for(let i=0;i<humanSites.length;i++){
   if(i===0){
    await page.locator('[data-resource-id="production"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);
-   assert.match(await page.locator('.activity-feedback').innerText(),/전기도 에너지/);
+   assert.match(await page.locator('.activity-feedback').innerText(),/한 번 더 읽어요/);
    assert.match(await page.locator('.ov-resource-question').innerText(),/조사할 주제/);
    assert.ok(!(await page.locator('.resource-grid').innerText()).includes('자원과 에너지'));
    await capture(page,'classification-retry');
