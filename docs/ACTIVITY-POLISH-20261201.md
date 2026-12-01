@@ -66,3 +66,10 @@
 - 폰 가로(844×390)에서 활동 4·6·8의 좁은 배치.
 - 활동 2~10의 장면 그림은 처음 뜰 때 잠깐 빈 칸이 보일 수 있다(기존의 늦은 로딩 방식).
 - 운영 반영 결과는 아래 7절.
+
+## 7. 운영 반영 (2026-12-01)
+
+- 브랜치 `activity-polish-20261201`을 `main`에 빨리감기로 합쳐 푸시했다. 앱 코드 커밋 `3fa4945`(이 절을 적은 뒤의 커밋은 문서만 바꾼다. 배포본은 `docs/`를 빼고 만든다).
+- 배포: `deploy.sh 16 "16 weatherchange" worker-cfg climate-action-quest`, 버전 `54e0869e-0065-48e5-a85b-59902ca8032b`, 주소 https://climate-action-quest.yelsam.workers.dev/ (응답 200).
+- 해시 대조: `index.html`, `sw.js`, `src/activities.js`, `src/activity-rules.js`, `src/activity-screen.css`, `src/audio.js`, 새 그림 3장, 새 효과음 3개(`correct-04`·`page-01`·`water-splash-04`), `el-brief-0-v2.mp3`가 배포 빌드·운영·검증한 로컬 배포본 셋 모두 같다.
+- 운영에서 직접 누름: 점검 스크립트를 운영 주소로 돌려 새 저장 → 인증서 → 완료 저장으로 활동 다시 열기 246단계 통과. 콘솔 오류 0, 4xx 0, 겹침 깃발 0. 심각도 상이던 활동 1의 관찰 질문(세 번 틀린 뒤 맞히는 길)과 활동 2의 질문 표시를 운영 화면 글로 확인했다.
