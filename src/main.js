@@ -8,10 +8,11 @@ import {sourceActivityRecord} from './activity-record.js';
 import {loadActivity,loadMapArt,loadStyle,waitForScreen} from './screen-loaders.js';
 import {registerOffline,prepareOffline} from './offline.js';
 import {createAudio} from './audio.js';
-import {bindRewardSound,bindRewardVoice,rewardSlotsHtml,awardRewardCards,rewardCardPending,rewardCardDue} from './map-reward-cards.js';
+import {bindAchievement,bindRewardSound,bindRewardVoice,rewardSlotsHtml,awardRewardCards,rewardCardPending,rewardCardDue} from './map-reward-cards.js';
 import {artImage,chapterArt} from './concept-art.js';
 import {dialog,story} from './story-dialog.js';
 import {openCertificate} from './certificate.js';
+import {achievementHtml,betterEvidence,runEvidence} from './achievement.js';
 const app=document.querySelector('#app'),live=document.querySelector('#announcer'),toast=document.querySelector('#toast');
 let storage;try{storage=window.localStorage;}catch{storage={getItem:()=>null,setItem:()=>{throw Error('unavailable');},removeItem:()=>{}};}
 const loaded=createSaveSession(storage);let studentState=null;let state=loaded.state,cleanup=()=>{},activeRoute='',toastTimer,saveWarning=false;
@@ -23,6 +24,7 @@ const audio=createAudio(storage),asset=name=>`/assets/${name}.webp`,esc=s=>Strin
 configureNarration(audio);
 // 성취 카드(map-reward-cards.js)의 소리도 효과음 경로를 탄다: 소리 버튼·효과음 스위치·효과음 크기를 그대로 따른다.
 bindRewardSound(name=>audio.effect(name));
+bindAchievement(()=>{const d=dialog(achievementHtml(state,stages.flatMap(s=>s.activities)),'achievement-dialog');d.querySelector('[data-print-achievement]').onclick=()=>window.print();});
 // 카드는 악당의 퇴장 대사가 끝난 뒤에 뜬다.
 bindRewardVoice(isVillainSpeaking);
 function announce(message){live.textContent='';requestAnimationFrame(()=>live.textContent=message);toast.textContent=message;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,5500);}
@@ -192,7 +194,8 @@ async function activity(index){
   const record=state.records[index]??={};record.done=true;state.summaries[index]=summary;
   const example=record.example===true;
   const wasDone=chapterDone(state,s.id);
-  if(!example&&!state.completed.includes(index))state.completed.push(index);
+  // A run is recorded only when it was tracked: a first finish, a fresh replay (earnedRecord), or an activity already on record.
+  if(!example){if(!state.completed.includes(index)||record.earnedRecord||state.achievement?.[index])state.achievement={...state.achievement,[index]:betterEvidence(state.achievement?.[index],runEvidence(record))};if(!state.completed.includes(index))state.completed.push(index);}
   if(!wasDone&&chapterDone(state,s.id)&&!studentState)pendingRestoration.add(s.id);
   save();audio.effect();
   const chapter=chapterDone(state,s.id);

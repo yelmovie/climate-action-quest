@@ -9,6 +9,7 @@ export const stages=[
  {id:4,name:'도시 설계소',subtitle:'내가 만든 도시를 같은 조건에서 시험해요',reward:'검증된 기후 대응 도시 설계도',badge:'미래 설계자',icon:'city',background:'design',activities:['미래도시 설계','기후 스트레스 테스트'],counts:['6구역 설계','4번 검증']}
 ];
 import { normalizeMapHits } from "./map-encounter-progress.js";
+import { normalizeAchievement } from "./achievement.js";
 export function freshState(){return {version:1,mapRepairs:[],mapHits:{},mapRepairLayouts:{},records:{},completed:[],adminUnlocked:false,introSeen:false,finalized:false,route:'home',position:{x:500,y:603},summaries:{}};}
 export function normalizeState(raw){
  const base=freshState();if(!raw||typeof raw!=='object'||raw.version!==1)return base;
@@ -23,6 +24,8 @@ export function normalizeState(raw){
  if(typeof raw.route==='string'&&/^(home|map|ending|facility\/[0-4]|activity\/[0-9])$/.test(raw.route))base.route=raw.route;
  if(Number.isFinite(raw.position?.x)&&Number.isFinite(raw.position?.y))base.position=raw.position;
  if(raw.summaries&&typeof raw.summaries==='object')base.summaries=Object.fromEntries(Object.entries(raw.summaries).filter(([k,v])=>/^\d$/.test(k)&&typeof v==='string').map(([k,v])=>[k,v.slice(0,1000)]));
+ // Added 2026-12-01: per finished activity, wrong tries and help steps (older saves simply have none).
+ if(raw.achievement)base.achievement=normalizeAchievement(raw.achievement);
  base.mapHits=normalizeMapHits(raw.mapHits,stages.filter(s=>chapterDone(base,s.id)).map(s=>String(s.id)));
  return base;
 }

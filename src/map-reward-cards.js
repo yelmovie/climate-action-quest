@@ -24,10 +24,24 @@ let speaking=()=>false;
 export function bindRewardVoice(isSpeaking){speaking=isSpeaking;}
 const PATIENCE=7000;
 
+// The album also opens "나의 성취 기록" (main.js passes the opener; the album closes first so one window shows at a time).
+let openRecord=null;
+export function bindAchievement(open){openRecord=open;}
+function addRecordButton(){
+ const head=document.querySelector('.rc-album .rc-album-head');
+ if(!openRecord||!head||head.querySelector('[data-achievement]'))return;
+ const button=document.createElement('button');
+ button.type='button';button.className='rc-record';button.dataset.achievement='';
+ button.innerHTML='<img src="/assets/achievement/ach-book.webp" alt="" width="40" height="40"><span>나의 성취 기록</span>';
+ button.onclick=()=>{head.querySelector('.rc-album-close')?.click();openRecord();};
+ head.querySelector('.rc-album-close')?.before(button);
+}
+
 // Built on first use: the unit tests load this module without a document.
 let instance;
 function rewards(){
- return instance??=createRewardCards({
+ if(instance)return instance;
+ instance=createRewardCards({
   setName:'기후 미래 작전실 성취 카드',
   cards:REWARD_CARDS,
   theme:{accent:'#ffd574',accent2:'#1e665b',glow:'#fffbed',ink:'#173f42'},
@@ -38,6 +52,9 @@ function rewards(){
   sound:name=>cue('card-'+name),
   inertRoot:()=>document.querySelector('#app'),
  });
+ // Registered after the shared module's own album listener, so the album is already open when this runs.
+ document.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('[data-reward-album]'))addRecordButton();});
+ return instance;
 }
 
 // A card on its way to a slot keeps that slot empty until it lands, even if the header is redrawn meanwhile.

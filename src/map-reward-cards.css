@@ -7,3 +7,48 @@
 /* Album mini cards: the stage line under the card name was 12px; it reads at 16px where the card is tall enough (240px+)
    to keep it on one line. On lower or narrower screens (1024x600, phone landscape) 16px wraps and covers the art, so it stays as shipped. */
 @media (min-height: 700px) and (min-width: 1000px) { .rc-album-item .rc-card.is-mini .rc-plate span { font-size: 16px; line-height: 1.25; } }
+/* "나의 성취 기록" in the album head and its sheet (src/achievement.js). Badges are the GPT-image icons in assets/achievement. */
+.rc-layer .rc-record { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 18px 4px 6px; border: 2px solid var(--rc-accent2); border-radius: 99px; color: var(--rc-ink); background: #fffdf6; font-weight: 900; font-size: 19px; line-height: 1.1; cursor: pointer; box-shadow: 0 3px 0 #0b2f3533; }
+.rc-layer .rc-record img { width: 44px; height: 44px; }
+.rc-layer .rc-record:hover, .rc-layer .rc-record:focus-visible { background: #fff3c9; outline: 3px solid var(--rc-accent2); outline-offset: 2px; }
+.rc-layer .rc-record + .rc-album-close { margin-left: 0; }
+.achievement-dialog { width: min(980px, calc(100vw - 36px)); }
+.achievement-dialog .dialog-body { padding: 20px 24px 18px; }
+.achievement-dialog .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 1; }
+.ach-head { display: flex; align-items: center; gap: 14px; padding-right: 56px; margin-bottom: 12px; }
+.ach-head h2 { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; }
+.ach-head p { font-size: 17px; color: var(--ink-soft); }
+.ach-head-badge { width: 64px; height: 64px; flex: 0 0 auto; }
+.ach-standard { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; margin-top: 10px; border-radius: 20px; border: 2px solid #ccdac7; background: var(--mint-light); }
+.ach-standard.is-trying { background: #fffdf6; border-style: dashed; }
+.ach-standard > .ach-badge { width: 76px; height: 76px; flex: 0 0 auto; }
+.ach-copy { min-width: 0; flex: 1; }
+.ach-code { font-size: 16px; font-weight: 800; color: var(--ink-soft); }
+.ach-copy h3 { font-size: 23px; line-height: 1.2; }
+.ach-words { font-size: 18px; margin-top: 2px; }
+.ach-acts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 8px 0 0; padding: 0; }
+.ach-act { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 16px; line-height: 1.25; }
+.ach-mini { width: 32px; height: 32px; flex: 0 0 auto; }
+.ach-act-name { font-weight: 800; }
+.ach-act-state { color: var(--ink-soft); }
+.ach-note { font-size: 16px; color: var(--ink-soft); margin-top: 10px; }
+.ach-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.ach-print { display: inline-flex; align-items: center; gap: 8px; }
+.ach-print img { width: 36px; height: 36px; }
+#app .activity-page .done-card .done-record { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
+#app .activity-page .done-card .done-record img { width: 40px; height: 40px; flex: 0 0 auto; }
+@media (max-height: 460px) {
+  .achievement-dialog .dialog-body { padding: 12px 14px; }
+  .ach-head-badge, .ach-head p { display: none; }
+  .ach-standard > .ach-badge { width: 52px; height: 52px; }
+  .ach-acts { grid-template-columns: 1fr; }
+}
+@media print {
+  /* With the record open, print only the record: one A4 sheet for the teacher, no buttons. */
+  body:has(dialog.achievement-dialog[open]) > :not(dialog.achievement-dialog) { display: none !important; }
+  dialog.achievement-dialog[open] { display: block !important; position: static; width: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; box-shadow: none; overflow: visible; animation: none; }
+  dialog.achievement-dialog::backdrop { display: none; }
+  .achievement-dialog .dialog-body { max-height: none; overflow: visible; padding: 8mm 10mm; }
+  .achievement-dialog :is(button, .ach-actions, .voice-status) { display: none !important; }
+  .ach-standard { break-inside: avoid; }
+}
