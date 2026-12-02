@@ -262,3 +262,7 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 
 - 원본: `references/generated/score-120-20261201/ach-badges.png`(1536×1024, 투명 배경, 3×2 배지 한 장, sha256 앞 16자리 `8fd06162ac0f9b66`). GPT 이미지(Codex 기본 이미지 도구, ChatGPT 로그인)로 2026-12-01 21:32에 만들었다(같은 작업의 첫 시도). 그 시도가 사용량 한도로 멈춰 프롬프트 글은 남지 않았다. 그림 내용은 다시 연 작업에서 직접 열어 확인했다(별·도와주는 손·새싹·책·인쇄기·체크 잎, 글자 없음).
 - 쓰는 곳: `assets/achievement/ach-alone.webp`(혼자 해냈어요), `ach-helped.webp`(도움받아 해냈어요), `ach-trying.webp`(아직 도전 중), `ach-done.webp`(기록 전에 끝낸 활동), `ach-book.webp`(보관함의 「나의 성취 기록」 버튼), `ach-print.webp`(인쇄 버튼). 칸마다 잘라 투명 여백을 걷고 160×160 webp로 바꿨다(sharp, 프로젝트의 `prepare-concept-art.mjs`와 같은 방식).
+
+## 다시 만든 음성 2줄 · 2026-12-02
+
+- `assets/audio/voices/el-retry-3-v2.mp3`(잎새 · ElevenLabs Bee), `el-retry-5-v3.mp3`(물방울 · ElevenLabs SK): 활동 4·6의 다시 보기 문장을 3~4학년이 읽기 쉬운 문장으로 바꿔 같은 목소리·`eleven_v4`(공식 API)로 다시 만들었다. 받아쓰기 일치 1.0 · 0.972. 기록은 `docs/VOICE-FILL-20261118.json`(requestId 포함). 요금제는 2026-12-02 계정 조회에서 Creator였다.

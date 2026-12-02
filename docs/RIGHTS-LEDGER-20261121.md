@@ -136,3 +136,4 @@
 | 새 파일 | 종류 | 이어지는 기존 줄의 조건 |
 |---|---|---|
 | `assets/achievement/ach-*.webp` 6개(원본 `references/generated/score-120-20261201/ach-badges.png`) | GPT 이미지(Codex 기본 이미지 도구) | 기존 Codex 생성 그림과 같음. 프롬프트 글은 첫 시도가 멈춰 남지 않음(`assets/CREDITS.md` 맨 아래). 요금제·이용 약관 캡처는 「사용자가 줘야 하는 자료」 2번에 생성일 2026-12-01을 더한다 |
+| `assets/audio/voices/el-retry-3-v2.mp3`, `el-retry-5-v3.mp3`(2026-12-02) | ElevenLabs 음성(잎새 · Bee, 물방울 · SK) | VOX-01과 같음(2026-12-02 계정 조회 Creator) |
