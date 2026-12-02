@@ -162,13 +162,13 @@ export const voiceLines = {
   },
   "retry-3": {
     "speaker": "ipsae",
-    "text": "처음 활동과 마지막 설명을 함께 이어 주는 이유인지 다시 살펴보세요.",
-    "target": "assets/audio/voices/el-retry-3.mp3"
+    "text": "왼쪽 장면과 오른쪽 설명을 둘 다 이어 주는 이유인지 다시 살펴봐요.",
+    "target": "assets/audio/voices/el-retry-3-v2.mp3"
   },
   "retry-5": {
     "speaker": "mulbangul",
-    "text": "놓은 두 카드를 비교해요. 뒤 카드의 일이 일어나려면 앞 카드에서 무엇이 달라져야 할까요? 카드를 누르면 빼고 다시 놓을 수 있어요.",
-    "target": "assets/audio/voices/el-retry-5-v2.mp3"
+    "text": "앞 카드 때문에 뒤 카드의 일이 생기는지 살펴봐요. 카드를 누르면 빼서 다시 놓을 수 있어요.",
+    "target": "assets/audio/voices/el-retry-5-v3.mp3"
   },
   "retry-6": {
     "speaker": "ipsae",

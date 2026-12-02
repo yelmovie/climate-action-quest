@@ -1,10 +1,10 @@
 import {sourceActivityRecord} from './activity-record.js';
-import {gradeResource,gradeRelation,savedRelationId,cityTestCriteria,cityTestFeedback,pairIsEvidence,responseFacts,responseWords,responseSentence,seeWords,recordChange,recordSentence,recordHints} from './activity-rules.js';
+import {gradeResource,gradeRelation,savedRelationId,cityTestCriteria,cityTestFeedback,pairIsEvidence,responseFacts,responseWords,responseSentence,seeWords,recordChange,recordSentence,recordHints,guessRecap} from './activity-rules.js';
 import {ipsaeArt} from './characters.js';
 import {voiceControl} from './narration.js';
 import {voiceLines} from './voice-lines.js';
 import {npcPortrait} from './npc-conversation.js';
-import {activityTitles,evidenceSites,evidenceTransfer,humanSites,resourceCategories,relationReasons,relationCases,coastDistricts,experimentLevels,effectChains,dailyCases,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET,activityLearning} from './activity-data.js';
+import {activityTitles,evidenceSites,evidenceTransfer,humanSites,resourceCategories,relationReasons,relationCases,coastDistricts,experimentLevels,effectChains,dailyCases,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET,activityLearning,stageGuesses} from './activity-data.js';
 import {activityGuide,activityAction} from './activity-guide.js';
 import {bindManipulation} from './manipulation.js';
 import {conceptArt,artImage,dailyArt,humanArt,effectArt,chapterArt} from './concept-art.js';
@@ -73,8 +73,10 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function say(text,good=false){rec.feedback=text;const el=host.querySelector('.activity-feedback');if(el){el.textContent=text;el.classList.toggle('positive',good);}presentAction();effect(good?'success':'retry');announce(text);commit();}
   function finish(summary){if(finishing)return;finishing=true;playback?.stop();host.querySelector('.activity-help')?.close();rec.workComplete=true;commit();complete(summary);draw();}
   function recordRound(total,summary){commit();if(rec.round>=total)finish(summary);else draw();}
-  function instruction(){if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool==='erase'?'비울 구역을 눌러요.':rec.tool?'놓을 구역을 눌러요.':'시설을 골라 구역에 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
-  function playbackAvailable(){return !rec.workComplete&&((index===0&&rec.collected?.length!==8)||(index===4&&!(rec.ran&&rec.round===5))||(index===9&&![2,4,5].includes(rec.phase)));}
+  // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
+  function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:index===2?arr(rec.collected).length:index===6?rec.round>0||rec.picked!==undefined:arr(rec.plan).some(Boolean));}
+  function instruction(){if(predicting())return '내 생각과 가장 가까운 예상 하나를 눌러요. 맞고 틀림은 없어요.';if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool==='erase'?'비울 구역을 눌러요.':rec.tool?'놓을 구역을 눌러요.':'시설을 골라 구역에 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
+  function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==8)||(index===4&&!(rec.ran&&rec.round===5))||(index===9&&![2,4,5].includes(rec.phase)));}
   function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
     const guide=activityGuide(index,rec),learning=activityLearning[index];
@@ -85,11 +87,11 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function draw(){
     if(disposed)return;
     const active=host.contains(document.activeElement)?document.activeElement:null;
-    const key=active&&Object.keys(active.dataset).find(k=>['site','answer','resource','link','predict','reflect','part','remove','choice','practice','compare','tool','district','pick'].includes(k));
+    const key=active&&Object.keys(active.dataset).find(k=>['site','answer','resource','link','predict','reflect','part','remove','choice','practice','compare','tool','district','pick','guess'].includes(k));
     const action=active&&['check','next','run','submit','retest','redesign','finish','replay','next-site'].find(c=>active.classList.contains(c));
     const focusSelector=active?.matches('[data-playback]')?'[data-playback]':active?.matches('.playback-speed select')?'.playback-speed select':active?.matches('[data-city-tool]')?'[data-city-tool]':key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
     controller?.abort();controller=new AbortController();
-    [scanEvidence,judgeEvidence,scanHuman,linkRelations,waterExperiment,orderEffects,dailyChoice,compareChoices,designCity,stressTest][index]();
+    if(predicting())guessStage();else [scanEvidence,judgeEvidence,scanHuman,linkRelations,waterExperiment,orderEffects,dailyChoice,compareChoices,designCity,stressTest][index]();
     enhance();
     const retry=`retry-${index}`;if(voiceLines[retry]&&rec.feedback===voiceLines[retry].text)voiceControl(host.querySelector('.guide-message'),retry,{autoplay:true});
     presentActivity();
@@ -157,6 +159,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     const key=`${index}:${rec.open??0}:${rec.round??0}:${rec.phase??0}`;
     if(disposed||rec.workComplete||finishing)return {key,kind:'stop'};
     if(host.querySelector('dialog[open]')||host.ownerDocument.querySelector('.concept-dialog[open]'))return {key:key+':help',kind:'wait'};
+    if(predicting())return {key:key+':guess',kind:'wait'};
     if(index===0){
       if(rec.collected?.length===8)return {key,kind:'stop'};
       if(rec.collected?.includes(evidenceSites[rec.open]?.id))return {key:key+':next',kind:'advance',target:'.next-site',delay:1400};
@@ -206,7 +209,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       host.querySelector('.scene-brief h2')?.remove();host.querySelector('.scene-brief .eyebrow')?.remove();
       // Match the selected pin number with its evidence title; map labels never cover nearby pins.
       const scene=host.querySelector('.scan-scene');
-      scene.querySelectorAll('.scan-hotspot').forEach(pin=>{
+      scene?.querySelectorAll('.scan-hotspot').forEach(pin=>{
         const label=pin.querySelector('.scan-label');pin.title=label.textContent;
         if(pin.classList.contains('selected')){
           label.className='scan-place-label';label.textContent=pin.querySelector('.scan-marker').textContent+' · '+label.textContent;
@@ -252,7 +255,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     page.dataset.action=next?'continue':'choose';
     if(next)next.classList.add('next-action');
     else {
-      const selector=index===0?'.compare-slider,[data-pick]':index===1?'[data-answer],[data-pick]:not(:disabled)':index===9&&rec.phase===5?'[data-pick]:not(:disabled)':index===2?'[data-resource]:not(:disabled)':index===3?'[data-link]':index===4?(rec.prediction?.length?'.run':'[data-predict]'):index===5?'[data-part]:not(:disabled)':index===6?'[data-choice]':index===7?(rec.round>=4?'[data-practice]':'.comparison-card'):!rec.tool?'[data-tool],[data-city-tool]':'[data-district]';
+      const selector=predicting()?'[data-guess]':index===0?'.compare-slider,[data-pick]':index===1?'[data-answer],[data-pick]:not(:disabled)':index===9&&rec.phase===5?'[data-pick]:not(:disabled)':index===2?'[data-resource]:not(:disabled)':index===3?'[data-link]':index===4?(rec.prediction?.length?'.run':'[data-predict]'):index===5?'[data-part]:not(:disabled)':index===6?'[data-choice]':index===7?(rec.round>=4?'[data-practice]':'.comparison-card'):!rec.tool?'[data-tool],[data-city-tool]':'[data-district]';
       host.querySelectorAll(selector).forEach(e=>e.classList.add('action-ready'));
       const target=host.querySelector(selector);
       target?.closest('.choice-grid,.facility-palette,.city-board,.water-control,.compact-city-tools')?.classList.add('action-zone');
@@ -271,6 +274,11 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   }
   function replay(summary){frame('탐구 기록을 잘 모았어요!','내 기록을 다시 확인하거나 새로운 탐구를 시작해 보세요.',`<article class="evidence-card done-card">${artImage(chapterArt[index>>1],'done-art',true)}<div><span class="eyebrow">탐구 기록 완성</span><h2>${escapeText(activityTitles[index])}</h2><p>${escapeText(summary)}</p><p class="done-key">${escapeText(activityLearning[index].lead)}<strong>${escapeText(activityLearning[index].key)}</strong>${escapeText(activityLearning[index].tail)}</p>${recordLine(state,index)?`<p class="done-record"><img src="/assets/achievement/ach-${state.achievement[index].hints>2?'helped':'alone'}.webp" alt="" width="40" height="40">${escapeText(recordLine(state,index))}</p>`:''}${b('새로 탐구하기','secondary replay')}</div></article>`,'기록 완성',b('연구 기록 제출하기','primary finish'));on('.finish','click',()=>finish(summary));on('.replay','click',reset);}
 
+  function guessStage(){
+    const g=stageGuesses[index];
+    frame('먼저 예상해요',g.question,`<article class="evidence-card done-card predict-card">${artImage(chapterArt[index>>1],'done-art',true)}<div><span class="eyebrow">먼저 예상해요 · 맞고 틀림은 없어요</span><h2>${escapeText(g.question)}</h2><div class="choice-grid predict-grid">${g.options.map((text,i)=>b(escapeText(text),'choice-card').replace('<button ',`<button data-guess="${i}" `)).join('')}</div></div></article>`,'먼저 예상');
+    on('[data-guess]','click',e=>{rec.guess=+e.currentTarget.dataset.guess;rec.feedback='';commit();effect('connect');draw();announce('예상을 골랐어요. 이제 직접 확인해 봐요.');});
+  }
   function scanEvidence(){
     rec.collected=arr(rec.collected).filter(id=>evidenceSites.some(s=>s.id===id));
     rec.open=bounded(rec.open,7);rec.compared=arr(rec.compared).filter(id=>evidenceSites.some(s=>s.id===id));const site=evidenceSites[rec.open];
@@ -288,7 +296,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     on('[data-pick]','click',e=>{
       if(!asking)return;const picked=e.currentTarget.dataset.pick.split(':')[1];
       if(picked!==recordChange(site)){say(tier('see:'+site.id,recordHints(site)));return;}
-      rec.seen={...rec.seen,[site.id]:picked};rec.collected.push(site.id);rec.feedback=recordSentence(site)+(rec.collected.length===8?' 여덟 기록을 모두 수첩에 담았어요.':'');
+      rec.seen={...rec.seen,[site.id]:picked};rec.collected.push(site.id);rec.feedback=recordSentence(site)+(site===evidenceSites[0]&&Number.isInteger(rec.guess)?' '+guessRecap(0,rec.guess):'')+(rec.collected.length===8?' 여덟 기록을 모두 수첩에 담았어요.':'');
       commit();effect('collect');draw();if(!playback.snapshot.active)host.querySelector('.activity-next .button:not(:disabled)')?.focus({preventScroll:true});announce(rec.feedback);
     });
     on('.next-site','click',()=>{if(nextSite<0||!rec.collected.includes(site.id))return;rec.open=nextSite;rec.reveal=0;rec.feedback='';commit();draw();if(!playback.snapshot.active)host.querySelector('.compare-slider')?.focus({preventScroll:true});});
@@ -320,9 +328,9 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   }
   function scanHuman(){
     rec.collected=arr(rec.collected).filter(n=>Number.isInteger(n)&&n>=0&&n<10);rec.open=bounded(rec.open,9);const site=humanSites[rec.open];
-    frame('겉모습 뒤의 자원 사용을 찾아요','조사 지점을 누르고, 장면에 직접 적힌 활동의 조사 주제를 골라요.',`<div class="scan-layout"><div class="scan-scene" style="background-image:url('${asset('city')}')">${humanSites.map((s,i)=>`<button class="scan-hotspot ${rec.open===i?'selected':''} ${rec.collected.includes(i)?'correct':''}" style="--pin-x:${s.x}%;--pin-y:${s.y}%;--label-shift:${s.x<25?'0':s.x>75?'-100%':'-50%'}" data-site="${i}" aria-label="${escapeText(s.name)} ${rec.collected.includes(i)?'기록 완료':'살펴보기'}"><span class="scan-marker" aria-hidden="true">${i+1}</span><span class="scan-label">${escapeText(s.name)}</span></button>`).join('')}</div><article class="evidence-card"><div class="scene-brief">${artImage(humanArt[rec.open],'resource-art')}<div><span class="eyebrow">활동 스캐너</span><h2>${escapeText(site.name)}</h2><p>${escapeText(site.scene)}</p></div></div><p>장면에서 직접 조사할 주제는?</p><div class="choice-grid resource-grid">${resourceCategories.map((category,i)=>`<button class="button choice-card ${rec.collected.includes(rec.open)&&category.id===site.categoryId?'correct':''}" data-resource="${i}" data-resource-id="${category.id}" ${rec.collected.includes(rec.open)?'disabled':''}>${escapeText(category.name)}</button>`).join('')}</div>${rec.collected.includes(rec.open)?`<p class="notice">${escapeText(site.mechanism)}</p>`:''}</article></div>`,`조사 기록 ${rec.collected.length} / 10`,rec.collected.length===10?b('조사 마무리','primary submit'):b('다음 조사 지점 →','primary next-site',!rec.collected.includes(rec.open)),'활동의 겉모습만 보고 좋고 나쁨을 단정하지 않아요. 사용한 에너지와 자원을 살펴봐요.');
+    frame('겉모습 뒤의 자원 사용을 찾아요','조사 지점을 누르고, 그 활동과 관련된 에너지·자원을 골라요.',`<div class="scan-layout"><div class="scan-scene" style="background-image:url('${asset('city')}')">${humanSites.map((s,i)=>`<button class="scan-hotspot ${rec.open===i?'selected':''} ${rec.collected.includes(i)?'correct':''}" style="--pin-x:${s.x}%;--pin-y:${s.y}%;--label-shift:${s.x<25?'0':s.x>75?'-100%':'-50%'}" data-site="${i}" aria-label="${escapeText(s.name)} ${rec.collected.includes(i)?'기록 완료':'살펴보기'}"><span class="scan-marker" aria-hidden="true">${i+1}</span><span class="scan-label">${escapeText(s.name)}</span></button>`).join('')}</div><article class="evidence-card"><div class="scene-brief">${artImage(humanArt[rec.open],'resource-art')}<div><span class="eyebrow">활동 스캐너</span><h2>${escapeText(site.name)}</h2><p>${escapeText(site.scene)}</p></div></div><p>장면에서 직접 조사할 주제는?</p><div class="choice-grid resource-grid">${resourceCategories.map((category,i)=>`<button class="button choice-card ${rec.collected.includes(rec.open)&&category.id===site.categoryId?'correct':''}" data-resource="${i}" data-resource-id="${category.id}" ${rec.collected.includes(rec.open)?'disabled':''}>${escapeText(category.name)}</button>`).join('')}</div>${rec.collected.includes(rec.open)?`<p class="notice">${escapeText(site.mechanism)}</p>`:''}</article></div>`,`조사 기록 ${rec.collected.length} / 10`,rec.collected.length===10?b('조사 마무리','primary submit'):b('다음 조사 지점 →','primary next-site',!rec.collected.includes(rec.open)),'활동의 겉모습만 보고 좋고 나쁨을 단정하지 않아요. 사용한 에너지와 자원을 살펴봐요.');
     on('[data-site]','click',e=>{rec.open=+e.currentTarget.dataset.site;rec.feedback='';commit();draw();});
-    on('[data-resource]','click',e=>{if(rec.collected.includes(rec.open))return;const result=gradeResource(site,e.currentTarget.dataset.resourceId);if(result.accepted){rec.collected.push(rec.open);rec.feedback=`이 장면에서 ${josa(site.resource,'을','를')} 찾았어요. ${result.feedback}`;commit();effect('collect');draw();announce(rec.feedback);}else say(tier('topic:'+rec.open,['장면 글을 한 번 더 읽어요. 이 장면에서 쓰이거나 달라지는 것은 무엇인가요?',`고른 주제는 ‘${resourceCategories.find(c=>c.id===e.currentTarget.dataset.resourceId)?.name}’예요. 장면 글에 그것이 나오나요? 글에 나온 낱말에서 찾아봐요.`,result.feedback]));});
+    on('[data-resource]','click',e=>{if(rec.collected.includes(rec.open))return;const result=gradeResource(site,e.currentTarget.dataset.resourceId);if(result.accepted){rec.collected.push(rec.open);rec.feedback=rec.collected.length===10&&Number.isInteger(rec.guess)?guessRecap(2,rec.guess):`이 장면에서 ${josa(site.resource,'을','를')} 찾았어요. ${result.feedback}`;commit();effect('collect');draw();announce(rec.feedback);}else say(tier('topic:'+rec.open,['장면 글을 한 번 더 읽어요. 이 장면에서 쓰이거나 달라지는 것은 무엇인가요?',`고른 주제는 ‘${resourceCategories.find(c=>c.id===e.currentTarget.dataset.resourceId)?.name}’예요. 장면 글에 그것이 나오나요? 글에 나온 낱말에서 찾아봐요.`,result.feedback]));});
     on('.next-site','click',()=>{if(!rec.collected.includes(rec.open))return;const next=humanSites.findIndex((_,i)=>!rec.collected.includes(i));if(next<0)return;rec.open=next;rec.feedback='';commit();draw();host.querySelector('[data-resource]')?.focus({preventScroll:true});});
     on('.submit','click',()=>{if(rec.collected.length===10)finish('열 가지 도시 활동에서 에너지·자원 사용과 숲의 변화를 찾아 기록했어요.');});
   }
@@ -380,7 +388,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     if(placed)effect(rec.checked?'success':'retry');
   }
   function dailyChoice(){
-    rec.round=bounded(rec.round,10);rec.choices=arr(rec.choices);if(rec.round>=10){replay('건강과 안전을 지키며 열 가지 생활 장면에서 선택하고 결과를 비교했어요.');return;}
+    rec.round=bounded(rec.round,10);rec.choices=arr(rec.choices);if(rec.round>=10){replay('건강과 안전을 지키며 열 가지 생활 장면에서 선택하고 결과를 비교했어요.'+(Number.isInteger(rec.guess)?' '+guessRecap(6,rec.guess,rec.choices):''));return;}
     const item=dailyCases[rec.round];const picked=rec.picked===undefined?null:bounded(rec.picked,2);const option=picked!==null?item.options[picked]:null;
     frame('생활을 지키며 무엇을 바꿀까요?',`${item.time} · ${item.situation}`,`<div class="daily-layout"><div class="daily-scene illustrated-scene">${artImage(dailyArt[rec.round],'daily-art')}<article class="evidence-card compact"><span class="eyebrow">오늘의 장면</span><h2>${escapeText(item.time)}</h2><p>${escapeText(item.situation)}</p></article></div><div><div class="choice-grid">${activityChoiceOrder(rec.round).map(i=>{const o=item.options[i];return `<button class="button choice-card ${picked===i?'selected':''}" data-choice="${i}"><span class="choice-indicator" aria-hidden="true">${picked===i?'●':'○'}</span>${escapeText(o[0])}</button>`;}).join('')}</div>${option&&!option[2]?`<div class="metric-row">${['기후 부담','건강·생활','사용 자원'].map((name,i)=>`<div class="metric"><span>${name}</span><strong>${['','낮음','보통','높음'][option[1][i]]}</strong></div>`).join('')}</div><p class="notice">${option[1][0]===3?'이 선택은 기후 부담과 사용 자원이 높아요. ':''}${escapeText(item.reason)}</p>`:''}</div></div>`,`하루 선택 ${rec.round+1} / 10`,b('선택 기록 · 다음','primary next',!option||!!option[2]),'지표는 게임 안의 상대 비교예요. 건강·안전을 포기하는 행동은 실천으로 인정하지 않아요. 한 번의 선택이 즉시 날씨를 바꾸지는 않아요.');
     // Unsafe picks: the voiced line first, then the scene to reread, then which choice gives up safety (never which one to pick).
@@ -412,12 +420,12 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     const chooseTool=id=>{if(id!=='erase'&&!facilities.some(f=>f.id===id))return;rec.tool=id;rec.feedback=id==='erase'?'비울 구역을 누르세요. 여러 구역을 연속으로 비울 수 있어요.':facilities.find(f=>f.id===id).reason;commit();draw();};
     on('[data-tool]','click',e=>chooseTool(e.currentTarget.dataset.tool));
     on('[data-city-tool]','change',e=>chooseTool(e.currentTarget.value));
-    on('[data-district]','click',e=>{const district=+e.currentTarget.dataset.district;rec.selected=district;if(rec.tool){const value=rec.tool==='erase'?null:rec.tool;if(plan[district]===value){rec.feedback=value?'이미 같은 시설이 있어요. 다른 구역에 이어 놓아 보세요.':'이미 비어 있는 구역이에요.';}else{const next=[...plan];next[district]=value;if(planCost(next)>CITY_BUDGET){rec.feedback='자원이 부족해요. 비용이 낮은 시설로 바꾸거나 다른 시설을 빼 보세요.';effect('retry');}else{plan=next;savePlan(next);const placed=value?facilities.find(f=>f.id===value).name:'';rec.feedback=cityDistricts[district].name+(value?'에 '+placed+((placed.charCodeAt(placed.length-1)-0xAC00)%28>0?'을':'를')+' 놓았어요.':'의 시설을 비웠어요.');effect('place');}}}else rec.feedback='먼저 시설 버튼을 골라요. 이 구역은 '+cityDistricts[district].clue;commit();draw();});
+    on('[data-district]','click',e=>{const district=+e.currentTarget.dataset.district;rec.selected=district;if(rec.tool){const value=rec.tool==='erase'?null:rec.tool;if(plan[district]===value){rec.feedback=value?'이미 같은 시설이 있어요. 다른 구역에 이어 놓아 보세요.':'이미 비어 있는 구역이에요.';}else{const next=[...plan];next[district]=value;if(planCost(next)>CITY_BUDGET){rec.feedback='자원이 부족해요. 비용이 낮은 시설로 바꾸거나 다른 시설을 빼 보세요.';effect('retry');}else{plan=next;savePlan(next);const placed=value?facilities.find(f=>f.id===value).name:'';rec.feedback=cityDistricts[district].name+(value?'에 '+placed+((placed.charCodeAt(placed.length-1)-0xAC00)%28>0?'을':'를')+' 놓았어요.':'의 시설을 비웠어요.');if(rec.recapPending){delete rec.recapPending;rec.feedback=guessRecap(8,rec.guess);}effect('place');}}}else rec.feedback='먼저 시설 버튼을 골라요. 이 구역은 '+cityDistricts[district].clue;commit();draw();});
   }
   function designCity(){
     rec.plan=normalizePlan(rec.plan);const plan=rec.plan,count=plan.filter(Boolean).length;
     frame('우리 도시의 위험에 맞춰 설계해요','더위와 빗물 위험을 살펴보고 여섯 구역에 시설을 놓아요.',designBody(plan,rec.selected),`설계 구역 ${count} / 6`,b('설계 저장','primary submit',count<6||planCost(plan)>CITY_BUDGET),'모든 시설이 모든 위험을 해결하지는 않아요. 도움 단계는 이 게임에서만 쓰는 가상 비교값이에요.');
-    bindDesign(plan,next=>{rec.plan=next;rec.version=(rec.version||0)+1;});
+    bindDesign(plan,next=>{const full=next.every(Boolean)&&!rec.plan.every(Boolean);rec.plan=next;rec.version=(rec.version||0)+1;if(full&&Number.isInteger(rec.guess))rec.recapPending=true;});
     on('.submit','click',()=>{if(rec.plan.filter(Boolean).length<6||planCost(rec.plan)>CITY_BUDGET)return;rec.initialPlan=[...rec.plan];rec.reason='구역별 위험에 맞춰 시설을 배치했어요.';const cost=planCost(rec.plan);finish(`여섯 구역에 자원 ${cost}${[2,4,5,9].includes(cost%10)?'를':'을'} 사용해 대응 시설을 설계했어요. 더위·빗물 시험으로 확인할 준비가 됐어요.`);});
   }
   function stressTest(){

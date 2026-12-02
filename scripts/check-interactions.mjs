@@ -18,7 +18,7 @@ async function load(index,record={},extra={},preview=false){
  console.log('Checking activity '+index);
  const s=freshState();s.adminUnlocked=true;s.introSeen=true;
  if(!preview)for(let i=0;i<index;i++){s.records[i]={done:true,workComplete:true};s.completed.push(i);}
- s.records[index]=record;Object.assign(s.records,extra);
+ s.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};Object.assign(s.records,extra);
  await page.goto('about:blank');fixture=s;await page.goto(base+'/#activity/'+index);
  // Saved admin flags are ignored on load (5e780e5), so teacher preview is opened through settings like a teacher would.
  if(preview){await page.locator('[data-settings]').click();await page.locator('#admin-unlock').waitFor({state:'attached'});await page.locator('.settings-dialog details').evaluateAll(items=>items.forEach(e=>e.open=true));await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.evaluate(i=>{location.hash='#activity/'+i;},index);}
@@ -50,6 +50,9 @@ async function plusEvidence(){
 }
 try{
  if(!process.argv.includes('--media-only')){
+ // 2026-12-02: a fresh stage opens with its prediction; older progress is never asked.
+ await load(0,{guess:undefined});assert.equal(await page.locator('[data-guess]').count(),3);assert.equal(await page.locator('.compare-slider').count(),0);await page.locator('[data-guess="0"]').click();assert.equal((await record(0)).guess,0);await page.locator('.compare-slider').waitFor();
+ await load(0,{guess:undefined,compared:['summer'],reveal:100});assert.equal(await page.locator('[data-guess]').count(),0,'older progress is not asked to predict');
  await load(0);
  for(let i=0;i<8;i++){
   assert.equal((await record(0)).open??0,i);if(i<2){await page.locator('.compare-slider').focus();await page.keyboard.press('End');}

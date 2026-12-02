@@ -39,6 +39,8 @@ async function done(index){
   await page.locator('.map-action').waitFor({timeout:30000});
   await page.locator('.map-action').tap();
   await page.locator(`[data-activity="${index+1}"]`).tap({timeout:90000});
+  // 2026-12-02: stages 2, 4 and 5 open with one prediction (any choice), said back after the evidence.
+  if([2,6,8].includes(index+1)){await page.locator('[data-guess="1"]').waitFor();assert.equal(await page.locator('[data-guess]').count(),3);await page.locator('[data-guess="1"]').tap();assert.equal((await saved()).records[index+1].guess,1);}
  }
  checks.push(`activity ${index+1}: actual cumulative completion, ${units} units`);
  console.log(checks.at(-1));
@@ -52,7 +54,7 @@ async function voiceRegression(id){
  assert.equal(response.status(),200);
  const local=await readFile(new URL('../'+voiceLines[id].target,import.meta.url));
  assert.equal(createHash('sha256').update(await response.body()).digest('hex'),createHash('sha256').update(local).digest('hex'));
- assert.match(voiceLines[id].target,/-v2\.mp3$/);
+ assert.match(voiceLines[id].target,/-v\d+\.mp3$/);
  checks.push(id+': current v2 file, matching visible line and actual playing state; human listening not performed');
 }
 async function touchDrag(p,from,to){
@@ -130,6 +132,7 @@ try{
  for(let i=0;i<3;i++)await page.locator('dialog[open] .story-next').tap();
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();
  await page.locator('[data-activity="0"]').tap({timeout:90000});
+ await page.locator('[data-guess="2"]').tap();assert.equal((await saved()).records[0].guess,2);
  for(let i=0;i<8;i++){
   // 2026-12-01: the handle is practised on the first two notes; every note is kept only after the learner says what changed.
   if(i<2)await page.locator('.compare-slider').press('End');

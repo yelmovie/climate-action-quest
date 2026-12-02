@@ -83,3 +83,16 @@ test('each observation record has one readable change, a sentence that says it b
  assert.match(recordSentence(evidenceSites[3]),/4묶음 모두 나중 막대가 더 낮아요\. .*일찍 피었다/);
  for(const site of evidenceSites){const hints=recordHints(site);assert.equal(hints.length,3);for(const hint of hints)assert.ok(!hint.includes(seeWords[recordChange(site)]),site.id+' hint names the answer');}
 });
+
+// 2026-12-02: stages 1, 2, 4 and 5 open with one prediction; the recap reads the game's own data and accepts any guess.
+test('each stage prediction is said back from the game data, whatever the learner guessed',async()=>{
+ const {guessRecap}=await import('../src/activity-rules.js');
+ const {stageGuesses}=await import('../src/activity-data.js');
+ assert.deepEqual(Object.keys(stageGuesses).map(Number),[0,2,6,8]);
+ for(const [index,g] of Object.entries(stageGuesses)){assert.equal(g.options.length,3);for(let i=0;i<3;i++)assert.match(guessRecap(+index,i,Array(10).fill(0)),new RegExp('예상은 ‘'+g.options[i]+'’'));}
+ assert.match(guessRecap(0,0),/기록도 그렇게/);assert.match(guessRecap(0,2),/예상과 달랐어요/);
+ assert.match(guessRecap(2,2),/예상대로/);assert.match(guessRecap(2,0),/예상보다 많았어요/);
+ assert.match(guessRecap(6,1,Array(10).fill(0)),/9장면에 .* 나는 9장면/);assert.match(guessRecap(6,1,Array(10).fill(1)),/나는 0장면/);
+ assert.match(guessRecap(8,0),/그늘 쉼터는 더위만, 빗물 저류지·빗물 흡수 길은 빗물만/);
+ assert.equal(guessRecap(1,0),'');assert.equal(guessRecap(0,undefined),'');
+});

@@ -21,7 +21,7 @@ async function load(index,record={},extra={}){
  console.log('Checking resume/full flow '+index);
  const s=freshState();s.adminUnlocked=true;s.introSeen=true;
  for(let i=0;i<index;i++){s.records[i]={done:true,workComplete:true,example:false};s.completed.push(i);}
- s.records[index]=record;Object.assign(s.records,extra);
+ s.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};Object.assign(s.records,extra);
  await page.goto('about:blank');fixture=s;await page.goto(base+'/#activity/'+index);
  await page.locator('.guide-avatar').waitFor();await page.evaluate(()=>document.fonts.ready);
 }

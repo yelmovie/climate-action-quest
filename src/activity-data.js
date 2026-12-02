@@ -115,6 +115,15 @@ export const cityDistricts=[
 ];
 export const CITY_BUDGET=18;
 
+// One prediction opens each stage that had none (stage 3 already predicts in the coast model). Any choice is accepted;
+// the activity says the guess back once the learner has seen the evidence (activity-rules.js guessRecap).
+export const stageGuesses={
+ 0:{question:'같은 곳에서 여러 해 동안 모은 ‘매우 더운 날’ 기록이에요. 나중 몇 해에는 어떻게 됐을까요?',options:['더 많아졌을 것 같아요','더 적어졌을 것 같아요','거의 그대로일 것 같아요']},
+ 2:{question:'도시의 여러 생활 모습 가운데 전기·연료·물건·숲과 이어진 것은 얼마나 될까요?',options:['몇 곳뿐일 것 같아요','절반쯤일 것 같아요','거의 모두일 것 같아요']},
+ 6:{question:'하루 동안, 건강과 안전을 지키면서 기후 부담도 줄이는 선택은 얼마나 있을까요?',options:['거의 없을 것 같아요','몇 번 있을 것 같아요','대부분 있을 것 같아요']},
+ 8:{question:'시설 하나가 더위와 많은 비를 모두 막아 줄까요?',options:['하나로 둘 다 막아 줘요','시설마다 덜어 주는 것이 달라요','시설은 아무것도 못 막아요']},
+};
+
 // Learning design as data (PRD 표와 같은 매핑). Content review stays open until a teacher signs off.
 export const activityStandards=[
  {code:'4과16-01',objective:'여러 해의 같은 기준 기록을 비교해 기후변화 현상의 경향을 찾는다.'},

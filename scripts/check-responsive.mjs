@@ -69,7 +69,7 @@ try{
    const state=freshState();state.introSeen=true;state.route=route;
    for(let i=0;i<10;i++){state.records[i]={done:true,workComplete:true};state.completed.push(i);}
    state.records[8].plan=good;
-   if(route.startsWith('activity/')){const index=Number(route.split('/')[1]);state.records[index]={...record};state.completed=state.completed.filter(i=>i!==index);}
+   if(route.startsWith('activity/')){const index=Number(route.split('/')[1]);state.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};state.completed=state.completed.filter(i=>i!==index);}
    await page.goto('about:blank');fixture=state;await page.goto(base+'/#'+route);
    await page.locator('h1').waitFor();await page.evaluate(()=>Promise.all([document.fonts.ready,...[...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{});})]));await page.waitForTimeout(40);
    if(teacher){await page.getByRole('button',{name:'설정',exact:true}).click();await page.getByText('교사용 가이드',{exact:true}).click();await page.getByText('교사용 도구',{exact:true}).click();await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.locator('.teacher-dock').waitFor({state:'attached'});await page.locator('#toast').evaluate(el=>el.hidden=true);}

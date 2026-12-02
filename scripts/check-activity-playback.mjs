@@ -11,7 +11,7 @@ const page=await browser.newPage({viewport:{width:1280,height:800},serviceWorker
 page.on('pageerror',e=>errors.push(e.message));
 const base=process.env.BASE_URL||'http://127.0.0.1:5368';let fixture;
 await page.route('**/',async route=>{const response=await route.fetch();let html=await response.text();if(fixture){html=html.replace('<head>',`<head><script>localStorage.setItem('climate-future:v1',${JSON.stringify(JSON.stringify(fixture))});</script>`);fixture=null;}await route.fulfill({response,body:html});});
-async function load(index,record={}){fixture=freshState();fixture.introSeen=true;for(let i=0;i<index;i++){fixture.records[i]={done:true,workComplete:true};fixture.completed.push(i);}if(index===9)fixture.records[8].plan=['shade','pond','shade','pond','trees','trees'];fixture.records[index]=record;await page.goto('about:blank');await page.goto(base+'/#activity/'+index);await page.locator('.guide-avatar').waitFor();}
+async function load(index,record={}){fixture=freshState();fixture.introSeen=true;for(let i=0;i<index;i++){fixture.records[i]={done:true,workComplete:true};fixture.completed.push(i);}if(index===9)fixture.records[8].plan=['shade','pond','shade','pond','trees','trees'];fixture.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};await page.goto('about:blank');await page.goto(base+'/#activity/'+index);await page.locator('.guide-avatar').waitFor();}
 const record=i=>page.evaluate(i=>JSON.parse(localStorage.getItem('climate-future:v1')).records[i],i);
 try{
  for(const index of [1,2,3,5,6,7,8]){await load(index);assert.equal(await page.locator('[data-playback]').count(),0);}

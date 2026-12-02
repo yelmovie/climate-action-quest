@@ -1,4 +1,4 @@
-import {resourceCategories,relationReasons} from './activity-data.js';
+import {resourceCategories,relationReasons,stageGuesses,evidenceSites,dailyCases,facilities} from './activity-data.js';
 
 export function gradeResource(site,categoryId){
  const category=resourceCategories.find(item=>item.id===categoryId);
@@ -34,6 +34,25 @@ export function recordSentence(site){
 export function recordHints(site){
  const moved=site.past.filter((v,i)=>v!==site.now[i]).length;
  return ['줄무늬 막대와 단색 막대를 짝끼리 하나씩 견줘 봐요.',`${groupName(site,0)} 짝: 줄무늬 ${site.past[0]} → 단색 ${site.now[0]}. 나머지 짝도 이렇게 하나씩 견줘요.`,`높이가 달라진 짝은 ${site.past.length}곳 가운데 ${moved}곳이에요. ${moved>site.past.length/2?'달라진 짝에서 단색 막대는 더 높은가요, 낮은가요?':'‘거의 모두’ 달라졌다고 할 수 있을까요?'}`];
+}
+
+// The stage's prediction said back after the evidence. Every count comes from the game's own data, never from outside.
+export function guessRecap(index,guess,choices=[]){
+ const g=stageGuesses[index],said=g?.options[guess];if(!said)return '';
+ const lead=`예상은 ‘${said}’였어요. `;
+ if(index===0){const actual=['up','down','few'].indexOf(recordChange(evidenceSites[0]));return lead+(guess===actual?'기록도 그렇게 말해 줘요.':'기록은 예상과 달랐어요. 이렇게 기록을 보면 새로 알게 돼요.');}
+ if(index===2)return lead+'조사해 보니 열 곳 모두 전기·연료·물건과 음식·숲 가운데 하나와 이어졌어요.'+(guess===2?' 예상대로예요.':' 예상보다 많았어요.');
+ if(index===6){
+  const safe=c=>c.options.filter(o=>!o[2]),low=c=>Math.min(...safe(c).map(o=>o[1][0]));
+  const chances=dailyCases.filter(c=>low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
+  const mine=dailyCases.filter((c,i)=>Number.isInteger(choices[i])&&c.options[choices[i]]?.[1][0]===low(c)&&low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
+  return lead+`열 장면 가운데 ${chances}장면에 건강을 지키면서 부담을 줄이는 선택이 있었고, 나는 ${mine}장면에서 그 선택을 골랐어요.`;
+ }
+ if(index===8){
+  const only=(a,b)=>facilities.filter(f=>f[a]&&!f[b]).map(f=>f.name).join('·');
+  return lead+`놓아 보니 ${only('heat','rain')}는 더위만, ${only('rain','heat')}은 빗물만 덜어 줘요. 시설마다 덜어 주는 것이 달라요.`;
+ }
+ return '';
 }
 
 // What one facility does in one district of the game's model: which impact shrinks and which is still left.

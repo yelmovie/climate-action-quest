@@ -18,7 +18,7 @@ async function loadFixture(route,index,record={}){
  console.log('Fixture',route,index??'complete');
  const s=freshState();s.adminUnlocked=true;s.introSeen=true;
  for(let i=0;i<10;i++){s.records[i]={done:true,workComplete:true};s.completed.push(i);}
- s.records[8].plan=good;if(index!==undefined){Object.assign(s.records[index],record,{done:false,workComplete:false});s.completed=s.completed.filter(n=>n!==index);}s.finalized=true;
+ s.records[8].plan=good;if(index!==undefined){Object.assign(s.records[index],[0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{},record,{done:false,workComplete:false});s.completed=s.completed.filter(n=>n!==index);}s.finalized=true;
  await page.evaluate(({s,route})=>{localStorage.setItem('climate-future:v1',JSON.stringify(s));history.replaceState(null,'','#'+route);},{s,route});await page.reload();await page.locator('h1').waitFor();await page.evaluate(()=>Promise.race([Promise.all([document.fonts.ready,...[...document.images].filter(img=>img.getBoundingClientRect().width&&img.getBoundingClientRect().height).map(img=>img.decode().catch(()=>{}))]),new Promise((_,reject)=>setTimeout(()=>reject(Error('Page assets did not settle within 10 seconds')),10000))]));await page.waitForTimeout(220);
 }
 const viewport=process.argv.find(arg=>/^--viewport=\d+x\d+$/.test(arg))?.split('=')[1];
