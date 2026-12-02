@@ -817,3 +817,11 @@
   #app .activity-page .predict-card .predict-grid .choice-card { min-height: 48px; padding-block: 4px; }
   #app .activity-page .predict-card h2 { font-size: var(--activity-read,20px); }
 }
+/* +1 evidence check on phones: each card already says "가상 자료" in its title, so the chart's own context line folds;
+   on the narrowest phones the legend keeps its swatches and drops the pattern words, so the cards end above the footer. */
+@media (max-height:460px) and (min-width:601px) {
+  #app .activity-page.activity-1 .plus-grid .ov-context { display: none; }
+}
+@media (max-height:460px) and (min-width:601px) and (max-width:799px) {
+  #app .activity-page.activity-1 .plus-grid .ov-pattern { display: none; }
+}
