@@ -67,7 +67,7 @@ const CUES={
  */
 export function mountMapEncounters({
   host,controls=host,stages,progress={},onSave=()=>{},blocked=()=>false,reduced=()=>false,
-  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},voice=()=>{},ready=()=>true,speaking=()=>false,celebrating=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
+  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},reading=()=>{},voice=()=>{},ready=()=>true,speaking=()=>false,celebrating=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
 }) {
   const handles=new AbortController(),{signal}=handles;
   const doc=host.ownerDocument,view=doc.defaultView;
@@ -135,6 +135,7 @@ export function mountMapEncounters({
   const quiz=doc.createElement('dialog');
   quiz.className='map-encounter-quiz';quiz.setAttribute('aria-labelledby','map-encounter-quiz-q');
   layer.append(quiz);
+  quiz.addEventListener('close',()=>reading(false));
   function ask(foe){
     const item=foe.s.quiz[Math.min(foe.hits,foe.s.quiz.length-1)];
     const tag=doc.createElement('p');tag.className='map-encounter-quiz-tag';tag.textContent=`${foe.s.name} · 개념으로 공격 ${foe.hits+1}/${HITS}`;
@@ -160,7 +161,7 @@ export function mountMapEncounters({
       list.append(option);
     }
     quiz.replaceChildren(tag,question,list,note,later);
-    quiz.showModal();
+    quiz.showModal();reading(true);
   }
   function strike(foe,time){
     if(closed||foe.hits>=HITS)return;

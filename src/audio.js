@@ -1,23 +1,26 @@
 import { createThemeEffects } from './theme-effects.js';
 import {SOUND_KEY} from './state.js';
-// Suno tracks (originals in references/suno). The main theme loops; the final theme plays once, then the main theme carries on quietly.
-const tracks={main:'/assets/audio/bgm/main-theme.mp3',final:'/assets/audio/bgm/final-theme.mp3'};
+// Suno tracks (originals in references/suno). The final theme is level matched to the main theme (+2.6 dB, 2026-12-05). The main theme loops; the final theme plays once, then the main theme carries on quietly.
+const tracks={main:'/assets/audio/bgm/main-theme.mp3',final:'/assets/audio/bgm/final-theme-lv.mp3'};
 // Map encounter cues from the shared CC0 library (assets/CREDITS.md). Wind carries the swing and the
 // villain's exit, matching the climate unit; the hit lands 80 ms after the press (the swing's wind-up).
 const sfx=name=>`/assets/audio/sfx/${name}.mp3`;
 const swing={src:sfx('wind-whoosh-02'),gain:.55};
+// Levels (2026-12-05, earshot momentary max at the default effect size 25): feedback and minor cues sit within 2 LU
+// of their group (activity feedback about -34, villain minor cues about -35); the hit crescendo, the rare card and the
+// set jingle are louder on purpose, footsteps stay soft.
 export const MAP_CUES={
  'map-hit-1':[swing,{src:sfx('hit-light-01'),at:.08,gain:.75,rate:1.08}],
  'map-hit-2':[swing,{src:sfx('hit-light-01'),at:.08,gain:.9,rate:.9}],
  'map-hit-3':[swing,{src:sfx('hit-heavy-03'),at:.08},{src:sfx('wind-whoosh-03'),at:.3,gain:.6,rate:.85}],
  // Last villain: the jingle ends (~2.75 s) before the map finale opens the final theme (2.92 s).
  'map-victory':[swing,{src:sfx('hit-heavy-03'),at:.08},{src:sfx('wind-whoosh-03'),at:.3,gain:.6,rate:.85},{src:sfx('victory-jingle-04'),at:.45,gain:.8,rate:1.05}],
- 'map-contact':[{src:sfx('hurt-bump-01'),gain:.8}],
+ 'map-contact':[{src:sfx('hurt-bump-01'),gain:1}],
  // A wrong answer to a villain's concept question: the activities' own try-again cue, not a bump.
  'map-retry':[{src:sfx('retry-01'),gain:.7}],
- 'map-appear':[{src:sfx('villain-appear-03'),gain:.45}],
+ 'map-appear':[{src:sfx('villain-appear-03'),gain:.56}],
  // A map node opens: a quick airy swipe, then small bells 0.12 s later.
- 'map-open':[{src:sfx('open-03'),gain:.9},{src:sfx('twinkle-03'),at:.12,gain:.7}],
+ 'map-open':[{src:sfx('open-03'),gain:.61},{src:sfx('twinkle-03'),at:.12,gain:.48}],
 };
 // Map footsteps, alternated: 0.6 of the effect size (0.15 at the default 25).
 export const STEP_CUES={
@@ -29,7 +32,7 @@ const JINGLES=['map-victory','card-complete'];
 // Achievement card cues (map-reward-cards.js), same CC0 library: fly in and out, reveal (the two rarest
 // cards take the longer jingle), land in the slot, full set.
 export const CARD_CUES={
- 'card-whoosh':[{src:sfx('wind-whoosh-03'),gain:.6}],
+ 'card-whoosh':[{src:sfx('wind-whoosh-03'),gain:.8}],
  'card-reveal':[{src:sfx('reward-01'),gain:.8}],
  'card-epic':[{src:sfx('reward-03'),gain:.8}],
  'card-slot':[{src:sfx('pickup-01'),gain:.8}],
@@ -38,17 +41,17 @@ export const CARD_CUES={
 // Activity cues, same CC0 library: each kind of handling has its own short sound (collect = a notebook page and a
 // small bell, experiment = water for the coast model, test = wind for the city test). Taps stay the interface tone.
 export const ACTIVITY_CUES={
- success:[{src:sfx('correct-04'),gain:.8}],
+ success:[{src:sfx('correct-04'),gain:.64}],
  retry:[{src:sfx('retry-01'),gain:.7}],
  collect:[{src:sfx('page-01'),gain:.9},{src:sfx('twinkle-02'),at:.12,gain:.5}],
- connect:[{src:sfx('pickup-02'),gain:.8}],
- place:[{src:sfx('drop-01'),gain:.9}],
+ connect:[{src:sfx('pickup-02'),gain:1}],
+ place:[{src:sfx('drop-01'),gain:1}],
  experiment:[{src:sfx('water-splash-04'),gain:.9}],
- test:[{src:sfx('wind-whoosh-03'),gain:.6}],
- hint:[{src:sfx('open-01'),gain:.6}],
+ test:[{src:sfx('wind-whoosh-03'),gain:.8}],
+ hint:[{src:sfx('open-01'),gain:.76}],
 };
 export function createAudio(storage){
- let settings={bgm:true,sfx:true,voice:true,volume:25,sfxVolume:25},quiet=false,voiceQuiet=false,unlocked=false,last=0,scene='main',finale=false,finalDone=false,stepTurn=0,ringUntil=0;
+ let settings={bgm:true,sfx:true,voice:true,volume:25,sfxVolume:25},quiet=false,voiceQuiet=false,focused=false,unlocked=false,last=0,scene='main',finale=false,finalDone=false,stepTurn=0,ringUntil=0;
  const players={};
  // Effects follow their own size; the music size applies to the background tracks only.
  const effects=createThemeEffects('climate',()=>({enabled:settings.sfx,muted:quiet,volume:settings.sfxVolume/100}),{samples:{...MAP_CUES,...CARD_CUES,...STEP_CUES,...ACTIVITY_CUES}});
@@ -63,6 +66,14 @@ export function createAudio(storage){
   if(!a){a=new Audio(tracks[name]);a.loop=name==='main';a.preload='auto';a.addEventListener('ended',()=>{if(name==='final'){finalDone=true;syncMusic();}});players[name]=a;}
   return a;
  }
+ // Music level changes glide over 0.2 s instead of jumping (voice ducking, focus, quiet films, leaving the ending).
+ // a.target is the level being reached; a paused track takes it at once.
+ function fade(a,target){
+  clearInterval(a.fading);a.target=target;
+  if(a.paused||Math.abs(a.volume-target)<.001){a.volume=target;return;}
+  const from=a.volume,start=performance.now();
+  a.fading=setInterval(()=>{const k=Math.min(1,(performance.now()-start)/200);a.volume=from+(target-from)*k;if(k===1)clearInterval(a.fading);},20);
+ }
  function syncMusic(){
   // After the 30-second final theme the ending, certificate and map finale are not left silent:
   // the main theme carries on at 0.45 of its size until the screen or dialog is left.
@@ -71,7 +82,8 @@ export function createAudio(storage){
   if(!unlocked||!settings.bgm||document.hidden){players[name]?.pause();return;}
   const a=player(name);
   // Ducked under character voices and concept films instead of stopping.
-  a.volume=Math.max(0,Math.min(1,settings.volume/100))*(quiet||voiceQuiet?.25:1)*(rest?.45:1);
+  // Activities and the villain question (focused) are reading time: the music steps back (×0.6) unless a voice already ducks it.
+  fade(a,Math.max(0,Math.min(1,settings.volume/100))*(quiet||voiceQuiet?.25:focused?.6:1)*(rest?.45:1));
   if(a.paused)a.play().catch(()=>{});
  }
  function setTrack(nextScene,nextFinale){
@@ -106,6 +118,7 @@ export function createAudio(storage){
   // The finale opens after the last card's jingle has finished (map-encounters.js celebrating), so nothing is cut here.
   mapFinale(open){setTrack(scene,!!open);},
   duckVoice(value){voiceQuiet=value;syncMusic();},
+  focus(value){if(focused!==!!value){focused=!!value;syncMusic();}},
   // A concept film mutes new effects; the completion tone that is already ringing is left to finish.
   quiet(value){quiet=value;syncMusic();},
   save(){effects.sync();syncMusic();if(!settings.sfx)stopEffect();try{storage.setItem(SOUND_KEY,JSON.stringify(settings));}catch{}},

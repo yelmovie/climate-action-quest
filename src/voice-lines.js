@@ -3,7 +3,7 @@ export const voiceLines = {
   "welcome-1": {
     "speaker": "ipsae",
     "text": "기후 연구기지에 온 걸 환영해! 날씨와 기후의 차이를 알아보고, 관찰한 자료를 바탕으로 지구를 지킬 실천 방법을 찾아보자.",
-    "target": "assets/audio/voices/welcome-1.mp3"
+    "target": "assets/audio/voices/welcome-1-lv.mp3"
   },
   "home-bubble-new": {
     "speaker": "ipsae",
@@ -63,27 +63,27 @@ export const voiceLines = {
   "facility-0": {
     "speaker": "ipsae",
     "text": "오래 모은 자료에서 단서를 찾아요! 연구 카드를 순서대로 눌러 시작해 봐. 활동 중에 내 그림을 누르면 힌트를 볼 수 있어.",
-    "target": "assets/audio/voices/facility-0.mp3"
+    "target": "assets/audio/voices/facility-0-lv.mp3"
   },
   "facility-1": {
     "speaker": "ipsae",
     "text": "우리 생활과 기후의 연결을 찾아요! 연구 카드를 순서대로 눌러 시작해 봐. 활동 중에 내 그림을 누르면 힌트를 볼 수 있어.",
-    "target": "assets/audio/voices/facility-1.mp3"
+    "target": "assets/audio/voices/facility-1-lv.mp3"
   },
   "facility-2": {
     "speaker": "mulbangul",
     "text": "예상하고 바꾸고 다시 확인해요! 연구 카드를 순서대로 눌러 시작해 봐. 활동 중에 내 그림을 누르면 힌트를 볼 수 있어.",
-    "target": "assets/audio/voices/facility-2.mp3"
+    "target": "assets/audio/voices/facility-2-lv.mp3"
   },
   "facility-3": {
     "speaker": "ipsae",
     "text": "안전하고 지속할 수 있는 실천을 골라요! 연구 카드를 순서대로 눌러 시작해 봐. 활동 중에 내 그림을 누르면 힌트를 볼 수 있어.",
-    "target": "assets/audio/voices/facility-3.mp3"
+    "target": "assets/audio/voices/facility-3-lv.mp3"
   },
   "facility-4": {
     "speaker": "mulbangul",
     "text": "내가 만든 도시를 같은 조건에서 시험해요! 연구 카드를 순서대로 눌러 시작해 봐. 활동 중에 내 그림을 누르면 힌트를 볼 수 있어.",
-    "target": "assets/audio/voices/facility-4.mp3"
+    "target": "assets/audio/voices/facility-4-lv.mp3"
   },
   "hint-0": {
     "speaker": "ipsae",
@@ -93,27 +93,27 @@ export const voiceLines = {
   "hint-1": {
     "speaker": "ipsae",
     "text": "기록의 기간이 얼마나 긴지, 장소와 관측 기준이 같은지 확인해 봐. 하루 자료로 긴 변화를 판단할 수 있을까?",
-    "target": "assets/audio/voices/hint-1.mp3"
+    "target": "assets/audio/voices/hint-1-lv.mp3"
   },
   "hint-2": {
     "speaker": "ipsae",
     "text": "물건의 겉모습만 보지 말고, 작동하거나 만들어질 때 무엇을 쓰는지 생각해 봐!",
-    "target": "assets/audio/voices/hint-2.mp3"
+    "target": "assets/audio/voices/hint-2-lv.mp3"
   },
   "hint-3": {
     "speaker": "ipsae",
     "text": "처음 활동과 마지막 설명 사이에 어떤 에너지·자원 사용이 있는지 찾아봐!",
-    "target": "assets/audio/voices/hint-3.mp3"
+    "target": "assets/audio/voices/hint-3-lv.mp3"
   },
   "hint-4a": {
     "speaker": "mulbangul",
     "text": "여러 구역을 예상해도 돼. 예상은 점수가 아니니 실험으로 확인해 봐!",
-    "target": "assets/audio/voices/hint-4a.mp3"
+    "target": "assets/audio/voices/hint-4a-lv.mp3"
   },
   "hint-4b": {
     "speaker": "mulbangul",
     "text": "땅 높이와 실험 수위를 비교해 봐. 내 예상이 달라도 새로운 발견이야!",
-    "target": "assets/audio/voices/hint-4b.mp3"
+    "target": "assets/audio/voices/hint-4b-lv.mp3"
   },
   "hint-5": {
     "speaker": "mulbangul",
@@ -138,7 +138,7 @@ export const voiceLines = {
   "hint-9": {
     "speaker": "mulbangul",
     "text": "처음과 같은 날씨 조건이어야 공정하게 비교할 수 있어. 좋은 설계는 바꾸지 않고 다시 확인해도 돼!",
-    "target": "assets/audio/voices/hint-9.mp3"
+    "target": "assets/audio/voices/hint-9-lv.mp3"
   },
   "intro-2": {
     "speaker": "mulbangul",

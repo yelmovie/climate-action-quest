@@ -55,7 +55,7 @@ function go(route){
  if(route.startsWith('activity/')&&!activityOpen(state,Number(route.split('/')[1]))){announce('앞 활동의 기록이 필요해요. 먼저 연구 기록을 모아 주세요.');route='map';}
  if(route==='ending'&&!certificateEligible(state)){announce('열 가지 활동의 실제 연구 기록이 모이면 최종 보고를 열 수 있어요.');route='map';}
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());screenRequest.abort();screenRequest=new AbortController();cleanup();cleanup=()=>{};activeRoute=route;state.route=route;if(route.startsWith('activity/'))resumeActivity=Number(route.split('/')[1]);save();
- document.body.classList.toggle('title-font',route==='home');audio.music(route==='ending'?'final':'main');
+ document.body.classList.toggle('title-font',route==='home');audio.music(route==='ending'?'final':'main');audio.focus(route.startsWith('activity/'));
  if(location.hash.slice(1)!==route)history.pushState(null,'','#'+route);
  if(route==='home')home();else if(route==='map')map();else if(route.startsWith('facility/'))facility(Number(route.split('/')[1]));else if(route.startsWith('activity/'))activity(Number(route.split('/')[1]));else ending();
  teacherDock();wireHud();app.querySelector('h1')?.setAttribute('tabindex','-1');app.querySelector('h1')?.focus({preventScroll:true});
@@ -142,7 +142,7 @@ async function map(){
  // 카드 차례(hold)에는 악당 모듈도 멈춰 다섯 악당 파이널이 카드를 닫은 뒤에 열린다.
  // 전투·보상 소리는 서로 겹쳐 나고 화면 조작음·발자국에 끊기지 않는다. 마지막 악당은 축하가 두 번 울리지 않게 3타 소리만 내고,
  // 축하는 카드의 컬렉션 완성 징글이 맡는다. 지도 파이널 창과 파이널 곡은 카드를 넣고 그 징글이 끝난 뒤에 열린다(celebrating).
- audio.prepareEffects();cleanup=module.mountMap(host,{state,save,go,icon,announce,opened:takeOpened(),footstep:on=>on?audio.step():audio.stopSteps(),celebrating:()=>rewardCardPending()||audio.celebrating(),onMapHits:(before,after)=>awardRewardCards(before,after,()=>state.mapHits,()=>activeRoute==='map'&&host.isConnected),hold:rewardCardDue,tone:(kind,hits)=>audio.effect(kind==='hit'?'map-hit-'+hits:kind==='finish'||kind==='victory'&&rewardCardPending()?'map-hit-3':'map-'+kind),takeRestorations:()=>{if(studentState)return [];const ids=[...pendingRestoration];pendingRestoration.clear();return ids;},talkToIpsae(stage){
+ audio.prepareEffects();cleanup=module.mountMap(host,{state,save,go,icon,announce,reading:on=>audio.focus(on),opened:takeOpened(),footstep:on=>on?audio.step():audio.stopSteps(),celebrating:()=>rewardCardPending()||audio.celebrating(),onMapHits:(before,after)=>awardRewardCards(before,after,()=>state.mapHits,()=>activeRoute==='map'&&host.isConnected),hold:rewardCardDue,tone:(kind,hits)=>audio.effect(kind==='hit'?'map-hit-'+hits:kind==='finish'||kind==='victory'&&rewardCardPending()?'map-hit-3':'map-'+kind),takeRestorations:()=>{if(studentState)return [];const ids=[...pendingRestoration];pendingRestoration.clear();return ids;},talkToIpsae(stage){
   const voiceId=`map-${stage}`,line=voiceLines[voiceId];
   const d=dialog(`<h2 id="map-npc-name">앵무새 잎새</h2><div class="npc-dialogue-grid">${npcPortrait(line.speaker)}<div class="npc-dialogue-copy"><p>${esc(line.text)}</p></div></div>`,'npc-facility-dialog');
   d.setAttribute('aria-labelledby','map-npc-name');

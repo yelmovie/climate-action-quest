@@ -5,7 +5,7 @@
 const CUE_LIMIT = 4, UI_GAIN = .28;
 export function createThemeEffects(theme, getSettings = () => ({}), { samples = {} } = {}) {
   let context, disposed = false, last = -Infinity;
-  const ui = new Set(), cues = [], steps = new Set(), gains = new WeakMap(), raw = new Map(), buffers = new Map();
+  const ui = new Set(), cues = [], steps = new Set(), lastCue = new Map(), gains = new WeakMap(), raw = new Map(), buffers = new Map();
   const fetchSample = src => {
     if (!raw.has(src)) raw.set(src, fetch(src).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null).then(data => { if (!data) raw.delete(src); return data; }));
     return raw.get(src);
@@ -68,8 +68,11 @@ export function createThemeEffects(theme, getSettings = () => ({}), { samples = 
     const volume = level(s);
     if (samples[kind]) {
       for (let i = cues.length; i--;) if (!cues[i].size) cues.splice(i, 1);
+      // The same cue pressed again restarts instead of stacking up louder; different cues still ring together.
+      const previous = lastCue.get(kind);
+      if (previous?.size) { halt(previous); const i = cues.indexOf(previous); if (i >= 0) cues.splice(i, 1); }
       while (cues.length >= CUE_LIMIT) halt(cues.shift());
-      const voices = new Set(); cues.push(voices);
+      const voices = new Set(); cues.push(voices); lastCue.set(kind, voices);
       // A cue whose files are not decoded yet falls back to the synthesized tone, in the same lane.
       const length = playSample(samples[kind], volume, voices);
       if (!length) tone(kind, volume, voices);

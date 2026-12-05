@@ -8,7 +8,7 @@
 | 새 생성 지도·학생·동행 캐릭터 | 지도 | 2026-10-21 내장 `image_gen` 도구로 생성, 원본·적용 파일 아래 기록 | 프롬프트는 `docs/IMAGE-PROMPTS.md`. 파일 생성 자체가 기존 제공 에셋의 권리 확인을 뜻하지 않음 |
 | 공통 SVG 아이콘·앱 UI | 홈·이전·소리·설정·활동 | 프로젝트 코드에서 직접 제작; 외부 유료 아이콘·UI 키트 사용 안 함 | 코드 검수와 함께 확인 |
 | Jua Regular 400 한글·라틴 WOFF2 | 전체 텍스트 | Google Fonts 공식 Jua 메타데이터와 SIL OFL 1.1 원문 확인; 로컬 파일의 내장 이름·버전·저작권도 확인 | **PASS**: 저작권·OFL 원문을 `assets/fonts/OFL.txt`로 함께 배포. 외부 CDN 요청 없음 |
-| 배경음 2곡 (Suno 생성) | audio/bgm/main-theme.mp3 (첫 탭부터 홈·지도·활동 반복), audio/bgm/final-theme.mp3 (엔딩·인증서, 지도 파이널 영상 대화상자) | 2026-11-17 사용자가 Suno로 생성해 제공. 프롬프트는 `_shared/music-prompts-10-16.html` | 원본은 references/suno 보관(Git 제외). 상업 이용 근거: 생성 당시 Suno Premier 유료 요금제(2026-11-18 사용자 확인). 기존 Web Audio 합성 배경음은 제거 |
+| 배경음 2곡 (Suno 생성) | audio/bgm/main-theme.mp3 (첫 탭부터 홈·지도·활동 반복), audio/bgm/final-theme-lv.mp3 (엔딩·인증서, 지도 파이널 영상 대화상자) | 2026-11-17 사용자가 Suno로 생성해 제공. 프롬프트는 `_shared/music-prompts-10-16.html` | 원본은 references/suno 보관(Git 제외). 상업 이용 근거: 생성 당시 Suno Premier 유료 요금제(2026-11-18 사용자 확인). 기존 Web Audio 합성 배경음은 제거 |
 | Pillow | 제공 이미지의 WebP 변환·셀 추출 | 로컬 제작 도구이며 학생 배포본에 라이브러리를 포함하지 않음 | `scripts/prepare-assets.py`로 재현. 배포용 이미지 이용 권리는 원본 권리와 별개로 생기지 않음 |
 | 교육과정 원문 | 설정의 교사용 가이드·교육 설계 | 아래 공식 교육청 자료로 성취기준 확인 | 출처를 표시하며 학습효과 보증·성취기준 완전 달성 주장에 사용하지 않음 |
 
@@ -266,3 +266,8 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 ## 다시 만든 음성 2줄 · 2026-12-02
 
 - `assets/audio/voices/el-retry-3-v2.mp3`(잎새 · ElevenLabs Bee), `el-retry-5-v3.mp3`(물방울 · ElevenLabs SK): 활동 4·6의 다시 보기 문장을 3~4학년이 읽기 쉬운 문장으로 바꿔 같은 목소리·`eleven_v4`(공식 API)로 다시 만들었다. 받아쓰기 일치 1.0 · 0.972. 기록은 `docs/VOICE-FILL-20261118.json`(requestId 포함). 요금제는 2026-12-02 계정 조회에서 Creator였다.
+
+## 2026-12-05 소리 크기 맞춤 (새 생성 없음)
+
+- `audio/bgm/final-theme-lv.mp3`: 같은 Suno 곡에 +2.6 dB만 더한 파일(메인 테마와 크기 맞춤). 출처·권리는 위 배경음 2곡 줄과 같다.
+- `audio/voices/{welcome-1,facility-0~4,hint-1~3,hint-4a,hint-4b,hint-9}-lv.mp3`: 같은 ElevenLabs 녹음에 +2.2~3.3 dB와 −1.5 dBTP 리미터만 더한 파일. 목소리·요금제·권리는 원래 줄과 같고, 줄마다 `audio/voices/manifest.json`에 원본 SHA를 남겼다. 원본은 `_unused/audio-superseded-20261205/`.

@@ -19,7 +19,7 @@ const FOLLOW=1.4;
 const STEP_MS=300;
 // Place medal width in map pixels (6.4% of the map, map-upgrade.css); the name sign hangs on the building above it.
 const MEDAL=world.width*.064;
-export function mountMap(host,{state,save,go,icon,announce,tone,talkToIpsae,takeRestorations,onMapHits=()=>{},hold=()=>false,footstep=()=>{},celebrating=()=>false,opened=false},[mapArt,sheet,parrot,parrotWalk]){
+export function mountMap(host,{state,save,go,icon,announce,tone,reading=()=>{},talkToIpsae,takeRestorations,onMapHits=()=>{},hold=()=>false,footstep=()=>{},celebrating=()=>false,opened=false},[mapArt,sheet,parrot,parrotWalk]){
  const isRestored=id=>id===5?state.finalized:chapterDone(state,id),placeState=b=>isRestored(b.stage)?'done':(b.stage===5?certificateEligible(state):stageOpen(state,b.stage))?'open':'locked';
  const point=projectPath(state.position),p={x:point.x,y:point.y},follower={x:p.x-42,y:p.y+12};let route=[],target=null,frame=0,last=0,raf=0,direction=0,birdDirection=0,birdDistance=0,birdMoving=false,disposed=false,walk=false,lastSave=0;
  let padKey=null,lastStep=-Infinity,stepping=false;const held=new Set(),trail=[{...follower},{...p}],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,7 +58,7 @@ export function mountMap(host,{state,save,go,icon,announce,tone,talkToIpsae,take
   const depth=72,fromDoor=Math.min(1,depth/d),onNext=Math.min(1,Math.max(0,depth-d)/dl);
   return chapterDone(state,s.id)?[encounterStage(s.id,s.id,s.name,{x:anchor.x+(p.x-anchor.x)*fromDoor+(k.x-p.x)*onNext,y:anchor.y+(p.y-anchor.y)*fromDoor+(k.y-p.y)*onNext})]:[];
  });
- const encounters=mountMapEncounters({requiredFoes:5,host:viewport,clearStage:()=>restoredIds.filter(id=>id!==5).at(-1),stages:encounterStages,progress:state.mapHits,onSave:patch=>{const before=state.mapHits;state.mapHits={...before,...patch};save();weather.update();onMapHits(before,state.mapHits);},blocked:()=>blocked()||performance.now()<openHold,celebrating,speaking:isVillainSpeaking,ready:voiceReady,reduced:()=>reduced,tone,voice:text=>{const id=Object.keys(voiceLines).find(k=>voiceLines[k].text===text);if(id)playVillainVoice(id,()=>!blocked());},reach:92,contact:23,...encounterLook});
+ const encounters=mountMapEncounters({reading,requiredFoes:5,host:viewport,clearStage:()=>restoredIds.filter(id=>id!==5).at(-1),stages:encounterStages,progress:state.mapHits,onSave:patch=>{const before=state.mapHits;state.mapHits={...before,...patch};save();weather.update();onMapHits(before,state.mapHits);},blocked:()=>blocked()||performance.now()<openHold,celebrating,speaking:isVillainSpeaking,ready:voiceReady,reduced:()=>reduced,tone,voice:text=>{const id=Object.keys(voiceLines).find(k=>voiceLines[k].text===text);if(id)playVillainVoice(id,()=>!blocked());},reach:92,contact:23,...encounterLook});
  const heroPose=encounterStages.length?loadEncounterActor('hero'):null,allyPose=encounterStages.length?loadEncounterActor('ally'):null;
  // Only the board pieces that show count as cover: a folded board is its two tags.
  const BOARD_SHOWN='.climate-board:not([data-folded]) .board-face,.climate-board .board-tag';
