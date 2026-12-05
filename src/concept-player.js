@@ -22,8 +22,9 @@ export function openConcept({index,dialog,audio,icon,next,label,reward=''}){
  video.addEventListener('playing',()=>{d.classList.add('is-playing','concept-film-live');if(!voiced.has(current)&&isNarrating()){hold();return;}speak(current);});
  video.addEventListener('pause',()=>d.classList.remove('is-playing'));
  video.addEventListener('seeked',()=>{if(!failed&&!video.ended&&video.currentTime>.25)d.classList.add('concept-film-live');});
- // After the clip, moving on is the one highlighted action; watching again stays available but quieter.
- video.addEventListener('ended',()=>{d.classList.remove('is-playing','concept-film-live');still.hidden=false;play.textContent='다시 보기';play.classList.replace('primary','secondary');d.querySelector('.concept-next').classList.add('next-action');play.hidden=false;pause.hidden=true;cue(2);});
+ // After the clip, moving on is the one highlighted action; watching again stays available but quieter,
+ // beside it in the top bar so it never covers the last scene.
+ video.addEventListener('ended',()=>{d.classList.remove('is-playing','concept-film-live');still.hidden=false;play.textContent='다시 보기';play.classList.replace('primary','secondary');d.querySelector('.concept-actions').append(play);d.querySelector('.concept-next').classList.add('next-action');play.hidden=false;pause.hidden=true;cue(2);});
  video.addEventListener('loadedmetadata',()=>{clearTimeout(timer);if(!reduced)start();});
  video.addEventListener('error',()=>{if(closed||failed)return;if(!formatFallback){formatFallback=true;video.src=base+'.mp4';video.load();}else fallback();});
  let chromeTimer=0;d.querySelector('.concept-screen').addEventListener('click',e=>{if(e.target.closest('.concept-play'))return;d.classList.add('show-chrome');clearTimeout(chromeTimer);chromeTimer=setTimeout(()=>d.classList.remove('show-chrome'),3500);});

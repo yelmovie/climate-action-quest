@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir} from 'node:fs/promises';
 import {world,nodePoint} from '../src/world.js';
+import {encounterQuiz} from '../src/map-encounter-theme.js';
 const {chromium}=createRequire(import.meta.url)('../.tools/node_modules/playwright-core');
 const base=(process.env.BASE_URL||'http://127.0.0.1:5357').replace(/\/$/,''),out='.tmp/map-upgrade-20261130/check';
 await mkdir(out,{recursive:true});
@@ -69,7 +70,16 @@ async function layout(page,label){
  await page.reload();await page.locator('.map-node').first().waitFor();await page.mouse.click(5,400);
  await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
  await page.waitForTimeout(900);await layout(page,'mid with villain speech');await page.screenshot({path:`${out}/mid-villain-speech.png`});
- for(let i=0;i<3;i++){await page.locator('[data-map-attack-dock]').click();await page.waitForTimeout(450);}
+ // Each attack asks the stage's concept question: a wrong answer lands nothing and takes a landed mark back.
+ const hits=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits?.['0']??0);
+ const ask=async()=>{await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:5000});await page.locator('[data-map-attack-dock]').click();await page.locator('.map-encounter-quiz[open]').waitFor();};
+ const pick=async text=>{await page.locator('.map-encounter-quiz-options button').filter({hasText:new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`)}).click();await page.waitForTimeout(450);};
+ await ask();await page.screenshot({path:`${out}/mid-villain-quiz.png`});await pick(encounterQuiz[0][0].options[1]);
+ assert.equal(await hits(),0,'a wrong answer lands no hit');assert.match(await page.locator('.map-encounter-quiz-hint').textContent(),/관측 수첩/);
+ await pick(encounterQuiz[0][0].options[0]);assert.equal(await hits(),1);
+ await ask();await pick(encounterQuiz[0][1].options[2]);assert.equal(await hits(),0,'a wrong answer takes a mark back');
+ await page.locator('.map-encounter-quiz-later').click();await page.waitForTimeout(450);
+ for(let i=0;i<3;i++){await ask();await pick(encounterQuiz[0][i].options[0]);}
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits['0']===3,null,{timeout:5000});
  assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/눈송이 카드가 1곳/);
  // Tap the card button where it stands (a locator click scrolls the 1px-taller page and lands on the scrim).

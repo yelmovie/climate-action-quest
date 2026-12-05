@@ -189,6 +189,7 @@ body:has(.story-dialog[open]) .home-copy { visibility: hidden; }
 .concept-end { position: absolute; inset: 0; }
 .concept-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 2; }
 .concept-play:hover:not(:disabled),.concept-play:active:not(:disabled) { transform: translate(-50%,-50%); }
+.concept-actions .concept-play,.concept-actions .concept-play:hover:not(:disabled),.concept-actions .concept-play:active:not(:disabled) { position: static; transform: none; }
 .concept-dialog .concept-next.next-action { outline: 4px solid var(--gold); outline-offset: 3px; }
 /* Top chrome: title, scene buttons and actions. While the film plays only pause and close stay; a tap or focus brings the rest back. */
 .concept-chrome { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 8px 14px; padding: 12px 76px 30px 20px; background: linear-gradient(#000000c4,#0000008a 70%,#0000); color: #fff; pointer-events: none; transition: background .25s; }

@@ -6,10 +6,39 @@ const story = [
   ["flip", "기후 변화에 맞는 실천을 골랐어? 계획판을 거꾸로 매달았는데!", "내 실천 계획은 장난 횟수 줄이기… 일단 하루만!", "앗, 실천 표지가 돌아갔어!", "내가 가린 행동 카드가 다 보여!", "흥, 실천 계획판은 네가 맡아!"],
   ["file", "안전한 미래 도시를 설계했어? 내가 날씨 카드로 지도 전체를 덮었는데!", "그 도시에 악당 연구실도 하나쯤은 있겠지?", "팝! 도시 구역을 가린 카드가 떨어졌어!", "살펴본 도시 설계가 다시 보이잖아!", "쳇, 미래 지도는 돌려줄게. 내 기지는 더 안전하게 지어야지!"],
 ];
+// One concept question per hit (the stage's two activities). options[0] is the answer; the screen shuffles them.
+// A hint points back to where the answer was seen and never says it.
+export const encounterQuiz = [
+  [
+    {q:'기후가 변했는지 알아보려면 어떤 기록을 봐야 할까요?', options:['여러 해 동안 모은 기록','오늘 하루의 날씨','어제 내린 눈의 양'], hint:'하루 날씨는 금방 바뀌어요. 관측 수첩에서 긴 기간을 모은 기록을 떠올려 봐요.'},
+    {q:'두 기록을 바르게 비교하는 방법은 무엇일까요?', options:['같은 장소에서 같은 방법으로 잰 기록끼리 비교해요','서로 다른 장소의 기록끼리 비교해요','재는 방법이 다른 기록끼리 비교해요'], hint:'비교할 때는 기준이 같아야 해요. 관측 수첩에서 무엇을 같게 두었는지 떠올려 봐요.'},
+    {q:'오늘 갑자기 눈이 많이 왔어요. 이것만으로 기후변화를 알 수 있을까요?', options:['아니요, 여러 해 기록과 함께 살펴봐야 해요','네, 눈이 한 번 많이 오면 알 수 있어요','네, 하루만 추워도 알 수 있어요'], hint:'눈 한 번은 날씨일까요, 기후일까요? 증거 판독실의 판단을 떠올려 봐요.'},
+  ],
+  [
+    {q:'냉방기를 켤 때 쓰는 것은 무엇일까요?', options:['전기 에너지','빗물','모래'], hint:'스위치를 켜면 무엇이 있어야 기계가 움직이는지 떠올려 봐요.'},
+    {q:'물건과 음식을 만들 때 쓰이는 것은 무엇일까요?', options:['재료와 에너지','아무것도 쓰이지 않아요','바람만 쓰여요'], hint:'도시 활동 스캐너에서 공장과 농장 장면을 떠올려 봐요.'},
+    {q:'생활 속 기후 대응으로 알맞은 것은 무엇일까요?', options:['쓰지 않는 전등 끄기','빈 방에 불 켜 두기','쓰지 않는 물 틀어 두기'], hint:'필요한 것은 쓰고, 필요 없는 사용은 어떻게 하기로 했는지 떠올려 봐요.'},
+  ],
+  [
+    {q:'모형에서 수위가 높아지면 어디부터 물이 닿을까요?', options:['땅이 낮은 곳','땅이 높은 곳','모든 곳에 한꺼번에'], hint:'수위를 한 칸 올렸을 때 먼저 잠긴 구역의 땅 높이를 떠올려 봐요.'},
+    {q:'수위는 무엇을 뜻할까요?', options:['물 표면의 높이','물의 온도','물의 색깔'], hint:'수위 손잡이를 올리면 물의 무엇이 달라졌는지 떠올려 봐요.'},
+    {q:'기후변화를 생각하는 순서로 알맞은 것은 무엇일까요?', options:['변화 → 영향 → 대응','대응 → 변화 → 영향','영향 → 대응 → 변화'], hint:'영향 연쇄 분석에서 카드를 어떤 순서로 이었는지 떠올려 봐요.'},
+  ],
+  [
+    {q:'아주 더운 날, 알맞은 선택은 무엇일까요?', options:['몸을 지키면서 필요 없는 전기만 줄여요','더워도 냉방기를 아예 꺼요','모든 방의 냉방기를 켜 둬요'], hint:'오늘의 기후 선택에서 가장 먼저 지킨 것이 무엇이었는지 떠올려 봐요.'},
+    {q:'두 선택을 공정하게 비교하려면 어떻게 할까요?', options:['장소와 상황은 같게 두고 선택 하나만 바꿔요','장소와 선택을 모두 바꿔요','아무 조건이나 마음대로 바꿔요'], hint:'선택 비교에서 같게 둔 것과 바꾼 것을 떠올려 봐요.'},
+    {q:'전기를 한 번 아끼면 오늘 날씨가 바로 바뀔까요?', options:['아니요, 꾸준한 실천이 모여야 해요','네, 바로 시원해져요','네, 비가 바로 그쳐요'], hint:'오늘의 날씨와 오랜 기간의 기후를 나눠 생각해 봐요.'},
+  ],
+  [
+    {q:'비가 많이 올 때 빗물을 잠시 모아 두는 시설은 무엇일까요?', options:['빗물 저류지','그늘 쉼터','안전 대피소'], hint:'미래도시 설계에서 시설마다 돕는 일을 다시 떠올려 봐요.'},
+    {q:'햇빛이 강하고 더운 구역에 알맞은 시설은 무엇일까요?', options:['그늘 쉼터','빗물 흡수 길','빗물 저류지'], hint:'더위를 줄이려면 무엇을 가려야 할지 생각해 봐요.'},
+    {q:'고친 설계가 나아졌는지 확인하려면 어떻게 할까요?', options:['처음과 같은 더위·빗물 조건으로 다시 시험해요','조건을 더 쉽게 바꿔 시험해요','시험하지 않고 끝내요'], hint:'스트레스 테스트에서 두 설계를 어떤 조건으로 비교했는지 떠올려 봐요.'},
+  ],
+];
 export const encounterLook = {palette:'#ffcc8e', effect:'trend', art:{left:base+'villain-poses-left.png',right:base+'villain-poses-right.png',frames:6}};
 export function encounterStage(index,id,name,point){
   const [prop,one,two,hitOne,hitTwo,finish]=story[index];
-  return {id:String(id),name,speaker:"날씨 바꿔치기 악당",x:point.x,y:point.y,lines:[one,two],prop,hit:[hitOne,hitTwo],finish};
+  return {id:String(id),name,speaker:"날씨 바꿔치기 악당",x:point.x,y:point.y,lines:[one,two],prop,hit:[hitOne,hitTwo],finish,quiz:encounterQuiz[index]};
 }
 export function loadEncounterActor(name){const image=new Image();image.src=base+name+'.png';return image;}
 export function drawEncounterActor(context,image,point,size,pose,{native=1}={}){
