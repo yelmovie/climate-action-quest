@@ -11,8 +11,19 @@ test('effect size is stored apart from the music size and older saves start from
  const doc = new EventTarget(); doc.hidden = false; globalThis.document = doc;
  try {
   const fresh = createAudio(storage(null));
-  assert.deepEqual([fresh.settings.volume, fresh.settings.sfxVolume], [25, 25]);
+  assert.deepEqual([fresh.settings.volume, fresh.settings.sfxVolume], [50, 25]); // 2026-12-05 mix standard
   fresh.dispose();
+  // A save holding the old music default (25) moves to 50 once; the effect size it shared stays 25.
+  const legacy = storage({ bgm: true, sfx: true, volume: 25 }), moved = createAudio(legacy);
+  assert.deepEqual([moved.settings.volume, moved.settings.sfxVolume], [50, 25]);
+  moved.save(); assert.equal(legacy.saved.mix, '20261205');
+  moved.dispose();
+  // After that, a 25 the user picks again is kept.
+  const chosen = createAudio(storage({ bgm: true, sfx: true, volume: 25, sfxVolume: 25, mix: '20261205' }));
+  assert.equal(chosen.settings.volume, 25);
+  chosen.dispose();
+  const again = createAudio(storage(null));
+  again.dispose();
   const older = createAudio(storage({ bgm: true, sfx: false, volume: 40 }));
   assert.deepEqual([older.settings.volume, older.settings.sfxVolume, older.settings.sfx], [40, 40, false]);
   older.dispose();

@@ -50,14 +50,19 @@ export const ACTIVITY_CUES={
  test:[{src:sfx('wind-whoosh-03'),gain:.8}],
  hint:[{src:sfx('open-01'),gain:.76}],
 };
+const MIX='20261205';
 export function createAudio(storage){
- let settings={bgm:true,sfx:true,voice:true,volume:25,sfxVolume:25},quiet=false,voiceQuiet=false,focused=false,unlocked=false,last=0,scene='main',finale=false,finalDone=false,stepTurn=0,ringUntil=0;
+ // Mix standard of 2026-12-05 (_shared/AUDIO-MIX-STANDARD-20261205.md, earshot): with lines at about -13.6 LUFS the
+ // music sits 6-8 LU under them, 8-10 LU while a line plays. Music size 50 by default; mix marks saves made under it.
+ let settings={bgm:true,sfx:true,voice:true,volume:50,sfxVolume:25,mix:MIX},quiet=false,voiceQuiet=false,focused=false,unlocked=false,last=0,scene='main',finale=false,finalDone=false,stepTurn=0,ringUntil=0;
  const players={};
  // Effects follow their own size; the music size applies to the background tracks only.
  const effects=createThemeEffects('climate',()=>({enabled:settings.sfx,muted:quiet,volume:settings.sfxVolume/100}),{samples:{...MAP_CUES,...CARD_CUES,...STEP_CUES,...ACTIVITY_CUES}});
- try{const s=JSON.parse(storage.getItem(SOUND_KEY));if(s){settings.bgm=s.bgm!==false;settings.sfx=s.sfx!==false;settings.volume=Number.isFinite(s.volume)?Math.max(0,Math.min(100,s.volume)):25;
+ try{const s=JSON.parse(storage.getItem(SOUND_KEY));if(s){settings.bgm=s.bgm!==false;settings.sfx=s.sfx!==false;settings.volume=Number.isFinite(s.volume)?Math.max(0,Math.min(100,s.volume)):50;
  // Saves from before the split kept one shared size; start the effect size from it.
  settings.sfxVolume=Number.isFinite(s.sfxVolume)?Math.max(0,Math.min(100,s.sfxVolume)):settings.volume;
+ // The old music default (25) moves to the new one once; any other size the user picked stays.
+ if(s.mix!==MIX&&settings.volume===25)settings.volume=50;
  // Voices followed the effect switch until they got their own: older saves carry that value over.
  settings.voice=typeof s.voice==='boolean'?s.voice:settings.sfx;}}catch{}
  const want=()=>finale?'final':scene;
@@ -76,14 +81,15 @@ export function createAudio(storage){
  }
  function syncMusic(){
   // After the 30-second final theme the ending, certificate and map finale are not left silent:
-  // the main theme carries on at 0.45 of its size until the screen or dialog is left.
+  // the main theme carries on a little lower (×0.85) until the screen or dialog is left.
   const rest=want()==='final'&&finalDone,name=rest?'main':want();
   for(const key in players)if(key!==name)players[key].pause();
   if(!unlocked||!settings.bgm||document.hidden){players[name]?.pause();return;}
   const a=player(name);
   // Ducked under character voices and concept films instead of stopping.
-  // Activities and the villain question (focused) are reading time: the music steps back (×0.6) unless a voice already ducks it.
-  fade(a,Math.max(0,Math.min(1,settings.volume/100))*(quiet||voiceQuiet?.25:focused?.6:1)*(rest?.45:1));
+  // A line or a narrated film ducks the music to ×0.75 (-2.5 dB); reading time (activities, the villain question) and the
+  // rest after the final theme step it back to ×0.85 (-1.4 dB). At size 50: main -19.9 / -22.4 / -21.3 LUFS.
+  fade(a,Math.max(0,Math.min(1,settings.volume/100))*(quiet||voiceQuiet?.75:focused||rest?.85:1));
   if(a.paused)a.play().catch(()=>{});
  }
  function setTrack(nextScene,nextFinale){
