@@ -17,7 +17,7 @@ export const MAP_CUES={
  'map-victory':[swing,{src:sfx('hit-heavy-03'),at:.08},{src:sfx('wind-whoosh-03'),at:.3,gain:.6,rate:.85},{src:sfx('victory-jingle-04'),at:.45,gain:.8,rate:1.05}],
  'map-contact':[{src:sfx('hurt-bump-01'),gain:1}],
  // A wrong answer to a villain's concept question: the activities' own try-again cue, not a bump.
- 'map-retry':[{src:sfx('retry-01'),gain:.7}],
+ 'map-retry':[{src:sfx('wrong-glide-01'),gain:.64}],
  'map-appear':[{src:sfx('villain-appear-03'),gain:.56}],
  // A map node opens: a quick airy swipe, then small bells 0.12 s later.
  'map-open':[{src:sfx('open-03'),gain:.61},{src:sfx('twinkle-03'),at:.12,gain:.48}],
@@ -42,7 +42,9 @@ export const CARD_CUES={
 // small bell, experiment = water for the coast model, test = wind for the city test). Taps stay the interface tone.
 export const ACTIVITY_CUES={
  success:[{src:sfx('correct-04'),gain:.64}],
- retry:[{src:sfx('retry-01'),gain:.7}],
+ // Wrong answer (2026-12-06): a soft low glide down, coded (no library sound read as "wrong"; retry-01 read as a
+ // success chime). Same gain as success: -19.5 vs -18.2 LUFS played, villain hit -18.5.
+ retry:[{src:sfx('wrong-glide-01'),gain:.64}],
  collect:[{src:sfx('page-01'),gain:.9},{src:sfx('twinkle-02'),at:.12,gain:.5}],
  connect:[{src:sfx('pickup-02'),gain:1}],
  place:[{src:sfx('drop-01'),gain:1}],
@@ -73,8 +75,21 @@ export function createAudio(storage){
  }
  // Music level changes glide over 0.2 s instead of jumping (voice ducking, focus, quiet films, leaving the ending).
  // a.target is the level being reached; a paused track takes it at once.
+ // iPad Safari ignores el.volume, so the music runs through a GainNode on the effects' AudioContext: one per element,
+ // same origin only. Without Web Audio (or if the hookup fails) el.volume is used as before.
+ function gainOf(a){
+  if(a.gainNode!==undefined)return a.gainNode;
+  const ctx=effects.context;if(!ctx)return null;
+  a.gainNode=null;
+  try{if(new URL(a.src,location.href).origin===location.origin){const g=ctx.createGain();ctx.createMediaElementSource(a).connect(g);g.connect(ctx.destination);a.volume=1;a.gainNode=g;}}catch{}
+  return a.gainNode;
+ }
  function fade(a,target){
   clearInterval(a.fading);a.target=target;
+  const g=gainOf(a);
+  if(g){const p=g.gain,t=g.context.currentTime;p.cancelScheduledValues(t);
+   if(a.paused)p.setValueAtTime(target,t);else{p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(target,t+.2);}
+   return;}
   if(a.paused||Math.abs(a.volume-target)<.001){a.volume=target;return;}
   const from=a.volume,start=performance.now();
   a.fading=setInterval(()=>{const k=Math.min(1,(performance.now()-start)/200);a.volume=from+(target-from)*k;if(k===1)clearInterval(a.fading);},20);
@@ -90,6 +105,8 @@ export function createAudio(storage){
   // A line or a narrated film ducks the music to ×0.75 (-2.5 dB); reading time (activities, the villain question) and the
   // rest after the final theme step it back to ×0.85 (-1.4 dB). At size 50: main -19.9 / -22.4 / -21.3 LUFS.
   fade(a,Math.max(0,Math.min(1,settings.volume/100))*(quiet||voiceQuiet?.75:focused||rest?.85:1));
+  // A suspended context (after the tab was hidden) would keep the routed music silent.
+  if(a.gainNode&&a.gainNode.context.state==='suspended')a.gainNode.context.resume().catch(()=>{});
   if(a.paused)a.play().catch(()=>{});
  }
  function setTrack(nextScene,nextFinale){

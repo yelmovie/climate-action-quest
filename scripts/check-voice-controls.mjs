@@ -7,7 +7,7 @@ const page=await browser.newPage({viewport:{width:1280,height:800},serviceWorker
 await page.addInitScript(()=>{const Native=window.Audio;window.voicePlayers=[];window.musicPlayers=[];window.Audio=function(...args){const a=new Native(...args);(String(args[0]).includes('/audio/bgm/')?window.musicPlayers:window.voicePlayers).push(a);return a;};});
 const playing=()=>page.evaluate(()=>window.voicePlayers.filter(a=>!a.paused).length);
 // Music levels glide over 0.2 s (audio.js fade): read them once the glide has settled.
-const music=async()=>{await page.waitForTimeout(300);return page.evaluate(()=>window.musicPlayers.find(a=>!a.paused)?.volume??0);};
+const music=async()=>{await page.waitForTimeout(300);return page.evaluate(()=>{const a=window.musicPlayers.find(a=>!a.paused);return a?(a.gainNode?a.gainNode.gain.value:a.volume):0;});};
 // The guide voices live in settings since the 2026-11-22 title screen (우당탕 양식).
 const openSettings=async()=>{if(!await page.locator('dialog[open] [data-guide-voice]').count()){await page.locator('[data-settings]').click();await page.locator('dialog[open] [data-guide-voice]').waitFor();}};
 const start=async()=>{await openSettings();await page.locator('dialog[open] [data-voice="welcome-1"]').click();await page.waitForFunction(()=>window.voicePlayers.some(a=>!a.paused&&a.currentTime>.05));};

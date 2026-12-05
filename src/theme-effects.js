@@ -99,5 +99,6 @@ export function createThemeEffects(theme, getSettings = () => ({}), { samples = 
   const hide = () => { if (document.hidden) { stop(); context?.suspend().catch(() => {}); } };
   const leave = () => { stop(); context?.suspend().catch(() => {}); };
   document.addEventListener('visibilitychange', hide); globalThis.addEventListener?.('pagehide', leave);
-  return { unlock, play, step, stopStep, stop, sync, prepare, dispose() { if (disposed) return; disposed = true; stop(); document.removeEventListener('visibilitychange', hide); globalThis.removeEventListener?.('pagehide', leave); context?.close().catch(() => {}); } };
+  // The music shares this context for its gain (audio.js), so there is one AudioContext.
+  return { unlock, play, step, stopStep, stop, sync, prepare, get context() { return context; }, dispose() { if (disposed) return; disposed = true; stop(); document.removeEventListener('visibilitychange', hide); globalThis.removeEventListener?.('pagehide', leave); context?.close().catch(() => {}); } };
 }

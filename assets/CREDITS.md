@@ -254,6 +254,11 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 | `water-splash-04.mp3` | 해수면 실험 시작 | Water drop / Splash · bxyorna | https://freesound.org/people/bxyorna/sounds/410335 | bb55693a70fddfa8 |
 | `open-01.mp3` | 도움말 열기 | maximize_008 · Kenney | https://kenney.nl/assets/interface-sounds | 97a1d190f691160a |
 
+## 오답음 교체 · 자체 제작 · 2026-12-06
+
+- `wrong-glide-01.mp3`: 활동 오답과 지도 악당 문제 오답에 같이 쓰는 「다시 해 보자」 소리. 부드러운 낮은 음 하나가 0.5초 동안 F4에서 Bb3으로 내려간다. 외부 소리·생성 서비스 없이 코드로 합성했다(`scripts/make-wrong-cue.py`, 파이썬 표준 라이브러리 + ffmpeg MP3 인코딩). 제3자 권리 없음. SHA-256 앞 16자 `ed3c657086846ca8`.
+- 바꾼 까닭: 원래 쓰던 `retry-01.mp3`(Kenney question_002)는 earshot에서 「success chime」 z 3.14, 「wrong answer」 z 2.66으로 정답음처럼 들렸다. 새 소리는 「wrong answer」 z 3.44, 「success chime」 z 2.22, 「harsh error buzzer」 z 0.72다. `retry-01.mp3`는 지우지 않았고 앱이 부르지 않는다.
+
 ## 다시 만든 음성 1줄 · 2026-12-01
 
 - `assets/audio/voices/el-brief-0-v2.mp3`: 활동 1 도움말의 첫 안내 문장이 바뀌어(관찰 질문이 생김) 같은 목소리(잎새 · ElevenLabs Bee, `eleven_v4`, 공식 API)로 다시 만들었다. 받아쓰기 일치 1.0. 기록은 `docs/VOICE-FILL-20261118.json`의 `brief-0`(requestId 포함). 요금제는 2026-12-01 계정 조회에서 Creator였다.
