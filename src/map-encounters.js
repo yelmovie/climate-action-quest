@@ -150,7 +150,7 @@ export function mountMapEncounters({
         if(closed||foe.hits>=HITS)return quiz.close();
         if(i===0){quiz.close();strike(foe,view?.performance.now()??performance.now());return;}
         option.disabled=true;option.dataset.wrong='';
-        tone('contact',0);
+        tone('retry',0);
         const healed=foe.hits>0;
         if(healed){foe.hits--;saved={...saved,[foe.s.id]:foe.hits};onSave({...saved});}
         note.textContent=item.hint+(healed?' 악당이 힘을 한 칸 되찾았어요.':'');

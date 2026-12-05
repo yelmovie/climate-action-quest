@@ -13,6 +13,8 @@ export const MAP_CUES={
  // Last villain: the jingle ends (~2.75 s) before the map finale opens the final theme (2.92 s).
  'map-victory':[swing,{src:sfx('hit-heavy-03'),at:.08},{src:sfx('wind-whoosh-03'),at:.3,gain:.6,rate:.85},{src:sfx('victory-jingle-04'),at:.45,gain:.8,rate:1.05}],
  'map-contact':[{src:sfx('hurt-bump-01'),gain:.8}],
+ // A wrong answer to a villain's concept question: the activities' own try-again cue, not a bump.
+ 'map-retry':[{src:sfx('retry-01'),gain:.7}],
  'map-appear':[{src:sfx('villain-appear-03'),gain:.45}],
  // A map node opens: a quick airy swipe, then small bells 0.12 s later.
  'map-open':[{src:sfx('open-03'),gain:.9},{src:sfx('twinkle-03'),at:.12,gain:.7}],
