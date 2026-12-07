@@ -282,7 +282,8 @@ export function mountMapEncounters({
       el.dataset.facing=foe.facing<0?'left':'right';
       const marks='●'.repeat(HITS-foe.hits)+'○'.repeat(foe.hits);
       if(foe.meter.textContent!==marks)foe.meter.textContent=marks;
-      foe.bubble.hidden=now>=foe.saidUntil||stop;
+      // While the clear caption carries this same line, the bubble steps aside so the line is shown once.
+      foe.bubble.hidden=now>=foe.saidUntil||stop||(now<clearUntil&&!!foe.bubble.textContent&&callback.textContent.includes(foe.bubble.textContent));
     }
     if(stop){
       clearReady=null;

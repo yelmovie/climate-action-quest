@@ -132,7 +132,25 @@ h1,h2,h3 { text-wrap: balance; }
 .can-drag { touch-action: none; cursor: grab; position: relative; }
 .can-drag:active { cursor: grabbing; }
 .can-drag::after { content: '⠿'; position: absolute; top: 5px; right: 8px; color: #67856b; font-family: "NanumSquareNeo", system-ui,sans-serif; font-size: 21px; pointer-events: none; }
+.can-drag { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .drop-ready { outline: 3px dashed #dba833; outline-offset: -5px; }
+.drop-ready.drop-hover { outline: 4px solid #2c6c53; outline-offset: -2px; background-color: #e8f4d9; scale: 1.03; transition: scale 120ms ease-out; }
+/* A tried-and-missed pick: the same dashed, muted look the map quiz uses, with one small shake. It is still tappable. */
+#app .activity-page button.try-again { border-style: dashed !important; border-color: #9b8fa6 !important; background: #f1edf4 !important; color: #6f6580 !important; box-shadow: none !important; animation: try-again-shake 380ms ease-out; }
+#app .activity-page button.try-again::before { border-color: #9b8fa6 !important; }
+@keyframes try-again-shake { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+.activity-feedback.nudge { animation: feedback-nudge 420ms ease-out; }
+@keyframes feedback-nudge { 35% { scale: 1.035; } }
+/* After the run, flooded plots show the water itself rising over the picture; the result line stays on top. */
+#app .activity-page.activity-4 .flood-district { position: relative; overflow: hidden; }
+#app .activity-page.activity-4 .flood-district .flood-copy { position: relative; z-index: 1; }
+#app .activity-page.activity-4 .flood-district.flooded::after { content: ''; position: absolute; inset: auto 0 0 0; height: 42%; background: linear-gradient(180deg,#8fd0e2b3,#3f8fb0cc); border-top: 3px solid #eafcff; pointer-events: none; animation: flood-rise .8s ease-out both; }
+@keyframes flood-rise { from { height: 0; } }
+/* A finished scan pin keeps a check so collected places read at a glance. */
+#app .activity-page .scan-hotspot.correct::after { content: '✓'; position: absolute; top: -9px; right: -9px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: var(--forest,#2a6451); color: #fff; font-size: 14px; font-weight: 900; line-height: 1; pointer-events: none; }
+#app .activity-page .choice-card.selected:disabled { opacity: 1; }
+.activity-1 .ov-pair.ov-picked { outline: 3px solid var(--forest,#2a6451); outline-offset: 2px; border-radius: 10px; background: #e1f5dd; }
+.activity-1 .ov-pair.ov-tried { outline: 3px dashed #9b8fa6; outline-offset: 2px; border-radius: 10px; }
 .drag-ghost { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%,-70%); width: min(280px,70vw); padding: 16px 20px; border: 3px solid #275f4d; border-radius: 18px; background: #fff2b6f0; color: #173f42; font-size: 22px; line-height: 1.35; box-shadow: 0 15px 40px #173f4255; text-align: center; }
 .chart-legend { display: flex; gap: 20px; justify-content: center; font-size: 18px; }
 .chart-legend > span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; background: #b1ca99; border-radius: 3px; }

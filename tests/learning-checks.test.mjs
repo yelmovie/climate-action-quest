@@ -80,7 +80,7 @@ test('each observation record has one readable change, a sentence that says it b
  for(const site of evidenceSites)assert.equal(recordChange(site)==='few',!site.climate,site.id);
  assert.match(recordSentence(evidenceSites[2]),/달라진 곳은 밤뿐이에요\. 어제와 오늘/);
  assert.match(recordSentence(evidenceSites[5]),/화·수뿐/);
- assert.match(recordSentence(evidenceSites[3]),/4묶음 모두 나중 막대가 더 낮아요\. .*일찍 피었다/);
+ assert.match(recordSentence(evidenceSites[3]),/네 묶음 모두 나중 막대가 더 낮아요\. .*일찍 피었다/);
  for(const site of evidenceSites){const hints=recordHints(site);assert.equal(hints.length,3);for(const hint of hints)assert.ok(!hint.includes(seeWords[recordChange(site)]),site.id+' hint names the answer');}
 });
 

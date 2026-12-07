@@ -46,6 +46,8 @@ export function enhanceObservation({host,index,rec,icon=()=>''}){
     const note=data.parentElement.querySelector(':scope > .science-note');
     if(note){data.setAttribute('title',note.textContent);note.remove();}
     const clue=data.previousElementSibling;if(clue?.tagName==='P')clue.classList.add('ov-evidence-clue');
+    // The pair the learner pointed at lights up in the chart itself, so the button and the bars read as one thing.
+    if(rec.checked&&Number.isInteger(rec.pair))data.querySelectorAll('.ov-pair')[rec.pair]?.classList.add(rec.pairOk?'ov-picked':'ov-tried');
   }
   if(index===2){
     const grid=host.querySelector('.resource-grid');if(!grid)return;

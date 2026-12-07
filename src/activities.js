@@ -39,6 +39,9 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   const josa=(word,last,open)=>word+((word.charCodeAt(word.length-1)-0xAC00)%28>0?last:open);
   const b=(text,extra='',disabled=false)=>`<button type="button" class="button ${extra}" ${disabled?'disabled':''}>${text}</button>`;
   // The screens live in their own files; this is everything they read from here.
+  // A wrong pick keeps a visible mark (dashed, muted, a small shake) and the guide line nudges, so the child sees which try missed without being told the answer.
+  let lastPick=null;const cue=effect;
+  effect=kind=>{cue(kind);if(kind!=='retry')return;const pick=lastPick;requestAnimationFrame(()=>{if(pick)host.querySelector(pick)?.classList.add('try-again');const line=host.querySelector('.activity-feedback');if(line){line.classList.remove('nudge');void line.offsetWidth;line.classList.add('nudge');}});};
   const ctx={host,index,state,asset,announce,effect,example,commit,tier,josa,b,on,say,finish,recordRound,frame,draw,reset,replay,icon,get rec(){return rec;},set rec(value){rec=value;},get playback(){return playback;}};
   const screens=()=>({...evidenceScreens(ctx),...actionScreens(ctx)});
   function on(selector,event,fn){host.querySelectorAll(selector).forEach(el=>el.addEventListener(event,fn,{signal:controller.signal}));}
@@ -125,7 +128,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     enhanceCityVisuals({host,index,rec,icon});
     host.querySelectorAll('.activity-next .button:disabled').forEach(el=>el.setAttribute('aria-description',activityGuide(index,rec).basic));
     // One local feedback per action; no delayed state updates or duplicated rewards.
-    host.addEventListener('click',e=>{const button=e.target.closest('button');if(!button||button.disabled||button.matches('.guide-avatar,.concept-revisit,[data-answer],[data-resource],[data-link],[data-compare],[data-district],[data-part],[data-remove],[data-pick]'))return;effect(button.matches('.run,.retest')?(index===4?'experiment':'test'):'tap');},{signal,capture:true});
+    host.addEventListener('click',e=>{const button=e.target.closest('button'),pick=button&&['answer','resource','link','compare','pick','choice','reasonId'].find(k=>k in button.dataset);lastPick=pick?`[data-${pick.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${button.dataset[pick]}"]`:null;if(!button||button.disabled||button.matches('.guide-avatar,.concept-revisit,[data-answer],[data-resource],[data-link],[data-compare],[data-district],[data-part],[data-remove],[data-pick]'))return;effect(button.matches('.run,.retest')?(index===4?'experiment':'test'):'tap');},{signal,capture:true});
   }
   function playbackStep(){
     const key=`${index}:${rec.open??0}:${rec.round??0}:${rec.phase??0}`;

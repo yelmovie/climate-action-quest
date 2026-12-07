@@ -24,7 +24,7 @@ export function enhanceCityVisuals({host,index,rec,icon=()=>''}){
       const facility=facilityFor(button.dataset.tool),stats=button.querySelector(':scope > span');
       if(!facility||!stats)return;
       stats.className='city-tool-stats';
-      stats.innerHTML=`<span>자원 <b>${facility.cost}</b></span><span class="city-heat">더위 −${facility.heat}</span><span class="city-rain">빗물 −${facility.rain}</span>`;
+      stats.innerHTML=`<span>자원 <b>${facility.cost}</b></span>${facility.heat?`<span class="city-heat">더위 −${facility.heat}</span>`:''}${facility.rain?`<span class="city-rain">빗물 −${facility.rain}</span>`:''}`;
       button.setAttribute('aria-label',`${facility.name}, 자원 ${facility.cost}, 더위 영향 ${facility.heat}단계 줄임, 빗물 영향 ${facility.rain}단계 줄임`);
     });
     design.querySelectorAll('[data-district]').forEach((tile,i)=>{

@@ -28,7 +28,7 @@ const groupName=(site,i)=>site.groups?.[i]||`${i+1}묶음`;
 export function recordSentence(site){
  const change=recordChange(site);
  if(change==='few')return `달라진 곳은 ${site.past.map((v,i)=>v!==site.now[i]?groupName(site,i):'').filter(Boolean).join('·')}뿐이에요. ${site.clue}`;
- return `${site.past.length}묶음 모두 ${(site.periods||['이전','나중'])[1]} 막대가 더 ${change==='up'?'높아요':'낮아요'}. ${site.seenNote||site.clue}`;
+ return `${['','한','두','세','네','다섯','여섯'][site.past.length]||site.past.length} 묶음 모두 ${(site.periods||['이전','나중'])[1]} 막대가 더 ${change==='up'?'높아요':'낮아요'}. ${site.seenNote||site.clue}`;
 }
 // Three wrong tries: where to look, one pair read out as a model, then how many pairs moved. The direction stays the learner's to say.
 export function recordHints(site){
