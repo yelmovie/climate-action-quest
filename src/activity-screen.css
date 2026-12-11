@@ -188,6 +188,8 @@
 .activity-help::after { content: ""; position: absolute; left: 18px; bottom: -11px; width: 18px; height: 18px; border: 2px solid var(--forest); border-width: 0 2px 2px 0; background: inherit; transform: rotate(45deg); }
 .activity-help > :not(.help-close) { flex: none; }
 .activity-help .help-more { min-height: 0; flex: 0 1 auto; overflow: auto; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; }
+/* Closed help keeps its body out of layout so only the summary line is on screen. */
+.activity-help .help-more:not([open]) > :not(summary) { display: none; }
 .activity-help .help-more summary { display: flex; align-items: center; min-height: 44px; font-size: 18px; font-weight: 700; color: var(--forest-dark); cursor: pointer; }
 .activity-help > .teacher-dock { flex: none; }
 .activity-help .npc-dialogue-grid { grid-template-columns: 96px minmax(0,1fr); gap: 12px; align-items: center; }
@@ -705,6 +707,8 @@
 #app .activity-page :is(.pair-grid,.note-grid,.ask-grid,.see-grid) > p,
 #app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
 #app .activity-page.activity-1 .ask-grid { align-content: center; gap: 12px; }
+/* 2026-12-11: the observation and judgment cards keep the chart's "가상 자료" tag; the 0~8 scale stays in the chart's spoken label. */
+#app .activity-page:is(.activity-0,.activity-1) .ov-scale { display: none; }
 #app .activity-page.activity-1 .claim-lead { margin: 0; color: var(--ink-soft); font-size: var(--type-note,18px); font-weight: 800; }
 #app .activity-page.activity-1 h2.claim { margin: 0; }
 #app .activity-page.activity-0 .see-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
@@ -818,11 +822,12 @@
   #app .activity-page .predict-card .predict-grid .choice-card { min-height: 48px; padding-block: 4px; }
   #app .activity-page .predict-card h2 { font-size: var(--activity-read,20px); }
 }
-/* +1 evidence check on phones: each card already says "가상 자료" in its title, so the chart's own context line folds;
-   on the narrowest phones the legend keeps its swatches and drops the pattern words, so the cards end above the footer. */
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page.activity-1 .plus-grid .ov-context { display: none; }
-}
-@media (max-height:460px) and (min-width:601px) and (max-width:799px) {
-  #app .activity-page.activity-1 .plus-grid .ov-pattern { display: none; }
+/* 2026-12-11: the legend swatch already shows stripes vs solid (the words stay in each item's aria-label).
+   The +1 cards share one legend: the second card keeps its space but hides the repeat, and the bars are read by direction, not by number. */
+#app .activity-page:is(.activity-0,.activity-1) .ov-pattern { display: none; }
+#app .activity-page.activity-1 .plus-grid > .evidence-card + .evidence-card .ov-legend { visibility: hidden; }
+#app .activity-page.activity-1 .plus-grid :is(.ov-column > span,.ov-group-label) { display: none; }
+/* 2026-12-11: on portrait tablets the top-left HUD now holds three buttons (home, back, map), so the title keeps clear of both HUD groups and wraps its progress chip under the title instead. */
+@media (min-width:601px) and (max-width:1100px) and (orientation:portrait) {
+  #app .activity-page .activity-heading { max-width: calc(100% - 380px); flex-wrap: wrap; row-gap: 2px; }
 }

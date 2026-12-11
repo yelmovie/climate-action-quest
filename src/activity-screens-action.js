@@ -44,8 +44,8 @@ export function actionScreens(ctx){
     if(rec.checked)rec.feedback=`${item.source}: 변화가 먼저, 그 때문에 생긴 영향이 다음, 그래서 필요한 대응이 마지막이에요.`;
     else if(rec.order.length===3){
       const wrong=rec.order.findIndex((n,i)=>n!==i),tries=(rec.tries?.['order:'+rec.round]||0)+1;
-      rec.feedback=tier('order:'+rec.round,[voiceLines['retry-5'].text,`${wrong+1}번째 칸을 다시 봐요. 칸 이름 ‘${labels[wrong]}’에 맞는 카드는 어느 것일까요?`,'첫 카드는 함께 놓았어요. 이 일 때문에 생기는 일을 2번째에, 그래서 필요한 일을 3번째에 놓아요.']);
-      if(tries>=3)rec.order=[0];
+      rec.feedback=tier('order:'+rec.round,[voiceLines['retry-5'].text,`${wrong+1}번째 칸을 다시 봐요. 칸 이름 ‘${labels[wrong]}’에 맞는 카드는 어느 것일까요?`,'맞게 놓은 칸은 두고, 틀린 칸부터 카드를 빼 두었어요. 앞 카드 때문에 생기는 일을 찾아 다시 놓아요.']);
+      if(tries>=3)rec.order=rec.order.slice(0,wrong);
     }else rec.feedback='현장 설명과 카드의 내용을 다시 보고 다음 카드를 눌러요.';
     if(placed)effect(rec.checked?'success':'retry');
   }
@@ -66,7 +66,7 @@ export function actionScreens(ctx){
     }
     const caseIndex=compareCaseIndices[rec.round],item=dailyCases[caseIndex];const recorded=arr(sourceActivityRecord(state.records[6]).choices)[caseIndex];const base=recorded===0||recorded===1?recorded:1,other=1-base;const baseline=item.options[base],alternative=item.options[other];
     frame('딱 한 가지를 바꾸면 어떻게 될까요?','다른 조건은 같게 두고, 선택 하나만 바꿔 나란히 비교해요.',`<article class="evidence-card compact comparison-context">${artImage(dailyArt[caseIndex],'comparison-art')}<div><span class="eyebrow">비교할 장면 · ${escapeText(item.time)}</span><p>${escapeText(item.situation)}</p></div></article><div class="comparison-grid">${[[baseline,'A · 내가 했던 선택'],[alternative,'B · 한 가지만 바꾼 선택']].map(([o,label])=>`<article class="comparison-card"><h2>${label}</h2><p>${escapeText(o[0])}</p><div class="metric-row">${['기후 부담','건강·생활','사용 자원'].map((n,i)=>`<div class="metric"><span>${n}</span><strong>${['','낮음','보통','높음'][o[1][i]]}</strong></div>`).join('')}</div></article>`).join('')}</div><p class="comparison-question">건강·생활을 지키며 낭비를 더 줄인 쪽은?</p><div class="choice-grid compare-answers">${['A의 선택','B의 선택'].map((t,i)=>`<button class="button choice-card ${rec.picked===i?'selected':''}" data-compare="${i}">${t}</button>`).join('')}</div>`,`조건 비교 ${rec.round+1} / 4`,b(rec.checked?'비교 기록 · 다음 →':'더 나은 쪽을 골라요','primary check',!rec.checked),'비교할 때는 한 가지 조건만 바꿔야 해요. 이 비교는 온실가스의 실제 배출량이나 즉각적인 날씨 변화가 아니에요.');
-    on('[data-compare]','click',e=>{if(rec.checked)return;rec.picked=+e.currentTarget.dataset.compare;rec.checked=rec.picked===(base===0?0:1);rec.feedback=rec.checked?'두 선택 모두 건강·생활은 ‘높음’이에요. 고른 쪽은 기후 부담과 사용 자원이 ‘낮음’이라 낭비가 더 적어요.':tier('compare:'+rec.round,['건강·생활을 지키며 기후 부담과 사용 자원을 줄인 쪽을 찾아요.','두 카드의 ‘건강·생활’ 막대는 같아요. 나머지 두 막대가 더 짧은 쪽은 어느 카드인가요?','‘기후 부담’ 막대만 봐요. 한쪽은 ‘낮음’, 다른 쪽은 ‘높음’이에요. ‘낮음’인 카드를 찾아요.']);commit();effect(rec.checked?'success':'retry');draw();});
+    on('[data-compare]','click',e=>{if(rec.checked)return;rec.picked=+e.currentTarget.dataset.compare;rec.checked=rec.picked===(base===0?0:1);rec.feedback=rec.checked?'두 선택 모두 건강·생활은 ‘높음’이에요. 고른 쪽은 기후 부담과 사용 자원이 ‘낮음’이라 낭비가 더 적어요.':tier('compare:'+rec.round,['건강·생활을 지키며 기후 부담과 사용 자원을 줄인 쪽을 찾아요.','두 카드의 ‘건강·생활’ 막대는 같아요. 나머지 두 막대가 더 짧은 쪽은 어느 카드인가요?','‘기후 부담’ 막대만 견줘 봐요. 두 카드에서 길이가 어떻게 다른가요?']);commit();effect(rec.checked?'success':'retry');draw();});
     on('.check','click',()=>{if(!rec.checked)return;rec.comparisons.push({caseIndex,baseline:base,alternative:other,better:0});rec.round++;delete rec.picked;rec.checked=false;rec.feedback='';commit();draw();});
   }
   function stressCriteriaPanel(plan){
@@ -144,7 +144,7 @@ export function actionScreens(ctx){
       else{
         note.tries++;good=kind==='relief'?id===facts.relief:facts.limits.includes(id);note[kind]=id;note[kind+'Ok']=good;
         if(good&&kind==='limit'){note.firstTry=note.tries===2;note.sentence=responseSentence(d,f,note.relief,id);}
-        rec.feedback=!good?(kind==='relief'?tier('relief',['가상 영향 단계에서 숫자가 줄어든 쪽을 찾아요. 화살표 앞과 뒤를 견줘 봐요.',`더위 ${d.heat} → ${facts.heat}, 빗물 ${d.rain} → ${facts.rain}. 숫자가 줄어든 것은 어느 쪽인가요?`,'가상 영향 단계에서 숫자가 줄어든 쪽을 다시 봐요. '+f.reason]):tier('limit',['가상 영향 단계의 화살표 뒤 숫자를 다시 봐요. 0이 아니면 그 영향이 아직 남아 있어요.',`화살표 뒤 숫자는 더위 ${facts.heat}, 빗물 ${facts.rain}. 0이 아닌 쪽이 아직 남은 영향이에요.`,facts.limits[0]==='none'?'두 숫자가 모두 0이에요. 그래도 시설이 날씨를 바꾼 것은 아니에요.':`${facts.limits.map(id=>responseWords.relief[id]).join('와 ')} 쪽 숫자가 0이 아니에요. 그 영향이 남는다는 보기를 찾아요.`])):kind==='relief'?'덜어 주는 것을 찾았어요. 이제 이 구역에 남는 한계를 골라요.':note.sentence;
+        rec.feedback=!good?(kind==='relief'?tier('relief',['가상 영향 단계에서 숫자가 줄어든 쪽을 찾아요. 화살표 앞과 뒤를 견줘 봐요.',`더위 ${d.heat} → ${facts.heat}, 빗물 ${d.rain} → ${facts.rain}. 숫자가 줄어든 것은 어느 쪽인가요?`,'방금 고른 보기는 숫자와 맞지 않아요. 남은 보기 가운데 화살표 앞보다 뒤 숫자가 작아진 쪽을 골라요.']):tier('limit',['가상 영향 단계의 화살표 뒤 숫자를 다시 봐요. 0이 아니면 그 영향이 아직 남아 있어요.',`화살표 뒤 숫자는 더위 ${facts.heat}, 빗물 ${facts.rain}. 0이 아닌 쪽이 아직 남은 영향이에요.`,facts.limits[0]==='none'?'두 숫자가 모두 0이에요. 그래도 시설이 날씨를 바꾼 것은 아니에요.':'방금 고른 보기는 숫자와 맞지 않아요. 남은 보기 가운데 화살표 뒤 숫자가 0이 아닌 쪽을 말하는 것을 골라요.'])):kind==='relief'?'덜어 주는 것을 찾았어요. 이제 이 구역에 남는 한계를 골라요.':note.sentence;
         effect(good?'success':'retry');
       }
       commit();draw();

@@ -14,7 +14,7 @@ const resourceIcon=n=>`<svg class="icon ov-resource-icon" aria-hidden="true" foc
 const periodsOf=site=>site.periods||['이전 여러 해','나중 여러 해'];
 export function observationChart(site){
   const [before,after]=periodsOf(site);
-  return `<div class="ov-legend"><span aria-label="줄무늬 · ${before}"><span class="ov-pattern">줄무늬 · </span>${before}</span><span aria-label="단색 · ${after}"><span class="ov-pattern">단색 · </span>${after}</span><small class="ov-data-note"><span class="ov-quantity">${site.chartLabel||site.unit}</span><span class="ov-context">${site.chartContext||'가상 자료'}<span class="ov-scale"> · 가상 상대 단계 0~${chartMaximum}</span></span></small></div><div class="ov-chart" style="--ov-maximum:${chartMaximum}" role="img" aria-label="${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.">${site.past.map((value,i)=>`<div class="ov-pair"><div class="ov-bars"><div class="ov-column ov-past" style="--ov-value:${value}"><span>${value}</span><i></i></div><div class="ov-column ov-now" style="--ov-value:${site.now[i]}"><span>${site.now[i]}</span><i></i></div></div><span class="ov-group-label">${site.groups?.[i]||`${i+1}묶음`}</span></div>`).join('')}</div>`;
+  return `<div class="ov-legend"><span aria-label="줄무늬 · ${before}"><span class="ov-pattern">줄무늬 · </span>${before}</span><span aria-label="단색 · ${after}"><span class="ov-pattern">단색 · </span>${after}</span><small class="ov-data-note"><span class="ov-quantity">${site.chartLabel||site.unit}</span><span class="ov-context">${site.chartContext||'가상 자료'}<span class="ov-scale"> · 가상 상대 단계 0~${chartMaximum}</span></span></small></div><div class="ov-chart" style="--ov-maximum:${chartMaximum}" role="img" aria-label="${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.">${site.past.map((value,i)=>`<div class="ov-pair"><div class="ov-bars"><div class="ov-column ov-past" style="--ov-value:${value}"><span>${value}</span><i></i></div><div class="ov-column ov-now" style="--ov-value:${site.now[i]}"><span>${site.now[i]}</span><i></i></div></div><span class="ov-group-label">${site.groups?.[i]||i+1}</span></div>`).join('')}</div>`;
 }
 
 /** Presentation only: source values and the activity's saved answers remain unchanged. */
@@ -68,11 +68,11 @@ export function enhanceObservation({host,index,rec,icon=()=>''}){
     const chain=host.querySelector('.link-chain');if(!chain)return;
     chain.classList.add('ov-cause-chain');
     chain.querySelectorAll('.chain-arrow').forEach(arrow=>arrow.innerHTML=icon('arrow'));
-    const labels=['관찰한 활동','가운데 이유','이어지는 관련성'];
+    const labels=['활동','이유','결과'];
     chain.querySelectorAll('.chain-slot').forEach((slot,i)=>{
       slot.classList.add('ov-chain-step');
       const heading=slot.querySelector(':scope > .eyebrow');
-      if(heading)heading.innerHTML=`<span class="ov-step-number">${i+1}</span><span>${labels[i]}</span>`;
+      if(heading)heading.innerHTML=`<span class="ov-step-number" aria-hidden="true">${i+1}</span><span>${labels[i]}</span>`;
     });
   }
 }

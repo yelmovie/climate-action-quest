@@ -4,16 +4,16 @@ import {evidenceSites,dailyCases} from './activity-data.js';
 export function activityAction(index,r){
  if(r.workComplete&&r.done)return '다음 탐구 버튼을 눌러 기록을 이어 가요.';
  switch(index){
-  case 0:return r.collected?.length===8?'관측 마무리를 눌러요.':r.collected?.includes(evidenceSites[r.open||0]?.id)?'다음 관측 지점을 눌러요.':r.compared?.includes(evidenceSites[r.open||0]?.id)?'두 기록을 견주어 보고 알맞은 말을 눌러요.':'시간 손잡이를 오른쪽 끝까지 밀어요.';
-  case 1:return r.round>=8?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'주장을 뒷받침하는 기록 한 장을 눌러요.'):r.checked?(r.pairOk?'근거를 읽고 다음 버튼을 눌러요.':'막대 높이가 달라진 짝을 하나 눌러요.'):'자료를 보고 알맞은 판단을 눌러요.';
+  case 0:return r.collected?.length===8?'관측 마무리를 눌러요.':r.collected?.includes(evidenceSites[r.open||0]?.id)?'다음 관측 지점을 눌러요.':r.compared?.includes(evidenceSites[r.open||0]?.id)?'알맞은 말을 눌러요.':'손잡이를 끝까지 밀어요.';
+  case 1:return r.round>=8?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'뒷받침하는 기록을 눌러요.'):r.checked?(r.pairOk?'근거를 읽고 다음 버튼을 눌러요.':'달라진 짝을 하나 눌러요.'):'근거가 되는지 판단해요.';
   case 2:return r.collected?.length===10?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'장면에서 직접 조사할 주제를 눌러요.';
-  case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'가운데 칸에 맞는 이유 카드를 눌러요.';
-  case 4:return r.ran?'예상과 결과를 보고 다음 버튼을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
+  case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'이유 카드를 눌러요.';
+  case 4:return r.ran?'결과를 견주고 다음을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
   case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`현장 설명과 카드의 앞뒤 관계를 보고 ${3-(r.order?.length||0)}장을 더 눌러요.`;
   case 6:return r.picked===undefined?'생활 선택 카드 하나를 눌러요.':dailyCases[r.round||0]?.options[r.picked]?.[2]?'몸을 보호하는 다른 선택을 눌러요.':'선택 기록 · 다음을 눌러요.';
   case 7:return r.round>=4?(r.practice===undefined?'직접 실천할 행동 하나를 눌러요.':'실천 약속을 수첩에 담기를 눌러요.'):r.checked?'비교 기록 · 다음을 눌러요.':'두 선택을 비교하고 더 나은 쪽을 눌러요.';
   case 8:return r.plan?.filter(Boolean).length===6?'설계 저장 · 시험으로를 눌러요.':r.tool==='erase'?'시설을 뺄 구역을 눌러요.':r.tool?'고른 시설을 놓을 구역을 눌러요.':'시설 하나를 고른 뒤 빈 구역을 눌러요.';
-  case 9:return r.phase===5?(r.note?.limitOk?'검증 기록 제출을 눌러요.':r.note?.reliefOk?'이 구역에 남는 한계를 눌러요.':Number.isInteger(r.note?.district)?'이 시설이 덜어 주는 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(r.plan?.filter(Boolean).length===6?'시설을 살펴본 뒤 폭염 재시험 시작을 눌러요.':'빈 구역에 시설을 놓아요.'):'시험 버튼으로 결과를 차례로 확인해요.';
+  case 9:return r.phase===5?(r.note?.limitOk?'검증 기록 제출을 눌러요.':r.note?.reliefOk?'이 구역에 남는 한계를 눌러요.':Number.isInteger(r.note?.district)?'이 시설이 덜어 주는 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(r.plan?.filter(Boolean).length===6?'시설을 살펴본 뒤 폭염 재시험 시작을 눌러요.':'빈 구역에 시설을 놓아요.'):'시험 버튼을 차례로 눌러요.';
   default:return '';
  }
 }

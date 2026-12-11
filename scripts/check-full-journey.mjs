@@ -147,7 +147,7 @@ try{
     await inViewport(page,'.compare-slider');
     assert.match(await page.locator('.ov-data-note').innerText(),/낮을수록 일찍/);
     assert.match(await page.locator('.ov-data-note').innerText(),/한 장소 예시/);
-    assert.match(await page.locator('.ov-data-note').innerText(),/가상 상대 단계 0~8/);
+    assert.match(await page.locator('.ov-chart').getAttribute('aria-label'),/0부터 8까지의 가상 상대 단계/);
     await capture(page,`flower-${w}x${h}`);
    }
    await page.setViewportSize({width:1280,height:800});

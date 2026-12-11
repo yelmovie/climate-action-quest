@@ -33,11 +33,11 @@ page.on('request',request=>{const url=new URL(request.url());if(url.pathname.sta
 page.on('response',response=>{if(response.url().includes('/assets/concept-art/')&&response.status()>=400)failedAssets.push({url:response.url(),status:response.status()});});
 page.on('requestfailed',request=>{if(request.url().includes('/assets/concept-art/')&&request.failure()?.errorText!=='net::ERR_ABORTED')failedAssets.push({url:request.url(),error:request.failure()?.errorText});});
 const fiveTypes=['trees','shade','pond','refuge','ground','shade'];
-async function fixture(index,record={},previous={}){
+async function fixture(index,record={},previous={},finished=false){
  const state=freshState();state.adminUnlocked=true;state.introSeen=true;
  for(let i=0;i<10;i++){state.records[i]={done:true,workComplete:true};state.completed.push(i);}
  state.records[8].plan=[...fiveTypes];Object.assign(state.records,previous);
- state.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record,done:false,workComplete:false};state.completed=state.completed.filter(i=>i!==index);
+ state.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record,done:finished,workComplete:finished};if(!finished)state.completed=state.completed.filter(i=>i!==index);
  await page.evaluate(({state,index,key})=>{localStorage.setItem(key,JSON.stringify(state));history.replaceState(null,'','#activity/'+index);},{state,index,key:SAVE_KEY});
  await page.reload();await page.locator('.activity-page').waitFor();
 }
@@ -67,20 +67,27 @@ try{
  checks.push('the short snowy-day records use the newly generated local weather illustration');
 
  for(let index=0;index<10;index++){
+  // 2026-12-11: before the child finishes, the bubble only asks where to look; the concept is named after the discovery.
   await fixture(index);
-  // 3-second layout (2026-11-17): the concept line opens at the top of the hint bubble; longer notes fold under "개념 더 보기".
   await page.locator('.guide-avatar').click();
-  const help=page.locator('.activity-help');
-  const concept=help.locator('.learning-key');
-  assert.ok(await concept.isVisible(),'visible scientific concept on activity '+index);
-  // Activity 5 deliberately shows a plain "compare the cards" line until its work is complete.
-  if(index!==5)assert.ok((await concept.locator('strong').textContent()).trim(),'emphasized concept on activity '+index);
+  let help=page.locator('.activity-help');
+  assert.equal(await help.locator('.learning-key').count(),0,'no concept line before discovery on activity '+index);
+  assert.ok((await help.locator('.guide-spoken').textContent()).trim(),'look-where hint on activity '+index);
   await help.locator('.help-more > summary').click();
-  for(const heading of ['기억할 개념','내 말로 설명해 봐요','다음 탐구와 연결해요'])assert.ok(await help.getByRole('heading',{name:heading,exact:true}).isVisible(),heading+' '+index);
+  assert.equal(await help.getByRole('heading',{name:'기억할 개념',exact:true}).count(),0,'concept note hidden before discovery on activity '+index);
   if(index===4){await rendered('scene-coast-landscape',help);assert.match(await help.textContent(),/밀물·파도·둑/);}
   await page.locator('.help-close').click();
+  await fixture(index,{},{},true);
+  await page.locator('.guide-avatar').click();
+  help=page.locator('.activity-help');
+  const concept=help.locator('.learning-key');
+  assert.ok(await concept.isVisible(),'visible scientific concept on finished activity '+index);
+  assert.ok((await concept.locator('strong').textContent()).trim(),'emphasized concept on activity '+index);
+  await help.locator('.help-more > summary').click();
+  for(const heading of ['기억할 개념','내 말로 설명해 봐요','다음 탐구와 연결해요'])assert.ok(await help.getByRole('heading',{name:heading,exact:true}).isVisible(),heading+' '+index);
+  await page.locator('.help-close').click();
  }
- checks.push('all ten activities expose the concept, explanation prompt and next-learning bridge; coastal model limits are readable');
+ checks.push('all ten activities ask where to look before the discovery and name the concept, explanation prompt and next-learning bridge after it; coastal model limits are readable');
 
  await fixture(5,{round:6,order:[],chains:[]});await rendered('scene-rain-safety');
  await page.screenshot({path:out+'/rain-safety-learning.png'});
