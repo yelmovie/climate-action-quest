@@ -35,8 +35,9 @@ export function bars(prefix, x, baseY, values, { step = 60, width = 70, gap = 24
 export const growBars = (prefix, n, t, gapT = .12, dur = .5) => `tl.fromTo('${Array.from({ length: n }, (_, i) => `#${prefix}${i}`).join(',')}',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:${dur},ease:'expo.out',stagger:${gapT}},${t});`;
 export const show = (sel, t, from = { opacity: 0, y: 30 }, dur = .5, ease = 'expo.out') => `tl.fromTo('${sel}',${JSON.stringify(from)},{opacity:1,${'y' in from ? 'y:0,' : ''}${'x' in from ? 'x:0,' : ''}${'scale' in from ? 'scale:1,' : ''}duration:${dur},ease:'${ease}'},${t});`;
 
-/** 한 편의 HTML. body = 무대 안 HTML, js = 무대 타임라인 코드, zoom = {at,scale,x,y} 바뀐 곳 확대. */
-export function page(f, css) {
+/** 한 편의 HTML. body = 무대 안 HTML, js = 무대 타임라인 코드, zoom = {at,scale,x,y} 바뀐 곳 확대.
+ *  stage = 그 활동이 속한 스테이지(src/state.js stages), order = 스테이지 안 탐구 순서(1·2). 배경·메달은 build.mjs가 assets/img에 복사한다. */
+export function page(f, css, { stage, order }) {
   const cast = CAST[f.cast];
   const zoom = f.zoom ? `tl.fromTo('#zoom',{scale:1,x:0,y:0},{scale:${f.zoom.scale},x:${f.zoom.x},y:${f.zoom.y},duration:.9,ease:'power2.inOut'},${f.zoom.at});` : '';
   return `<!doctype html>
@@ -53,18 +54,27 @@ ${f.css || ''}
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${DURATION}" data-width="1920" data-height="1080" data-fps="${FPS}">
-      <div id="paper" class="clip paper" data-start="0" data-duration="${DURATION}" data-track-index="0"></div>
-      <div id="head" class="clip head" data-start="0" data-duration="${DURATION}" data-track-index="1">${esc(cast.name)}의 탐구 노트 <small>· ${esc(f.activity)}</small></div>
-      <div id="stage" class="clip stage" data-start="0" data-duration="${DURATION}" data-track-index="2" data-layout-allow-overflow><div id="zoom" class="zoom">${f.body}</div></div>
-      <div id="cast" class="clip cast" data-start="0" data-duration="${DURATION}" data-track-index="3"><img id="pose-ask" class="on" src="assets/img/${cast.ask}.webp" alt="${esc(cast.name)}"><img id="pose-react" src="assets/img/${cast.react}.webp" alt=""></div>
-      <div id="bubble" class="clip bubble" data-start="0.6" data-duration="4.7" data-track-index="4">${words(f.question)}</div>
-      <div id="big" class="clip big" data-start="10.2" data-duration="${(DURATION - 10.2).toFixed(1)}" data-track-index="5">${words(f.conclusion)}</div>
+      <div id="world" class="clip world" data-start="0" data-duration="${DURATION}" data-track-index="0" data-layout-allow-overflow><div id="world-pan" class="world-pan"><img src="assets/img/stage-bg.webp" alt="${esc(stage.name)}"></div><i class="veil"></i></div>
+      <div id="board" class="clip board" data-start="0" data-duration="${DURATION}" data-track-index="1"><div id="board-card" class="board-card"></div></div>
+      <div id="chip" class="clip stage-chip" data-start="0" data-duration="${DURATION}" data-track-index="2" data-layout-allow-overflow><span class="medal-slot"><img id="burst" class="burst" src="assets/img/burst.webp" alt=""><img id="chip-medal" class="medal" src="assets/img/medal.webp" alt=""><img id="chip-check" class="check" src="assets/img/badge-check.webp" alt=""></span><span id="chip-text" class="chip-text"><b>${esc(stage.name)}</b><small>탐구 ${order} · ${esc(f.activity)}</small></span></div>
+      <div id="stage" class="clip stage" data-start="0" data-duration="${DURATION}" data-track-index="3" data-layout-allow-overflow><div id="zoom" class="zoom">${f.body}</div></div>
+      <div id="cast" class="clip cast" data-start="0" data-duration="${DURATION}" data-track-index="4"><img id="pose-ask" class="on" src="assets/img/${cast.ask}.webp" alt="${esc(cast.name)}"><img id="pose-react" src="assets/img/${cast.react}.webp" alt=""></div>
+      <div id="bubble" class="clip bubble" data-start="0.6" data-duration="4.7" data-track-index="5">${words(f.question)}</div>
+      <div id="big" class="clip big" data-start="10.2" data-duration="${(DURATION - 10.2).toFixed(1)}" data-track-index="6"><span id="big-card" class="big-card">${words(f.conclusion)}</span></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 ${f.body.includes('tag up') ? "tl.set('.tag.up .lead',{transformOrigin:'50% 100%'},0);tl.set('.tag.up .card',{xPercent:-50,transformOrigin:'50% 100%'},0);" : ''}
       ${f.body.includes('tag down') ? "tl.set('.tag.down .lead',{transformOrigin:'50% 0%'},0);tl.set('.tag.down .card',{xPercent:-50,transformOrigin:'50% 0%'},0);" : ''}
+      // 스테이지 열기: 무대 그림이 살짝 물러나며 펼쳐지고, 가운데 스테이지 메달이 머리표 자리로 날아가 앉는다.
+      tl.fromTo('#world-pan',{scale:1.12},{scale:1,duration:1.4,ease:'expo.out'},0);
+      tl.fromTo('#chip-medal',{x:838,y:${f.medalY ?? 458},scale:1.7,opacity:0},{scale:2.5,opacity:1,duration:.3,ease:'back.out(1.4)'},0);
+      tl.to('#chip-medal',{x:0,y:0,scale:1,duration:.6,ease:'power3.inOut'},.55);
+      tl.fromTo('#chip-text',{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0% 0 0)',duration:.45,ease:'power2.out'},1.0);
+      tl.fromTo('#board-card',{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'expo.out'},.2);${f.board0 ? `
+      // 질문 동안은 '전' 장면만큼만 펼친 판이, 새 자료가 들어오기 직전(4.8–5.3초)에 옆으로 넓어진다.
+      tl.fromTo('#board-card',{width:${f.board0}},{width:1368,duration:.5,ease:'power3.inOut'},4.8);` : ''}
       // 머리말과 캐릭터 등장(자세 바뀜은 찌그러짐 → 새 자세 → 복귀).
       tl.fromTo('#cast',{x:420,opacity:0},{x:0,opacity:1,duration:.8,ease:'expo.out'},.3);
       tl.fromTo('#cast',{scaleY:1,transformOrigin:'50% 100%'},{scaleY:.94,duration:.12,ease:'power2.in'},1.05);
@@ -79,6 +89,7 @@ ${f.body.includes('tag up') ? "tl.set('.tag.up .lead',{transformOrigin:'50% 100%
 ${f.js}
       ${zoom}
       // 결론 한 줄(흐린 글자 → 잉크, 열쇠 낱말은 호박색) + 캐릭터 반응.
+      tl.fromTo('#big-card',{opacity:0,scale:.94,transformOrigin:'0% 50%'},{opacity:1,scale:1,duration:.35,ease:'expo.out'},10.2);
       tl.fromTo('#big .w',{color:'#C9D6D0'},{opacity:1,duration:.01,stagger:.09},10.35);
       tl.to('#big .w',{color:'#173F42',duration:.25,stagger:.09},10.45);
       tl.fromTo('#big .key',{color:'#C9D6D0'},{color:'#9A5E0C',duration:.25},10.45);
@@ -87,6 +98,12 @@ ${f.js}
       tl.set('#pose-react',{opacity:1},11.02);
       tl.to('#cast',{scaleY:1,y:-18,duration:.25,ease:'back.out(1.6)'},11.02);
       tl.to('#cast',{y:0,duration:.35,ease:'power2.in'},11.27);
+      // 스테이지 메달에 완료 도장: 빛살이 한 번 돌며 사라지고 체크 배지가 내려앉는다.
+      tl.fromTo('#burst',{opacity:0,scale:.4,rotation:0},{opacity:1,scale:1.5,rotation:50,duration:.45,ease:'expo.out'},11.6);
+      tl.to('#burst',{opacity:0,rotation:80,duration:.5,ease:'power2.in'},12.05);
+      tl.to('#chip-medal',{scale:1.22,duration:.14,ease:'power2.out'},11.6);
+      tl.to('#chip-medal',{scale:1,duration:.4,ease:'back.out(1.6)'},11.74);
+      tl.fromTo('#chip-check',{opacity:0,scale:2.2},{opacity:1,scale:1,duration:.4,ease:'back.out(1.4)'},11.72);
       window.__timelines["main"] = tl;
     </script>
   </body>

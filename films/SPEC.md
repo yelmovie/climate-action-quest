@@ -1,5 +1,25 @@
 # 개념 영상 SPEC · 「잎새·물방울의 탐구 노트」 (2026-11-09)
 
+## 2026-12-11 · 스테이지 무대판
+
+사용자 요청: "개념영상을 스테이지에 맞게 고도화". 흰 종이 노트 영상이 방금 놀던 스테이지(밝은 일러스트 배경 + 반투명 활동 판)와 따로 놀던 점을 고쳤다. 15초, 자막·장면 버튼 0·5·10초, 무음, 값과 문장은 그대로다.
+
+```text
+WORLD:   그 활동의 화면 배경 = 스테이지 배경(src/state.js stages[i>>1].background: city·city·coast·bedroom·design)을 화면 가득.
+         0–1.4 s 1.12→1 배로 물러나며 펼침(expo.out). 그 뒤 고정(느린 이동은 720p에서 2px/s라 안 보이고 용량만 1.7배라 뺐다).
+CHIP:    왼쪽 위 지도 메달(map-upgrade/medal-N) + 초록 띠 "스테이지 이름 / 탐구 N · 활동 이름". 메달은 0–0.3 s 가운데에서 2.5배로 톡 →
+         0.55–1.15 s 제자리로 날아감(power3.inOut), 띠 글자는 1.0 s부터 왼쪽→오른쪽으로 드러남.
+BOARD:   무대 뒤 활동 판 rgba(251,255,247,.9)(glass-ui.css --glass-surface 계열) + 판 안에만 모눈. 0.2 s 아래에서 올라옴.
+         '전' 장면이 왼쪽뿐인 편(evidence·resources·connections)은 판이 그만큼만 있다가 4.8–5.3 s 오른쪽으로 넓어진다(board0).
+CAST:    캐릭터 뒤 크림색 빛 웅덩이(배경 초록에 잎새가 묻히지 않게).
+END:     결론 한 줄에 크림 바탕 카드. 11.6 s 머리표 메달에 빛살 한 바퀴 + 체크 배지(지도 복구 배지와 같은 그림) = 스테이지 탐구 완료 도장.
+         자막 상자가 편마다 왼쪽 아래·오른쪽 위로 옮겨 다니므로 도장은 자막이 오지 않는 머리표에만 둔다.
+OBSERVE: 관측소 그림을 왼쪽 칸 높이(520px)로 키우고 활동의 스캔 지점처럼 번호 핀 1–4가 차례로 켜진다(위치는 장식, 자료 아님).
+CAPTION: 기존 docs/concept-captions-20261118/<id>.json 위치 그대로(무대 좌표를 바꾸지 않았다). src만 새 자막 없는 판으로 바꿨다.
+```
+
+재현: `_scratch/concept-stage-20261211/run.sh <id...>` = `node films/build.mjs` → `RENDER_DIR` 렌더(`films/render.mjs`, 자막 없는 720p 게시) → 그 판을 `_scratch/concept-stage-20261211/src/`에 보관 → `_shared/caption-motion-20261118/burn.py`가 같은 자리에 자막 입힌 mp4·webm 게시. 바꾸기 전 영상은 `_scratch/concept-stage-20261211/before/`(SHA256SUMS). CapCut에서 자막을 다시 꾸미고 싶으면 같은 폴더 `capcut/<id>.srt`를 자막 없는 판에 불러온다(자막 시각 = 앱 큐).
+
 6번이 정한 A안 "실험 노트" 방식을 이 게임의 캐릭터(잎새 다람쥐·물방울 수달)와 숲·크림·청록 색으로 옮겼다. 열 편이 한 부품(`kit/`)을 쓰고 무대만 편별 데이터(`films.data.mjs`)로 바꾼다.
 
 ```text

@@ -27,13 +27,13 @@ export const films = [
     const s = site('summer'), c = longChart('ob', s, { x: 610, base: 560, step: 52 });
     const tr = trend('ob-trend', c.top(0, s.past[0]), c.top(7, s.now[3]), 7.1);
     return {
-      id: 'observe', cast: 'parrot', question: '하루 기록만 보면 알 수 있을까?', conclusion: '긴 기록에서 **경향**을 찾아요',
-      body: img('ob-pic', 'scene-observe-v2', 0, 30, 520, 293) + `<div id="ob-panel" class="panel" style="left:560px;top:0;width:740px;height:640px"></div><i id="ob-axis" class="axis" style="left:590px;top:560px;width:690px"></i>` +
+      id: 'observe', css: '#ob-pic img{object-position:30% 50%}.scan-pin{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#FBF8F3;border:5px solid var(--green);color:var(--green);font-size:30px;font-weight:700;line-height:48px;text-align:center;box-shadow:var(--shadow)}', cast: 'parrot', question: '하루 기록만 보면 알 수 있을까?', conclusion: '긴 기록에서 **경향**을 찾아요',
+      body: img('ob-pic', 'scene-observe-v2', 0, 30, 520, 520) + [[96, 250], [410, 250], [430, 400], [170, 470]].map(([x, y], i) => `<b id="ob-pin${i}" class="scan-pin" style="left:${x}px;top:${y}px">${i + 1}</b>`).join('') + `<div id="ob-panel" class="panel" style="left:560px;top:0;width:740px;height:640px"></div><i id="ob-axis" class="axis" style="left:590px;top:560px;width:690px"></i>` +
         `<i id="ob-day" class="bar new" style="left:900px;top:${560 - 5 * 52}px;height:${5 * 52}px;width:60px"></i>` + c.html + tr.html +
         `<p id="ob-note" class="note" style="left:600px;top:580px">${s.unit} · 탐구용 가상 기록</p>` +
         tag('ob-t0', 260, 60, '관측소', { dir: 'down', len: 40 }) + tag('ob-t1', 930, 560 - 5 * 52, '오늘 하루', { len: 60 }) +
         tag('ob-t2', 733, c.top(3, 4).y, '예전 기록', { len: 120 }) + tag('ob-t3', c.top(6, 7).x - 41, c.top(7, 8).y, '최근 기록', { len: 60, hot: true }),
-      js: show('#ob-pic', .8) + tagIn('ob-t0', 2.0) + show('#ob-panel,#ob-axis', 1.4, { opacity: 0 }, .4) +
+      js: show('#ob-pic', .8) + `tl.fromTo('#ob-pin0,#ob-pin1,#ob-pin2,#ob-pin3',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.35,ease:'back.out(1.6)',stagger:.12},1.5);` + tagIn('ob-t0', 2.0) + show('#ob-panel,#ob-axis', 1.4, { opacity: 0 }, .4) +
         `tl.fromTo('#ob-day',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.6,ease:'expo.out'},2.6);` + tagIn('ob-t1', 3.2) +
         `tl.to('#ob-day,#ob-t1',{opacity:0,duration:.25,ease:'power3.in'},5.05);` + growBars('obo', 4, 5.3, .14) + growBars('obn', 4, 6.1, .14) + show('#ob-note', 5.6, { opacity: 0 }, .4) + tr.js +
         tagIn('ob-t2', 8.2) + tagIn('ob-t3', 8.8),
@@ -43,7 +43,7 @@ export const films = [
   (() => { // 1 증거 판독실
     const s = site('warm'), c = longChart('ev', s, { x: 620, base: 540, step: 62, width: 58, gap: 20 });
     return {
-      id: 'evidence', cast: 'otter', question: '눈이 온 날, 기후가 바뀐 걸까?', conclusion: '기후는 **긴 기간**의 기록으로 판단해요',
+      id: 'evidence', board0: 580, cast: 'otter', question: '눈이 온 날, 기후가 바뀐 걸까?', conclusion: '기후는 **긴 기간**의 기록으로 판단해요',
       body: img('ev-card', 'scene-snow-day', 0, 80, 500, 360) +
         `<p class="note" style="left:40px;top:470px;opacity:.95;font-size:38px">오늘의 눈</p>` +
         `<div id="ev-panel" class="panel" style="left:540px;top:0;width:760px;height:640px"></div><i id="ev-axis" class="axis" style="left:575px;top:540px;width:700px"></i>` + c.html +
@@ -57,7 +57,7 @@ export const films = [
     };
   })(),
   { // 2 도시 활동 스캐너 — 사선으로 겹친 세 장면(나란한 카드 아님)
-    id: 'resources', cast: 'parrot', question: '생활 속 어디에 자원이 쓰일까?', conclusion: '생활 곳곳에서 **자원**을 아껴요',
+    id: 'resources', board0: 680, cast: 'parrot', question: '생활 속 어디에 자원이 쓰일까?', conclusion: '생활 곳곳에서 **자원**을 아껴요',
     body: img('rs-a', 'scene-classroom', 0, 0, 600, 338) + img('rs-b', 'scene-repair', 340, 175, 600, 338) + img('rs-c', 'scene-forest', 680, 350, 600, 338) +
       tag('rs-t1', 330, 140, '전기', { len: 60, small: '빈 교실의 조명' }) + tag('rs-t2', 640, 290, '자원과 에너지', { len: 60, small: '고쳐 쓰기' }) + tag('rs-t3', 990, 470, '숲', { len: 60, hot: true, small: '나무 지키기' }),
     js: show('#rs-a', 1.2, { opacity: 0, x: -60 }, .6) + tagIn('rs-t1', 2.6) +
@@ -66,7 +66,7 @@ export const films = [
       `tl.to('#rs-a,#rs-t1,#rs-b,#rs-t2',{opacity:1,duration:.5},9.2);`,
   },
   { // 3 관련성 추적망 — 활동 → 자원 → 대응 한 줄로 자라는 그림
-    id: 'connections', cast: 'otter', question: '냉방과 기후는 어떻게 이어질까?', conclusion: '활동 → **자원** → 대응으로 이어요',
+    id: 'connections', board0: 640, cast: 'otter', question: '냉방과 기후는 어떻게 이어질까?', conclusion: '활동 → **자원** → 대응으로 이어요',
     body: img('cn-pic', 'scene-cooling', 0, 120, 560, 315) + `<i id="cn-a1" class="arrow" style="left:580px;top:276px;width:120px"></i>` +
       `<div id="cn-b" class="chip" style="left:730px;top:220px">냉방 전기를 더 써요</div><i id="cn-a2" class="arrow" style="left:915px;top:330px;width:150px"></i>` +
       `<div id="cn-c" class="chip" style="left:730px;top:500px">창문 닫고 알맞게 냉방</div>` +
@@ -119,7 +119,7 @@ export const films = [
     const panel = (id, x, title, vals) => `<div id="${id}" class="panel" style="left:${x}px;top:240px;width:600px;height:450px"></div><p id="${id}-h" class="note" style="left:${x + 30}px;top:250px;opacity:.95;font-size:38px">${title}</p>` +
       bars(id + '-b', x + 65, base, vals, { step, width: 110, gap: 70, cls: id === 'cp-l' ? 'rust' : 'new' }) + ['기후 부담', '생활 만족', '자원 사용'].map((l, i) => `<p class="note" style="left:${x + 55 + i * 180}px;top:${base + 12}px;font-size:28px">${l}</p>`).join('');
     return {
-      id: 'compare', cast: 'otter', question: '한 가지만 바꾸면 무엇이 달라질까?', conclusion: '만족은 지키고 사용은 **줄였어요**',
+      id: 'compare', medalY: 677, cast: 'otter', question: '한 가지만 바꾸면 무엇이 달라질까?', conclusion: '만족은 지키고 사용은 **줄였어요**',
       body: img('cp-pic', 'scene-commute', 0, 0, 380, 214) + `<p id="cp-n" class="note" style="left:420px;top:70px">바꾼 것: 이동 방법 하나 · 다른 조건은 같게</p>` +
         panel('cp-l', 0, '한 사람씩 자동차', car[1]) + panel('cp-r', 680, '어른과 함께 걷기', car[1]) +
         tag('cp-t1', 680 + 65 + 2 * 180 + 55, base - walk[1][2] * step, '줄었어요', { len: 70, hot: true }) + tag('cp-t2', 680 + 65 + 180 + 55, base - walk[1][1] * step, '그대로', { len: 20 }),

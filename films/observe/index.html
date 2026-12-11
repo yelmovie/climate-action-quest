@@ -13,20 +13,33 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
 #root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'NanumSquareNeo',sans-serif;color:var(--ink);letter-spacing:0;background:var(--paper)}
-.paper{position:absolute;inset:0;background:var(--paper)}
-.paper::before{content:'';position:absolute;inset:0;opacity:.55;background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:60px 60px}
-.paper::after{content:'';position:absolute;top:0;bottom:0;left:72px;width:3px;background:#E9C9B5;opacity:.8}
-.head{position:absolute;left:110px;top:54px;font-size:40px;line-height:1.2;white-space:nowrap;color:var(--green)}
-.head small{font-size:32px;color:var(--ink);opacity:.75}
+.world{position:absolute;inset:0;overflow:hidden;background:#cfe6e9}
+.world-pan{position:absolute;left:-40px;top:-24px;width:2060px;height:1160px;transform-origin:50% 45%}
+.world-pan img{display:block;width:100%;height:100%;object-fit:cover}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(239,246,233,.28) 0%,rgba(239,246,233,0) 30%,rgba(23,63,66,0) 70%,rgba(23,63,66,.18) 100%)}
+/* 게임 활동 화면의 반투명 판(glass-ui.css --glass-surface)과 같은 색. 판 안에만 탐구 노트 모눈을 남긴다. */
+.board{position:absolute;left:76px;top:276px;width:1368px;height:748px}
+.board-card{position:absolute;left:0;top:0;width:1368px;height:748px;border-radius:36px;background:rgba(251,255,247,.9);border:3px solid rgba(58,100,78,.28);box-shadow:0 18px 40px rgba(24,64,47,.24),inset 0 1px 0 rgba(255,255,255,.7);overflow:hidden}
+.board-card::before{content:'';position:absolute;inset:0;opacity:.45;background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:60px 60px}
+.stage-chip{position:absolute;left:66px;top:28px;height:110px;display:flex;align-items:center}
+.medal-slot{position:relative;z-index:2;width:110px;height:110px;flex:none}
+.medal-slot .medal{position:absolute;inset:0;width:110px;height:auto;filter:drop-shadow(0 6px 8px rgba(23,63,66,.35))}
+.medal-slot .burst{position:absolute;left:-28px;top:-28px;width:166px;height:auto;opacity:0}
+.medal-slot .check{position:absolute;right:-12px;bottom:-8px;width:52px;height:auto;opacity:0}
+.chip-text{display:block;margin-left:-34px;padding:10px 36px 9px 50px;background:rgba(23,79,71,.95);color:#fff;border:3px solid #FFF1C0;border-left:0;border-radius:0 28px 28px 0;box-shadow:var(--shadow);white-space:nowrap}
+.chip-text b{display:block;font-size:40px;line-height:1.15;font-weight:700}
+.chip-text small{display:block;font-size:28px;line-height:1.2;color:#FFE6A8}
 .stage{position:absolute;left:110px;top:300px;width:1300px;height:690px}
 .zoom{position:absolute;inset:0}
 .cast{position:absolute;left:1470px;top:640px;width:370px;height:342px}
+.cast::before{content:'';position:absolute;left:-14%;right:-14%;top:22%;bottom:-8%;background:radial-gradient(ellipse 50% 50% at 50% 58%,rgba(255,250,232,.97) 0%,rgba(255,250,232,.7) 48%,rgba(255,250,232,0) 72%)}
 .cast img{position:absolute;left:0;bottom:0;width:100%;height:auto;opacity:0}
 .cast img.on{opacity:1}
 .bubble{position:absolute;right:110px;top:150px;max-width:1240px;background:#fff;border:5px solid var(--ink);border-radius:30px;padding:22px 40px 18px;font-size:56px;line-height:1.25;white-space:nowrap;box-shadow:var(--shadow)}
 .bubble::after{content:'';position:absolute;width:40px;height:40px;background:#fff;border-right:5px solid var(--ink);border-bottom:5px solid var(--ink);right:150px;bottom:-25px;transform:rotate(45deg)}
 .w{display:inline-block;opacity:0}
-.big{position:absolute;left:110px;top:150px;font-size:72px;line-height:1.2;white-space:nowrap;color:var(--ink)}
+.big{position:absolute;left:96px;top:146px;font-size:72px;line-height:1.2;white-space:nowrap;color:var(--ink)}
+.big-card{display:inline-block;padding:12px 34px 8px;background:rgba(251,255,247,.96);border:4px solid var(--green);border-radius:28px;box-shadow:var(--shadow)}
 .big .w{color:#9DB3AA}
 .big .key{font-style:normal;color:#C9D6D0}
 .pic{position:absolute;border-radius:24px;overflow:hidden;border:5px solid #fff;box-shadow:var(--shadow);background:#e8efe6}
@@ -63,23 +76,30 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
 .meter.heat i.on{background:var(--rust)}
 .meter.rain i.on{background:var(--water)}
 
-
+#ob-pic img{object-position:30% 50%}.scan-pin{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#FBF8F3;border:5px solid var(--green);color:var(--green);font-size:30px;font-weight:700;line-height:48px;text-align:center;box-shadow:var(--shadow)}
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080" data-fps="30">
-      <div id="paper" class="clip paper" data-start="0" data-duration="15" data-track-index="0"></div>
-      <div id="head" class="clip head" data-start="0" data-duration="15" data-track-index="1">잎새의 탐구 노트 <small>· 도시 이상 신호 스캔</small></div>
-      <div id="stage" class="clip stage" data-start="0" data-duration="15" data-track-index="2" data-layout-allow-overflow><div id="zoom" class="zoom"><div id="ob-pic" class="pic" style="left:0px;top:30px;width:520px;height:293px"><img src="assets/img/scene-observe-v2.webp" alt=""></div><div id="ob-panel" class="panel" style="left:560px;top:0;width:740px;height:640px"></div><i id="ob-axis" class="axis" style="left:590px;top:560px;width:690px"></i><i id="ob-day" class="bar new" style="left:900px;top:300px;height:260px;width:60px"></i><i id="obo0" class="bar old" style="left:610px;top:456px;height:104px;width:60px"></i><i id="obo1" class="bar old" style="left:692px;top:404px;height:156px;width:60px"></i><i id="obo2" class="bar old" style="left:774px;top:404px;height:156px;width:60px"></i><i id="obo3" class="bar old" style="left:856px;top:352px;height:208px;width:60px"></i><i id="obn0" class="bar new" style="left:960px;top:300px;height:260px;width:60px"></i><i id="obn1" class="bar new" style="left:1042px;top:248px;height:312px;width:60px"></i><i id="obn2" class="bar new" style="left:1124px;top:196px;height:364px;width:60px"></i><i id="obn3" class="bar new" style="left:1206px;top:144px;height:416px;width:60px"></i><i id="ob-trend" class="trend" style="left:640px;top:426px;width:673px"></i><p id="ob-note" class="note" style="left:600px;top:580px">여름철 매우 더운 날의 수 · 탐구용 가상 기록</p><div id="ob-t0" class="tag down" style="left:260px;top:60px"><i class="dot"></i><i class="lead" style="height:40px"></i><b class="card" style="top:40px">관측소</b></div><div id="ob-t1" class="tag up" style="left:930px;top:300px"><i class="dot"></i><i class="lead" style="height:60px"></i><b class="card" style="bottom:60px">오늘 하루</b></div><div id="ob-t2" class="tag up" style="left:733px;top:352px"><i class="dot"></i><i class="lead" style="height:120px"></i><b class="card" style="bottom:120px">예전 기록</b></div><div id="ob-t3" class="tag up hot" style="left:1113px;top:144px"><i class="dot"></i><i class="lead" style="height:60px"></i><b class="card" style="bottom:60px">최근 기록</b></div></div></div>
-      <div id="cast" class="clip cast" data-start="0" data-duration="15" data-track-index="3"><img id="pose-ask" class="on" src="assets/img/parrot-think.webp" alt="잎새"><img id="pose-react" src="assets/img/parrot-react.webp" alt=""></div>
-      <div id="bubble" class="clip bubble" data-start="0.6" data-duration="4.7" data-track-index="4"><span class="w">하루</span> <span class="w">기록만</span> <span class="w">보면</span> <span class="w">알</span> <span class="w">수</span> <span class="w">있을까?</span></div>
-      <div id="big" class="clip big" data-start="10.2" data-duration="4.8" data-track-index="5"><span class="w">긴</span> <span class="w">기록에서</span> <span class="w"><em class="key">경향</em>을</span> <span class="w">찾아요</span></div>
+      <div id="world" class="clip world" data-start="0" data-duration="15" data-track-index="0" data-layout-allow-overflow><div id="world-pan" class="world-pan"><img src="assets/img/stage-bg.webp" alt="언덕 관측소"></div><i class="veil"></i></div>
+      <div id="board" class="clip board" data-start="0" data-duration="15" data-track-index="1"><div id="board-card" class="board-card"></div></div>
+      <div id="chip" class="clip stage-chip" data-start="0" data-duration="15" data-track-index="2" data-layout-allow-overflow><span class="medal-slot"><img id="burst" class="burst" src="assets/img/burst.webp" alt=""><img id="chip-medal" class="medal" src="assets/img/medal.webp" alt=""><img id="chip-check" class="check" src="assets/img/badge-check.webp" alt=""></span><span id="chip-text" class="chip-text"><b>언덕 관측소</b><small>탐구 1 · 도시 이상 신호 스캔</small></span></div>
+      <div id="stage" class="clip stage" data-start="0" data-duration="15" data-track-index="3" data-layout-allow-overflow><div id="zoom" class="zoom"><div id="ob-pic" class="pic" style="left:0px;top:30px;width:520px;height:520px"><img src="assets/img/scene-observe-v2.webp" alt=""></div><b id="ob-pin0" class="scan-pin" style="left:96px;top:250px">1</b><b id="ob-pin1" class="scan-pin" style="left:410px;top:250px">2</b><b id="ob-pin2" class="scan-pin" style="left:430px;top:400px">3</b><b id="ob-pin3" class="scan-pin" style="left:170px;top:470px">4</b><div id="ob-panel" class="panel" style="left:560px;top:0;width:740px;height:640px"></div><i id="ob-axis" class="axis" style="left:590px;top:560px;width:690px"></i><i id="ob-day" class="bar new" style="left:900px;top:300px;height:260px;width:60px"></i><i id="obo0" class="bar old" style="left:610px;top:456px;height:104px;width:60px"></i><i id="obo1" class="bar old" style="left:692px;top:404px;height:156px;width:60px"></i><i id="obo2" class="bar old" style="left:774px;top:404px;height:156px;width:60px"></i><i id="obo3" class="bar old" style="left:856px;top:352px;height:208px;width:60px"></i><i id="obn0" class="bar new" style="left:960px;top:300px;height:260px;width:60px"></i><i id="obn1" class="bar new" style="left:1042px;top:248px;height:312px;width:60px"></i><i id="obn2" class="bar new" style="left:1124px;top:196px;height:364px;width:60px"></i><i id="obn3" class="bar new" style="left:1206px;top:144px;height:416px;width:60px"></i><i id="ob-trend" class="trend" style="left:640px;top:426px;width:673px"></i><p id="ob-note" class="note" style="left:600px;top:580px">여름철 매우 더운 날의 수 · 탐구용 가상 기록</p><div id="ob-t0" class="tag down" style="left:260px;top:60px"><i class="dot"></i><i class="lead" style="height:40px"></i><b class="card" style="top:40px">관측소</b></div><div id="ob-t1" class="tag up" style="left:930px;top:300px"><i class="dot"></i><i class="lead" style="height:60px"></i><b class="card" style="bottom:60px">오늘 하루</b></div><div id="ob-t2" class="tag up" style="left:733px;top:352px"><i class="dot"></i><i class="lead" style="height:120px"></i><b class="card" style="bottom:120px">예전 기록</b></div><div id="ob-t3" class="tag up hot" style="left:1113px;top:144px"><i class="dot"></i><i class="lead" style="height:60px"></i><b class="card" style="bottom:60px">최근 기록</b></div></div></div>
+      <div id="cast" class="clip cast" data-start="0" data-duration="15" data-track-index="4"><img id="pose-ask" class="on" src="assets/img/parrot-think.webp" alt="잎새"><img id="pose-react" src="assets/img/parrot-react.webp" alt=""></div>
+      <div id="bubble" class="clip bubble" data-start="0.6" data-duration="4.7" data-track-index="5"><span class="w">하루</span> <span class="w">기록만</span> <span class="w">보면</span> <span class="w">알</span> <span class="w">수</span> <span class="w">있을까?</span></div>
+      <div id="big" class="clip big" data-start="10.2" data-duration="4.8" data-track-index="6"><span id="big-card" class="big-card"><span class="w">긴</span> <span class="w">기록에서</span> <span class="w"><em class="key">경향</em>을</span> <span class="w">찾아요</span></span></div>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 tl.set('.tag.up .lead',{transformOrigin:'50% 100%'},0);tl.set('.tag.up .card',{xPercent:-50,transformOrigin:'50% 100%'},0);
       tl.set('.tag.down .lead',{transformOrigin:'50% 0%'},0);tl.set('.tag.down .card',{xPercent:-50,transformOrigin:'50% 0%'},0);
+      // 스테이지 열기: 무대 그림이 살짝 물러나며 펼쳐지고, 가운데 스테이지 메달이 머리표 자리로 날아가 앉는다.
+      tl.fromTo('#world-pan',{scale:1.12},{scale:1,duration:1.4,ease:'expo.out'},0);
+      tl.fromTo('#chip-medal',{x:838,y:458,scale:1.7,opacity:0},{scale:2.5,opacity:1,duration:.3,ease:'back.out(1.4)'},0);
+      tl.to('#chip-medal',{x:0,y:0,scale:1,duration:.6,ease:'power3.inOut'},.55);
+      tl.fromTo('#chip-text',{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0% 0 0)',duration:.45,ease:'power2.out'},1.0);
+      tl.fromTo('#board-card',{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'expo.out'},.2);
       // 머리말과 캐릭터 등장(자세 바뀜은 찌그러짐 → 새 자세 → 복귀).
       tl.fromTo('#cast',{x:420,opacity:0},{x:0,opacity:1,duration:.8,ease:'expo.out'},.3);
       tl.fromTo('#cast',{scaleY:1,transformOrigin:'50% 100%'},{scaleY:.94,duration:.12,ease:'power2.in'},1.05);
@@ -91,9 +111,10 @@ tl.set('.tag.up .lead',{transformOrigin:'50% 100%'},0);tl.set('.tag.up .card',{x
       // 바뀌는 순간 캐릭터가 무대를 바라봄.
       tl.fromTo('#cast',{rotation:0},{rotation:-4,duration:.35,ease:'power2.out'},6.2);
       tl.to('#cast',{rotation:0,duration:.45,ease:'power2.inOut'},7.4);
-tl.fromTo('#ob-pic',{"opacity":0,"y":30},{opacity:1,y:0,duration:0.5,ease:'expo.out'},0.8);tl.set('#ob-t0',{opacity:1},2);tl.fromTo('#ob-t0 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},2);tl.fromTo('#ob-t0 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},2.15);tl.fromTo('#ob-panel,#ob-axis',{"opacity":0},{opacity:1,duration:0.4,ease:'expo.out'},1.4);tl.fromTo('#ob-day',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.6,ease:'expo.out'},2.6);tl.set('#ob-t1',{opacity:1},3.2);tl.fromTo('#ob-t1 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},3.2);tl.fromTo('#ob-t1 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},3.35);tl.to('#ob-day,#ob-t1',{opacity:0,duration:.25,ease:'power3.in'},5.05);tl.fromTo('#obo0,#obo1,#obo2,#obo3',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:0.5,ease:'expo.out',stagger:0.14},5.3);tl.fromTo('#obn0,#obn1,#obn2,#obn3',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:0.5,ease:'expo.out',stagger:0.14},6.1);tl.fromTo('#ob-note',{"opacity":0},{opacity:1,duration:0.4,ease:'expo.out'},5.6);tl.set('#ob-trend',{rotation:-27.63,scaleX:0},0);tl.to('#ob-trend',{scaleX:1,duration:.8,ease:'power2.inOut'},7.1);tl.set('#ob-t2',{opacity:1},8.2);tl.fromTo('#ob-t2 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},8.2);tl.fromTo('#ob-t2 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},8.35);tl.set('#ob-t3',{opacity:1},8.8);tl.fromTo('#ob-t3 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},8.8);tl.fromTo('#ob-t3 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},8.950000000000001);
+tl.fromTo('#ob-pic',{"opacity":0,"y":30},{opacity:1,y:0,duration:0.5,ease:'expo.out'},0.8);tl.fromTo('#ob-pin0,#ob-pin1,#ob-pin2,#ob-pin3',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.35,ease:'back.out(1.6)',stagger:.12},1.5);tl.set('#ob-t0',{opacity:1},2);tl.fromTo('#ob-t0 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},2);tl.fromTo('#ob-t0 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},2.15);tl.fromTo('#ob-panel,#ob-axis',{"opacity":0},{opacity:1,duration:0.4,ease:'expo.out'},1.4);tl.fromTo('#ob-day',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:.6,ease:'expo.out'},2.6);tl.set('#ob-t1',{opacity:1},3.2);tl.fromTo('#ob-t1 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},3.2);tl.fromTo('#ob-t1 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},3.35);tl.to('#ob-day,#ob-t1',{opacity:0,duration:.25,ease:'power3.in'},5.05);tl.fromTo('#obo0,#obo1,#obo2,#obo3',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:0.5,ease:'expo.out',stagger:0.14},5.3);tl.fromTo('#obn0,#obn1,#obn2,#obn3',{scaleY:0,transformOrigin:'50% 100%'},{scaleY:1,duration:0.5,ease:'expo.out',stagger:0.14},6.1);tl.fromTo('#ob-note',{"opacity":0},{opacity:1,duration:0.4,ease:'expo.out'},5.6);tl.set('#ob-trend',{rotation:-27.63,scaleX:0},0);tl.to('#ob-trend',{scaleX:1,duration:.8,ease:'power2.inOut'},7.1);tl.set('#ob-t2',{opacity:1},8.2);tl.fromTo('#ob-t2 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},8.2);tl.fromTo('#ob-t2 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},8.35);tl.set('#ob-t3',{opacity:1},8.8);tl.fromTo('#ob-t3 .lead',{scaleY:0},{scaleY:1,duration:.2,ease:'power2.out'},8.8);tl.fromTo('#ob-t3 .card',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(1.6)'},8.950000000000001);
       tl.fromTo('#zoom',{scale:1,x:0,y:0},{scale:1.08,x:20,y:10,duration:.9,ease:'power2.inOut'},7.7);
       // 결론 한 줄(흐린 글자 → 잉크, 열쇠 낱말은 호박색) + 캐릭터 반응.
+      tl.fromTo('#big-card',{opacity:0,scale:.94,transformOrigin:'0% 50%'},{opacity:1,scale:1,duration:.35,ease:'expo.out'},10.2);
       tl.fromTo('#big .w',{color:'#C9D6D0'},{opacity:1,duration:.01,stagger:.09},10.35);
       tl.to('#big .w',{color:'#173F42',duration:.25,stagger:.09},10.45);
       tl.fromTo('#big .key',{color:'#C9D6D0'},{color:'#9A5E0C',duration:.25},10.45);
@@ -102,6 +123,12 @@ tl.fromTo('#ob-pic',{"opacity":0,"y":30},{opacity:1,y:0,duration:0.5,ease:'expo.
       tl.set('#pose-react',{opacity:1},11.02);
       tl.to('#cast',{scaleY:1,y:-18,duration:.25,ease:'back.out(1.6)'},11.02);
       tl.to('#cast',{y:0,duration:.35,ease:'power2.in'},11.27);
+      // 스테이지 메달에 완료 도장: 빛살이 한 번 돌며 사라지고 체크 배지가 내려앉는다.
+      tl.fromTo('#burst',{opacity:0,scale:.4,rotation:0},{opacity:1,scale:1.5,rotation:50,duration:.45,ease:'expo.out'},11.6);
+      tl.to('#burst',{opacity:0,rotation:80,duration:.5,ease:'power2.in'},12.05);
+      tl.to('#chip-medal',{scale:1.22,duration:.14,ease:'power2.out'},11.6);
+      tl.to('#chip-medal',{scale:1,duration:.4,ease:'back.out(1.6)'},11.74);
+      tl.fromTo('#chip-check',{opacity:0,scale:2.2},{opacity:1,scale:1,duration:.4,ease:'back.out(1.4)'},11.72);
       window.__timelines["main"] = tl;
     </script>
   </body>
