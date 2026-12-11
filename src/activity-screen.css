@@ -873,3 +873,8 @@
 @media (prefers-reduced-motion: reduce) {
   #app .activity-page .time-dial :is(.td-hint, .td-knob, svg) { animation: none !important; }
 }
+
+/* 2026-12-11: on a portrait tablet the three answers were 91px wide and their second line crossed the border; they stack instead. */
+@media (orientation: portrait) and (min-width: 601px) {
+  #app .activity-page.activity-0 .see-grid { grid-template-columns: minmax(0,1fr); }
+}
