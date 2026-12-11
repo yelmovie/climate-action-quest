@@ -44,6 +44,8 @@
   .ach-standard > .ach-badge { width: 52px; height: 52px; }
   .ach-acts { grid-template-columns: 1fr; }
 }
+/* 2026-12-11: the empty slot's ? was too faint to read (2.3:1). */
+.rc-slot:not(.is-filled) { color: #000000a8; }
 @media print {
   /* With the record open, print only the record: one A4 sheet for the teacher, no buttons. */
   body:has(dialog.achievement-dialog[open]) > :not(dialog.achievement-dialog) { display: none !important; }

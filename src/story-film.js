@@ -1,14 +1,14 @@
-import {voiceControl,stopNarration} from './narration.js';
+import {playVoice,stopNarration} from './narration.js';
 import {storyFilms} from './story-film-data.js';
 
 /** Intro/finale film, full screen like the other story films: the captions are burned into the video, so the
  *  controls sit at the top and nothing covers the lower caption area. Each scene plays its recorded line
- *  (voice switch respected); the background music keeps playing and ducks under the voice.
+ *  (voice switch respected) with no voice button or AI-voice label on screen: both live in settings (2026-12-11); the background music keeps playing and ducks under the voice.
  *  「다음 장면」 jumps ahead; on the last scene it becomes the finish button (after()). 「건너뛰기」 finishes at once.
  *  If the video cannot load, fallback() runs instead, so the story never blocks progress. */
 export function openStoryFilm({id,dialog,icon,after,fallback}){
  const film=storyFilms[id],n=film.cues.length;
- const d=dialog(`<div class="film-screen"><video playsinline muted preload="auto" poster="${film.src}.webp" aria-label="${film.label}"></video></div><div class="film-top"><span class="film-voice"></span><button class="button secondary film-pause" type="button" hidden>잠깐 멈춤</button><span class="film-spacer"></span><button class="button primary story-next" type="button"></button><button class="button secondary film-skip" type="button">건너뛰기</button></div><div class="film-card visually-hidden" aria-live="polite"><span class="film-step"></span><h2 class="film-title"></h2><p class="film-text"></p></div>`,'film-dialog story-film');
+ const d=dialog(`<div class="film-screen"><video playsinline muted preload="auto" poster="${film.src}.webp" aria-label="${film.label}"></video></div><div class="film-top"><button class="button secondary film-pause" type="button" hidden>잠깐 멈춤</button><span class="film-spacer"></span><button class="button primary story-next" type="button"></button><button class="button secondary film-skip" type="button">건너뛰기</button></div><div class="film-card visually-hidden" aria-live="polite"><span class="film-step"></span><h2 class="film-title"></h2><p class="film-text"></p></div>`,'film-dialog story-film');
  const video=d.querySelector('video'),next=d.querySelector('.story-next'),pause=d.querySelector('.film-pause');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let current=-1,closed=false,failed=false,finished=false;
@@ -16,11 +16,10 @@ export function openStoryFilm({id,dialog,icon,after,fallback}){
   if(i===current||closed)return;current=i;const c=film.cues[i];
   d.querySelector('.film-step').textContent=`${film.label} ${i+1} / ${n}`;
   d.querySelector('.film-title').textContent=c.title;d.querySelector('.film-text').textContent=c.text;
-  const voice=d.querySelector('.film-voice');stopNarration();voice.replaceChildren();voiceControl(voice,c.voice,{autoplay:true});
+  playVoice(c.voice);
   next.innerHTML=i<n-1?`다음 장면 ${icon('arrow')}`:`${film.finish} ${icon('arrow')}`;
  }
- // The dialog is removed on its close event (a task later); drop the scene's voice button now so the next screen's button is the only one.
- function end(){stopNarration();d.querySelector('.film-voice').replaceChildren();d.close();}
+ function end(){stopNarration();d.close();}
  function finish(){if(finished)return;finished=true;end();after?.();}
  function fail(){if(closed||failed)return;failed=true;finished=true;end();fallback?.();}
  function play(){if(closed||failed)return;video.play().then(()=>{pause.hidden=false;pause.textContent='잠깐 멈춤';}).catch(()=>{pause.hidden=false;pause.textContent='영상 재생';});}

@@ -124,7 +124,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       const extras=[...workspace.querySelectorAll(':scope > .evidence-card,:scope > .comparison-grid,:scope > .notice:not(.example-notice),:scope > .redesign')];
       if(board&&extras.length){const wrap=document.createElement('div'),aside=document.createElement('div');wrap.className='stress-result-layout';aside.className='stress-results';board.before(wrap);wrap.append(board,aside);extras.forEach(el=>aside.append(el));}
     }
-    enhanceObservationVisuals({host,index,rec,icon});
+    enhanceObservationVisuals({host,index,rec,icon,effect});
     enhanceImpact({host,index,rec,icon});
     enhanceCityVisuals({host,index,rec,icon});
     host.querySelectorAll('.activity-next .button:disabled').forEach(el=>el.setAttribute('aria-description',activityGuide(index,rec).basic));
@@ -258,7 +258,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     }else if(index===4&&step.observe){screens().runWater(true);}else{const target=host.querySelector(step.target);if(target&&!target.disabled)target.click();}
   }});
   host.ownerDocument.addEventListener('visibilitychange',()=>playback.setVisible(!host.ownerDocument.hidden),{signal:lifetime.signal});
-  host.addEventListener('pointerdown',e=>{if(e.isTrusted&&((index===0&&e.target.closest('[data-site],.compare-slider,.activity-next'))||(index===4&&e.target.closest('[data-predict],.run,.next'))||(index===9&&e.target.closest('[data-district],[data-tool],.run,.retest'))))playback.pause();},{signal:lifetime.signal,capture:true});
+  host.addEventListener('pointerdown',e=>{if(e.isTrusted&&((index===0&&e.target.closest('[data-site],.compare-slider,.time-dial,.activity-next'))||(index===4&&e.target.closest('[data-predict],.run,.next'))||(index===9&&e.target.closest('[data-district],[data-tool],.run,.retest'))))playback.pause();},{signal:lifetime.signal,capture:true});
   host.addEventListener('keydown',e=>{if(e.isTrusted&&((index===0&&e.target.closest('[data-site],.compare-slider,.activity-next'))||(index===4&&e.target.closest('[data-predict],.run,.next'))||(index===9&&e.target.closest('[data-district],[data-tool],.run,.retest')))&&['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(e.key))playback.pause();},{signal:lifetime.signal,capture:true});
   commit();draw();
   return ()=>{disposed=true;playback.dispose();lifetime.abort();controller?.abort();};

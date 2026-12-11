@@ -555,13 +555,9 @@ body:has(.story-dialog[open]) .home-copy { visibility: hidden; }
 .film-top .film-spacer { flex: 1; }
 .film-top .button { min-height: 48px; padding: 8px 16px; font-size: 18px; }
 .film-top .film-skip { background: #ffffffd9 !important; }
-.film-voice { display: flex; align-items: center; gap: 8px; }
-.film-voice .voice-replay { min-height: 48px; }
-.film-voice .voice-status { color: #fff; font-size: 18px; text-shadow: 0 1px 3px #000; }
 .film-top .story-next.film-ready { box-shadow: 0 0 0 4px #ffd87a, 0 5px 0 #133b35; }
 .film-card.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 699px), (max-height: 430px) {
   .film-top { gap: 6px; padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
-  .film-voice .voice-status { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .film-top .story-next.film-ready { box-shadow: 0 5px 0 #133b35; } }

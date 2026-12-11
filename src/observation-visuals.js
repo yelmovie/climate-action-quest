@@ -1,4 +1,5 @@
 import {evidenceSites,humanSites,resourceCategories} from './activity-data.js';
+import {mountTimeDial} from './time-dial.js';
 
 const chartMaximum=Math.max(1,...evidenceSites.flatMap(site=>[...site.past,...site.now]));
 const at=(items,value)=>items[Math.max(0,Math.min(items.length-1,Math.floor(Number(value)||0)))];
@@ -18,7 +19,7 @@ export function observationChart(site){
 }
 
 /** Presentation only: source values and the activity's saved answers remain unchanged. */
-export function enhanceObservation({host,index,rec,icon=()=>''}){
+export function enhanceObservation({host,index,rec,icon=()=>'',effect=()=>{}}){
   if(index===0){
     const original=host.querySelector('.mini-chart'),data=host.querySelector('.evidence-data');
     if(!original||!data)return;
@@ -28,15 +29,15 @@ export function enhanceObservation({host,index,rec,icon=()=>''}){
     data.querySelector(':scope > p')?.remove();
     data.querySelector(':scope > .chart-legend')?.remove();
     data.querySelector('.period-label')?.remove();
-    const sliderLabel=host.querySelector('.compare-slider')?.parentElement;
-    if(sliderLabel?.firstChild?.nodeType===3)sliderLabel.firstChild.textContent='시간 손잡이 ';
+    const slider=host.querySelector('.compare-slider');
+    if(slider)mountTimeDial(slider,{effect});
     const update=()=>{
       const reveal=Math.max(0,Math.min(100,Number(rec.reveal)||0))/100;
       visual.style.setProperty('--ov-reveal',String(reveal));
       // Reveal the actual second record, never invent intermediate measurements.
       visual.querySelectorAll('.ov-now').forEach(el=>el.setAttribute('aria-hidden',String(reveal===0)));
       const [before,after]=periodsOf(site);
-      visual.querySelector('.ov-chart').setAttribute('aria-label',reveal===0?`${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. 손잡이를 밀어 ${after} 기록을 비교해요.`:`${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.`);
+      visual.querySelector('.ov-chart').setAttribute('aria-label',reveal===0?`${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. 시곗바늘을 돌려 ${after} 기록을 비교해요.`:`${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.`);
     };
     update();host.querySelector('.compare-slider')?.addEventListener('input',update);
   }

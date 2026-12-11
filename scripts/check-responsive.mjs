@@ -40,8 +40,9 @@ async function inspect(){return page.evaluate(single=>{
     if(e.scrollWidth>e.clientWidth+2)issues.push({type:'text-overflow',name:name(e)});
     if(r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth){
       let clipped=false;for(let p=e.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),b=box(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)&&(r.top<b.top||r.bottom>b.bottom))clipped=true;}
+      // The time dial draws over its range input and takes the pointer for it (time-dial.js): the dial on top is not a cover.
       const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-      if(!clipped&&top&&!e.contains(top)&&!top.contains(e))issues.push({type:'covered',name:name(e),by:name(top)});
+      if(!clipped&&top&&!e.contains(top)&&!top.contains(e)&&!e.closest('.time-dial')?.contains(top))issues.push({type:'covered',name:name(e),by:name(top)});
     }
   }
   for(const sel of ['.scan-hotspot','.flood-district','.district-tile','.facility-button']){
