@@ -37,19 +37,19 @@ export function openPlayMission(){
   const mission=missions[state.level],plan=state.plans[state.level],past=state.history[state.level];
   const selectedItem=items.find(item=>item.id===selected),cost=evaluate(plan,state.level).cost;
   const placed=plan.some(Boolean),step=choosingSite||selected==='empty'?'place':placed?'test':selected===null?'choose':'place';
-  const targets=[['sun','폭염 부담',mission.heat,'이하'],['rain','비 부담',mission.rain,'이하'],['leaf','배출 줄이기',mission.carbon,'이상']].filter(([,label,value])=>label==='배출 줄이기'?value>0:value<12);
+  const targets=[['sun','폭염 부담',mission.heat,'이하'],['rain','비 부담',mission.rain,'이하'],['leaf','온실 기체 줄이기',mission.carbon,'이상']].filter(([,label,value])=>label==='온실 기체 줄이기'?value>0:value<12);
   const feedback=choosingSite?(selected==='empty'?'비울 부지를 눌러 봐.':'시설을 놓을 부지를 눌러 봐.')
    :result
    ?result.ok?'조건을 만족했어! 다른 배치의 장단점도 비교해 봐.'
     :cost>mission.budget?'예산을 넘었어. 시설을 바꿔 다시 시험해 봐.'
      :result.heat>mission.heat?'폭염 부담이 남아 있어. 시설의 역할을 비교해 봐.'
       :result.rain>mission.rain?'비 부담이 남아 있어. 시설의 역할을 비교해 봐.'
-       :'배출 줄이기 조건을 살펴보고 다시 시험해 봐.'
+       :'온실 기체 줄이기 조건을 살펴보고 다시 시험해 봐.'
    :selected==='empty'?'비울 부지를 눌러 봐.'
     :placed?'준비됐으면 도시를 시험해 봐.'
      :selected===null?'먼저 시설을 골라 봐.':'빈 부지에 시설을 놓아 봐.';
   dialog.innerHTML=`<div class="pm-shell" style="--pm-bg:url('${background}')">
-   <header class="pm-head"><h2 id="pm-title">${title}</h2><div class="pm-head-actions"><details class="pm-model-help"><summary aria-label="도시 모형 안내">${icon('book')}</summary><div><p>${intro}</p><p>${mission.goal}</p><p>${note}</p>${past.length>1?`<p class="pm-compare">이전 시험 → 이번 시험 · 폭염 ${past[0].heat} → ${past[1].heat} / 비 ${past[0].rain} → ${past[1].rain} / 배출 줄이기 ${past[0].carbon} → ${past[1].carbon}</p>`:''}</div></details>${resetPending?'':`<button class="pm-reset-button" data-reset aria-label="미션 기록 초기화">${icon('reset')}</button>`}<button data-close aria-label="탐구로 돌아가기">${icon('close')}</button></div></header>
+   <header class="pm-head"><h2 id="pm-title">${title}</h2><div class="pm-head-actions"><details class="pm-model-help"><summary aria-label="도시 모형 안내">${icon('book')}</summary><div><p>${intro}</p><p>${mission.goal}</p><p>${note}</p>${past.length>1?`<p class="pm-compare">이전 시험 → 이번 시험 · 폭염 ${past[0].heat} → ${past[1].heat} / 비 ${past[0].rain} → ${past[1].rain} / 온실 기체 줄이기 ${past[0].carbon} → ${past[1].carbon}</p>`:''}</div></details>${resetPending?'':`<button class="pm-reset-button" data-reset aria-label="미션 기록 초기화">${icon('reset')}</button>`}<button data-close aria-label="탐구로 돌아가기">${icon('close')}</button></div></header>
    ${resetPending?`<div class="pm-workspace pm-reset"><h3>도시 운영 미션을 처음부터 할까?</h3><p>세 미션의 설계와 시험 기록을 초기화해. 직전 기록 한 개는 이 기기에 보관돼. 열 가지 탐구 활동 기록은 그대로 이어 갈 수 있어.</p></div>`:`
    <nav class="pm-levels" aria-label="도시 운영 미션">${missions.map((item,level)=>`<button data-level="${level}" class="${level===state.level?'active':''}" aria-label="${level+1}. ${item.name}" ${level===state.level?'aria-current="step"':''} ${level>0&&!state.won.includes(level-1)?'disabled':''}><span class="pm-level-number">${state.won.includes(level)?icon('check'):level+1}</span>${levelLabels[level]}</button>`).join('')}</nav>
    <div class="pm-goal"><div class="pm-targets" aria-label="${escapeText(mission.goal)}">${targets.map(([symbol,label,value,direction])=>`<span>${icon(symbol)}${label} <b>${value}</b> ${direction}</span>`).join('')}</div><span class="pm-budget ${cost>mission.budget?'over-budget':''}">예산 <b>${cost}</b> / ${mission.budget}</span></div>
@@ -57,7 +57,7 @@ export function openPlayMission(){
     <div class="pm-content" data-step="${step}">
      <section class="pm-scene" aria-label="설계 공간">
       <div class="pm-grid ${result?'tested':''}" aria-label="시설을 놓을 여섯 부지">${plan.map((id,cell)=>{const item=items.find(item=>item.id===id);return `<button class="pm-cell ${item?'occupied':''} ${result?.ok?'active-life':''}" data-cell="${cell}" aria-label="${cell+1}번 공간 ${item?.name||'빈 공간'}" aria-describedby="pm-instruction"><span class="pm-slot" aria-hidden="true">${cell+1}</span>${picture(item)}${item?`<span class="pm-cell-label">${item.name}</span>`:''}</button>`;}).join('')}</div>
-      ${result?`<div class="pm-metrics" aria-label="도시 시험 결과"><span>${icon('sun')}폭염 부담 <b>${result.heat}</b></span><span>${icon('rain')}비 부담 <b>${result.rain}</b></span><span>${icon('leaf')}배출 줄이기 <b>${result.carbon}</b></span></div>`:''}
+      ${result?`<div class="pm-metrics" aria-label="도시 시험 결과"><span>${icon('sun')}폭염 부담 <b>${result.heat}</b></span><span>${icon('rain')}비 부담 <b>${result.rain}</b></span><span>${icon('leaf')}온실 기체 줄이기 <b>${result.carbon}</b></span></div>`:''}
      </section>
      <aside class="pm-palette" aria-label="설계 도구">${items.map(item=>`<button class="pm-tool" data-tool="${item.id}" aria-pressed="${selected===item.id}" aria-label="${item.name}, 비용 ${item.cost}, ${item.effect}" title="${item.effect}"><span class="pm-tool-cost" aria-label="비용 ${item.cost}">${item.cost}</span>${picture(item)}<span>${item.name}</span>${selected===item.id?`<span class="pm-tool-check">${icon('check')}</span>`:''}</button>`).join('')}<p class="pm-tool-detail" aria-live="polite">${selectedItem?escapeText(selectedItem.effect):'숫자는 시설 비용이야.'}</p></aside>
     </div>

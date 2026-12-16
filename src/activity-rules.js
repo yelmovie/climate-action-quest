@@ -1,4 +1,4 @@
-import {resourceCategories,relationReasons,stageGuesses,evidenceSites,dailyCases,facilities} from './activity-data.js';
+import {resourceCategories,relationReasons,stageGuesses,evidenceSites,dailyCases,facilities,exampleYears} from './activity-data.js';
 
 export function gradeResource(site,categoryId){
  const category=resourceCategories.find(item=>item.id===categoryId);
@@ -18,22 +18,29 @@ export function gradeRelation(item,reasonId){
 export const pairIsEvidence=(site,i)=>Number.isInteger(i)&&site.past[i]!==undefined&&site.past[i]!==site.now[i];
 
 // What a learner can read off one record: how the later bars stand against the earlier ones.
-export const seeWords={up:'거의 모두 높아졌어요',down:'거의 모두 낮아졌어요',few:'한두 곳만 달라졌어요'};
+export const seeWords={up:'거의 모두 높아졌어요',down:'거의 모두 낮아졌어요',few:'한두 짝만 달라졌어요'};
 export function recordChange(site){
  const up=site.now.filter((v,i)=>v>site.past[i]).length,down=site.now.filter((v,i)=>v<site.past[i]).length;
  return up+down<=site.past.length/2?'few':up>down?'up':'down';
 }
-const groupName=(site,i)=>site.groups?.[i]||`${i+1}묶음`;
+// How a record names its two periods, one pair, and the two bars of a pair. Weather records keep their own short words
+// (어제·오늘, 요일); multi-year records use the example years, so nothing on screen says only "이전/나중".
+const span=years=>`${years[0]}~${years.at(-1)}년`;
+export const periodNames=site=>site.periods||[span(exampleYears.past),span(exampleYears.now)];
+export const pairName=(site,i)=>site.groups?.[i]||`${exampleYears.past[i]}·${exampleYears.now[i]}`;
+export const barNames=(site,i)=>site.periods?site.periods.map(period=>`${period} ${site.groups?.[i]||''}`.trim()):[`${exampleYears.past[i]}년`,`${exampleYears.now[i]}년`];
+export const barYears=(site,i)=>site.periods?null:[exampleYears.past[i],exampleYears.now[i]];
+const count=n=>['','한','두','세','네','다섯','여섯'][n]||n;
 // Said back after the learner names the change: the bars they just compared, then what kind of record it is.
 export function recordSentence(site){
  const change=recordChange(site);
- if(change==='few')return `달라진 곳은 ${site.past.map((v,i)=>v!==site.now[i]?groupName(site,i):'').filter(Boolean).join('·')}뿐이에요. ${site.clue}`;
- return `${['','한','두','세','네','다섯','여섯'][site.past.length]||site.past.length} 묶음 모두 ${(site.periods||['이전','나중'])[1]} 막대가 더 ${change==='up'?'높아요':'낮아요'}. ${site.seenNote||site.clue}`;
+ if(change==='few')return `달라진 때는 ${site.past.map((v,i)=>v!==site.now[i]?pairName(site,i):'').filter(Boolean).join('·')}뿐이에요. ${site.clue}`;
+ return `${count(site.past.length)} 짝 모두 ${periodNames(site)[1]} 막대가 더 ${change==='up'?'높아요':'낮아요'}. ${site.seenNote||site.clue}`;
 }
 // Three wrong tries: where to look, one pair read out as a model, then how many pairs moved. The direction stays the learner's to say.
 export function recordHints(site){
  const moved=site.past.filter((v,i)=>v!==site.now[i]).length;
- return ['줄무늬 막대와 단색 막대를 짝끼리 하나씩 견줘 봐요.',`${groupName(site,0)} 짝: 줄무늬 ${site.past[0]} → 단색 ${site.now[0]}. 나머지 짝도 이렇게 하나씩 견줘요.`,`높이가 달라진 짝은 ${site.past.length}곳 가운데 ${moved}곳이에요. ${moved>site.past.length/2?'달라진 짝에서 단색 막대는 더 높은가요, 낮은가요?':'‘거의 모두’ 달라졌다고 할 수 있을까요?'}`];
+ return ['줄무늬 막대와 단색 막대를 짝끼리 하나씩 견줘 봐요.',`첫 짝: ${barNames(site,0)[0]} ${site.past[0]} → ${barNames(site,0)[1]} ${site.now[0]}. 나머지 짝도 이렇게 하나씩 견줘요.`,`높이가 달라진 짝은 ${count(site.past.length)} 짝 가운데 ${count(moved)} 짝이에요. ${moved>site.past.length/2?'달라진 짝에서 단색 막대는 더 높은가요, 낮은가요?':'‘거의 모두’ 달라졌다고 할 수 있을까요?'}`];
 }
 
 // The stage's prediction said back after the evidence. Every count comes from the game's own data, never from outside.

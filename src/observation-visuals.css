@@ -68,6 +68,25 @@
 .activity-0 .ov-now { opacity: var(--ov-reveal,0); }
 .activity-0 .ov-group-label,
 .activity-1 .ov-group-label { font-size: 18px; color: var(--ink); line-height: 1.25; white-space: nowrap; }
+/* Example years sit under their own bars: same two columns and gap as .ov-bars. */
+.activity-0 .ov-years,
+.activity-1 .ov-years { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+/* The years are an example frame for invented values; the tag stays on at every screen size. */
+.activity-0 .ov-example,
+.activity-1 .ov-example { align-self: center; padding: 1px 8px; border: 1px solid var(--forest); border-radius: 999px; color: var(--forest); background: var(--paper); font-size: 18px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+/* A pair too narrow for two years side by side stacks them, each with its bar's pattern chip. */
+.activity-0 .ov-pair,
+.activity-1 .ov-pair { container-type: inline-size; }
+@container (max-width: 103px) {
+  .activity-0 .ov-years,
+  .activity-1 .ov-years { grid-template-columns: minmax(0,1fr); gap: 0; justify-items: center; }
+  .activity-0 .ov-years > span,
+  .activity-1 .ov-years > span { display: inline-flex; align-items: center; gap: 3px; }
+  .activity-0 .ov-years > span::before,
+  .activity-1 .ov-years > span::before { content: ''; flex: 0 0 8px; width: 8px; height: 12px; border-radius: 2px 2px 0 0; background: var(--forest); }
+  .activity-0 .ov-years > span:first-child::before,
+  .activity-1 .ov-years > span:first-child::before { background: repeating-linear-gradient(135deg,#89a76e 0 3px,#dce9cf 3px 5px); outline: 1px solid #456442; }
+}
 .activity-0 .ov-legend,
 .activity-1 .ov-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 18px; line-height: 1.25; }
 .activity-0 .ov-legend > span,

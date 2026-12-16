@@ -6,7 +6,7 @@ export const stages=[
  {id:1,name:'마을 조사소',subtitle:'우리 생활과 기후의 연결을 찾아요',reward:'인간 활동 관련성 지도',badge:'연결 탐정',icon:'link',background:'city',activities:['도시 활동 스캐너','관련성 추적망'],counts:['10곳 조사','8가지 연결']},
  {id:2,name:'물가 실험실',subtitle:'예상하고 바꾸고 다시 확인해요',reward:'미래 영향 예측 보고서',badge:'실험 연구원',icon:'flask',background:'coast',activities:['해수면 미래 실험','영향 연쇄 분석'],counts:['6번 실험','8가지 영향']},
  {id:3,name:'생활 연구소',subtitle:'안전하고 지속할 수 있는 실천을 골라요',reward:'나의 생활 대응 실천안',badge:'생활 실천가',icon:'leaf',background:'bedroom',activities:['오늘의 기후 선택','선택 비교와 실천'],counts:['10가지 상황','4번 비교']},
- {id:4,name:'도시 설계소',subtitle:'내가 만든 도시를 같은 조건에서 시험해요',reward:'검증된 기후 대응 도시 설계도',badge:'미래 설계자',icon:'city',background:'design',activities:['미래도시 설계','기후 스트레스 테스트'],counts:['6구역 설계','4번 검증']}
+ {id:4,name:'도시 설계소',subtitle:'내가 만든 도시를 같은 조건에서 시험해요',reward:'검증된 기후 대응 도시 설계도',badge:'미래 설계자',icon:'city',background:'design',activities:['미래도시 설계','미래도시 대비 시험'],counts:['6구역 설계','4번 검증']}
 ];
 import { normalizeMapHits } from "./map-encounter-progress.js";
 import { normalizeAchievement } from "./achievement.js";

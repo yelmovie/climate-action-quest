@@ -1,21 +1,25 @@
 // All numbers below are invented teaching data, not measurements or forecasts.
-export const activityTitles = ['도시 이상 신호 스캔','증거 판독실','도시 활동 스캐너','관련성 추적망','해수면 미래 실험','영향 연쇄 분석','오늘의 기후 선택','선택 비교와 실천','미래도시 설계','기후 스트레스 테스트'];
+export const activityTitles = ['도시 이상 신호 스캔','증거 판독실','도시 활동 스캐너','관련성 추적망','해수면 미래 실험','영향 연쇄 분석','오늘의 기후 선택','선택 비교와 실천','미래도시 설계','미래도시 대비 시험'];
+
+// Multi-year records name example calendar years so a learner reads "which years" straight off the bars.
+// The years are an example frame only: every value is still invented, not a measurement of those years.
+export const exampleYears={past:[1991,1992,1993,1994],now:[2021,2022,2023,2024]};
 
 export const evidenceSites = [
-  {id:'summer',name:'더운 날 기록',x:18,y:27,past:[2,3,3,4],now:[5,6,7,8],unit:'여름철 매우 더운 날의 수',climate:true,clue:'같은 지역에서 여러 해를 묶어 비교했어요.',judgment:'여러 해에 걸쳐 매우 더운 날이 늘어나는 경향이 있어요.',why:'하루가 아니라 여러 해의 기록을 같은 기준으로 비교했기 때문이에요.'},
-  {id:'rain',name:'비의 기록',x:86,y:46,past:[2,3,2,3],now:[4,5,5,6],unit:'많은 비가 내린 날의 수',climate:true,clue:'같은 관측소의 긴 기간 기록이에요.',judgment:'오랜 기간에 걸쳐 비가 많이 내린 날이 늘었어요.',why:'같은 기준의 긴 관측 기록은 변화의 경향을 찾는 자료가 돼요.'},
+  {id:'summer',name:'더운 날 기록',x:18,y:27,past:[2,3,3,4],now:[5,6,7,8],unit:'한 해 여름의 매우 더운 날 수',climate:true,clue:'같은 지역에서 30년 떨어진 여러 해를 짝지어 비교했어요.',judgment:'여러 해에 걸쳐 매우 더운 날이 늘어나는 경향이 있어요.',why:'하루가 아니라 여러 해의 기록을 같은 기준으로 비교했기 때문이에요.'},
+  {id:'rain',name:'비의 기록',x:86,y:46,past:[2,3,2,3],now:[4,5,5,6],unit:'한 해 동안 많은 비가 내린 날 수',climate:true,clue:'같은 관측소에서 30년 떨어진 여러 해를 비교한 기록이에요.',judgment:'오랜 기간에 걸쳐 비가 많이 내린 날이 늘었어요.',why:'같은 기준의 긴 관측 기록은 변화의 경향을 찾는 자료가 돼요.'},
   {id:'snow',name:'오늘의 눈',x:82,y:15,past:[0,0,0,0],now:[0,0,0,7],unit:'내린 눈의 양',periods:['어제','오늘'],groups:['아침','낮','저녁','밤'],climate:false,clue:'어제와 오늘, 이틀의 날씨만 적혀 있어요.',judgment:'눈이 왔으니 지구의 기후변화가 멈췄어요.',why:'하루의 추위나 눈만으로 긴 기간의 기후변화를 판단할 수 없어요.'},
   {id:'flower',chartLabel:'꽃 피는 시기 · 낮을수록 일찍',chartContext:'한 장소 예시',name:'꽃 피는 때',x:47,y:50,past:[7,7,6,7],now:[5,5,4,4],unit:'꽃 피는 시기 · 막대가 낮을수록 일찍 피어요',climate:true,clue:'같은 꽃·같은 장소의 여러 해 가상 기록이에요. 다른 곳은 다를 수 있어요.',seenNote:'이 기록에서는 막대가 낮을수록 꽃이 일찍 피었다는 뜻이에요.',judgment:'꽃 피는 시기가 여러 해에 걸쳐 빨라지는 경향이 있어요.',why:'종류와 장소를 같게 두고 여러 해의 기록을 비교했어요. 다른 자료와도 함께 살펴야 해요.'},
-  {id:'sea',name:'바닷물 기록',x:69,y:68,past:[2,2,3,2],now:[4,4,5,5],unit:'바닷물 높이의 상대 단계',climate:true,clue:'같은 기준점에서 오랜 기간 살펴본 가상 기록이에요.',judgment:'오랜 기간에 걸쳐 바닷물 높이가 달라졌어요.',why:'같은 기준점의 긴 기록을 비교해야 해요. 한 번의 밀물만 본 것은 아니에요.'},
+  {id:'sea',name:'바닷물 기록',x:69,y:68,past:[2,2,3,2],now:[4,4,5,5],unit:'바닷물 높이 · 가상 눈금',climate:true,clue:'같은 기준점에서 오랜 기간 살펴본 가상 기록이에요.',judgment:'오랜 기간에 걸쳐 바닷물 높이가 달라졌어요.',why:'같은 기준점의 긴 기록을 비교해야 해요. 한 번의 밀물만 본 것은 아니에요.'},
   {id:'cold',name:'이번 주 추위',x:20,y:60,past:[4,4,4,4],now:[4,2,3,4],unit:'하루 기온 · 높을수록 따뜻해요',periods:['지난주','이번 주'],groups:['월','화','수','목'],climate:false,clue:'지난주와 이번 주, 며칠의 날씨만 적혀 있어요.',judgment:'이번 주 추웠으니 장기적인 온난화는 없어요.',why:'한 주의 날씨는 길게 나타나는 기후의 경향과 달라요.'},
-  {id:'warm',name:'긴 기온 기록',x:34,y:40,past:[2,3,2,3],now:[4,5,5,6],unit:'여러 해 평균 기온의 상대 단계',climate:true,clue:'기간을 길게 묶고 같은 관측 기준을 사용했어요.',judgment:'여러 해 평균 기온이 높아지는 경향이 있어요.',why:'여러 해를 묶은 평균을 비교하면 긴 변화의 경향을 찾을 수 있어요.'},
+  {id:'warm',name:'긴 기온 기록',x:34,y:40,past:[2,3,2,3],now:[4,5,5,6],unit:'한 해 평균 기온 · 가상 눈금',climate:true,clue:'같은 관측 기준으로 30년 떨어진 여러 해를 비교했어요.',judgment:'한 해 평균 기온이 여러 해에 걸쳐 높아지는 경향이 있어요.',why:'한두 해가 아니라 여러 해의 기록이 모두 같은 방향이면 긴 변화의 경향을 찾을 수 있어요.'},
   {id:'storm',name:'어제의 소나기',x:44,y:14,past:[0,0,0,0],now:[0,0,0,6],unit:'내린 비의 양',periods:['그저께','어제'],groups:['아침','낮','저녁','밤'],climate:false,clue:'어제 한 번 내린 소나기 기록뿐이에요.',judgment:'어제 소나기 한 번으로 기후변화를 확정할 수 있어요.',why:'한 번의 사건만으로 확정하지 않아요. 오랜 기록과 다른 근거도 필요해요.'},
 ];
 
 // +1 check after the eight judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
 export const evidenceTransfer={claim:'여러 해에 걸쳐 매우 더운 날이 늘어나는 경향이 있어요.',cards:[
-  {id:'rise',unit:'여름철 매우 더운 날의 수',past:[2,3,3,4],now:[5,6,7,8],supports:true},
-  {id:'mixed',unit:'여름철 매우 더운 날의 수',past:[4,5,4,5],now:[5,4,5,4],supports:false},
+  {id:'rise',unit:'한 해 여름의 매우 더운 날 수',past:[2,3,3,4],now:[5,6,7,8],supports:true},
+  {id:'mixed',unit:'한 해 여름의 매우 더운 날 수',past:[4,5,4,5],now:[5,4,5,4],supports:false},
 ]};
 
 export const humanSites = [
@@ -118,7 +122,7 @@ export const CITY_BUDGET=18;
 // One prediction opens each stage that had none (stage 3 already predicts in the coast model). Any choice is accepted;
 // the activity says the guess back once the learner has seen the evidence (activity-rules.js guessRecap).
 export const stageGuesses={
- 0:{question:'같은 곳에서 여러 해 동안 모은 ‘매우 더운 날’ 기록이에요. 나중 몇 해에는 어떻게 됐을까요?',options:['더 많아졌을 것 같아요','더 적어졌을 것 같아요','거의 그대로일 것 같아요']},
+ 0:{question:`같은 곳에서 ${exampleYears.past[0]}~${exampleYears.past.at(-1)}년과 ${exampleYears.now[0]}~${exampleYears.now.at(-1)}년에 ‘매우 더운 날’을 세었어요(예시 자료). 30년 뒤에는 어떻게 됐을까요?`,options:['더 많아졌을 것 같아요','더 적어졌을 것 같아요','거의 그대로일 것 같아요']},
  2:{question:'도시의 여러 생활 모습 가운데 전기·연료·물건·숲과 이어진 것은 얼마나 될까요?',options:['몇 곳뿐일 것 같아요','절반쯤일 것 같아요','거의 모두일 것 같아요']},
  6:{question:'하루 동안, 건강과 안전을 지키면서 기후 부담도 줄이는 선택은 얼마나 있을까요?',options:['거의 없을 것 같아요','몇 번 있을 것 같아요','대부분 있을 것 같아요']},
  8:{question:'시설 하나가 더위와 많은 비를 모두 막아 줄까요?',options:['하나로 둘 다 막아 줘요','시설마다 덜어 주는 것이 달라요','시설은 아무것도 못 막아요']},

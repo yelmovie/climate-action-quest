@@ -1,4 +1,5 @@
 import {evidenceSites,humanSites,resourceCategories} from './activity-data.js';
+import {periodNames,barYears} from './activity-rules.js';
 import {mountTimeDial} from './time-dial.js';
 
 const chartMaximum=Math.max(1,...evidenceSites.flatMap(site=>[...site.past,...site.now]));
@@ -12,10 +13,12 @@ const resourcePaths=[
 const resourceIcon=n=>`<svg class="icon ov-resource-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${resourcePaths[n]}</svg>`;
 
 // Weather sites name their real short periods (어제·오늘, 요일) so a day's data never looks like a multi-year record.
-const periodsOf=site=>site.periods||['이전 여러 해','나중 여러 해'];
+// Multi-year records show example years: the span in the legend and one year under each bar.
+const periodsOf=periodNames;
+const pairLabel=(site,i)=>{const years=barYears(site,i);return years?`<span class="ov-group-label ov-years"><span>${years[0]}</span><span>${years[1]}</span></span>`:`<span class="ov-group-label">${site.groups?.[i]||i+1}</span>`;};
 export function observationChart(site){
   const [before,after]=periodsOf(site);
-  return `<div class="ov-legend"><span aria-label="줄무늬 · ${before}"><span class="ov-pattern">줄무늬 · </span>${before}</span><span aria-label="단색 · ${after}"><span class="ov-pattern">단색 · </span>${after}</span><small class="ov-data-note"><span class="ov-quantity">${site.chartLabel||site.unit}</span><span class="ov-context">${site.chartContext||'가상 자료'}<span class="ov-scale"> · 가상 상대 단계 0~${chartMaximum}</span></span></small></div><div class="ov-chart" style="--ov-maximum:${chartMaximum}" role="img" aria-label="${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.">${site.past.map((value,i)=>`<div class="ov-pair"><div class="ov-bars"><div class="ov-column ov-past" style="--ov-value:${value}"><span>${value}</span><i></i></div><div class="ov-column ov-now" style="--ov-value:${site.now[i]}"><span>${site.now[i]}</span><i></i></div></div><span class="ov-group-label">${site.groups?.[i]||i+1}</span></div>`).join('')}</div>`;
+  return `<div class="ov-legend"><span aria-label="줄무늬 · ${before}"><span class="ov-pattern">줄무늬 · </span>${before}</span><span aria-label="단색 · ${after}"><span class="ov-pattern">단색 · </span>${after}</span>${site.periods?'':'<b class="ov-example">예시 연도</b>'}<small class="ov-data-note"><span class="ov-quantity">${site.chartLabel||site.unit}</span><span class="ov-context">${site.chartContext||'가상 자료'}<span class="ov-scale"> · 가상 상대 단계 0~${chartMaximum}</span></span></small></div><div class="ov-chart" style="--ov-maximum:${chartMaximum}" role="img" aria-label="${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.">${site.past.map((value,i)=>`<div class="ov-pair"><div class="ov-bars"><div class="ov-column ov-past" style="--ov-value:${value}"><span>${value}</span><i></i></div><div class="ov-column ov-now" style="--ov-value:${site.now[i]}"><span>${site.now[i]}</span><i></i></div></div>${pairLabel(site,i)}</div>`).join('')}</div>`;
 }
 
 /** Presentation only: source values and the activity's saved answers remain unchanged. */

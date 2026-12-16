@@ -24,7 +24,7 @@ test('+1 check: two records of the same period, only one supports the claim',()=
  const [a,b]=evidenceTransfer.cards;
  assert.equal(evidenceTransfer.cards.length,2);assert.equal(evidenceTransfer.cards.filter(c=>c.supports).length,1);
  // Same quantity and the same (multi-year) period on both cards: the period cannot be the deciding clue.
- assert.equal(a.unit,b.unit);for(const card of [a,b]){assert.equal(card.periods,undefined);assert.match(observationChart(card),/이전 여러 해/);assert.match(observationChart(card),/나중 여러 해/);assert.match(observationChart(card),/가상 자료/);}
+ assert.equal(a.unit,b.unit);for(const card of [a,b]){assert.equal(card.periods,undefined);assert.match(observationChart(card),/1991~1994년/);assert.match(observationChart(card),/2021~2024년/);assert.match(observationChart(card),/예시 연도/);assert.match(observationChart(card),/가상 자료/);}
  const up=evidenceTransfer.cards.find(c=>c.supports),mixed=evidenceTransfer.cards.find(c=>!c.supports);
  assert.ok(up.now.every((v,i)=>v>up.past[i]),'supporting record rises in every pair');
  // The other record also changes in every pair, so "the bars differ" is not enough either: it has no direction.
@@ -78,9 +78,9 @@ test('each observation record has one readable change, a sentence that says it b
  assert.deepEqual(byId,{summer:'up',rain:'up',snow:'few',flower:'down',sea:'up',cold:'few',warm:'up',storm:'few'});
  // Day or week weather records are exactly the ones where only one or two bars move.
  for(const site of evidenceSites)assert.equal(recordChange(site)==='few',!site.climate,site.id);
- assert.match(recordSentence(evidenceSites[2]),/달라진 곳은 밤뿐이에요\. 어제와 오늘/);
+ assert.match(recordSentence(evidenceSites[2]),/달라진 때는 밤뿐이에요\. 어제와 오늘/);
  assert.match(recordSentence(evidenceSites[5]),/화·수뿐/);
- assert.match(recordSentence(evidenceSites[3]),/네 묶음 모두 나중 막대가 더 낮아요\. .*일찍 피었다/);
+ assert.match(recordSentence(evidenceSites[3]),/네 짝 모두 2021~2024년 막대가 더 낮아요\. .*일찍 피었다/);
  for(const site of evidenceSites){const hints=recordHints(site);assert.equal(hints.length,3);for(const hint of hints)assert.ok(!hint.includes(seeWords[recordChange(site)]),site.id+' hint names the answer');}
 });
 
