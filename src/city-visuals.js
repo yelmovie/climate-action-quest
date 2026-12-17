@@ -34,9 +34,9 @@ export function enhanceCityVisuals({host,index,rec,icon=()=>''}){
         if(!track)return;
         row.replaceChildren();
         const name=document.createElement('span'),value=document.createElement('b');
-        name.textContent=label;value.textContent=`${district[hazard]} → ${risk}`;
+        name.textContent=label;value.textContent=risk===district[hazard]?risk:`${district[hazard]} → ${risk}`;
         row.append(name,value,track);
-        row.setAttribute('aria-label',`${label}: 원래 ${district[hazard]}단계에서 ${risk}단계가 남아요`);
+        row.setAttribute('aria-label',risk===district[hazard]?`${label} ${risk}단계`:`${label}: 원래 ${district[hazard]}단계에서 ${risk}단계가 남아요`);
       });
       tile.setAttribute('aria-label',`${district.name}, ${facility?.name||'시설 없음'}, 더위 ${district.heat}에서 ${remaining(district,facility,'heat')}, 빗물 ${district.rain}에서 ${remaining(district,facility,'rain')}단계. ${district.clue}`);
     });
@@ -51,7 +51,7 @@ export function enhanceCityVisuals({host,index,rec,icon=()=>''}){
     board.setAttribute('aria-label',`${label} 조건의 도시 시험 결과`);
     board.querySelectorAll('.district-tile').forEach((tile,i)=>{
       const reading=tile.querySelector(':scope > span:not(.eyebrow):not(.risk-track)');
-      if(result&&reading){reading.textContent=`남은 영향 ${result.districts[i].risk} / 4`;tile.setAttribute('aria-label',`${cityDistricts[i].name}, ${tile.querySelector('strong')?.textContent}, 남은 ${label} 영향 ${result.districts[i].risk}단계`);}
+      if(result&&reading){reading.textContent=`남은 ${label} ${result.districts[i].risk}`;tile.setAttribute('aria-label',`${cityDistricts[i].name}, ${tile.querySelector('strong')?.textContent}, 남은 ${label} 영향 ${result.districts[i].risk}단계`);}
     });
     const summary=host.querySelector('.stress-results > .evidence-card');
     if(summary){

@@ -50,8 +50,6 @@ export function enhanceObservation({host,index,rec,icon=()=>'',effect=()=>{}}){
     const note=data.parentElement.querySelector(':scope > .science-note');
     if(note){data.setAttribute('title',note.textContent);note.remove();}
     const clue=data.previousElementSibling;if(clue?.tagName==='P')clue.classList.add('ov-evidence-clue');
-    // The pair the learner pointed at lights up in the chart itself, so the button and the bars read as one thing.
-    if(rec.checked&&Number.isInteger(rec.pair))data.querySelectorAll('.ov-pair')[rec.pair]?.classList.add(rec.pairOk?'ov-picked':'ov-tried');
   }
   if(index===2){
     const grid=host.querySelector('.resource-grid');if(!grid)return;
@@ -64,8 +62,8 @@ export function enhanceObservation({host,index,rec,icon=()=>'',effect=()=>{}}){
     const question=grid.previousElementSibling;
     if(question?.tagName==='P'){
       question.classList.add('ov-resource-question');
-      if(found){grid.setAttribute('aria-label',`이 장면의 조사 주제: ${resourceCategories.find(category=>category.id===site.categoryId).name}`);question.remove();}
-      else question.innerHTML=`${icon('scan')}<span>장면에서 직접 조사할 주제는?</span>`;
+      if(found){grid.setAttribute('aria-label',`이 장면에서 찾은 것: ${resourceCategories.find(category=>category.id===site.categoryId).name}`);question.remove();}
+      else question.innerHTML=`${icon('scan')}<span>이 장면에서 아끼거나 지켜야 할 것은 무엇일까요?</span>`;
     }
   }
   if(index===3){

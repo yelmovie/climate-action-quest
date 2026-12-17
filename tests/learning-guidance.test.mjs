@@ -22,7 +22,7 @@ test('each activity has a short concept, a reasoning prompt and an explicit lear
 test('next actions identify the missing step and exact touch target',()=>{
   assert.match(activityAction(0,{collected:[]}),/시곗바늘/);
   assert.match(activityAction(0,{collected:['summer'],open:0}),/다음 관측 지점/);
-  assert.match(activityAction(1,{checked:false}),/판단/);
+  assert.match(activityAction(1,{spanOk:true,checked:false}),/판단/);
   assert.match(activityAction(4,{prediction:[]}),/구역/);
   assert.match(activityAction(4,{prediction:['beach']}),/실험 시작/);
   assert.match(activityAction(5,{order:[0]}),/2장/);

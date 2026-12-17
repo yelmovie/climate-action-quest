@@ -107,7 +107,7 @@
 .activity-2 .ov-resource-icon { flex: 0 0 28px; width: 28px; height: 28px; }
 .activity-2 .ov-resource-choice.correct { opacity: 1; border-width: 3px; }
 .activity-2 .ov-resource-choice.correct::after { content: '✓'; font-size: 22px; color: var(--forest); }
-.activity-2 .ov-resource-question { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 9px 12px; border-radius: 12px; background: var(--mint-light); }
+.activity-2 .ov-resource-question { display: flex; align-items: center; gap: 6px 12px; padding: 9px 12px; border-radius: 12px; background: var(--mint-light); }
 .activity-2 .ov-resource-question > .icon { flex: 0 0 24px; width: 24px; height: 24px; }
 .activity-2 .ov-resource-question > span { min-width: 0; }
 .activity-3 .ov-cause-chain { display: grid; grid-template-columns: minmax(0,1fr) 32px minmax(0,1fr) 32px minmax(0,1fr); width: 100%; align-items: stretch; }

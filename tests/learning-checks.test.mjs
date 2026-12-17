@@ -1,23 +1,25 @@
-// 2026-11-30 morning review: bar-pair evidence, the two +1 checks and their separate learning records.
+// 2026-11-30 morning review: the two last checks and their separate learning records. 2026-12-17: plain questions in the judging room.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evidenceSites,evidenceTransfer,cityDistricts,facilities} from '../src/activity-data.js';
-import {pairIsEvidence,responseFacts,responseSentence,responseWords} from '../src/activity-rules.js';
+import {spanHints,responseFacts,responseSentence,responseWords} from '../src/activity-rules.js';
 import {activityAction} from '../src/activity-guide.js';
 import {observationChart} from '../src/observation-visuals.js';
 import {freshState,normalizeState,chapterDone} from '../src/state.js';
 
 const district=id=>cityDistricts.find(d=>d.id===id),facility=id=>facilities.find(f=>f.id===id);
 
-test('a bar pair is evidence only when its front and back bars differ',()=>{
+test('each judging-room record shows whether it runs for days or years, and the hints never say which',()=>{
  for(const site of evidenceSites){
-  const pairs=site.past.map((_,i)=>pairIsEvidence(site,i));
-  assert.ok(pairs.includes(true),site.id+': no pair to point at');
-  // Short weather records keep at least one unchanged pair, so the pick is a real reading task there.
-  if(!site.climate)assert.ok(pairs.includes(false),site.id+': every pair would be accepted');
-  assert.equal(pairIsEvidence(site,-1),false);assert.equal(pairIsEvidence(site,site.past.length),false);assert.equal(pairIsEvidence(site,NaN),false);
+  assert.equal(Boolean(site.periods),!site.climate,site.id+': short weather records and multi-year records are told apart by their labels');
+  const hints=spanHints(site);assert.equal(hints.length,3);
+  for(const hint of hints){assert.ok(!/하루나 며칠 동안의 기록|여러 해 동안의 기록|날씨|기후/.test(hint),site.id+': hint names the answer');}
+  assert.match(hints[1],site.climate?/1991·2021/:/밤|월/);
+  // The claim is a sentence a child would say; the reason after it talks about this record, without research words.
+  for(const text of [site.judgment,site.why,site.clue])assert.ok(!/경향|근거|기준점|장기적|확정/.test(text),site.id+': '+text);
  }
- assert.deepEqual(evidenceSites.find(s=>s.id==='snow').past.map((_,i)=>pairIsEvidence(evidenceSites.find(s=>s.id==='snow'),i)),[false,false,false,true]);
+ // A multi-year claim must be readable off the bars: every later bar moved the way the sentence says.
+ for(const site of evidenceSites.filter(s=>s.climate))assert.ok(site.now.every((v,i)=>site.id==='flower'?v<site.past[i]:v>site.past[i]),site.id);
 });
 
 test('+1 check: two records of the same period, only one supports the claim',()=>{
@@ -37,15 +39,15 @@ test('+1 response note: what one facility eases and what stays, for every distri
  for(const d of cityDistricts)for(const f of facilities){
   const facts=responseFacts(d,f);
   assert.ok(Object.hasOwn(responseWords.relief,facts.relief),`${d.id}/${f.id}: relief must be answerable`);
-  assert.ok(facts.limits.length>0&&facts.limits.every(id=>Object.hasOwn(responseWords.limit,id)),`${d.id}/${f.id}: limit must be answerable`);
+  assert.ok(facts.limits.length>0&&facts.limits.every(id=>Object.hasOwn(responseWords.limit,id)&&Object.hasOwn(responseWords.left,id)),`${d.id}/${f.id}: limit must be answerable`);
   assert.equal(facts.limits.includes('none'),facts.heat===0&&facts.rain===0);
  }
  assert.deepEqual(responseFacts(district('school'),facility('shade')),{heat:1,rain:1,relief:'heat',limits:['heat','rain']});
  assert.deepEqual(responseFacts(district('river'),facility('pond')),{heat:1,rain:1,relief:'rain',limits:['heat','rain']});
  assert.deepEqual(responseFacts(district('park'),facility('refuge')),{heat:0,rain:0,relief:'both',limits:['none']});
- assert.equal(responseSentence(district('school'),facility('shade'),'heat','rain'),'학교 앞의 그늘 쉼터는 더위의 영향을 덜어 주지만, 빗물의 영향은 아직 남아요.');
- assert.equal(responseSentence(district('school'),facility('trees'),'both','heat'),'학교 앞의 도시숲은 더위와 빗물의 영향을 덜어 주지만, 더위의 영향은 아직 남아요.');
- assert.equal(responseSentence(district('park'),facility('refuge'),'both','none'),'언덕 공원의 안전 대피소는 더위와 빗물의 영향을 덜어 주지만, 날씨 자체를 바꾸지는 못해요.');
+ assert.equal(responseSentence(district('school'),facility('shade'),'heat','rain'),'학교 앞의 그늘 쉼터는 더위를 줄여 주지만, 빗물이 아직 남아 있어요.');
+ assert.equal(responseSentence(district('school'),facility('trees'),'both','heat'),'학교 앞의 도시숲은 더위와 빗물을 줄여 주지만, 더위가 아직 남아 있어요.');
+ assert.equal(responseSentence(district('park'),facility('refuge'),'both','none'),'언덕 공원의 안전 대피소는 더위와 빗물을 줄여 주지만, 날씨 자체를 바꾸지는 못해요.');
 });
 
 test('learning judgments are kept in the activity records; city props still open by chapter completion alone',()=>{
@@ -59,14 +61,15 @@ test('learning judgments are kept in the activity records; city props still open
 });
 
 test('next-action lines name the new steps',()=>{
- assert.match(activityAction(1,{checked:true}),/달라진 짝/);
+ assert.match(activityAction(1,{}),/얼마 동안의 기록/);assert.match(activityAction(1,{spanOk:true}),/말해도 되는지/);
  assert.match(activityAction(0,{open:0,compared:['summer'],collected:[]}),/알맞은 말/);
- assert.match(activityAction(1,{checked:true,pairOk:true}),/다음 버튼/);
- assert.match(activityAction(1,{round:8}),/뒷받침하는 기록/);
+ // A save left in the older bar-pair step (checked, no pairOk) simply goes on.
+ assert.match(activityAction(1,{checked:true}),/다음 버튼/);
+ assert.match(activityAction(1,{round:8}),/이 말에 맞는 기록/);
  assert.match(activityAction(1,{round:8,plus:{ok:true}}),/제출/);
  assert.match(activityAction(9,{phase:5}),/구역 하나/);
- assert.match(activityAction(9,{phase:5,note:{district:2}}),/덜어 주는/);
- assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true}}),/한계/);
+ assert.match(activityAction(9,{phase:5,note:{district:2}}),/줄어든 것/);
+ assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true}}),/남아 있는 걱정/);
  assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true,limitOk:true}}),/제출/);
 });
 
@@ -80,7 +83,7 @@ test('each observation record has one readable change, a sentence that says it b
  for(const site of evidenceSites)assert.equal(recordChange(site)==='few',!site.climate,site.id);
  assert.match(recordSentence(evidenceSites[2]),/달라진 때는 밤뿐이에요\. 어제와 오늘/);
  assert.match(recordSentence(evidenceSites[5]),/화·수뿐/);
- assert.match(recordSentence(evidenceSites[3]),/네 짝 모두 2021~2024년 막대가 더 낮아요\. .*일찍 피었다/);
+ assert.match(recordSentence(evidenceSites[3]),/2021~2024년 막대 네 개가 모두 더 낮아요\. .*일찍 피었다/);
  for(const site of evidenceSites){const hints=recordHints(site);assert.equal(hints.length,3);for(const hint of hints)assert.ok(!hint.includes(seeWords[recordChange(site)]),site.id+' hint names the answer');}
 });
 

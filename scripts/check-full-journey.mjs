@@ -93,7 +93,7 @@ async function boundaryCopies(checkpoint){
    assert.deepEqual((await saved(p)).records[9].before,before);
    assert.equal(await p.locator('[data-current-total]').textContent(),String(item.sum));
    assert.equal(await p.locator('[data-total-limit]').textContent(),'17');
-   assert.match(await p.locator('.criteria-gap').innerText(),new RegExp('합계 '+Math.max(0,item.sum-17)));
+   assert.match(await p.locator('.criteria-gap').innerText(),item.pass?/세 가지를 모두 지켰/:/더한 값을 1/);
    for(const [w,h] of [[1024,768],[844,390]]){
     await p.setViewportSize({width:w,height:h});await p.waitForTimeout(200);
     await inViewport(p,'.stress-criteria');
@@ -111,9 +111,9 @@ async function boundaryCopies(checkpoint){
    await p.locator('.retest').tap();await p.locator('.run').tap();
    const record=(await saved(p)).records[9];
    assert.equal(record.after.heat.total,item.heat);assert.equal(record.after.rain.total,item.rain);
-   assert.equal(await p.locator('.run').textContent(),item.pass?'대응 설명 남기기 →':'설계를 다시 살펴보기');
+   assert.equal(await p.locator('.run').textContent(),item.pass?'내 도시 설명하기 →':'설계를 다시 살펴보기');
    if(!item.pass){
-    assert.match(await p.locator('.activity-feedback').innerText(),/합계를 1 더 줄여/);
+    assert.match(await p.locator('.activity-feedback').innerText(),/더한 값을 1 더 줄여/);
     await p.locator('.run').tap();assert.deepEqual((await saved(p)).records[9].plan,item.plan);
    }
    await capture(p,`boundary-${item.sum}-result`);
@@ -137,7 +137,7 @@ try{
   // 2026-12-01: the handle is practised on the first two notes; every note is kept only after the learner says what changed.
   if(i<2)await page.locator('.compare-slider').press('End');
   assert.equal((await saved()).records[0].collected.length,i);
-  if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/짝끼리/);}
+  if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/나란히 붙은 두 막대/);}
   await page.locator(`[data-pick="see:${recordChange(evidenceSites[i])}"]`).tap();
   assert.equal((await saved()).records[0].collected.length,i+1);units++;
   if(i===3){
@@ -158,13 +158,14 @@ try{
  }
  await page.locator('.submit').tap();await done(0);
  for(const [i,site] of evidenceSites.entries()){
-  if(i===0){await page.locator('[data-answer="1"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);}
+  // 2026-12-17: first how long the record runs, then whether the sentence may be said from it. Misses and a refresh keep the step.
+  const span=id=>page.locator(`[data-pick="span:${id}"]`);
+  if(site.id==='snow'){await span('years').tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/막대 아래에 적힌 글자/);}
+  await span(site.climate?'years':'days').tap();assert.equal((await saved()).records[1].spanOk,true);
+  if(i===0){await page.locator('[data-answer="1"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-answer="0"]').waitFor();assert.equal((await saved()).records[1].spanOk,true);await capture(page,'judge-retry-after-reload');}
   await page.locator(`[data-answer="${site.climate?0:1}"]`).tap();
-  // 2026-11-30: one front/back bar pair must be named before the next judgment; a pair of equal bars is sent back.
-  assert.equal(await page.locator('.check').isDisabled(),true);
-  if(site.id==='snow'){await page.locator('[data-pick="pair:0"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/높이가 같아요/);
-   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-pick="pair:0"]').waitFor();assert.equal((await saved()).records[1].checked,true);await capture(page,'pair-retry-after-reload');}
-  await page.locator(`[data-pick="pair:${site.past.findIndex((v,j)=>v!==site.now[j])}"]`).tap();await page.locator('.check').tap();units++;
+  await page.locator('.check').tap();units++;
  }
  // +1 check: two multi-year records, only one supports the claim. Wrong card first, reload, then the right one.
  {const order=(await saved()).records[1].plus.order,right=order?1:0;
@@ -179,7 +180,7 @@ try{
   if(i===0){
    await page.locator('[data-resource-id="production"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);
    assert.match(await page.locator('.activity-feedback').innerText(),/한 번 더 읽어요/);
-   assert.match(await page.locator('.ov-resource-question').innerText(),/조사할 주제/);
+   assert.match(await page.locator('.ov-resource-question').innerText(),/아끼거나 지켜야/);
    assert.ok(!(await page.locator('.resource-grid').innerText()).includes('자원과 에너지'));
    await capture(page,'classification-retry');
   }
@@ -190,23 +191,22 @@ try{
  for(const [i,item] of relationCases.entries()){
   if(i===0){
    await page.locator('[data-reason-id="production-inputs"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);
-   assert.match(await page.locator('.relation-retry').innerText(),/맞아요.*빈 교실의 조명/);
+   assert.match(await page.locator('.relation-retry').innerText(),/이 장면의 이야기가 아니에요/);
    await page.locator('[data-voice="retry-3"]').waitFor();
   }
-  if(i===3||i===4){
-   await page.locator('[data-reason-id="appearance-only"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);
-   assert.match(await page.locator('.relation-retry').innerText(),/사진 한 장으로 모든 영향을 확정할 수는 없/);
+  if(i===3){
+   await page.locator(`[data-reason-id="${item.choices[1]}"]`).tap();assert.equal(await page.locator('.check').isDisabled(),true);
    assert.equal(await page.locator('[data-voice="retry-3"]').getAttribute('aria-label'),voiceLines['retry-3'].text+' 음성 듣기');
    await page.locator('.guide-avatar').tap();await page.locator('.activity-help[open]').waitFor();await page.locator('.help-close').tap();
    await capture(page,`relation-${item.id}-clear-wrong`);
   }
-  const id=i===3?'less-new-production':i===4?'trees-absorb':item.middleId;
+  const id=item.middleId;
   if(i===3)await touchDrag(page,page.locator(`[data-reason-id="${id}"]`),page.locator('.chain-slot').nth(1));
   else await page.locator(`[data-reason-id="${id}"]`).press('Enter');
   assert.equal((await saved()).records[3].checked,true);
   assert.match(await page.locator('.chain-slot').nth(1).innerText(),new RegExp(relationReasons[id].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
   if(i===3){await page.reload({waitUntil:'domcontentloaded'});await page.locator('.check:not(:disabled)').waitFor();assert.equal((await saved()).records[3].selectedId,id);}
-  if(i===3||i===4)await capture(page,`relation-${item.id}-accepted-alternative`);
+  if(i===3)await capture(page,`relation-${item.id}-linked`);
   await page.locator('.check').tap();assert.equal((await saved()).records[3].links[i].middle,relationReasons[id]);units++;
  }
  await done(3);
@@ -250,12 +250,12 @@ try{
  await page.locator('.run').tap();
  // +1: one response in one district (school front + shade shelter): eases heat, heat and rain both remain. Wrong first, reload, then fix.
  {assert.equal((await saved()).records[9].phase,5);assert.deepEqual((await saved()).completed.includes(9),false,'the city record is not earned before the +1 note');
-  await page.locator('[data-pick="district:0"]').tap();await page.locator('[data-pick="relief:rain"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/줄어든 쪽/);
+  await page.locator('[data-pick="district:0"]').tap();await page.locator('[data-pick="relief:rain"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/숫자가 작아진 것/);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-pick="relief:heat"]').waitFor();assert.equal((await saved()).records[9].note.district,0);
   for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const id of ['heat','rain','both'])await inViewport(page,`[data-pick="relief:${id}"]`);await capture(page,`plus-response-${w}x${h}`);}
   await page.locator('[data-pick="relief:heat"]').tap();await page.locator('[data-pick="limit:none"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);
   await page.locator('[data-pick="limit:rain"]').press('Enter');const note=(await saved()).records[9].note;
-  assert.equal(note.firstTry,false);assert.equal(note.tries,4);assert.equal(note.sentence,'학교 앞의 그늘 쉼터는 더위의 영향을 덜어 주지만, 빗물의 영향은 아직 남아요.');
+  assert.equal(note.firstTry,false);assert.equal(note.tries,4);assert.equal(note.sentence,'학교 앞의 그늘 쉼터는 더위를 줄여 주지만, 빗물이 아직 남아 있어요.');
   assert.match(await page.locator('.note-layout').innerText(),/가상 도시의 사례/);await capture(page,'plus-response-done');
   await page.locator('.submit').tap();}
  await done(9);

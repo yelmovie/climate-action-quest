@@ -108,6 +108,7 @@ h1,h2,h3 { text-wrap: balance; }
 .test-city + .evidence-card { margin-bottom: 0; }
 .test-city .district-tile { min-height: 100px; padding: 12px; }
 .test-city .risk-track > i { background: #d18f48; }
+.test-city.weather-rain .risk-track > i { background: #5aabc4; }
 .weather-tested .district-tile { animation: test-arrival .7s ease both; }
 .weather-tested.weather-heat { border-color: #d6a24e; box-shadow: inset 0 0 55px #ffd57475; }
 .weather-tested.weather-rain { border-color: #6babb9; box-shadow: inset 0 0 55px #65b8d36e; }
@@ -149,8 +150,6 @@ h1,h2,h3 { text-wrap: balance; }
 /* A finished scan pin keeps a check so collected places read at a glance. */
 #app .activity-page .scan-hotspot.correct::after { content: '✓'; position: absolute; top: -9px; right: -9px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 50%; background: var(--forest,#2a6451); color: #fff; font-size: 14px; font-weight: 900; line-height: 1; pointer-events: none; }
 #app .activity-page .choice-card.selected:disabled { opacity: 1; }
-.activity-1 .ov-pair.ov-picked { outline: 3px solid var(--forest,#2a6451); outline-offset: 2px; border-radius: 10px; background: #e1f5dd; }
-.activity-1 .ov-pair.ov-tried { outline: 3px dashed #9b8fa6; outline-offset: 2px; border-radius: 10px; }
 .drag-ghost { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%,-70%); width: min(280px,70vw); padding: 16px 20px; border: 3px solid #275f4d; border-radius: 18px; background: #fff2b6f0; color: #173f42; font-size: 22px; line-height: 1.35; box-shadow: 0 15px 40px #173f4255; text-align: center; }
 .chart-legend { display: flex; gap: 20px; justify-content: center; font-size: 18px; }
 .chart-legend > span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; background: #b1ca99; border-radius: 3px; }
@@ -197,28 +196,34 @@ h1,h2,h3 { text-wrap: balance; }
 .story-dialog .story-next { align-self: flex-end; }
 .story-dialog .dialog-close { z-index: 2; }
 body:has(.story-dialog[open]) .home-copy { visibility: hidden; }
-/* Concept films play full screen; the caption is burned into the film's lower band, so nothing covers it while playing. */
+/* Concept films: every scene has its own title cards burned into its top-left and its caption into the lower band, so the title, scene buttons and actions sit in a bar above the film and never cover it. */
 .game-dialog.concept-dialog { inset: 0; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #000; box-shadow: none; }
 .concept-dialog::backdrop { background: #000; }
-.concept-dialog .dialog-body { position: relative; width: 100%; height: 100%; max-height: none; padding: 0; overflow: hidden; }
+.concept-dialog .dialog-body { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; max-height: none; padding: 0; overflow: hidden; }
 .concept-dialog .dialog-close { z-index: 6; }
-.concept-screen { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.concept-screen { position: relative; order: 1; flex: 1; min-height: 0; background: #000; overflow: hidden; }
 .concept-screen video,.concept-screen .concept-end { display: block; width: 100%; height: 100%; object-fit: contain; }
 .concept-end { position: absolute; inset: 0; }
 .concept-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 2; }
 .concept-play:hover:not(:disabled),.concept-play:active:not(:disabled) { transform: translate(-50%,-50%); }
 .concept-actions .concept-play,.concept-actions .concept-play:hover:not(:disabled),.concept-actions .concept-play:active:not(:disabled) { position: static; transform: none; }
 .concept-dialog .concept-next.next-action { outline: 4px solid var(--gold); outline-offset: 3px; }
-/* Top chrome: title, scene buttons and actions. While the film plays only pause and close stay; a tap or focus brings the rest back. */
-.concept-chrome { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 8px 14px; padding: 12px 76px 30px 20px; background: linear-gradient(#000000c4,#0000008a 70%,#0000); color: #fff; pointer-events: none; transition: background .25s; }
-.concept-chrome > * { pointer-events: auto; transition: opacity .25s, visibility .25s; }
+/* Top bar: title, scene buttons and actions. While the film plays the move-on button waits out of sight; a tap or focus brings it back. */
+.concept-chrome { position: relative; z-index: 4; flex: none; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px 14px; padding: 8px 76px 8px 20px; background: #000; color: #fff; }
+.concept-chrome .concept-next { transition: opacity .25s, visibility .25s; }
 .concept-heading { grid-column: 1; min-width: 0; padding: 0; }
 .concept-heading .eyebrow { color: #ffe49b; }
 .concept-heading h2 { font-size: clamp(24px,2vw,34px); margin: 2px 0 0; color: #fff; line-height: 1.2; }
 .concept-chrome .science-focus-rail { grid-column: 1 / -1; grid-row: 2; width: min(760px,100%); }
 .concept-actions { grid-column: 2; grid-row: 1; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; }
-.concept-dialog.is-playing:not(.show-chrome) .concept-chrome { background: none; }
-.concept-dialog.is-playing:not(.show-chrome) .concept-chrome:not(:focus-within) > :not(.concept-actions),.concept-dialog.is-playing:not(.show-chrome) .concept-chrome:not(:focus-within) .concept-next { opacity: 0; visibility: hidden; }
+.concept-dialog.is-playing:not(.show-chrome) .concept-chrome:not(:focus-within) .concept-next { opacity: 0; visibility: hidden; }
+/* Wide boards fit the scene buttons between the title and the actions; short phones tighten the bar so the film keeps its size. */
+@media (min-width: 1600px) { .concept-chrome { grid-template-columns: auto minmax(0,760px) 1fr; } .concept-dialog .concept-chrome .science-focus-rail { grid-column: 2; grid-row: 1; } .concept-actions { grid-column: 3; justify-self: end; } }
+/* The pause button keeps its place before the film starts, so the bar (and the film under it) does not shift when playing begins; 다시 보기 takes that place at the end. */
+.concept-actions:not(:has(.concept-play)) .concept-pause[hidden] { display: inline-flex !important; visibility: hidden; } /* shell.css hides [hidden] with !important */
+/* Phone-height screens: the film's own title card names the scene, so the written title steps aside and the scene buttons share the row with the actions when there is room. */
+@media (max-height: 480px) { .concept-chrome { gap: 4px 10px; padding: 4px 70px 4px 12px; } .concept-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .concept-chrome .button { min-height: 44px; padding-block: 6px; } }
+@media (max-height: 480px) and (min-width: 800px) { .concept-dialog .concept-chrome .science-focus-rail { grid-column: 1; grid-row: 1; } }
 /* The written caption is the reading panel before the film starts, after it ends and when it cannot play. */
 .concept-explanation { position: absolute; z-index: 3; left: 50%; bottom: max(16px,3dvh); transform: translateX(-50%); width: min(980px,calc(100% - 32px)); max-height: 46%; overflow: auto; text-align: center; padding: 12px 22px; border-radius: 20px; background: #fcfff8f0; color: var(--ink); box-shadow: 0 10px 30px #0006; }
 .concept-caption { font-size: clamp(22px,1.9vw,34px) !important; margin: 0; display: grid; place-items: center; }

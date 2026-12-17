@@ -5,15 +5,15 @@ export function activityAction(index,r){
  if(r.workComplete&&r.done)return '다음 탐구 버튼을 눌러 기록을 이어 가요.';
  switch(index){
   case 0:return r.collected?.length===8?'관측 마무리를 눌러요.':r.collected?.includes(evidenceSites[r.open||0]?.id)?'다음 관측 지점을 눌러요.':r.compared?.includes(evidenceSites[r.open||0]?.id)?'알맞은 말을 눌러요.':'시곗바늘을 한 바퀴 돌려요.';
-  case 1:return r.round>=8?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'뒷받침하는 기록을 눌러요.'):r.checked?(r.pairOk?'근거를 읽고 다음 버튼을 눌러요.':'달라진 짝을 하나 눌러요.'):'근거가 되는지 판단해요.';
-  case 2:return r.collected?.length===10?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'장면에서 직접 조사할 주제를 눌러요.';
-  case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'이유 카드를 눌러요.';
+  case 1:return r.round>=8?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'이 말에 맞는 기록을 눌러요.'):r.checked?'까닭을 읽고 다음 버튼을 눌러요.':r.spanOk?'기록을 보고 이렇게 말해도 되는지 판단해요.':'막대 아래 글자를 보고 얼마 동안의 기록인지 골라요.';
+  case 2:return r.collected?.length===10?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'이 장면에서 아끼거나 지켜야 할 것을 눌러요.';
+  case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'장면과 결과를 이어 주는 이유 카드를 눌러요.';
   case 4:return r.ran?'결과를 견주고 다음을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
-  case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`현장 설명과 카드의 앞뒤 관계를 보고 ${3-(r.order?.length||0)}장을 더 눌러요.`;
+  case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`먼저 일어난 일부터 차례로 눌러요. ${3-(r.order?.length||0)}장 남았어요.`;
   case 6:return r.picked===undefined?'생활 선택 카드 하나를 눌러요.':dailyCases[r.round||0]?.options[r.picked]?.[2]?'몸을 보호하는 다른 선택을 눌러요.':'선택 기록 · 다음을 눌러요.';
   case 7:return r.round>=4?(r.practice===undefined?'직접 실천할 행동 하나를 눌러요.':'실천 약속을 수첩에 담기를 눌러요.'):r.checked?'비교 기록 · 다음을 눌러요.':'두 선택을 비교하고 더 나은 쪽을 눌러요.';
   case 8:return r.plan?.filter(Boolean).length===6?'설계 저장 · 시험으로를 눌러요.':r.tool==='erase'?'시설을 뺄 구역을 눌러요.':r.tool?'고른 시설을 놓을 구역을 눌러요.':'시설 하나를 고른 뒤 빈 구역을 눌러요.';
-  case 9:return r.phase===5?(r.note?.limitOk?'검증 기록 제출을 눌러요.':r.note?.reliefOk?'이 구역에 남는 한계를 눌러요.':Number.isInteger(r.note?.district)?'이 시설이 덜어 주는 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(r.plan?.filter(Boolean).length===6?'시설을 살펴본 뒤 폭염 재시험 시작을 눌러요.':'빈 구역에 시설을 놓아요.'):'시험 버튼을 차례로 눌러요.';
+  case 9:return r.phase===5?(r.note?.limitOk?'시험 기록 제출을 눌러요.':r.note?.reliefOk?'아직 남아 있는 걱정을 눌러요.':Number.isInteger(r.note?.district)?'이 시설로 줄어든 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(r.plan?.filter(Boolean).length===6?'시설을 살펴본 뒤 폭염 다시 시험하기를 눌러요.':'빈 구역에 시설을 놓아요.'):(r.phase<2?r.before:r.after)?.[r.phase===1||r.phase===4?'rain':'heat']?'결과를 보고 다음 버튼을 눌러요.':'시험 버튼을 차례로 눌러요.';
   default:return '';
  }
 }
@@ -23,13 +23,13 @@ export function activityGuide(index,r){
  const has=k=>Array.isArray(r[k])&&r[k].length>0;
  const basic=[
   r.collected?.length===8?'관측 기록이 모였어! 관측 마무리로 발견을 정리해 봐!':has('collected')?'수첩에 담았어! 다음 관측 지점에서도 달라진 점을 찾아봐!':'시곗바늘을 한 바퀴 돌리고, 두 기록에서 달라진 점을 골라 봐!',
-  r.checked&&!r.pairOk&&!(r.round>=8)?'앞·뒤 막대의 높이가 달라진 짝을 찾아 눌러 봐!':r.checked?'근거를 확인했으면 오른쪽 버튼으로 기록을 이어 가!':'자료 카드를 알맞은 판단 쪽으로 끌어 봐. 눌러 골라도 돼!',
-  r.collected?.length===10?'열 곳의 조사를 마쳤어! 조사 마무리로 기록을 정리해 봐!':'조사 카드를 관련 자원에 연결해 봐. 다음 조사 지점으로 계속 탐험할 수 있어!',
+  r.checked?'까닭을 읽었으면 오른쪽 버튼으로 기록을 이어 가!':r.spanOk?'기록 카드를 알맞은 답으로 끌어 봐. 눌러 골라도 돼!':'막대 아래 글자를 보고 얼마 동안의 기록인지 골라 봐!',
+  r.collected?.length===10?'열 곳의 조사를 마쳤어! 조사 마무리로 기록을 정리해 봐!':'장면에서 아끼거나 지켜야 할 것을 골라 봐. 다음 조사 지점으로 계속 탐험할 수 있어!',
   r.checked?'연결된 이유를 읽고 다음 관계를 찾아봐!':'이유 카드를 가운데 빈칸으로 끌어 두 설명을 이어 봐!',
   r.ran?'내 예상과 물이 닿은 곳을 비교해 봐. 다르게 나타난 곳이 새로운 발견이야!':!has('prediction')?'먼저 물이 닿을 것 같은 구역을 눌러 표시해 봐!':'수위는 준비됐어! 실험 버튼으로 예상과 결과를 비교해 봐!',
   r.checked?'변화에서 대응까지 이어졌어! 오른쪽 버튼으로 기록해 봐!':'카드를 순서 칸으로 끌어 봐. 놓인 카드의 순서도 바꿀 수 있어!',
-  r.picked===undefined?'선택을 눌러 세 지표가 어떻게 달라지는지 살펴봐!':'다른 선택도 비교할 수 있어. 안전한 선택을 기록해 봐!',
-  r.round>=4?'직접 해 볼 실천 하나를 골라 내 약속으로 남겨 봐!':'두 선택의 지표를 나란히 보고 더 나은 쪽을 골라 봐!',
+  r.picked===undefined?'선택을 눌러 세 막대가 어떻게 달라지는지 살펴봐!':'다른 선택도 비교할 수 있어. 안전한 선택을 기록해 봐!',
+  r.round>=4?'직접 해 볼 실천 하나를 골라 내 약속으로 남겨 봐!':'두 선택의 막대를 나란히 보고 더 나은 쪽을 골라 봐!',
   r.tool==='erase'?'비울 구역을 연속으로 눌러 봐. 다시 놓을 때는 시설을 골라!':r.tool?'선택한 시설을 여러 구역에 이어 놓아 봐. 끌기와 누르기 모두 가능해!':'시설을 구역으로 끌어 봐. 시설을 누르고 구역을 눌러도 돼!',
   r.phase===2?'첫 시험에서 영향이 남은 곳을 찾아 시설을 검토해 봐!':'시험 버튼을 눌러 더위와 많은 비를 각각 확인해 봐!'
  ];

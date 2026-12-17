@@ -373,6 +373,7 @@
 .activity-page .stress-criteria p { margin:0; font-size:18px; line-height:1.2; }
 .activity-page .stress-criteria .criteria-limits { display:flex; flex-wrap:wrap; gap:4px 14px; }
 .activity-page .stress-criteria strong { font-weight:800; }
+.activity-page .stress-criteria small { font-size:inherit; }
 .activity-page .stress-criteria .criteria-gap { font-weight:700; color:var(--forest-dark); }
 @media (max-height:600px) and (min-width:601px) and (orientation:landscape) {
  .activity-9 .city-design-layout .facility-palette,.activity-9 .city-risk-legend { display:none; }
@@ -434,7 +435,6 @@
 #app .activity-page.activity-1 .ov-evidence-clue { border: 0; border-radius: 0; background: transparent; padding: 0; }
 #app .activity-page.activity-2 .scene-brief { gap: 10px; }
 #app .activity-page.activity-2 .scene-brief > .resource-art { height: clamp(120px,24dvh,260px); width: 100%; object-fit: cover; }
-#app .activity-page.activity-2 .ov-resource-question { display: none; }
 #app .activity-page.activity-2 .ov-resource-choice { min-height: 64px; font-size: var(--activity-read); }
 
 /* A cause chain is a connection to complete, not three full-height panels. */
@@ -682,9 +682,8 @@
 }
 
 /* 2026-11-30: bar-pair pick and the two +1 checks. Options in one group share one look, so neither place nor colour hints at the answer. */
-#app .activity-page.activity-1 .comparison-grid > .choice-grid.pair-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-#app .activity-page:is(.activity-1,.activity-9) :is(.pair-grid,.note-grid) > p { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
-#app .activity-page:is(.activity-1,.activity-9) :is(.pair-grid,.note-grid,.plus-grid) .choice-card { min-height: 56px; height: auto; max-height: none; }
+#app .activity-page.activity-9 .note-grid > p { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
+#app .activity-page:is(.activity-1,.activity-9) :is(.note-grid,.plus-grid) .choice-card { min-height: 56px; height: auto; max-height: none; }
 #app .activity-page.activity-1 .comparison-grid.plus-grid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto minmax(0,1fr); gap: 10px 16px; align-items: stretch; }
 #app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; }
 #app .activity-page.activity-1 .plus-grid > .evidence-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
@@ -704,7 +703,7 @@
 }
 
 /* 2026-12-01 activity polish: questions sit on panels, observed pictures are large, a finished record has a summary card. */
-#app .activity-page :is(.pair-grid,.note-grid,.ask-grid,.see-grid) > p,
+#app .activity-page :is(.note-grid,.ask-grid,.see-grid) > p,
 #app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
 #app .activity-page.activity-1 .ask-grid { align-content: center; gap: 12px; }
 /* 2026-12-11: the observation and judgment cards keep the chart's "가상 자료" tag; the 0~8 scale stays in the chart's spoken label. */
@@ -742,7 +741,7 @@
 }
 @media (max-width: 999px), (max-height: 699px) {
   #app .activity-page .done-card .done-art { flex-basis: 34%; width: 34%; max-height: 40dvh; }
-  #app .activity-page :is(.pair-grid,.note-grid,.ask-grid,.see-grid) > p,
+  #app .activity-page :is(.note-grid,.ask-grid,.see-grid) > p,
   #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 6px 10px; }
   #app .activity-page.activity-1 .claim-lead { display: none; }
   #app .activity-page.activity-6 .metric-row { padding: 2px 8px; }
@@ -798,7 +797,6 @@
   #app .activity-page.activity-4 .flood-copy small > span { display: block; }
   #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 2px 8px; line-height: 1.2; }
   /* After the judgment the footer carries the reason; the record's caption makes room for the pair buttons. */
-  #app .activity-page.activity-1 .comparison-grid:has(.pair-grid) .ov-evidence-clue { display: none; }
   #app .activity-page.activity-9 .note-layout .evidence-card { padding: 6px 8px; gap: 2px; }
   #app .activity-page.activity-9 .note-layout .evidence-card :is(h2,p) { margin: 0; line-height: 1.25; }
 }
@@ -823,13 +821,30 @@
   #app .activity-page .predict-card h2 { font-size: var(--activity-read,20px); }
 }
 /* 2026-12-11: the legend swatch already shows stripes vs solid (the words stay in each item's aria-label).
-   The +1 cards share one legend: the second card keeps its space but hides the repeat, and the bars are read by direction, not by number. */
+   The bars of the two last-check cards are read by direction, not by number. 2026-12-17: both cards name their years again, so neither looks like a chart without a period. */
 #app .activity-page:is(.activity-0,.activity-1) .ov-pattern { display: none; }
-#app .activity-page.activity-1 .plus-grid > .evidence-card + .evidence-card .ov-legend { visibility: hidden; }
-#app .activity-page.activity-1 .plus-grid :is(.ov-column > span,.ov-group-label) { display: none; }
+#app .activity-page.activity-1 .plus-grid .ov-column > span { display: none; }
+@media (max-height:460px) {
+  #app .activity-page.activity-1 .plus-grid .ov-group-label { display: none; }
+  /* Each bar already carries its year and pattern chip here, so the legend keeps only the example tag and what was counted. */
+  #app .activity-page.activity-0 .ov-legend:has(.ov-example) > span { display: none; }
+  #app .activity-page.activity-0 .ov-legend:has(.ov-example) > .ov-data-note { flex: 1 1 0; min-width: 0; }
+  /* On a phone the footer line already asks for the pick and names the rules; the room goes to the buttons. */
+  #app .activity-page.activity-2 .ov-resource-question,
+  #app .activity-page .stress-criteria > p:first-child { display: none; }
+}
+/* The shortest phones: a two-line reason under the finished dial leaves less room for the chart. */
+@media (max-height:400px) {
+  #app .activity-page.activity-0 .ov-chart { --ov-unit: 3.2px; }
+  #app .activity-page.activity-0 .ov-years { line-height: 1.08; }
+}
+/* The answer that was not chosen stays readable after the judgment. */
+#app .activity-page.activity-1 .ask-grid .choice-card:disabled:not(.selected) { opacity: 1; background: #f7faf6d9; color: var(--ink-soft); border-color: var(--line); }
 /* 2026-12-11: on portrait tablets the top-left HUD now holds three buttons (home, back, map), so the title keeps clear of both HUD groups and wraps its progress chip under the title instead. */
 @media (min-width:601px) and (max-width:1100px) and (orientation:portrait) {
   #app .activity-page .activity-heading { max-width: calc(100% - 380px); flex-wrap: wrap; row-gap: 2px; }
+  #app .activity-page.activity-5 .chain-slot { padding-inline: 4px; }
+  #app .activity-page.activity-6 .metric { padding-inline: 0; }
 }
 
 /* 2026-12-11: the time control is a brass clock. The range input lies over the face unseen (it keeps keyboard, focus

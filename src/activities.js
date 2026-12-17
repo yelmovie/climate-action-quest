@@ -50,7 +50,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function recordRound(total,summary){commit();if(rec.round>=total)finish(summary);else draw();}
   // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
   function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:index===2?arr(rec.collected).length:index===6?rec.round>0||rec.picked!==undefined:arr(rec.plan).some(Boolean));}
-  function instruction(){if(predicting())return '내 생각과 가장 가까운 예상 하나를 눌러요. 맞고 틀림은 없어요.';if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool==='erase'?'비울 구역을 눌러요.':rec.tool?'놓을 구역을 눌러요.':'시설을 골라 구역에 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
+  function instruction(){if(predicting())return '내 생각과 가장 가까운 예상 하나를 눌러요. 맞고 틀림은 없어요.';if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool==='erase'?'비울 구역을 눌러요.':rec.tool?'놓을 구역을 눌러요.':'막대가 긴 구역에 알맞은 시설을 골라 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
   function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==8)||(index===4&&!(rec.ran&&rec.round===5))||(index===9&&![2,4,5].includes(rec.phase)));}
   function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
@@ -73,7 +73,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     presentActivity();
     playback?.refresh();
     host.querySelectorAll('.choice-card,.flood-district,.scan-hotspot,.facility-button,[data-district]').forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('selected')||el.classList.contains('correct'))));
-    if(focusSelector){const target=host.querySelector(focusSelector);if(target&&!target.disabled)target.focus({preventScroll:true});else (host.querySelector('.activity-next .button:not(:disabled)')||host.querySelector('[data-pick]:not(:disabled)'))?.focus({preventScroll:true});}
+    if(focusSelector){const target=host.querySelector(focusSelector);if(target&&!target.disabled)target.focus({preventScroll:true});else (host.querySelector('.activity-next .button:not(:disabled)')||host.querySelector('[data-pick]:not(:disabled),[data-answer]:not(:disabled)'))?.focus({preventScroll:true});}
   }
   function reset(){finishing=false;rec=freshActivityRecord(rec,example);state.records[index]=rec;commit();draw();}
   function enhance(){
@@ -96,7 +96,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     on('.playback-speed select','change',e=>playback.setSpeed(Number(e.target.value)));
     if(rec.done&&!rec.example){const watch=document.createElement('button');watch.className='concept-revisit';watch.textContent='개념 영상 다시 보기';watch.onclick=()=>{host.querySelector('.activity-help').close();watchConcept();};host.querySelector('.guide-deeper').after(watch);}
     const drag=(el,value)=>{if(el){el.dataset.drag=value;el.classList.add('can-drag');}};
-    if(index===1&&rec.round<8&&!rec.checked){drag(host.querySelector('.evidence-card'),'evidence');host.querySelectorAll('[data-answer]').forEach(el=>el.dataset.drop='judgment');}
+    if(index===1&&rec.round<8&&!rec.checked&&rec.spanOk){drag(host.querySelector('.evidence-card'),'evidence');host.querySelectorAll('[data-answer]').forEach(el=>el.dataset.drop='judgment');}
     if(index===2&&!rec.collected?.includes(rec.open)){drag(host.querySelector('.evidence-card'),'resource');host.querySelectorAll('[data-resource]').forEach(el=>el.dataset.drop='resource');}
     if(index===3){host.querySelectorAll('[data-link]').forEach(el=>drag(el,'link:'+el.dataset.link));const slot=host.querySelectorAll('.chain-slot')[1];if(slot)slot.dataset.drop='link';}
     if(index===5){host.querySelectorAll('[data-part]').forEach(el=>{el.hidden=el.disabled;if(!rec.checked)drag(el,'part:'+el.dataset.part);});if(rec.order.length===3)host.querySelector('.chain-options').hidden=true;host.querySelectorAll('[data-remove]').forEach((el,i)=>{el.dataset.drop='part';if(rec.order[i]!==undefined&&!rec.checked)drag(el,'part:'+rec.order[i]);});}
@@ -114,7 +114,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     if(index===4){
       const board=host.querySelector('.experiment-board');if(board)board.classList.toggle('experiment-ran',!!rec.ran);
     }
-    if([6,7].includes(index))host.querySelectorAll('.metric').forEach((el,i)=>{const strong=el.querySelector('strong'),value=['낮음','보통','높음'].indexOf(strong?.textContent)+1;if(!value)return;el.insertAdjacentHTML('beforeend',`<span class="metric-track" aria-hidden="true"><i style="--fill:${value/3*100}%;--meter-color:${i%3===1?'#608d67':'#b78842'}"></i></span>`);});
+    if([6,7].includes(index))host.querySelectorAll('.metric').forEach((el,i)=>{const value=+el.dataset.level;if(!value)return;el.insertAdjacentHTML('beforeend',`<span class="metric-track" aria-hidden="true"><i style="--fill:${value/3*100}%;--meter-color:${i%3===1?'#608d67':'#b78842'}"></i></span>`);});
     if(index===6){const scene=host.querySelector('.daily-scene');if(scene&&rec.picked!==undefined){const selected=dailyCases[Math.min(rec.round,9)].options[rec.picked];scene.classList.add(selected[2]?'preview-unsafe':'preview-choice');scene.insertAdjacentHTML('afterbegin',`<div class="choice-preview">${icon(selected[2]?'shield':'leaf')}<span>${selected[2]?'건강과 안전이 먼저!':'선택 결과 미리 보기'}</span></div>`);}}
     if(index===7&&rec.round<4)enhanceComparison();
     if(index===8||(index===9&&rec.phase===2))enhanceCity();
@@ -176,7 +176,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
         const district=coastDistricts.find(d=>d.id===button.dataset.predict),copy=button.querySelector('.flood-copy');
         copy.querySelector(':scope > span').textContent='높이 '+district.height;
         // Two unbreakable halves: on a narrow tile they stack instead of splitting mid-phrase.
-        const result=copy.querySelector('small');if(rec.ran)result.innerHTML='<span>예상 '+(rec.prediction?.includes(district.id)?'✓':'—')+'</span><i> · </i><span>물 '+(district.height<=experimentLevels[rec.round]?'✓':'—')+'</span>';else result.textContent=button.classList.contains('selected')?'✓':'';
+        const result=copy.querySelector('small');if(rec.ran)result.innerHTML=(rec.prediction?.includes(district.id)?'<span>예상 ✓</span><i> · </i>':'')+'<span>'+(district.height<=experimentLevels[rec.round]?'물 닿음':'안 닿음')+'</span>';else result.textContent=button.classList.contains('selected')?'✓':'';
         result.title='예상 표시 / 실제 물이 닿았는지';
       });
     }
@@ -218,8 +218,8 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     if(index===9){
       host.querySelectorAll('.test-city .district-tile > .eyebrow').forEach(el=>{el.classList.remove('eyebrow');el.classList.add('district-name');});
       host.querySelectorAll('.test-city .district-tile > span:not(.eyebrow):not(.risk-track)').forEach(e=>{if(e.textContent==='아직 시험하지 않았어요')e.remove();});
-      host.querySelector('.activity-help .guide-deeper').append(' 두 위험의 남은 영향이 각각 10 이하이며, 두 영향의 합계가 첫 설계보다 커지지 않아야 해요.');
-      if(rec.phase===4){host.querySelector('.stress-results > .evidence-card')?.remove();const note=host.querySelector('.stress-results > .notice');if(note)note.textContent=canCompleteStress(rec.before,rec.after)?'두 위험 모두 기준을 지켰어요.':'남은 위험을 줄여 다시 시험해요.';}
+      host.querySelector('.activity-help .guide-deeper').append(' 남은 더위와 남은 빗물은 각각 10까지예요. 둘을 더한 값은 첫 설계보다 커지지 않아야 해요.');
+      if(rec.phase===4){host.querySelector('.stress-results > .evidence-card')?.remove();const note=host.querySelector('.stress-results > .notice');if(note)note.textContent=canCompleteStress(rec.before,rec.after)?'더위와 많은 비에 모두 대비했어요.':'남은 더위나 빗물을 더 줄여 다시 시험해요.';}
       const repeated=host.querySelector('.stress-results > .notice');if(repeated&&rec.feedback)repeated.remove();
     }
     if(index===5)host.querySelectorAll('[data-remove] > p').forEach(p=>{if(p.textContent==='카드를 골라 놓아요'){p.innerHTML=icon('plus');p.className='empty-cause';p.setAttribute('aria-hidden','true');}});
@@ -231,7 +231,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     page.dataset.action=next?'continue':'choose';
     if(next)next.classList.add('next-action');
     else {
-      const selector=predicting()?'[data-guess]':index===0?'.compare-slider,[data-pick]':index===1?'[data-answer],[data-pick]:not(:disabled)':index===9&&rec.phase===5?'[data-pick]:not(:disabled)':index===2?'[data-resource]:not(:disabled)':index===3?'[data-link]':index===4?(rec.prediction?.length?'.run':'[data-predict]'):index===5?'[data-part]:not(:disabled)':index===6?'[data-choice]':index===7?(rec.round>=4?'[data-practice]':'.comparison-card'):!rec.tool?'[data-tool],[data-city-tool]':'[data-district]';
+      const selector=predicting()?'[data-guess]':index===0?'.compare-slider,[data-pick]':index===1?'[data-answer]:not(:disabled),[data-pick]:not(:disabled)':index===9&&rec.phase===5?'[data-pick]:not(:disabled)':index===2?'[data-resource]:not(:disabled)':index===3?'[data-link]':index===4?(rec.prediction?.length?'.run':'[data-predict]'):index===5?'[data-part]:not(:disabled)':index===6?'[data-choice]':index===7?(rec.round>=4?'[data-practice]':'.comparison-card'):!rec.tool?'[data-tool],[data-city-tool]':'[data-district]';
       host.querySelectorAll(selector).forEach(e=>e.classList.add('action-ready'));
       const target=host.querySelector(selector);
       target?.closest('.choice-grid,.facility-palette,.city-board,.water-control,.compact-city-tools')?.classList.add('action-zone');

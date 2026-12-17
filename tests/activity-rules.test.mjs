@@ -19,44 +19,31 @@ test('investigation topics separate use contexts while keeping electricity insid
  assert.match(gradeResource(humanSites[7],'electricity').feedback,/만들고 쓰는 데 필요한 재료/);
 });
 
-test('both justified links for production and forest loss are accepted by reason ID, independent of order',()=>{
- for(const [caseId,accepted] of [['production',['production-inputs','less-new-production']],['forest-loss',['forest-loss','trees-absorb']]]){
-  const item=relation(caseId);
-  for(const choices of [item.choices,[...item.choices].reverse()])for(const id of accepted){
-   const result=gradeRelation({...item,choices},id);
-   assert.equal(result.accepted,true,caseId+' / '+id);
-   assert.equal(result.text,relationReasons[id]);
-   assert.ok(result.feedback.length>15);
+test('each relation has exactly one reason that joins the scene to its result, independent of order',()=>{
+ for(const item of relationCases){
+  assert.equal(item.choices.length,3);assert.equal(new Set(item.choices).size,3);
+  assert.ok(item.choices.every(id=>Object.hasOwn(relationReasons,id)),item.id);
+  for(const choices of [item.choices,[...item.choices].reverse()]){
+   const graded=choices.map(id=>gradeRelation({...item,choices},id));
+   assert.deepEqual(graded.map(g=>g.accepted),choices.map(id=>id===item.middleId),item.id);
+   assert.deepEqual(graded.map(g=>g.text),choices.map(id=>relationReasons[id]));
   }
-  const wrong=gradeRelation(item,'appearance-only');
-  assert.equal(wrong.accepted,false);
-  assert.match(wrong.feedback,/사진/);
-  assert.match(wrong.feedback,/확정할 수는 없/);
+  // After the link: what we can do. After a miss: reread the scene, without the answer.
+  assert.equal(gradeRelation(item,item.middleId).feedback,item.todo);
+  const wrong=gradeRelation(item,item.choices[1]).feedback;
+  assert.match(wrong,/장면 글을 다시/);assert.ok(!wrong.includes(item.middle));
+  // The scene and the result never print the answer card itself.
+  assert.ok(!item.end.includes(item.middle.slice(0,-1))&&!humanSites[item.site].scene.includes(item.middle.slice(0,-1)),item.id);
  }
- assert.match(gradeRelation(relation('production'),'less-new-production').feedback,/오래 쓰면/);
- assert.match(gradeRelation(relation('forest-loss'),'trees-absorb').feedback,/흡수할 나무가 줄/);
-});
-
-test('a true statement from a different case receives a contextual explanation, and unknown IDs cannot pass',()=>{
- const result=gradeRelation(relation('classroom'),'production-inputs');
- assert.equal(result.accepted,false);
- assert.match(result.feedback,/맞아요/);
- assert.match(result.feedback,/빈 교실의 조명/);
  assert.equal(gradeRelation(relation('classroom'),'trees-absorb').accepted,false);
  assert.equal(gradeRelation(relation('classroom'),'unknown').accepted,false);
- for(const item of relationCases){
-  assert.equal(item.choices.length,3);
-  assert.equal(new Set(item.choices).size,3);
-  assert.ok(item.choices.every(id=>Object.hasOwn(relationReasons,id)));
-  assert.ok(item.acceptedIds.every(id=>item.choices.includes(id)));
- }
 });
 
-test('v1 in-progress choices retain their meaning without resetting completed links',()=>{
- const item=relation('production');
- assert.equal(savedRelationId(item,{selected:1,checked:false}),'less-new-production');
- assert.equal(gradeRelation(item,savedRelationId(item,{selected:1})).accepted,true);
- assert.equal(savedRelationId(item,{selected:2,checked:false}),'appearance-only');
+test('in-progress choices retain their meaning; a removed card simply asks again',()=>{
+ const item=relation('repair');
+ assert.equal(savedRelationId(item,{selected:0,checked:false}),'less-new-production');
+ assert.equal(gradeRelation(item,savedRelationId(item,{selected:0})).accepted,true);
+ assert.equal(savedRelationId(item,{selectedId:'appearance-only',checked:false}),null);
  assert.equal(savedRelationId(item,{checked:true}),item.middleId);
  assert.equal(savedRelationId({...item,choices:[...item.choices].reverse()},{selectedId:'less-new-production'}),'less-new-production');
  assert.equal(savedRelationId(item,{selectedId:'unknown',checked:true}),null);
@@ -78,6 +65,6 @@ test('city criteria explain totals immediately below, equal to, and above the fi
 
 test('the 9/9 rejection explains the actual excess instead of asking for an arbitrary higher score',()=>{
  const feedback=cityTestFeedback(results(2,15),results(9,9));
- assert.match(feedback,/가상 모형값/);assert.match(feedback,/합계 18 \/ 기준 17 이하/);assert.match(feedback,/합계를 1 더 줄여/);
- assert.match(cityTestFeedback(results(2,15),results(8,9)),/세 기준을 모두 지켰/);
+ assert.match(feedback,/가상 점수/);assert.match(feedback,/둘을 더하면 18/);assert.match(feedback,/첫 설계의 17까지/);assert.match(feedback,/더한 값을 1 더 줄여/);
+ assert.match(cityTestFeedback(results(2,15),results(8,9)),/세 가지 약속을 모두 지켰/);
 });
