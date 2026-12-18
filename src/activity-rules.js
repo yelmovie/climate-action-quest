@@ -1,4 +1,4 @@
-import {resourceCategories,relationReasons,stageGuesses,evidenceSites,dailyCases,facilities,exampleYears} from './activity-data.js';
+import {resourceCategories,relationReasons,stageGuesses,evidenceSites,dailyCases,dailyRounds,scannedScenes,facilities,exampleYears} from './activity-data.js';
 
 export function gradeResource(site,categoryId){
  const category=resourceCategories.find(item=>item.id===categoryId);
@@ -27,7 +27,7 @@ export const periodNames=site=>site.periods||[span(exampleYears.past),span(examp
 export const pairName=(site,i)=>site.groups?.[i]||`${exampleYears.past[i]}·${exampleYears.now[i]}`;
 export const barNames=(site,i)=>site.periods?site.periods.map(period=>`${period} ${site.groups?.[i]||''}`.trim()):[`${exampleYears.past[i]}년`,`${exampleYears.now[i]}년`];
 export const barYears=(site,i)=>site.periods?null:[exampleYears.past[i],exampleYears.now[i]];
-const count=n=>['','한','두','세','네','다섯','여섯'][n]||n;
+export const count=n=>['','한','두','세','네','다섯','여섯'][n]||n;
 // Said back after the learner names the change: the bars they just compared, then what kind of record it is.
 export function recordSentence(site){
  const change=recordChange(site);
@@ -48,12 +48,13 @@ export function guessRecap(index,guess,choices=[]){
  const g=stageGuesses[index],said=g?.options[guess];if(!said)return '';
  const lead=`예상은 ‘${said}’였어요. `;
  if(index===0){const actual=['up','down','few'].indexOf(recordChange(evidenceSites[0]));return lead+(guess===actual?'기록도 그렇게 말해 줘요.':'기록은 예상과 달랐어요. 이렇게 기록을 보면 새로 알게 돼요.');}
- if(index===2)return lead+'조사해 보니 열 곳 모두 전기·연료·물건과 음식·숲 가운데 하나와 이어졌어요.'+(guess===2?' 예상대로예요.':' 예상보다 많았어요.');
+ if(index===2)return lead+`조사해 보니 ${count(scannedScenes.length)} 곳 모두 전기·연료·물건과 음식·숲 가운데 하나와 이어졌어요.`+(guess===2?' 예상대로예요.':' 예상보다 많았어요.');
  if(index===6){
-  const safe=c=>c.options.filter(o=>!o[2]),low=c=>Math.min(...safe(c).map(o=>o[1][0]));
-  const chances=dailyCases.filter(c=>low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
-  const mine=dailyCases.filter((c,i)=>Number.isInteger(choices[i])&&c.options[choices[i]]?.[1][0]===low(c)&&low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
-  return lead+`열 장면 가운데 ${chances}장면에 건강을 지키면서 부담을 줄이는 선택이 있었고, 나는 ${mine}장면에서 그 선택을 골랐어요.`;
+  // Only the scenes the day actually plays; choices keep each answer at its scene's original index.
+  const safe=c=>c.options.filter(o=>!o[2]),low=c=>Math.min(...safe(c).map(o=>o[1][0])),played=dailyRounds.map(i=>[dailyCases[i],i]);
+  const chances=played.filter(([c])=>low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
+  const mine=played.filter(([c,i])=>Number.isInteger(choices[i])&&c.options[choices[i]]?.[1][0]===low(c)&&low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
+  return lead+`${count(played.length)} 장면 가운데 ${chances}장면에 건강을 지키면서 부담을 줄이는 선택이 있었고, 나는 ${mine}장면에서 그 선택을 골랐어요.`;
  }
  if(index===8){
   const only=(a,b)=>facilities.filter(f=>f[a]&&!f[b]).map(f=>f.name).join('·');

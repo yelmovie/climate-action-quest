@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {waterAffected,normalizePlan,planCost,evaluateCity,dailyMetrics,canCompleteStress,freshActivityRecord,sourceActivityRecord,activityChoiceOrder} from '../src/activities.js';
-import {evidenceSites,humanSites,relationCases,experimentLevels,effectChains,dailyCases,compareCaseIndices,cityDistricts,CITY_BUDGET} from '../src/activity-data.js';
+import {evidenceSites,observedSites,humanSites,scannedScenes,relationCases,experimentLevels,effectChains,dailyCases,dailyRounds,compareCaseIndices,cityDistricts,CITY_BUDGET} from '../src/activity-data.js';
+import {effectArt} from '../src/concept-art.js';
 
 test('expanded content has the declared twofold scenario counts',()=>{
- assert.deepEqual([evidenceSites.length,humanSites.length,relationCases.length,experimentLevels.length,effectChains.length,dailyCases.length,compareCaseIndices.length,cityDistricts.length],[8,10,8,6,8,10,4,6]);
+ assert.deepEqual([evidenceSites.length,humanSites.length,relationCases.length,experimentLevels.length,effectChains.length,dailyCases.length,compareCaseIndices.length,cityDistricts.length],[8,10,4,3,4,10,4,6]);
  assert.equal(new Set(evidenceSites.map(d=>d.id)).size,8);
+ // 2026-12-18: the activities play a short, fixed part of the full lists (kept whole for films and charts).
+ assert.deepEqual(observedSites.map(i=>evidenceSites[i].climate),[true,false,false,true]);
+ for(const [list,whole] of [[observedSites,evidenceSites],[scannedScenes,humanSites],[dailyRounds,dailyCases]]){assert.equal(new Set(list).size,list.length);assert.ok(list.every(i=>Number.isInteger(i)&&whole[i]));}
+ assert.deepEqual(new Set(scannedScenes.map(i=>humanSites[i].categoryId)).size,4);
+ assert.ok(compareCaseIndices.every(i=>dailyRounds.includes(i)));
+ assert.equal(effectArt.length,effectChains.length);
 });
 test('sea-level model affects low districts first, never predicts the highest school',()=>{
  assert.deepEqual(waterAffected(0),[]);

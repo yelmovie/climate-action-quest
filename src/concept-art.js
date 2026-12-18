@@ -41,7 +41,7 @@ export const conceptArt=Object.freeze(Object.fromEntries([
 export const dailyArt=['scene-home','scene-commute','scene-classroom','scene-meal','scene-heat','scene-reuse','scene-repair','scene-cooling','scene-bottle','scene-power'];
 export const humanArt=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-bus','scene-repair','scene-school-forest','scene-power'];
 // A place illustration is context, not a generated prediction of flooding or drought.
-export const effectArt=['road','wetland','homes','beach','scene-heat','scene-drought','scene-rain-safety','scene-blossom'];
+export const effectArt=['road','wetland','scene-heat','scene-drought'];
 export const chapterArt=['scene-observe','scene-classroom','scene-coast-landscape','scene-home','trees'];
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function artImage(id,className='',decorative=false){

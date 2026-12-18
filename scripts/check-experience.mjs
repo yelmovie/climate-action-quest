@@ -56,17 +56,17 @@ try{
   await page.locator('#replay-story').click();await page.waitForTimeout(220);await inspect('story',w,h);for(let i=2;i<=3;i++){await page.locator('.story-next').click();await inspect('story-'+i,w,h);}await page.locator('.story-film .film-skip').click();
   const scenarios=[
    [0,'observation-recorded',{open:0,reveal:100,compared:['summer'],collected:['summer']}],
-   [1,'judgment-feedback',{round:6,selected:0,checked:true,feedback:'같은 기준으로 여러 해의 평균을 비교해 긴 변화의 경향을 찾아요.'}],
-   [2,'scanner-found',{open:9,collected:[9]}],
+   [1,'judgment-feedback',{round:3,selected:0,checked:true,feedback:'같은 기준으로 여러 해의 평균을 비교해 긴 변화의 경향을 찾아요.'}],
+   [2,'scanner-found',{open:8,collected:[8]}],
    [3,'link-finished',{round:2,checked:true,selected:0}],
-   [4,'water-result',{round:4,ran:true,level:4,prediction:['beach']}],
+   [4,'water-result',{round:2,ran:true,level:4,prediction:['beach']}],
    [5,'chain-filled',{round:3,order:[0,1,2],checked:true}],
-   [6,'choice-preview',{round:5,picked:0}],
+   [6,'choice-preview',{round:4,picked:0}],
    [7,'comparison-selected',{round:1,picked:1,checked:true}],
    [7,'practice-pledge',{round:4,practice:0}],
    [8,'city-filled',{plan:good}],
-   [8,'city-erase',{plan:good,tool:'erase',selected:4}],
-   [9,'stress-first',{phase:1,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}}}],
+   [8,'city-tool',{plan:good,tool:'shade',selected:4}],
+   [9,'stress-first',{phase:0,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}}}],
    [9,'stress-review',{phase:2,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}}}],
    [9,'stress-final',{phase:4,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}},after:{heat:{},rain:{}}}]
   ];

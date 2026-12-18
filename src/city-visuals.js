@@ -45,21 +45,8 @@ export function enhanceCityVisuals({host,index,rec,icon=()=>''}){
   }
 
   const board=host.querySelector('.test-city');
-  if(board){
-    const hazard=rec.phase===0||rec.phase===3?'heat':'rain',label=hazard==='heat'?'더위':'빗물';
-    const result=rec.phase<2?rec.before?.[hazard]:rec.after?.[hazard];
-    board.setAttribute('aria-label',`${label} 조건의 도시 시험 결과`);
-    board.querySelectorAll('.district-tile').forEach((tile,i)=>{
-      const reading=tile.querySelector(':scope > span:not(.eyebrow):not(.risk-track)');
-      if(result&&reading){reading.textContent=`남은 ${label} ${result.districts[i].risk}`;tile.setAttribute('aria-label',`${cityDistricts[i].name}, ${tile.querySelector('strong')?.textContent}, 남은 ${label} 영향 ${result.districts[i].risk}단계`);}
-    });
-    const summary=host.querySelector('.stress-results > .evidence-card');
-    if(summary){
-      summary.classList.add('city-weather-summary');
-      summary.insertAdjacentHTML('afterbegin',`<span class="city-weather-symbol" aria-hidden="true">${icon(hazard==='heat'?'sun':'rain')}</span>`);
-      if(rec.phase===4&&summary.querySelector('h2'))summary.querySelector('h2').textContent='빗물 관찰';
-    }
-  }
+  // 2026-12-18: one test shows heat and rain together; each tile already carries both rows (stressBoard).
+  if(board)board.setAttribute('aria-label','폭염과 많은 비 조건의 도시 시험 결과');
   if(index===9&&rec.phase===4){
     const cards=host.querySelectorAll('.stress-results .comparison-grid > .comparison-card');
     [rec.before,rec.after].forEach((results,i)=>{

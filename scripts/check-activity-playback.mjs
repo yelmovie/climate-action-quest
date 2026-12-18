@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
-import {evidenceSites} from '../src/activity-data.js';
+import {evidenceSites,observedSites,experimentLevels} from '../src/activity-data.js';
 import {recordChange} from '../src/activity-rules.js';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out='.tmp/activity-playback';await mkdir(out,{recursive:true});
@@ -20,27 +20,27 @@ try{
  await page.locator('[data-playback]').click();const paused=(await record(0)).reveal;await page.waitForTimeout(250);assert.equal((await record(0)).reveal,paused);
  await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();
  // 2026-12-01: the handle plays by itself; saying what changed is always the learner's own answer.
- for(const [i,site] of evidenceSites.entries()){
+ for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
   const pick=page.locator(`[data-pick="see:${recordChange(site)}"]`);await pick.waitFor({timeout:8000});
   if(i===0){await page.waitForTimeout(700);assert.equal((await record(0)).collected?.length||0,0,'autoplay never answers');assert.match(await page.locator('[data-playback]').innerText(),/답 기다림/);}
   if(i===1)assert.equal(await page.locator('.playback-speed select').inputValue(),'2','2x survives the redraw');
   await pick.click();
  }
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[0].collected?.length===8,{},{timeout:25000});
- assert.equal((await record(0)).done,undefined);assert.equal(await page.locator('.submit').isEnabled(),true);await page.reload();assert.equal((await record(0)).collected.length,8);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[0].collected?.length===4,{},{timeout:25000});
+ assert.equal((await record(0)).done,undefined);assert.equal(await page.locator('.submit').isEnabled(),true);await page.reload();assert.equal((await record(0)).collected.length,observedSites.length);
  checks.push('observation plays the handle and waits for each answer, pause holds, 2x persists across DOM redraw, final submission stays manual, refresh preserves evidence');
  await load(4);assert.equal(await page.locator('.run').isDisabled(),true);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].ran===true);assert.equal((await record(4)).prediction,undefined);
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].round===1);await page.locator('[data-playback]').click();assert.deepEqual((await record(4)).trials[0].prediction,[]);
  await page.locator('[data-predict="school"]').click();await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].round===2);assert.deepEqual((await record(4)).trials[1].prediction,['school']);
- await page.waitForFunction(()=>{const r=JSON.parse(localStorage.getItem('climate-future:v1')).records[4];return r.round===5&&r.ran;},{},{timeout:15000});
+ await page.waitForFunction(last=>{const r=JSON.parse(localStorage.getItem('climate-future:v1')).records[4];return r.round===last&&r.ran;},experimentLevels.length-1,{timeout:15000});
  assert.equal((await record(4)).done,undefined);assert.equal(await page.locator('[data-playback]').count(),0);assert.equal(await page.locator('.next').isEnabled(),true);
- checks.push('water autoplay observes all six conditions without inventing predictions, preserves learner predictions, and leaves final submission manual');
+ checks.push('water autoplay observes all three conditions without inventing predictions, preserves learner predictions, and leaves final submission manual');
  await load(9);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[9].phase===2,{},{timeout:10000});
  const review=await record(9);assert.deepEqual(Object.keys(review.before).sort(),['heat','rain']);assert.equal(review.verified,undefined);assert.equal(await page.locator('[data-playback]').count(),0);
- await page.locator('.retest').click();await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[9].phase===4,{},{timeout:8000});
+ await page.locator('.retest').click();assert.equal((await record(9)).phase,4,'one retest runs both hazards');
  assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);assert.equal((await record(9)).verified,undefined);assert.equal(await page.locator('.run').isEnabled(),true);
- checks.push('city tests autoplay heat and rain, stop for design review and final approval, and preserve both hazard results');
+ checks.push('city test autoplays heat and rain at once, stop for design review and final approval, and preserve both hazard results');
  await load(0);await page.locator('[data-playback]').click();await page.getByRole('button',{name:'홈',exact:true}).click();const left=await record(0);await page.waitForTimeout(300);assert.deepEqual(await record(0),left);
  checks.push('leaving an activity disposes playback without a late save');
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({passed:checks.length,checks,errors},null,2));

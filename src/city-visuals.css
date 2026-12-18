@@ -36,6 +36,7 @@
 :is(.activity-8,.activity-9) .district-risks .risk-track { grid-column: 1 / -1; height: 7px; }
 :is(.activity-8,.activity-9) .test-city .district-tile > span:not(.eyebrow):not(.risk-track) { grid-row: 4; }
 :is(.activity-8,.activity-9) .test-city .district-tile > .risk-track { grid-row: 5; height: 8px; }
+.test-city .district-risks .rain-risk > i { background: #5aabc4; }
 :is(.activity-8,.activity-9) .city-design-layout > .evidence-card { padding: 16px; }
 :is(.activity-8,.activity-9) .city-design-layout > .evidence-card > h2 { font-size: clamp(23px,1.6vw,31px); }
 :is(.activity-8,.activity-9) .city-budget { margin: 8px 0 12px; }

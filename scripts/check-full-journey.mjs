@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
-import {evidenceSites,humanSites,relationCases,relationReasons,effectChains,dailyCases,compareCaseIndices,experimentLevels} from '../src/activity-data.js';
+import {evidenceSites,observedSites,humanSites,scannedScenes,relationCases,relationReasons,effectChains,dailyRounds,compareCaseIndices,experimentLevels} from '../src/activity-data.js';
 import {voiceLines} from '../src/voice-lines.js';
 import {recordChange} from '../src/activity-rules.js';
 
@@ -65,10 +65,10 @@ async function touchDrag(p,from,to){
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await cdp.detach();await p.waitForTimeout(450);
 }
-async function setPlan(p,plan){
- await p.locator('[data-tool="erase"]').tap();
- for(let i=0;i<6;i++)await p.locator(`[data-district="${i}"]`).tap();
+// 2026-12-18: no eraser. A district that already holds the facility is left alone (tapping it again would take it out).
+async function setPlan(p,plan,index){
  for(let i=0;i<6;i++){
+  if((await saved(p)).records[index].plan?.[i]===plan[i])continue;
   await p.locator(`[data-tool="${plan[i]}"]`).press('Enter');
   await p.locator(`[data-district="${i}"]`).press('Enter');
  }
@@ -88,7 +88,7 @@ async function boundaryCopies(checkpoint){
    await p.goto(base+'/#activity/9',{waitUntil:'domcontentloaded'});
    await p.locator('.stress-criteria').waitFor();
    const before=structuredClone((await saved(p)).records[9].before);
-   await setPlan(p,item.plan);
+   await setPlan(p,item.plan,9);
    assert.deepEqual((await saved(p)).records[9].plan,item.plan);
    assert.deepEqual((await saved(p)).records[9].before,before);
    assert.equal(await p.locator('[data-current-total]').textContent(),String(item.sum));
@@ -108,10 +108,10 @@ async function boundaryCopies(checkpoint){
     await capture(p,`boundary-${item.sum}-editing-${w}x${h}`);
    }
    await p.setViewportSize({width:1280,height:800});
-   await p.locator('.retest').tap();await p.locator('.run').tap();
+   await p.locator('.retest').tap();
    const record=(await saved(p)).records[9];
    assert.equal(record.after.heat.total,item.heat);assert.equal(record.after.rain.total,item.rain);
-   assert.equal(await p.locator('.run').textContent(),item.pass?'내 도시 설명하기 →':'설계를 다시 살펴보기');
+   assert.equal(await p.locator('.run').textContent(),item.pass?'내 도시 설명하기 →':'설계를 다시 고치기');
    if(!item.pass){
     assert.match(await p.locator('.activity-feedback').innerText(),/더한 값을 1 더 줄여/);
     await p.locator('.run').tap();assert.deepEqual((await saved(p)).records[9].plan,item.plan);
@@ -133,37 +133,33 @@ try{
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();
  await page.locator('[data-activity="0"]').tap({timeout:90000});
  await page.locator('[data-guess="2"]').tap();assert.equal((await saved()).records[0].guess,2);
- for(let i=0;i<8;i++){
+ for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
   // 2026-12-01: the handle is practised on the first two notes; every note is kept only after the learner says what changed.
   if(i<2)await page.locator('.compare-slider').press('End');
   assert.equal((await saved()).records[0].collected.length,i);
   if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/나란히 붙은 두 막대/);}
-  await page.locator(`[data-pick="see:${recordChange(evidenceSites[i])}"]`).tap();
+  await page.locator(`[data-pick="see:${recordChange(site)}"]`).tap();
   assert.equal((await saved()).records[0].collected.length,i+1);units++;
-  if(i===3){
+  if(i===2){
    for(const [w,h] of [[844,390],[915,412],[1024,768],[1280,800],[1920,1080]]){
     await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);
     const note=await inViewport(page,'.ov-data-note');assert.ok(note.scroll<=note.client+2);
     await inViewport(page,'.compare-slider');
-    assert.match(await page.locator('.ov-data-note').innerText(),/낮을수록 일찍/);
-    assert.match(await page.locator('.ov-data-note').innerText(),/한 장소 예시/);
     assert.match(await page.locator('.ov-chart').getAttribute('aria-label'),/0부터 8까지의 가상 상대 단계/);
-    await capture(page,`flower-${w}x${h}`);
+    await capture(page,`observe-${site.id}-${w}x${h}`);
    }
    await page.setViewportSize({width:1280,height:800});
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('.compare-slider').waitFor();
-   assert.equal((await saved()).records[0].collected.length,4);
+   assert.equal((await saved()).records[0].collected.length,3);
   }
-  if(i<7)await page.locator('.next-site').tap();
+  if(i<observedSites.length-1)await page.locator('.next-site').tap();
  }
  await page.locator('.submit').tap();await done(0);
- for(const [i,site] of evidenceSites.entries()){
-  // 2026-12-17: first how long the record runs, then whether the sentence may be said from it. Misses and a refresh keep the step.
-  const span=id=>page.locator(`[data-pick="span:${id}"]`);
-  if(site.id==='snow'){await span('years').tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/막대 아래에 적힌 글자/);}
-  await span(site.climate?'years':'days').tap();assert.equal((await saved()).records[1].spanOk,true);
+ for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
+  // 2026-12-18: one question per record; how long it runs is the first hint after a miss. A miss and a refresh keep the question.
+  if(site.id==='snow'){await page.locator('[data-answer="0"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/막대 아래에 적힌 글자/);}
   if(i===0){await page.locator('[data-answer="1"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);
-   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-answer="0"]').waitFor();assert.equal((await saved()).records[1].spanOk,true);await capture(page,'judge-retry-after-reload');}
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-answer="0"]').waitFor();await capture(page,'judge-retry-after-reload');}
   await page.locator(`[data-answer="${site.climate?0:1}"]`).tap();
   await page.locator('.check').tap();units++;
  }
@@ -176,7 +172,7 @@ try{
   await page.locator(`[data-pick="card:${right}"]`).tap();const plus=(await saved()).records[1].plus;assert.equal(plus.ok,true);assert.equal(plus.firstTry,false);assert.equal(plus.tries,2);
   await page.locator('.submit').tap();}
  await done(1);
- for(let i=0;i<humanSites.length;i++){
+ for(const [i,scene] of scannedScenes.entries()){
   if(i===0){
    await page.locator('[data-resource-id="production"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);
    assert.match(await page.locator('.activity-feedback').innerText(),/한 번 더 읽어요/);
@@ -184,8 +180,8 @@ try{
    assert.ok(!(await page.locator('.resource-grid').innerText()).includes('자원과 에너지'));
    await capture(page,'classification-retry');
   }
-  await page.locator(`[data-resource-id="${humanSites[i].categoryId}"]`).press('Enter');units++;
-  if(i<9)await page.locator('.next-site').tap();
+  await page.locator(`[data-resource-id="${humanSites[scene].categoryId}"]`).press('Enter');units++;
+  if(i<scannedScenes.length-1)await page.locator('.next-site').tap();
  }
  await page.locator('.submit').tap();await done(2);
  for(const [i,item] of relationCases.entries()){
@@ -225,7 +221,7 @@ try{
   await page.locator('.check').tap();units++;
  }
  await done(5);
- for(const [i] of dailyCases.entries()){
+ for(const [i] of dailyRounds.entries()){
   if(i===0){await page.locator('[data-choice="2"]').tap();assert.equal(await page.locator('.next').isDisabled(),true);}
   await page.locator('[data-choice="0"]').tap();await page.locator('.next').tap();units++;
  }
@@ -237,20 +233,23 @@ try{
  await page.locator('[data-practice="1"]').tap();await page.locator('.submit').tap();await done(7);
  await page.locator('[data-tool="refuge"]').tap();for(let i=0;i<5;i++)await page.locator(`[data-district="${i}"]`).tap();
  assert.equal((await saved()).records[8].plan.filter(Boolean).length,4);assert.match(await page.locator('.activity-feedback').innerText(),/자원이 부족/);
- await setPlan(page,Array(6).fill('shade'));units+=6;await page.locator('.submit').tap();await done(8);
- for(let i=0;i<3;i++)await page.locator('.run').tap();units+=2;
+ await setPlan(page,Array(6).fill('shade'),8);units+=6;await page.locator('.submit').tap();await done(8);
+ // 2026-12-18: one test shows heat and rain together, then the same button opens the design to fix.
+ await page.locator('.run').tap();units++;
  const first=(await saved()).records[9].before;assert.equal(first.heat.total,2);assert.equal(first.rain.total,15);
+ await page.locator('.run').tap();assert.equal((await saved()).records[9].phase,2);
  const checkpoint=await context.storageState();await writeFile(out+'/earned-checkpoint.json',JSON.stringify(checkpoint,null,2));
  await boundaryCopies(checkpoint);
- const good=['shade','pond','shade','pond','shade','shade'];await setPlan(page,good);
+ const good=['shade','pond','shade','pond','shade','shade'];await setPlan(page,good,9);
  assert.equal(await page.locator('[data-current-total]').textContent(),'14');assert.equal(await page.locator('[data-total-limit]').textContent(),'17');
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.retest').waitFor();assert.deepEqual((await saved()).records[9].plan,good);
- await page.locator('.retest').tap();await page.locator('.run').tap();units+=2;
+ await page.locator('.retest').tap();units++;
  assert.equal((await saved()).records[9].after.heat.total,5);assert.equal((await saved()).records[9].after.rain.total,9);
  await page.locator('.run').tap();
  // +1: one response in one district (school front + shade shelter): eases heat, heat and rain both remain. Wrong first, reload, then fix.
  {assert.equal((await saved()).records[9].phase,5);assert.deepEqual((await saved()).completed.includes(9),false,'the city record is not earned before the +1 note');
-  await page.locator('[data-pick="district:0"]').tap();await page.locator('[data-pick="relief:rain"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/숫자가 작아진 것/);
+  assert.equal((await saved()).records[9].note.district,0,'the district the plan eased most (ties: the first)');assert.equal(await page.locator('[data-pick^="district:"]').count(),0);
+  await page.locator('[data-pick="relief:rain"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/숫자가 작아진 것/);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-pick="relief:heat"]').waitFor();assert.equal((await saved()).records[9].note.district,0);
   for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const id of ['heat','rain','both'])await inViewport(page,`[data-pick="relief:${id}"]`);await capture(page,`plus-response-${w}x${h}`);}
   await page.locator('[data-pick="relief:heat"]').tap();await page.locator('[data-pick="limit:none"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);
@@ -259,7 +258,7 @@ try{
   assert.match(await page.locator('.note-layout').innerText(),/가상 도시의 사례/);await capture(page,'plus-response-done');
   await page.locator('.submit').tap();}
  await done(9);
- assert.equal(units,72);
+ assert.equal(units,41);
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();await page.waitForURL(/#ending$/,{timeout:90000});
  await page.locator('#finalize').tap();await page.locator('.story-film,.certificate-dialog').first().waitFor();
  for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').tap();
@@ -279,7 +278,7 @@ try{
  const final=await saved();assert.ok(Object.values(final.records).every(record=>record.done&&record.workComplete&&!record.example));assert.equal(final.adminUnlocked,false);
  assert.deepEqual(errors,[]);
  await writeFile(out+'/result.json',JSON.stringify({units,checks,boundaries,certificate:true,certificatePng:{bytes:png.length,width:2400,height:1697},certificatePdf:{bytes:pdf.length,pages:1,headlessPrintCss:true,nativeSafariPrint:false},reload:true,errors,state:final},null,2));
- console.log('PASS: empty student save → 72 actual units → ending → PNG/PDF; real earned checkpoint boundary forks; no teacher unlock or injected completion');
+ console.log('PASS: empty student save → 41 actual units → ending → PNG/PDF; real earned checkpoint boundary forks; no teacher unlock or injected completion');
 }catch(error){
  await capture(page,'failure').catch(()=>{});await writeFile(out+'/failure.json',JSON.stringify({units,checks,boundaries,errors,state:await saved().catch(()=>null),error:String(error)},null,2));throw error;
 }finally{await browser.close();}

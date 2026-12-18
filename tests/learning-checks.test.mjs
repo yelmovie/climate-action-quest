@@ -61,12 +61,12 @@ test('learning judgments are kept in the activity records; city props still open
 });
 
 test('next-action lines name the new steps',()=>{
- assert.match(activityAction(1,{}),/얼마 동안의 기록/);assert.match(activityAction(1,{spanOk:true}),/말해도 되는지/);
+ assert.match(activityAction(1,{}),/말해도 되는지/);
  assert.match(activityAction(0,{open:0,compared:['summer'],collected:[]}),/알맞은 말/);
  // A save left in the older bar-pair step (checked, no pairOk) simply goes on.
  assert.match(activityAction(1,{checked:true}),/다음 버튼/);
- assert.match(activityAction(1,{round:8}),/이 말에 맞는 기록/);
- assert.match(activityAction(1,{round:8,plus:{ok:true}}),/제출/);
+ assert.match(activityAction(1,{round:4}),/이 말에 맞는 기록/);
+ assert.match(activityAction(1,{round:4,plus:{ok:true}}),/제출/);
  assert.match(activityAction(9,{phase:5}),/구역 하나/);
  assert.match(activityAction(9,{phase:5,note:{district:2}}),/줄어든 것/);
  assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true}}),/남아 있는 걱정/);
@@ -95,7 +95,7 @@ test('each stage prediction is said back from the game data, whatever the learne
  for(const [index,g] of Object.entries(stageGuesses)){assert.equal(g.options.length,3);for(let i=0;i<3;i++)assert.match(guessRecap(+index,i,Array(10).fill(0)),new RegExp('예상은 ‘'+g.options[i]+'’'));}
  assert.match(guessRecap(0,0),/기록도 그렇게/);assert.match(guessRecap(0,2),/예상과 달랐어요/);
  assert.match(guessRecap(2,2),/예상대로/);assert.match(guessRecap(2,0),/예상보다 많았어요/);
- assert.match(guessRecap(6,1,Array(10).fill(0)),/9장면에 .* 나는 9장면/);assert.match(guessRecap(6,1,Array(10).fill(1)),/나는 0장면/);
+ assert.match(guessRecap(6,1,Array(10).fill(0)),/다섯 장면 가운데 4장면에 .* 나는 4장면/);assert.match(guessRecap(6,1,Array(10).fill(1)),/나는 0장면/);
  assert.match(guessRecap(8,0),/그늘 쉼터는 더위만, 빗물 저류지·빗물 흡수 길은 빗물만/);
  assert.equal(guessRecap(1,0),'');assert.equal(guessRecap(0,undefined),'');
 });

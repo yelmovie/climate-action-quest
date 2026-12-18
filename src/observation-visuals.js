@@ -1,4 +1,4 @@
-import {evidenceSites,humanSites,resourceCategories} from './activity-data.js';
+import {evidenceSites,observedSites,humanSites,resourceCategories} from './activity-data.js';
 import {periodNames,barYears} from './activity-rules.js';
 import {mountTimeDial} from './time-dial.js';
 
@@ -46,7 +46,7 @@ export function enhanceObservation({host,index,rec,icon=()=>'',effect=()=>{}}){
   }
   if(index===1){
     const data=host.querySelector('.comparison-data');if(!data)return;
-    const site=at(evidenceSites,rec.round);data.classList.remove('paired-data');data.classList.add('ov-data');data.innerHTML=observationChart(site);
+    const site=at(evidenceSites,observedSites[rec.round]);data.classList.remove('paired-data');data.classList.add('ov-data');data.innerHTML=observationChart(site);
     const note=data.parentElement.querySelector(':scope > .science-note');
     if(note){data.setAttribute('title',note.textContent);note.remove();}
     const clue=data.previousElementSibling;if(clue?.tagName==='P')clue.classList.add('ov-evidence-clue');

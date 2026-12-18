@@ -3,7 +3,7 @@ import {ipsaeArt} from './characters.js';
 import {voiceControl} from './narration.js';
 import {voiceLines} from './voice-lines.js';
 import {npcPortrait} from './npc-conversation.js';
-import {activityTitles,evidenceSites,coastDistricts,experimentLevels,dailyCases,facilities,cityDistricts,activityLearning,stageGuesses} from './activity-data.js';
+import {activityTitles,evidenceSites,observedSites,coastDistricts,experimentLevels,dailyCases,dailyRounds,facilities,cityDistricts,activityLearning,stageGuesses} from './activity-data.js';
 import {activityGuide,activityAction} from './activity-guide.js';
 import {bindManipulation} from './manipulation.js';
 import {artImage,effectArt,chapterArt} from './concept-art.js';
@@ -50,15 +50,15 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function recordRound(total,summary){commit();if(rec.round>=total)finish(summary);else draw();}
   // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
   function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:index===2?arr(rec.collected).length:index===6?rec.round>0||rec.picked!==undefined:arr(rec.plan).some(Boolean));}
-  function instruction(){if(predicting())return '내 생각과 가장 가까운 예상 하나를 눌러요. 맞고 틀림은 없어요.';if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool==='erase'?'비울 구역을 눌러요.':rec.tool?'놓을 구역을 눌러요.':'막대가 긴 구역에 알맞은 시설을 골라 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
-  function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==8)||(index===4&&!(rec.ran&&rec.round===5))||(index===9&&![2,4,5].includes(rec.phase)));}
+  function instruction(){if(predicting())return '내 생각과 가장 가까운 예상 하나를 눌러요. 맞고 틀림은 없어요.';if(index===8)return rec.plan?.filter(Boolean).length===6?'설계를 저장해요.':rec.tool?'놓을 구역을 눌러요. 다시 누르면 빠져요.':'막대가 긴 구역에 알맞은 시설을 골라 놓아요.';return index===7&&rec.round<4&&!rec.checked?'건강·생활을 지키며 낭비를 더 줄인 쪽을 눌러요.':activityAction(index,rec);}
+  function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==observedSites.length)||(index===4&&!(rec.ran&&rec.round===experimentLevels.length-1))||(index===9&&![2,4,5].includes(rec.phase)));}
   function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
     // The concept is named only after the child has found it; before that the bubble asks where to look.
     const guide=activityGuide(index,rec),learning=activityLearning[index],found=Boolean(rec.workComplete);
     const teacherTools=host.closest('.screen')?.querySelector('.teacher-dock');
     if(teacherTools&&host.contains(teacherTools))host.parentElement.append(teacherTools);
-    host.innerHTML=`<section class="activity-page activity-${index}" aria-label="${escapeText(activityTitles[index])}" aria-description="${escapeText(title)}"><header class="activity-heading"><h1>${escapeText(activityTitles[index])}</h1><span class="round-progress">${escapeText(progress)}${example?' · 교사용 예시':''}</span></header><div class="activity-workspace">${body}</div><footer class="activity-footer-wrap"><dialog class="activity-help" aria-label="탐구 도움말"><button class="help-close icon-button" aria-label="도움말 닫기">${icon('close')}</button><h2>${guide.name}의 탐구 도움</h2>${found?`<p class="learning-key" aria-label="기억할 개념">${escapeText(learning.lead)}<strong>${escapeText(learning.key)}</strong>${escapeText(learning.tail)}</p>`:''}<div class="npc-dialogue-grid">${npcPortrait(guide.character==='otter'?'mulbangul':'ipsae')}<div class="npc-dialogue-copy"><p class="guide-deeper"><span class="guide-spoken">${escapeText(guide.deeper)}</span></p></div></div><details class="help-more"><summary>${found?'개념 더 보기':'낱말·자료 안내'}</summary>${[4,5].includes(index)?artImage(index===4||(rec.round||0)<4?'scene-coast-landscape':effectArt[Math.min(rec.round||0,7)],'learning-illustration'): ''}${found?`<h3>기억할 개념</h3><p>${escapeText(learning.detail)}</p><h3>내 말로 설명해 봐요</h3><p>${escapeText(learning.question)}</p><h3>다음 탐구와 연결해요</h3><p>${escapeText(learning.bridge)}</p>`:learning.words?`<h3>낱말 풀이</h3><p>${escapeText(learning.words)}</p>`:''}<h3>자료 안내</h3><p>${escapeText(note)}</p>${example?'<p>교사용 예시이며 실제 완료 기록에는 반영되지 않아요.</p>':''}</details></dialog><div class="activity-footer"><button class="guide-avatar" aria-label="${guide.name}의 힌트" aria-haspopup="dialog"><img src="${guide.character==='parrot'?ipsaeArt:asset(guide.character)}" alt=""><span>도움</span></button><div class="guide-message"><p class="activity-feedback" role="status">${escapeText(rec.feedback||instruction())}</p><p class="learning-action" hidden></p></div>${playbackTools()}${action?`<div class="activity-next">${action}</div>`:''}</div></footer></section>`;
+    host.innerHTML=`<section class="activity-page activity-${index}" aria-label="${escapeText(activityTitles[index])}" aria-description="${escapeText(title)}"><header class="activity-heading"><h1>${escapeText(activityTitles[index])}</h1><span class="round-progress">${escapeText(progress)}${example?' · 교사용 예시':''}</span></header><div class="activity-workspace">${body}</div><footer class="activity-footer-wrap"><dialog class="activity-help" aria-label="탐구 도움말"><button class="help-close icon-button" aria-label="도움말 닫기">${icon('close')}</button><h2>${guide.name}의 탐구 도움</h2>${found?`<p class="learning-key" aria-label="기억할 개념">${escapeText(learning.lead)}<strong>${escapeText(learning.key)}</strong>${escapeText(learning.tail)}</p>`:''}<div class="npc-dialogue-grid">${npcPortrait(guide.character==='otter'?'mulbangul':'ipsae')}<div class="npc-dialogue-copy"><p class="guide-deeper"><span class="guide-spoken">${escapeText(guide.deeper)}</span></p></div></div><details class="help-more"><summary>${found?'개념 더 보기':'낱말·자료 안내'}</summary>${[4,5].includes(index)?artImage(index===4||(rec.round||0)<4?'scene-coast-landscape':effectArt[Math.min(rec.round||0,effectArt.length-1)],'learning-illustration'): ''}${found?`<h3>기억할 개념</h3><p>${escapeText(learning.detail)}</p><h3>내 말로 설명해 봐요</h3><p>${escapeText(learning.question)}</p><h3>다음 탐구와 연결해요</h3><p>${escapeText(learning.bridge)}</p>`:learning.words?`<h3>낱말 풀이</h3><p>${escapeText(learning.words)}</p>`:''}<h3>자료 안내</h3><p>${escapeText(note)}</p>${example?'<p>교사용 예시이며 실제 완료 기록에는 반영되지 않아요.</p>':''}</details></dialog><div class="activity-footer"><button class="guide-avatar" aria-label="${guide.name}의 힌트" aria-haspopup="dialog"><img src="${guide.character==='parrot'?ipsaeArt:asset(guide.character)}" alt=""><span>도움</span></button><div class="guide-message"><p class="activity-feedback" role="status">${escapeText(rec.feedback||instruction())}</p><p class="learning-action" hidden></p></div>${playbackTools()}${action?`<div class="activity-next">${action}</div>`:''}</div></footer></section>`;
   }
   function draw(){
     if(disposed)return;
@@ -96,7 +96,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     on('.playback-speed select','change',e=>playback.setSpeed(Number(e.target.value)));
     if(rec.done&&!rec.example){const watch=document.createElement('button');watch.className='concept-revisit';watch.textContent='개념 영상 다시 보기';watch.onclick=()=>{host.querySelector('.activity-help').close();watchConcept();};host.querySelector('.guide-deeper').after(watch);}
     const drag=(el,value)=>{if(el){el.dataset.drag=value;el.classList.add('can-drag');}};
-    if(index===1&&rec.round<8&&!rec.checked&&rec.spanOk){drag(host.querySelector('.evidence-card'),'evidence');host.querySelectorAll('[data-answer]').forEach(el=>el.dataset.drop='judgment');}
+    if(index===1&&rec.round<observedSites.length&&!rec.checked){drag(host.querySelector('.evidence-card'),'evidence');host.querySelectorAll('[data-answer]').forEach(el=>el.dataset.drop='judgment');}
     if(index===2&&!rec.collected?.includes(rec.open)){drag(host.querySelector('.evidence-card'),'resource');host.querySelectorAll('[data-resource]').forEach(el=>el.dataset.drop='resource');}
     if(index===3){host.querySelectorAll('[data-link]').forEach(el=>drag(el,'link:'+el.dataset.link));const slot=host.querySelectorAll('.chain-slot')[1];if(slot)slot.dataset.drop='link';}
     if(index===5){host.querySelectorAll('[data-part]').forEach(el=>{el.hidden=el.disabled;if(!rec.checked)drag(el,'part:'+el.dataset.part);});if(rec.order.length===3)host.querySelector('.chain-options').hidden=true;host.querySelectorAll('[data-remove]').forEach((el,i)=>{el.dataset.drop='part';if(rec.order[i]!==undefined&&!rec.checked)drag(el,'part:'+rec.order[i]);});}
@@ -107,7 +107,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       else if(kind==='resource'&&target.dataset.resource!==undefined)target.click();
       else if(kind==='link'&&target.dataset.drop==='link')host.querySelector(`[data-link="${id}"]`)?.click();
       else if(kind==='part'&&target.dataset.remove!==undefined&&!rec.checked){const next=rec.order.filter(n=>n!==+id);next.splice(Math.min(+target.dataset.remove,next.length),0,+id);rec.order=next;screens().checkEffectOrder();commit();draw();}
-      else if(kind==='tool'&&target.dataset.district!==undefined){rec.tool=id;target.click();}
+      else if(kind==='tool'&&target.dataset.district!==undefined&&rec.plan?.[+target.dataset.district]!==id){rec.tool=id;target.click();}
       else return;
       if(kind==='part'&&rec.order.length<3)effect('connect');
     }});
@@ -115,10 +115,10 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       const board=host.querySelector('.experiment-board');if(board)board.classList.toggle('experiment-ran',!!rec.ran);
     }
     if([6,7].includes(index))host.querySelectorAll('.metric').forEach((el,i)=>{const value=+el.dataset.level;if(!value)return;el.insertAdjacentHTML('beforeend',`<span class="metric-track" aria-hidden="true"><i style="--fill:${value/3*100}%;--meter-color:${i%3===1?'#608d67':'#b78842'}"></i></span>`);});
-    if(index===6){const scene=host.querySelector('.daily-scene');if(scene&&rec.picked!==undefined){const selected=dailyCases[Math.min(rec.round,9)].options[rec.picked];scene.classList.add(selected[2]?'preview-unsafe':'preview-choice');scene.insertAdjacentHTML('afterbegin',`<div class="choice-preview">${icon(selected[2]?'shield':'leaf')}<span>${selected[2]?'건강과 안전이 먼저!':'선택 결과 미리 보기'}</span></div>`);}}
+    if(index===6){const scene=host.querySelector('.daily-scene');if(scene&&rec.picked!==undefined){const selected=dailyCases[dailyRounds[Math.min(rec.round,dailyRounds.length-1)]].options[rec.picked];scene.classList.add(selected[2]?'preview-unsafe':'preview-choice');scene.insertAdjacentHTML('afterbegin',`<div class="choice-preview">${icon(selected[2]?'shield':'leaf')}<span>${selected[2]?'건강과 안전이 먼저!':'선택 결과 미리 보기'}</span></div>`);}}
     if(index===7&&rec.round<4)enhanceComparison();
     if(index===8||(index===9&&rec.phase===2))enhanceCity();
-    if(index===9){const phase=rec.phase,hazard=phase===0||phase===3?'heat':'rain',result=phase<2?rec.before?.[hazard]:rec.after?.[hazard],board=host.querySelector('.test-city');if(board){board.classList.add('weather-'+hazard);if(result){board.classList.add('weather-tested');board.querySelectorAll('.district-tile').forEach((el,i)=>{const risk=result.districts[i].risk;el.insertAdjacentHTML('beforeend',`<span class="risk-track" aria-label="남은 영향 ${risk}단계"><i style="--fill:${risk/4*100}%"></i></span>`);});}}}
+    if(index===9&&(rec.phase===0?rec.before?.heat:rec.after?.heat))host.querySelector('.test-city')?.classList.add('weather-tested');
     if(index===9){
       const board=host.querySelector('.test-city'),workspace=host.querySelector('.activity-workspace');
       const extras=[...workspace.querySelectorAll(':scope > .evidence-card,:scope > .comparison-grid,:scope > .notice:not(.example-notice),:scope > .redesign')];
@@ -137,7 +137,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     if(host.querySelector('dialog[open]')||host.ownerDocument.querySelector('.concept-dialog[open]'))return {key:key+':help',kind:'wait'};
     if(predicting())return {key:key+':guess',kind:'wait'};
     if(index===0){
-      if(rec.collected?.length===8)return {key,kind:'stop'};
+      if(rec.collected?.length===observedSites.length)return {key,kind:'stop'};
       if(rec.collected?.includes(evidenceSites[rec.open]?.id))return {key:key+':next',kind:'advance',target:'.next-site',delay:1400};
       // The handle is played to its end first; the answer buttons then wait for the learner.
       if(host.querySelector('.see-grid'))return {key:key+':see',kind:'wait'};
@@ -145,11 +145,11 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     }
     if(index===4){
       if(!rec.ran)return {key:key+':run',kind:'run',target:'.run',observe:!rec.prediction?.length,delay:900};
-      return rec.round===5?{key,kind:'stop'}:{key:key+':result',kind:'advance',target:'.next',delay:2600};
+      return rec.round===experimentLevels.length-1?{key,kind:'stop'}:{key:key+':result',kind:'advance',target:'.next',delay:2600};
     }
     if(index===9){
-      if(rec.phase===2||rec.phase>=4)return {key,kind:'stop'};
-      const result=rec.phase===0?rec.before?.heat:rec.phase===1?rec.before?.rain:rec.after?.heat;
+      if(rec.phase!==0)return {key,kind:'stop'};
+      const result=rec.before?.heat;
       return {key:key+(result?':result':':run'),kind:result?'advance':'run',target:'.run',delay:result?2600:900};
     }
     return {key,kind:'stop'};
@@ -213,7 +213,6 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       host.querySelector('.city-design-layout > .evidence-card > .eyebrow')?.remove();
       host.querySelectorAll('.district-tile > .eyebrow').forEach(el=>{el.classList.remove('eyebrow');el.classList.add('district-name');});
       const legend=host.querySelector('.city-risk-legend');if(legend){legend.classList.add('sr-only');legend.removeAttribute('style');}
-      host.querySelectorAll('.facility-button[data-tool="erase"] > span').forEach(e=>e.remove());
     }
     if(index===9){
       host.querySelectorAll('.test-city .district-tile > .eyebrow').forEach(el=>{el.classList.remove('eyebrow');el.classList.add('district-name');});

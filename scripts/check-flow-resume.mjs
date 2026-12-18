@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
-import {relationCases,effectChains,dailyCases,compareCaseIndices} from '../src/activity-data.js';
+import {relationCases,effectChains,dailyCases,dailyRounds,compareCaseIndices} from '../src/activity-data.js';
 
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
@@ -45,8 +45,8 @@ try{
  assert.equal(await page.locator('.compare-slider').evaluate(el=>el===document.activeElement),true);
  await page.keyboard.press('End');
  assert.equal(await page.locator('[data-pick="see:up"]').evaluate(el=>el===document.activeElement),true,'keyboard comparison hands focus to the observation answers');
- await page.keyboard.press('Enter');
- assert.deepEqual((await record(0)).collected,['summer','rain']);
+ await page.locator('[data-pick="see:few"]').focus();await page.keyboard.press('Enter');
+ assert.deepEqual((await record(0)).collected,['summer','snow']);
  assert.equal(await page.locator('.next-site').evaluate(el=>el===document.activeElement),true,'the answered record hands focus to the next site');
  checks.push('legacy compared evidence asks for the observation and keyboard focus follows it');
 
@@ -57,12 +57,14 @@ try{
  checks.push('legacy completed order resumes at the next round');
 
  const good=['shade','pond','shade','pond','trees','trees'];
+ // 2026-12-18: a save left between the old heat and rain tests opens the one combined result.
  await load(9,{phase:1,sourcePlan:good,baseline:good,plan:good,before:{heat:{}},after:{}},{8:{done:true,workComplete:true,example:false,plan:good}});
- assert.equal(await page.locator('.run').textContent(),'많은 비 시험 시작');
- await page.locator('.run').click();assert.equal((await record(9)).phase,1);
- assert.deepEqual(Object.keys((await record(9)).before).sort(),['heat','rain']);
+ assert.equal((await record(9)).phase,0);assert.deepEqual(Object.keys((await record(9)).before).sort(),['heat','rain']);
+ assert.equal(await page.locator('.run').textContent(),'설계 고치기 →');
  await page.locator('.run').click();assert.equal((await record(9)).phase,2);
- checks.push('legacy rain trial starts with the correct label and keeps both initial results');
+ await load(9,{phase:3,sourcePlan:good,baseline:good,plan:good,before:{heat:{}},after:{heat:{}}},{8:{done:true,workComplete:true,example:false,plan:good}});
+ assert.equal((await record(9)).phase,4);assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);
+ checks.push('legacy half-finished tests open the combined result and keep both hazards');
 
  await load(3);
  for(let round=0;round<relationCases.length;round++){
@@ -72,7 +74,7 @@ try{
  }
  const links=await completed(3);
  assert.deepEqual(links.links,relationCases.map(({site,middle,end})=>({site,middle,end})));
- checks.push('all eight relationship rounds save the selected semantic links and complete');
+ checks.push('all four relationship rounds save the selected semantic links and complete');
 
  await load(5);
  for(let round=0;round<effectChains.length;round++){
@@ -83,17 +85,18 @@ try{
  }
  const chains=await completed(5);
  assert.deepEqual(chains.chains,effectChains.map(({source,kind,parts})=>({source,kind,parts})));
- checks.push('all eight impact chains complete and retain their source, kind and order');
+ checks.push('all four impact chains complete and retain their source, kind and order');
 
- const choices=dailyCases.map((_,round)=>round%2);
+ // Each answer is kept at its scene's own place in the full list, so the comparison room reads the same scene.
+ const choices=dailyCases.map((_,i)=>i%2);
  await load(6);
- for(let round=0;round<dailyCases.length;round++){
-  assert.equal((await record(6)).round??0,round);await page.locator(`[data-choice="${choices[round]}"]`).click();
+ for(let round=0;round<dailyRounds.length;round++){
+  assert.equal((await record(6)).round??0,round);await page.locator(`[data-choice="${choices[dailyRounds[round]]}"]`).click();
   assert.equal(await page.locator('.next').isEnabled(),true);await page.locator('.next').click();
-  assert.deepEqual((await record(6)).choices,choices.slice(0,round+1));
+  assert.equal((await record(6)).choices[dailyRounds[round]],choices[dailyRounds[round]]);
  }
- const daily=await completed(6);assert.deepEqual(daily.choices,choices);
- checks.push('all ten daily scenes preserve safe choice identities despite shuffled display');
+ const daily=await completed(6);assert.deepEqual(dailyRounds.map(i=>daily.choices[i]),dailyRounds.map(i=>choices[i]));
+ checks.push('all five daily scenes preserve safe choice identities despite shuffled display');
 
  await load(7,{}, {6:daily});
  for(let round=0;round<compareCaseIndices.length;round++){

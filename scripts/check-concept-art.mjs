@@ -5,6 +5,7 @@ import {mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {freshState,SAVE_KEY} from '../src/state.js';
 import {conceptArt} from '../src/concept-art.js';
+import {dailyRounds,scannedScenes} from '../src/activity-data.js';
 
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
@@ -63,7 +64,7 @@ try{
  await fixture(1);await rendered('scene-observe');
  checks.push('observation and evidence judgment display the weather observation context');
 
- await fixture(1,{round:2});await rendered('scene-snow-day');
+ await fixture(1,{round:1});await rendered('scene-snow-day');
  checks.push('the short snowy-day records use the newly generated local weather illustration');
 
  for(let index=0;index<10;index++){
@@ -89,23 +90,22 @@ try{
  }
  checks.push('all ten activities ask where to look before the discovery and name the concept, explanation prompt and next-learning bridge after it; coastal model limits are readable');
 
- await fixture(5,{round:6,order:[],chains:[]});await rendered('scene-rain-safety');
- await page.screenshot({path:out+'/rain-safety-learning.png'});
+ await fixture(5,{round:2,order:[],chains:[]});await rendered('scene-heat');
+ await page.screenshot({path:out+'/heat-learning.png'});
  checks.push('heavy rain impact uses the newly generated safe-route scene');
 
  const daily=['scene-home','scene-commute','scene-classroom','scene-meal','scene-heat','scene-reuse','scene-repair','scene-cooling','scene-bottle','scene-power'];
- for(let round=0;round<daily.length;round++){await fixture(6,{round,choices:[]});await rendered(daily[round],page.locator('.daily-scene'));assert.equal(await page.locator('.daily-scene img.concept-art').count(),1,'one scene for daily situation '+round);}
- checks.push('all 10 daily situations display the matching scene instead of the shared bedroom');
+ // 2026-12-18: the day plays five of the ten scenes; each shows its own picture.
+ for(const [round,caseIndex] of dailyRounds.entries()){await fixture(6,{round,choices:[]});await rendered(daily[caseIndex],page.locator('.daily-scene'));assert.equal(await page.locator('.daily-scene img.concept-art').count(),1,'one scene for daily situation '+caseIndex);}
+ checks.push('all 5 played daily situations display the matching scene instead of the shared bedroom');
 
  const human=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-bus','scene-repair','scene-school-forest','scene-power'];
- for(let open=0;open<human.length;open++){await fixture(2,{open,collected:[]});await rendered(human[open],page.locator('.evidence-card'));}
- checks.push('all 10 human activity observations display their relevant context');
+ for(const open of scannedScenes){await fixture(2,{open,collected:[]});await rendered(human[open],page.locator('.evidence-card'));}
+ checks.push('all 5 visited human activity scenes display their relevant context');
 
- await fixture(5,{round:5,order:[],chains:[]});await rendered('scene-drought');
+ await fixture(5,{round:3,order:[],chains:[]});await rendered('scene-drought');
  assert.equal(await page.locator(`img.concept-art[src="${conceptArt['scene-forest'].src}"]`).count(),0,'drought is not illustrated as tree clearing');
  checks.push('drought impact uses the drought scene rather than the deforestation scene');
- await fixture(5,{round:7,order:[],chains:[]});await rendered('scene-blossom');
- checks.push('the flowering-time impact shows blossoms and insects, not the hill park');
 
  await fixture(4);
  for(const id of ['beach','road','wetland','homes','park','school'])await rendered(id,page.locator(`[data-predict="${id}"]`));
@@ -119,8 +119,8 @@ try{
  await page.locator('[data-tool="pond"]').click();await page.locator('[data-district="0"]').click();await rendered('pond',page.locator('[data-district="0"]'));
  await page.locator('[data-tool="shade"]').click();await page.locator('[data-district="0"]').click();await rendered('shade',page.locator('[data-district="0"]'));
  assert.equal(await page.locator(`[data-district="0"] img[src="${conceptArt.pond.src}"]`).count(),0,'replaced facility leaves no stale artwork');
- await page.locator('[data-tool="erase"]').click();await page.locator('[data-district="0"]').click();assert.equal(await page.locator('[data-district="0"] img.concept-art').count(),0,'erasing clears the placed illustration');
- checks.push('five facility tools and placed facilities use real art; replacements and erasing update the image');
+ await page.locator('[data-district="0"]').click();assert.equal(await page.locator('[data-district="0"] img.concept-art').count(),0,'tapping the same facility again clears the placed illustration');
+ checks.push('five facility tools and placed facilities use real art; replacements and removal update the image');
 
  await fixture(9,{});
  for(let district=0;district<fiveTypes.length;district++)await rendered(fiveTypes[district],page.locator('.test-city .district-tile').nth(district));

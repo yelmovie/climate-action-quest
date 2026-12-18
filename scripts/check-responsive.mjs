@@ -23,8 +23,8 @@ const profiles=custom?custom:quick?[[1280,800],[390,844],[844,390]]:[[1920,1080]
 const good=['shade','pond','shade','pond','trees','trees'];
 const tested={heat:evaluateCity(good,'heat'),rain:evaluateCity(good,'rain')};
 const screens=[...Array.from({length:5},(_,i)=>['facility/'+i,{}]),...Array.from({length:10},(_,i)=>['activity/'+i,{}])];
-const variants=[[0,{open:7,reveal:100,collected:['summer']}],[1,{round:6,selected:0,checked:true}],[2,{open:9,collected:[9]}],[3,{round:2,checked:true,selected:0}],[4,{round:4,ran:true,prediction:['beach']}],[5,{round:3,order:[0,1,2],checked:true}],[6,{round:5,picked:0}],[6,{round:5,picked:2}],[7,{round:1,picked:1,checked:true}],[7,{round:4,practice:0}],[8,{plan:good}],[9,{phase:2,sourcePlan:good,baseline:good,plan:good,before:{heat:{total:8},rain:{total:8}}}]];
-for(const phase of [0,1,3,4])variants.push([9,{phase,sourcePlan:good,baseline:good,plan:good,before:tested,after:tested}]);
+const variants=[[0,{open:4,reveal:100,collected:['summer']}],[1,{round:3,selected:0,checked:true}],[2,{open:8,collected:[8]}],[3,{round:2,checked:true,selected:0}],[4,{round:2,ran:true,prediction:['beach']}],[5,{round:3,order:[0,1,2],checked:true}],[6,{round:4,picked:0}],[6,{round:4,picked:2}],[7,{round:1,picked:1,checked:true}],[7,{round:4,practice:0}],[8,{plan:good}],[9,{phase:2,sourcePlan:good,baseline:good,plan:good,before:{heat:{total:8},rain:{total:8}}}]];
+for(const phase of [0,4])variants.push([9,{phase,sourcePlan:good,baseline:good,plan:good,before:tested,after:tested}]);
 if(!quick)screens.push(...variants.map(([i,record],n)=>['activity/'+i,record,'variant-'+n]));
 async function inspect(){return page.evaluate(single=>{
   const root=document.querySelector('dialog[open]')||document.querySelector('.screen'),workspace=root.querySelector('.activity-workspace'),issues=[];

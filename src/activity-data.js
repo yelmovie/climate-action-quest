@@ -16,7 +16,11 @@ export const evidenceSites = [
   {id:'storm',name:'어제의 소나기',x:44,y:14,past:[0,0,0,0],now:[0,0,0,6],unit:'내린 비의 양',periods:['그저께','어제'],groups:['아침','낮','저녁','밤'],climate:false,clue:'어제 한 번 내린 소나기 기록뿐이에요.',judgment:'어제 소나기가 왔으니 기후변화가 일어난 거예요.',why:'소나기 한 번은 어제 하루의 날씨예요. 기후가 달라졌는지는 여러 해의 기록을 봐야 알 수 있어요.'},
 ];
 
-// +1 check after the eight judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
+// 2026-12-18: the scan and the judging room use four of the eight records (two multi-year, two of a few days), in this order.
+// Saves keep the original index (rec.open) and id (rec.collected); the full list stays for the films and charts.
+export const observedSites=[0,2,5,4];
+
+// +1 check after the judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
 export const evidenceTransfer={claim:'매우 더운 날이 옛날보다 많아졌어요.',cards:[
   {id:'rise',unit:'한 해 여름의 매우 더운 날 수',past:[2,3,3,4],now:[5,6,7,8],supports:true},
   {id:'mixed',unit:'한 해 여름의 매우 더운 날 수',past:[4,5,4,5],now:[5,4,5,4],supports:false},
@@ -34,6 +38,8 @@ export const humanSites = [
   {categoryId:'forest',name:'초록 학교',scene:'학교 안 나무와 작은 숲을 돌봐요.',resource:'숲',mechanism:'나무와 숲을 지키는 일이에요.',answer:3,x:12,y:51},
   {categoryId:'electricity',name:'집의 대기전력',scene:'쓰지 않는 기기의 전원을 정리해요.',resource:'전기',mechanism:'안 쓰는 기기의 전원을 끄면 전기를 아낄 수 있어요.',answer:0,x:49,y:46},
 ];
+// 2026-12-18: the scanner visits five of the ten scenes, one or more for each topic. rec.open/collected keep these original indices.
+export const scannedScenes=[0,1,5,7,8];
 // Parallel investigation topics, not a claim that electricity is separate from energy.
 export const resourceCategories=[
  {id:'electricity',name:'전기',guide:'전기도 에너지예요. 여기서는 조명·기기의 전기 사용을 조사해요.'},
@@ -58,11 +64,7 @@ export const relationReasons={
 export const relationCases = [
  {id:'classroom',site:0,middleId:'unused-electricity',choices:['unused-electricity','production-inputs','travel-fuel'],end:'연료로 전기를 만들 때 온실 기체가 더 나와요.',todo:'쓰지 않는 불을 끄면 온실 기체를 줄일 수 있어요.'},
  {id:'commute',site:1,middleId:'travel-fuel',choices:['travel-fuel','forest-loss','food-resources'],end:'이산화 탄소 같은 온실 기체가 나와요.',todo:'가까운 길을 함께 걷거나 같이 타면 연료를 덜 태워요.'},
- {id:'cooling',site:2,middleId:'cooling-demand',choices:['cooling-demand','food-resources','forest-loss'],end:'연료로 전기를 만들 때 온실 기체가 더 나와요.',todo:'창문을 닫고 알맞게 켜면 전기를 덜 써요.'},
- {id:'production',site:3,middleId:'production-inputs',choices:['production-inputs','unused-electricity','trees-absorb'],end:'연료로 에너지를 얻을 때 온실 기체가 나와요.',todo:'필요한 만큼만 사고 오래 쓰면 온실 기체를 줄일 수 있어요.'},
- {id:'forest-loss',site:4,middleId:'forest-loss',choices:['forest-loss','travel-fuel','cooling-demand'],end:'공기 속에 이산화 탄소가 더 많이 남아요.',todo:'숲을 지키면 이산화 탄소를 빨아들이는 나무도 지킬 수 있어요.'},
  {id:'meal',site:5,middleId:'food-resources',choices:['food-resources','unused-electricity','trees-absorb'],end:'먹지 않고 버린 음식 때문에도 온실 기체가 나와요.',todo:'먹을 만큼 받아 남기지 않으면 온실 기체를 줄일 수 있어요.'},
- {id:'repair',site:7,middleId:'less-new-production',choices:['less-new-production','travel-fuel','cooling-demand'],end:'물건을 만들 때 나오는 온실 기체가 줄어요.',todo:'고쳐서 오래 쓰는 것도 기후변화를 줄이는 방법이에요.'},
  {id:'school-forest',site:8,middleId:'trees-absorb',choices:['trees-absorb','cooling-demand','food-resources'],end:'공기 속 이산화 탄소를 줄이는 데 도움이 돼요.',todo:'나무를 심고 돌보는 것도 기후변화를 줄이는 방법이에요.'}
 ].map(item=>({...item,middle:relationReasons[item.middleId]}));
 
@@ -74,19 +76,15 @@ export const coastDistricts=[
   {id:'park',name:'언덕 공원',height:4,kind:'environment'},
   {id:'school',name:'높은 학교',height:5,kind:'life'},
 ];
-export const experimentLevels=[1,2,3,2,4,3];
+export const experimentLevels=[1,2,4];
 
 // The three slots of every chain, in order.
 export const effectLabels=['변화 · 달라진 일','영향 · 그래서 생긴 일','대응 · 우리가 할 일'];
 export const effectChains=[
   {source:'해안 도로',parts:['물이 낮은 도로에 들어와요.','길을 지나기 어려워져요.','안전한 다른 길로 돌아가요.'],kind:'생활'},
   {source:'하구 습지',parts:['습지에 바닷물이 더 많이 들어와요.','습지 생물이 살 곳이 줄어들 수 있어요.','습지 생물이 살 곳을 살피고 지켜요.'],kind:'환경'},
-  {source:'낮은 주택가',parts:['낮은 주택가로 물이 들어와요.','집에서 지내기 어려워져요.','안전하게 대피할 준비를 해요.'],kind:'생활'},
-  {source:'모래 해변',parts:['모래 해변이 바닷물에 더 많이 잠겨요.','해변 생물이 살 곳이 줄어들 수 있어요.','해변 생물이 살 곳을 살피고 지켜요.'],kind:'환경'},
   {source:'도시의 폭염',parts:['매우 더운 날이 이어져요.','밖에서 활동하기 어려워져요.','그늘과 시원한 쉼터를 마련해요.'],kind:'생활'},
   {source:'숲의 가뭄',parts:['비가 적게 오는 날이 이어져요.','흙이 말라 식물이 자라기 어려워져요.','숲에 물이 모자라지 않은지 살피고 나무를 돌봐요.'],kind:'환경'},
-  {source:'많은 비',parts:['짧은 시간에 비가 많이 와요.','낮은 길에 물이 모여요.','물이 찬 길을 피해 안전한 곳으로 가요.'],kind:'생활'},
-  {source:'기온 변화',parts:['봄이 더 일찍 따뜻해져요.','곤충이 나오기 전에 꽃이 먼저 필 수 있어요.','꽃과 곤충을 꾸준히 관찰하고 돌봐요.'],kind:'환경'},
 ];
 
 // Metrics: [climate burden, comfort, resources], relative to this game only. Each metric has its own words:
@@ -104,6 +102,8 @@ export const dailyCases=[
   {time:'저녁',situation:'내일 쓸 물병을 준비해요.',options:[['씻어서 안전하게 다시 쓸 물병을 챙겨요.',[1,3,1]],['매번 새 일회용 물병을 준비해요.',[3,3,3]],['씻지 않은 더러운 물병을 써요.',[0,0,0],true]],reason:'깨끗이 씻어 다시 쓰면 새 물병을 만들지 않아도 돼요.'},
   {time:'잠들기 전',situation:'사용을 마친 전기 기기가 있어요.',options:[['어른과 안전하게 전원을 정리해요.',[1,3,1]],['필요 없는 기기를 계속 켜 둬요.',[3,3,3]],['혼자 위험한 전선을 고쳐요.',[0,0,0],true]],reason:'필요 없는 전기 사용을 줄이되 전기 안전을 지켜요.'},
 ];
+// 2026-12-18: the day plays five of the ten scenes; rec.choices keeps each answer at its scene's original index.
+export const dailyRounds=[0,1,3,4,6];
 export const compareCaseIndices=[0,1,3,6];
 
 export const facilities=[

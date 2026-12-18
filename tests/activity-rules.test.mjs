@@ -40,12 +40,12 @@ test('each relation has exactly one reason that joins the scene to its result, i
 });
 
 test('in-progress choices retain their meaning; a removed card simply asks again',()=>{
- const item=relation('repair');
- assert.equal(savedRelationId(item,{selected:0,checked:false}),'less-new-production');
+ const item=relation('meal');
+ assert.equal(savedRelationId(item,{selected:0,checked:false}),item.choices[0]);
  assert.equal(gradeRelation(item,savedRelationId(item,{selected:0})).accepted,true);
  assert.equal(savedRelationId(item,{selectedId:'appearance-only',checked:false}),null);
  assert.equal(savedRelationId(item,{checked:true}),item.middleId);
- assert.equal(savedRelationId({...item,choices:[...item.choices].reverse()},{selectedId:'less-new-production'}),'less-new-production');
+ assert.equal(savedRelationId({...item,choices:[...item.choices].reverse()},{selectedId:item.middleId}),item.middleId);
  assert.equal(savedRelationId(item,{selectedId:'unknown',checked:true}),null);
  assert.equal(savedRelationId(item,{}),null);
 });
