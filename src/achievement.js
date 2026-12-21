@@ -36,7 +36,8 @@ export function standardLevel(state,standard){
 export function recordLine(state,index){
  const r=state.achievement?.[index];
  if(!state.completed?.includes(index)||!r?.done)return '';
- if(!r.tries)return '내 기록: 한 번도 틀리지 않고 혼자 해냈어요.';
+ // Activities 5 and 7 have no wrong answer to count (predictions, open choices), so their clean record says what was done instead.
+ if(!r.tries)return {4:'내 기록: 세 번 모두 먼저 예상하고, 실험 결과와 견줘 봤어요.',6:'내 기록: 다섯 장면 모두 건강과 안전을 지키는 선택을 골랐어요.'}[index]||'내 기록: 한 번도 틀리지 않고 혼자 해냈어요.';
  return `내 기록: 다시 보기 ${r.tries}번, 도움 ${r.hints}단계까지${r.hints>2?' 받아 해냈어요. 새로 탐구해 도움 2단계 안에 해내 보세요.':' 쓰고 혼자 해냈어요. 새로 탐구해 한 번에 맞혀 보세요.'}`;
 }
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -29,6 +29,11 @@ test('단계 규칙: 혼자 / 도움받아 / 아직 도전 중, 기록 없는 �
  assert.equal(activityLevel(finished(),4),'done');
  assert.equal(standardLevel(finished(),STANDARDS[1]),'done');
  assert.equal(recordLine(finished(),4),'');
+ // 예상·자유 선택 활동(5·7)은 틀린 답이 없어 '한 번도 틀리지 않고'라고 말하지 않는다 (2026-12-21)
+ const clean={tries:0,hints:0,done:true};
+ assert.match(recordLine(finished({4:clean}),4),/예상하고/);
+ assert.match(recordLine(finished({6:clean}),6),/건강과 안전/);
+ assert.match(recordLine(finished({0:clean}),0),/한 번도 틀리지 않고/);
 });
 
 test('기존 저장 호환: 성취 기록이 없으면 그대로, 있으면 숫자만 남긴다', ()=>{

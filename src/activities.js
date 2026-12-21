@@ -176,7 +176,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
         const district=coastDistricts.find(d=>d.id===button.dataset.predict),copy=button.querySelector('.flood-copy');
         copy.querySelector(':scope > span').textContent='높이 '+district.height;
         // Two unbreakable halves: on a narrow tile they stack instead of splitting mid-phrase.
-        const result=copy.querySelector('small');if(rec.ran)result.innerHTML=(rec.prediction?.includes(district.id)?'<span>예상 ✓</span><i> · </i>':'')+'<span>'+(district.height<=experimentLevels[rec.round]?'물 닿음':'안 닿음')+'</span>';else result.textContent=button.classList.contains('selected')?'✓':'';
+        const result=copy.querySelector('small');if(rec.ran){const wet=district.height<=experimentLevels[rec.round],guessed=!!rec.prediction?.includes(district.id);result.innerHTML=(guessed?`<span${wet?'':' class="flood-miss"'}>예상 ${wet?'✓':'✗'}</span><i> · </i>`:wet?'<span class="flood-miss">예상 밖!</span><i> · </i>':'')+'<span>'+(wet?'물 닿음':'안 닿음')+'</span>';}else result.textContent=button.classList.contains('selected')?'✓':'';
         result.title='예상 표시 / 실제 물이 닿았는지';
       });
     }

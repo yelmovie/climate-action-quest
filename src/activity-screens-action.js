@@ -12,7 +12,7 @@ export function actionScreens(ctx){
   const metrics=levels=>dailyMetrics.map((m,i)=>`<div class="metric" data-level="${levels[i]}"><span>${m.name}</span><strong>${m.words[levels[i]-1]}</strong></div>`).join('');
   function runWater(observe=false){
     if(rec.ran||rec.round>=experimentLevels.length||(!observe&&!rec.prediction?.length))return;
-    rec.ran=true;rec.level=experimentLevels[rec.round];{const dry=coastDistricts.find(d=>d.height>rec.level);rec.feedback=`수위 ${rec.level}단계: 높이 ${rec.level}까지 물이 닿았어요.${dry?` 높이 ${dry.height}인 ${dry.name}부터는 닿지 않았어요.`:''}`;}
+    rec.ran=true;rec.level=experimentLevels[rec.round];{const dry=coastDistricts.find(d=>d.height>rec.level);rec.feedback=`수위 ${rec.level}단계: 높이 ${rec.level}까지 물이 닿았어요.${dry?` 높이 ${dry.height}인 ${dry.name}부터는 닿지 않았어요.`:''}${rec.round===0?' 지구가 더워지면 얼음이 녹고 바닷물이 늘어나, 바닷물 높이가 조금씩 올라가요.':''}`;}
     commit();draw();
   }
   function waterExperiment(){
@@ -43,7 +43,7 @@ export function actionScreens(ctx){
     const item=effectChains[rec.round],labels=effectLabels;
     const placed=rec.order.length===3;
     rec.checked=placed&&rec.order.every((n,i)=>n===i);
-    if(rec.checked)rec.feedback=`${item.source}: 변화가 먼저, 그 때문에 생긴 영향이 다음, 그래서 필요한 대응이 마지막이에요.`;
+    if(rec.checked){const [change,impact,act]=item.parts.map(t=>t.replace(/\.$/,''));rec.feedback=`${item.source}: ‘${change}’ 그래서 ‘${impact}’ 그러니 우리는 ‘${act}’. 변화 때문에 영향이 생기고, 영향에 맞춰 대응해요.`;}
     else if(rec.order.length===3){
       const wrong=rec.order.findIndex((n,i)=>n!==i),tries=(rec.tries?.['order:'+rec.round]||0)+1;
       rec.feedback=tier('order:'+rec.round,[voiceLines['retry-5'].text,`${wrong+1}번째 칸을 다시 봐요. 칸 이름 ‘${labels[wrong]}’에 맞는 카드는 어느 것일까요?`,'맞게 놓은 칸은 두고, 틀린 칸부터 카드를 빼 두었어요. 앞 카드 때문에 생기는 일을 찾아 다시 놓아요.']);
@@ -69,7 +69,7 @@ export function actionScreens(ctx){
     }
     const caseIndex=compareCaseIndices[rec.round],item=dailyCases[caseIndex];const recorded=arr(sourceActivityRecord(state.records[6]).choices)[caseIndex];const base=recorded===0||recorded===1?recorded:1,other=1-base;const baseline=item.options[base],alternative=item.options[other];
     frame('딱 한 가지를 바꾸면 어떻게 될까요?','다른 조건은 같게 두고, 선택 하나만 바꿔 나란히 비교해요.',`<article class="evidence-card compact comparison-context">${artImage(dailyArt[caseIndex],'comparison-art')}<div><span class="eyebrow">비교할 장면 · ${escapeText(item.time)}</span><p>${escapeText(item.situation)}</p></div></article><div class="comparison-grid">${[[baseline,'A · 내가 했던 선택'],[alternative,'B · 한 가지만 바꾼 선택']].map(([o,label])=>`<article class="comparison-card"><h2>${label}</h2><p>${escapeText(o[0])}</p><div class="metric-row">${metrics(o[1])}</div></article>`).join('')}</div><p class="comparison-question">건강·생활을 지키며 낭비를 더 줄인 쪽은?</p><div class="choice-grid compare-answers">${['A의 선택','B의 선택'].map((t,i)=>`<button class="button choice-card ${rec.picked===i?'selected':''}" data-compare="${i}">${t}</button>`).join('')}</div>`,`조건 비교 ${rec.round+1} / 4`,b(rec.checked?'비교 기록 · 다음 →':'더 나은 쪽을 골라요','primary check',!rec.checked),'비교할 때는 한 가지 조건만 바꿔야 해요. 이 비교는 온실 기체의 실제 배출량이나 즉각적인 날씨 변화가 아니에요.');
-    on('[data-compare]','click',e=>{if(rec.checked)return;rec.picked=+e.currentTarget.dataset.compare;rec.checked=rec.picked===(base===0?0:1);rec.feedback=rec.checked?'두 선택 모두 건강·생활을 잘 지켜요. 고른 쪽은 기후 부담이 작고 자원을 조금만 써서 낭비가 더 적어요.':tier('compare:'+rec.round,['건강·생활을 지키며 기후 부담과 사용 자원을 줄인 쪽을 찾아요.','두 카드의 ‘건강·생활’ 막대는 같아요. 나머지 두 막대가 더 짧은 쪽은 어느 카드인가요?','‘기후 부담’ 막대만 견줘 봐요. 두 카드에서 길이가 어떻게 다른가요?']);commit();effect(rec.checked?'success':'retry');draw();});
+    on('[data-compare]','click',e=>{if(rec.checked)return;rec.picked=+e.currentTarget.dataset.compare;rec.checked=rec.picked===(base===0?0:1);rec.feedback=rec.checked?(base===0?`내가 했던 ‘${item.options[0][0].replace(/\.$/,'')}’ 쪽이 이미 더 나은 선택이었어요! 건강·생활은 똑같이 지키면서 기후 부담과 쓰는 자원이 더 적어요.`:`‘${item.options[0][0].replace(/\.$/,'')}’ 쪽이 건강·생활은 똑같이 지키면서 기후 부담과 쓰는 자원이 더 적어요. 다음에 비슷한 때가 오면 이 선택을 해 봐요.`):tier('compare:'+rec.round,['건강·생활을 지키며 기후 부담과 사용 자원을 줄인 쪽을 찾아요.','두 카드의 ‘건강·생활’ 막대는 같아요. 나머지 두 막대가 더 짧은 쪽은 어느 카드인가요?','‘기후 부담’ 막대만 견줘 봐요. 두 카드에서 길이가 어떻게 다른가요?']);commit();effect(rec.checked?'success':'retry');draw();});
     on('.check','click',()=>{if(!rec.checked)return;rec.comparisons.push({caseIndex,baseline:base,alternative:other,better:0});rec.round++;delete rec.picked;rec.checked=false;rec.feedback='';commit();draw();});
   }
   function stressCriteriaPanel(plan){
@@ -122,7 +122,7 @@ export function actionScreens(ctx){
     if(phase===0){
       const tested=!!rec.before.heat;
       frame('내가 만든 도시를 시험해요','폭염과 많은 비가 오면 어느 구역에 영향이 남는지 한 번에 확인해요.',stressBoard(rec.baseline,rec.before,'첫 설계'),'첫 설계 시험',b(tested?'설계 고치기 →':'폭염·많은 비 시험','primary run'),'교육용 시험 모형이에요. 실제 재난의 발생 확률이나 피해 규모를 예측하지 않아요.');
-      on('.run','click',()=>{if(!rec.before.heat){rec.before={heat:evaluateCity(rec.baseline,'heat'),rain:evaluateCity(rec.baseline,'rain')};rec.feedback='위험이 남은 구역을 살펴봐요. 시설은 위험을 줄여도 모두 없애지는 못할 수 있어요.';}else {rec.phase=2;rec.feedback='';}commit();draw();});return;
+      on('.run','click',()=>{if(!rec.before.heat){rec.before={heat:evaluateCity(rec.baseline,'heat'),rain:evaluateCity(rec.baseline,'rain')};{const c=cityTestCriteria(rec.before,rec.before);rec.feedback=c.passed?`더위 ${c.heat}·빗물 ${c.rain}, 둘 다 약속(각각 10까지)을 지켰어요! 위험이 남은 구역을 바꿔 더 줄여 보거나, 그대로 다시 시험해도 돼요. 다시 시험할 때는 둘을 더한 값이 ${c.limit}보다 커지면 안 돼요.`:`약속은 더위·빗물 각각 10까지예요. ${cityTestGaps(c)} 더 줄여야 해요. 위험이 많이 남은 구역부터 시설을 바꿔 봐요.`;}}else {rec.phase=2;rec.feedback='';}commit();draw();});return;
     }
     if(phase===2){
       const available=rec.plan.every(Boolean)&&planCost(rec.plan)<=CITY_BUDGET;
