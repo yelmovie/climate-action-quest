@@ -29,12 +29,12 @@ export function stepRunner(p,input){
 export const gateHit=p=>RUN_GATES.find(g=>p.x+PW/2>g.x&&p.x-PW/2<g.x+g.w&&p.y>g.y+10&&p.y-PH<g.y+g.h);
 
 /** Touch pad (hold), jump button and keyboard (arrows, Space) for any run canvas in host. Shared with block-run.js. */
-export function bindRunInput(host,canvas,locked,signal){
+export function bindRunInput(host,canvas,locked,signal,{upJumps=true}={}){
  let pad=null,jumpAt=-1;const keys=new Map();
  bindDirectionPad(host,'[data-run-direction]',b=>b.dataset.runDirection,{signal,blocked:locked,press:d=>{pad=d;},release:()=>{pad=null;},tap:d=>{pad=d;setTimeout(()=>{if(pad===d)pad=null;},300);}});
  host.addEventListener('pointerdown',e=>{if(e.target.closest('[data-run-jump]')&&!locked()){e.preventDefault();jumpAt=performance.now();}},{signal});
  host.addEventListener('click',e=>{if(e.detail===0&&e.target.closest('[data-run-jump]'))jumpAt=performance.now();},{signal});
- document.addEventListener('keydown',e=>{if(locked()||!canvas.isConnected||e.target.closest?.('input,select,textarea'))return;const d=mapKeyDirection(e);if(d==='left'||d==='right'){e.preventDefault();keys.set(e.code||e.key,d);}else if((e.code==='Space'||d==='up')&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)jumpAt=performance.now();}},{signal});
+ document.addEventListener('keydown',e=>{if(locked()||!canvas.isConnected||e.target.closest?.('input,select,textarea'))return;const d=mapKeyDirection(e);if(d==='left'||d==='right'){e.preventDefault();keys.set(e.code||e.key,d);}else if((e.code==='Space'||d==='up'&&upJumps)&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)jumpAt=performance.now();}},{signal});
  document.addEventListener('keyup',e=>keys.delete(e.code||e.key),{signal});
  const dir=()=>{let x=0;for(const d of new Set([...keys.values(),pad].filter(Boolean)))x+=d==='left'?-1:d==='right'?1:0;return Math.sign(x);};
  return {input:()=>({dir:locked()?0:dir(),jump:!locked()&&jumpAt>=0&&performance.now()-jumpAt<160}),used(){jumpAt=-1;}};

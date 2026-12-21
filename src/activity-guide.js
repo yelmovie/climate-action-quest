@@ -10,8 +10,8 @@ export function activityAction(index,r){
   case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'장면과 결과를 이어 주는 이유 카드를 눌러요.';
   case 4:return r.ran?'결과를 견주고 다음을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
   case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`먼저 일어난 일의 카드부터 뛰어올라 닿아요. ${3-(r.order?.length||0)}장 남았어요.`;
-  case 6:return r.picked===undefined?'생활 선택 카드 하나를 눌러요.':dailyCases[dailyRounds[r.round||0]]?.options[r.picked]?.[2]?'몸을 보호하는 다른 선택을 눌러요.':'선택 기록 · 다음을 눌러요.';
-  case 7:return r.round>=4?(r.practice===undefined?'직접 실천할 행동 하나를 눌러요.':'실천 약속을 수첩에 담기를 눌러요.'):r.checked?'비교 기록 · 다음을 눌러요.':'두 선택을 비교하고 더 나은 쪽을 눌러요.';
+  case 6:return r.picked===undefined?'세 갈래 길 중 하나로 끝까지 달리거나, 그 선택을 눌러요.':dailyCases[dailyRounds[r.round||0]]?.options[r.picked]?.[2]?'몸을 보호하는 다른 길로 달려요.':'선택 기록 · 다음을 눌러요.';
+  case 7:return r.round>=4?(r.practice===undefined?'직접 실천할 행동 하나를 눌러요.':'실천 약속을 수첩에 담기를 눌러요.'):r.checked?'비교 기록 · 다음을 눌러요.':'낭비를 더 줄인 쪽 길로 끝까지 달리거나, 그 카드를 눌러요.';
   case 8:return r.plan?.filter(Boolean).length===6?'설계 저장 · 시험으로를 눌러요.':r.tool?'고른 시설을 놓을 구역을 눌러요. 놓인 시설을 다시 누르면 빠져요.':'시설 하나를 고른 뒤 빈 구역을 눌러요.';
   case 9:return r.phase===5?(r.note?.limitOk?'시험 기록 제출을 눌러요.':r.note?.reliefOk?'아직 남아 있는 걱정을 눌러요.':Number.isInteger(r.note?.district)?'이 시설로 줄어든 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(r.plan?.filter(Boolean).length===6?'시설을 살펴본 뒤 다시 시험하기를 눌러요.':'빈 구역에 시설을 놓아요.'):r.phase===4?'두 결과를 비교하고 오른쪽 버튼을 눌러요.':r.before?.heat?'남은 더위와 빗물을 보고 설계 고치기를 눌러요.':'폭염·많은 비 시험 버튼을 눌러요.';
   default:return '';

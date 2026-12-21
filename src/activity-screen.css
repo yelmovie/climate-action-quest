@@ -960,3 +960,23 @@
 /* Phone-height screens have no room for the run: the cards become plain buttons again. */
 @media (max-height:620px){#app .activity-page.activity-5 .link-chain .chain-slot{min-height:56px;padding:4px}#app .activity-page.activity-5 .effect-context .concept-art{display:none}#app .activity-page .card-run :is(canvas,.run-controls){display:none}#app .activity-page .card-run .run-view{min-height:0;container-type:normal}#app .activity-page .card-run .chain-options{position:static;height:auto;min-height:0}#app .activity-page .card-run .chain-options .choice-card{animation:none;min-height:48px;font-size:15px}#app .activity-page.activity-5 .activity-workspace:has(.card-run){grid-template-rows:auto auto auto}}
 #app .activity-page .card-run .chain-options .choice-card[hidden]{display:block;visibility:hidden}
+/* Lane runs (2026-12-22 round 4): activity 7's three-way road and activity 8's two-lane race (see lane-run.js).
+   The lane finish signs are the activity's own buttons; on short screens the run folds back to plain buttons. */
+#app .activity-page .lane-run{display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;background:#3d5a46;box-shadow:0 4px 14px #173c3330}
+#app .activity-page .lane-run .run-view{position:relative;flex:1 1 auto;min-height:150px}
+#app .activity-page .lane-run canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#app .activity-page .lane-run .lane-targets{position:absolute;inset:0;display:block;margin:0;pointer-events:none}
+#app .activity-page.activity-6 .lane-run .lane-targets .choice-card{position:absolute;left:52%;right:1.5%;top:calc(var(--lane)*100%/var(--lanes) + 6px);height:calc(100%/var(--lanes) - 12px);min-height:0;max-height:none;margin:0;padding:4px 10px;gap:6px;font-size:clamp(18px,1.7vw,22px);line-height:1.25;text-align:left;justify-content:flex-start;background:rgba(255,253,245,.96);box-shadow:0 5px 0 rgba(60,80,70,.25);pointer-events:auto}
+#app .activity-page.activity-6 .daily-layout:has(.lane-run){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
+#app .activity-page.activity-6 .daily-layout:has(.lane-run) .daily-scene{flex-direction:row;align-items:center;height:auto;padding:8px;gap:10px}
+#app .activity-page.activity-6 .daily-layout:has(.lane-run) .daily-scene > .daily-art{position:static;z-index:0;flex:0 0 auto;width:clamp(120px,20vw,230px);height:clamp(70px,14dvh,130px);object-fit:cover;border-radius:12px}
+#app .activity-page.activity-6 .daily-layout:has(.lane-run) .daily-scene > .evidence-card{margin:auto 0;flex:1;width:auto}
+#app .activity-page.activity-6 .daily-layout > div:last-child:has(.lane-run){justify-content:stretch;gap:8px}
+#app .activity-page.activity-6 .daily-run{flex:1 1 auto}
+#app .activity-page .lane-legend{margin:0;padding:6px 12px;color:#fff;font-size:18px;line-height:1.3;word-break:keep-all}
+#app .activity-page.activity-7 .activity-workspace:has(.race-run){grid-template-rows:auto auto minmax(0,1fr);gap:10px}
+#app .activity-page.activity-7 .activity-workspace:has(.race-run) .comparison-card[role=button]{min-height:0;padding:10px 14px;gap:6px}
+#app .activity-page.activity-7 .race-run .run-view{min-height:120px}
+@media (max-height:620px){#app .activity-page .lane-run{background:none;box-shadow:none}#app .activity-page .lane-run :is(canvas,.run-controls,.lane-legend){display:none}#app .activity-page .lane-run .run-view{min-height:0}#app .activity-page .lane-run .lane-targets{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;pointer-events:auto}#app .activity-page.activity-6 .lane-run .lane-targets .choice-card{position:static;height:auto;min-height:48px}#app .activity-page.activity-7 .race-run{display:none}}
+#app .activity-page.activity-7 .race-run{max-height:400px}
+@media (max-width:600px){#app .activity-page.activity-7 .race-run{display:none}}

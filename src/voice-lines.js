@@ -512,8 +512,8 @@ export const voiceLines = {
   },
   "brief-7": {
     "speaker": "ipsae",
-    "text": "다른 조건은 같게 두고, 선택 하나만 바꿔 나란히 비교해요.",
-    "target": "assets/audio/voices/el-brief-7.mp3"
+    "text": "선택 하나만 바꾼 두 길이에요. 낭비가 적은 길을 골라 끝까지 달려요.",
+    "target": "assets/audio/voices/el-brief-7-v2.mp3"
   },
   "brief-8": {
     "speaker": "ipsae",
