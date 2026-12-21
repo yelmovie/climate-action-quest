@@ -101,12 +101,14 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     if(index===3){host.querySelectorAll('[data-link]').forEach(el=>drag(el,'link:'+el.dataset.link));const slot=host.querySelectorAll('.chain-slot')[1];if(slot)slot.dataset.drop='link';}
     if(index===5){host.querySelectorAll('[data-part]').forEach(el=>{el.hidden=el.disabled;if(!rec.checked)drag(el,'part:'+el.dataset.part);});if(rec.order.length===3)host.querySelector('.chain-options').hidden=true;host.querySelectorAll('[data-remove]').forEach((el,i)=>{el.dataset.drop='part';if(rec.order[i]!==undefined&&!rec.checked)drag(el,'part:'+rec.order[i]);});}
     if(index===8||(index===9&&rec.phase===2)){host.querySelectorAll('[data-tool]').forEach(el=>drag(el,'tool:'+el.dataset.tool));host.querySelectorAll('[data-district]').forEach(el=>el.dataset.drop='tool');}
+    if(index===9&&rec.phase===0&&!rec.before?.heat){const token=host.querySelector('.weather-token'),board=host.querySelector('.test-city');drag(token,'weather:send');if(token)token.dataset.dragLabel='폭염·많은 비';if(board)board.dataset.drop='weather';on('.weather-token','click',()=>host.querySelector('.run')?.click());}
     bindManipulation(host,{signal,drop:(value,target)=>{
       const [kind,id]=value.split(':');
       if(kind==='evidence'&&target.dataset.answer!==undefined)target.click();
       else if(kind==='resource'&&target.dataset.resource!==undefined)target.click();
       else if(kind==='link'&&target.dataset.drop==='link')host.querySelector(`[data-link="${id}"]`)?.click();
       else if(kind==='part'&&target.dataset.remove!==undefined&&!rec.checked){const next=rec.order.filter(n=>n!==+id);next.splice(Math.min(+target.dataset.remove,next.length),0,+id);rec.order=next;screens().checkEffectOrder();commit();draw();}
+      else if(kind==='weather'&&target.dataset.drop==='weather')host.querySelector('.run')?.click();
       else if(kind==='tool'&&target.dataset.district!==undefined&&rec.plan?.[+target.dataset.district]!==id){rec.tool=id;target.click();}
       else return;
       if(kind==='part'&&rec.order.length<3)effect('connect');

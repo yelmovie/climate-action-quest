@@ -23,6 +23,7 @@
 | `assets/home.webp` | `references/backgrounds/chatgpt_generated_13.png` | 시작·작전실 | WebP, 1672×941 |
 | `assets/city.webp` | `references/backgrounds/chatgpt_generated_14.png` | 도시 조사 | WebP, 1672×941 |
 | `assets/coast.webp` | `references/backgrounds/chatgpt_generated_15.png` | 해수면 모형 실험 | WebP, 1672×941 |
+| `assets/generated/round2/record-run-bg.webp` | GPT 이미지(gpt-imagegen, 2026-12-22, `assets/concept-art/scene-observe-v2.webp` 참고, 글자 없음) | 증거 판독실 달리기 배경 | WebP, 1440×450 |
 | `assets/bedroom.webp` | `references/backgrounds/chatgpt_generated_17.png` | 생활 선택 | WebP, 1672×941 |
 | `assets/design.webp` | `references/backgrounds/chatgpt_generated_19.png` | 도시 설계 | WebP, 1672×941 |
 | `assets/storm.webp` | `references/backgrounds/chatgpt_generated_20.png` | 기후 조건 시험 | WebP, 1672×941 |

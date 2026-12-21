@@ -61,10 +61,10 @@ test('learning judgments are kept in the activity records; city props still open
 });
 
 test('next-action lines name the new steps',()=>{
- assert.match(activityAction(1,{}),/말해도 되는지/);
+ assert.match(activityAction(1,{}),/맞는 문까지 달려/);
  assert.match(activityAction(0,{open:0,compared:['summer'],collected:[]}),/알맞은 말/);
  // A save left in the older bar-pair step (checked, no pairOk) simply goes on.
- assert.match(activityAction(1,{checked:true}),/다음 버튼/);
+ assert.match(activityAction(1,{checked:true}),/다음 기록 들기/);
  assert.match(activityAction(1,{round:4}),/이 말에 맞는 기록/);
  assert.match(activityAction(1,{round:4,plus:{ok:true}}),/제출/);
  assert.match(activityAction(9,{phase:5}),/구역 하나/);

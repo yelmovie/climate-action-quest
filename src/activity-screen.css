@@ -897,3 +897,29 @@
 /* 2026-12-21: the experiment tile says where the learner's prediction missed; the relation chain ends at the warming it leads to. */
 #app .activity-page .flood-miss { color: #9a4b00; font-weight: 800; }
 #app .activity-page .chain-warming { margin-top: 6px; padding: 4px 10px; border-radius: 12px; background: #fff1d6; color: #7a3d00; font-weight: 700; font-size: .92em; }
+
+/* 2026-12-22 증거 판독실 달리기: 기록을 들고 날씨 문 또는 기후 탑까지 달린다. */
+.run-judge{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(250px,1fr);gap:12px;align-items:start;min-height:0}
+.record-run{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(40,50,70,.18);background:#cfe6f3;touch-action:none;user-select:none;-webkit-user-select:none}
+.record-run canvas{display:block;width:100%;aspect-ratio:960/440;height:auto}
+.run-view{position:relative}
+.run-controls{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#3d5a46}
+.run-pad{display:flex;gap:10px}
+.run-key{min-width:58px;min-height:58px;border:3px solid rgba(255,255,255,.95);border-radius:50%;background:rgba(45,58,74,.62);color:#fff;font:inherit;font-size:22px;font-weight:800;touch-action:none;cursor:pointer}
+.run-key[data-map-pad-held],.run-key:active{background:rgba(45,58,74,.88);transform:scale(.95)}
+.run-jump{min-width:76px;border-radius:30px;font-size:18px;background:rgba(214,120,48,.85)}
+.run-stamp{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:999px;background:#2f7d56;color:#fff;font-weight:800;animation:run-stamp .5s ease-out}
+@keyframes run-stamp{from{transform:translateX(-50%) scale(1.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.run-card .claim{font-size:clamp(17px,1.7vw,21px);margin:4px 0 6px}
+.run-card .ov-data{margin:0 0 6px}
+.run-card .ov-chart,.run-card .ov-bars{max-height:190px}
+.run-fallback{gap:6px}.run-fallback p{margin:0;font-size:13px;color:#5b6470}
+.run-fallback .choice-card{min-height:44px;padding:6px 10px;font-size:15px}
+@media (max-width:900px),(orientation:portrait){.run-judge{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.run-stamp{animation:none}}
+.run-key svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}
+.activity-1 .run-judge .run-card .ov-chart{--ov-unit:9px !important;padding-top:16px}
+.run-card{display:flex;flex-direction:column;gap:4px;min-height:0}
+@media (max-height:620px){.activity-1 .run-judge .run-card .ov-chart{--ov-unit:3px !important;padding-top:10px}.run-judge{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)}.record-run canvas{max-height:calc(100dvh - 210px);object-fit:contain}.run-card .claim{font-size:15px}.run-fallback .choice-card{min-height:40px}.run-key{min-width:48px;min-height:48px}.run-controls{padding:4px 8px}}
+@media (max-height:420px){.record-run{position:relative}.record-run canvas{max-height:calc(100dvh - 165px);object-fit:cover;object-position:50% 100%}.run-controls{position:absolute;left:0;right:0;bottom:0;background:transparent;pointer-events:none}.run-controls button{pointer-events:auto;opacity:.92}.run-controls .run-move{margin-left:15%}.run-card .ov-legend,.run-card .ov-context{display:none}.run-card .eyebrow{display:none}.run-card .claim{font-size:14px;margin:0}.run-card .ov-data-note{font-size:12px}.run-judge{gap:8px}}
+@media (orientation:portrait) and (max-width:600px){.activity-1 .run-judge .run-card .ov-chart{--ov-unit:4px !important;padding-top:10px}.run-card .claim{font-size:15px;margin:0}.run-card .eyebrow{display:none}.run-fallback .choice-card{min-height:44px}}

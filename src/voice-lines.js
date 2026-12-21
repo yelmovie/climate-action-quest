@@ -482,8 +482,8 @@ export const voiceLines = {
   },
   "brief-1": {
     "speaker": "ipsae",
-    "text": "모은 관측 기록을 읽고, 판단과 근거를 차례로 확인해요.",
-    "target": "assets/audio/voices/el-brief-1.mp3"
+    "text": "기록을 들고 맞는 문까지 달려가요. 여러 해 기록은 계단을 올라 기후 탑으로!",
+    "target": "assets/audio/voices/el-brief-1-v2.mp3"
   },
   "brief-2": {
     "speaker": "ipsae",

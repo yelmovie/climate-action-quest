@@ -3,6 +3,7 @@ import {voiceLines} from './voice-lines.js';
 import {evidenceSites,observedSites,evidenceTransfer,humanSites,scannedScenes,resourceCategories,relationReasons,relationCases,stageGuesses} from './activity-data.js';
 import {conceptArt,artImage,humanArt,chapterArt} from './concept-art.js';
 import {observationChart} from './observation-visuals.js';
+import {mountRecordRun} from './record-run.js';
 import {escapeText,arr,bounded,HAND_COMPARISONS,activityChoiceOrder} from './activity-core.js';
 
 /** Screens cut from mountActivity; ctx is mountActivity's context (rec is fresh on every draw). */
@@ -47,8 +48,14 @@ export function evidenceScreens(ctx){
     // 2026-12-18: one plain question per record. How long it runs is read off the chart and is the first hint, not a step of its own.
     const long=site.climate,answers=['네, 말할 수 있어요','아니요, 아직 말할 수 없어요'];
     const right=long?0:1,shown=rec.checked?right:rec.selected;
-    const choices=`<div class="choice-grid ask-grid"><p>이 기록만 보고 이렇게 말해도 될까요?</p>${answers.map((t,i)=>b(t,`choice-card ${shown===i?'selected':''}`,!!rec.checked).replace('<button ',`<button data-answer="${i}" `)).join('')}</div>`;
-    frame('이 기록만 보고 이렇게 말해도 될까요?','모은 관측 기록을 읽고, 판단과 근거를 차례로 확인해요.',`<div class="comparison-grid"><article class="evidence-card"><div class="judgment-heading">${artImage(site.id==='snow'?'scene-snow-day':'scene-observe','observation-art',true)}${rec.checked?`<span class="eyebrow">${long?'여러 해의 기록':'하루나 며칠의 기록'}</span>`:example?'<span class="eyebrow">예시 관측 자료</span>':''}</div><h2 class="claim">“${escapeText(site.judgment)}”</h2><div class="comparison-data"><div><b>이전 기록</b><p>${site.past.join(' · ')}</p></div><div><b>나중 기록</b><p>${site.now.join(' · ')}</p></div></div><p class="science-note">숫자는 가상 상대 단계예요.</p></article>${choices}</div>`,`판단 ${rec.round+1} / ${total}`,b(rec.checked?'읽고 다음 →':'답을 골라요','primary check',!rec.checked));
+    // 2026-12-22: the answer is run to a gate. 날씨 문 = 아직 말할 수 없어요, 기후 탑(여러 해 계단 위) = 말할 수 있어요.
+    // The two buttons stay as the tap/keyboard way and carry the same answer.
+    const gateNames=['기후 탑으로','날씨 문으로'];
+    const choices=`<div class="choice-grid ask-grid run-fallback">${answers.map((t,i)=>b(gateNames[i],`choice-card ${shown===i?'selected':''}`,!!rec.checked).replace('<button ',`<button data-answer="${i}" aria-label="${t}" `)).join('')}</div>`;
+    const run=`<div class="record-run" data-record-run><div class="run-view"><canvas aria-label="기록을 들고 날씨 문이나 기후 탑으로 달려가는 놀이 화면. 왼쪽은 날씨 문, 오른쪽 계단 위는 기후 탑이에요." role="img"></canvas>${rec.checked?`<p class="run-stamp" role="status">${long?'기후 탑':'날씨 문'} 도착!</p>`:''}</div><div class="run-controls"><div class="run-pad run-move"><button type="button" class="run-key" data-run-direction="left" aria-label="왼쪽으로"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1 2 5 7 9z"/></svg></button><button type="button" class="run-key" data-run-direction="right" aria-label="오른쪽으로"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 8 5 3 9z"/></svg></button></div><div class="run-pad run-act"><button type="button" class="run-key run-jump" data-run-jump aria-label="점프">점프</button></div></div></div>`;
+    frame('이 기록, 기후일까 날씨일까?','기록을 들고 맞는 문까지 달려가요. 여러 해 기록은 계단을 올라 기후 탑으로!',`<div class="run-judge">${run}<article class="evidence-card run-card"><div class="judgment-heading">${rec.checked?`<span class="eyebrow">${long?'여러 해의 기록':'하루나 며칠의 기록'}</span>`:example?'<span class="eyebrow">예시 관측 자료</span>':'<span class="eyebrow">내가 든 기록</span>'}</div><h2 class="claim">“${escapeText(site.judgment)}”</h2><div class="ov-data">${observationChart(site)}</div>${choices}</article></div>`,`판단 ${rec.round+1} / ${total}`,b(rec.checked?'다음 기록 들기 →':'문까지 달려요','primary check',!rec.checked));
+    const stage=host.querySelector('[data-record-run]');
+    if(stage)mountRecordRun(stage,{background:'/assets/generated/round2/record-run-bg.webp',player:'/assets/home-squirrel.webp',card:site,at:rec.checked?(long?{x:910,y:142}:{x:58,y:300}):null,locked:()=>!!rec.checked,answer:i=>host.querySelector(`[data-answer="${i}"]`)?.click(),hop:()=>effect('connect')});
     on('[data-answer]','click',e=>{if(rec.checked)return;rec.selected=+e.currentTarget.dataset.answer;rec.checked=rec.selected===right;rec.feedback=rec.checked?site.why:tier('judge:'+rec.round,[spanHints(site)[0]+' 따옴표 안의 말이 그 기록으로 알 수 있는 일인지 생각해 봐요.',spanHints(site)[1],'하루나 며칠의 기록으로는 그때의 날씨만 말할 수 있어요. 오랫동안 달라진 일을 말하려면 여러 해의 기록이 있어야 해요. 이 기록은 어느 쪽인가요?']);commit();effect(rec.checked?'success':'retry');draw();});
     on('.check','click',()=>{if(!rec.checked)return;rec.answers.push({site:site.id,climate:site.climate,reason:site.why});rec.round++;rec.selected=null;rec.checked=false;for(const key of ['spanOk','pair','pairOk','pairTries'])delete rec[key];rec.feedback='';commit();draw();});
   }

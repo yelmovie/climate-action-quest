@@ -83,3 +83,31 @@
   :is(.activity-8,.activity-9) .district-tile > .district-art { height: 42px; }
   :is(.activity-8,.activity-9) .city-design-layout .facility-button { min-height: 60px; }
 }
+
+/* 2026-12-22 도시 시험 결과를 날씨로: 남은 더위는 빛으로, 남은 빗물은 고인 물로 보인다. */
+.test-city{position:relative}
+.test-city .district-tile{position:relative;overflow:hidden}
+.test-city .district-tile>:not(.tile-heat):not(.tile-flood){position:relative;z-index:1}
+.tile-heat{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 50% 35%,rgba(255,120,30,.9),rgba(255,180,70,.45) 60%,transparent 85%);opacity:var(--heat);animation:heat-shimmer 1.8s ease-in-out infinite alternate}
+.tile-flood{position:absolute;left:0;right:0;bottom:0;z-index:0;pointer-events:none;height:calc(var(--rain)*70%);background:linear-gradient(180deg,rgba(90,170,230,.55),rgba(40,110,190,.7));border-top:3px solid rgba(220,240,255,.9);animation:flood-rise 1.4s ease-out both,flood-wave 2.4s ease-in-out 1.4s infinite alternate}
+.weather-sky{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;overflow:hidden}
+.sky-sun{position:absolute;top:-36px;right:-26px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff3a0 0 34%,#ffb02e 35% 52%,rgba(255,176,46,0) 72%);opacity:.55}
+.sky-rain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(90,150,220,.55) 14px 16px);background-size:120px 120px;opacity:.28;animation:rain-fall .7s linear infinite}
+.storm-now .sky-rain{animation:rain-fall .45s linear infinite,storm-fade 2.6s ease-out both}
+.storm-now .tile-flood{animation:flood-drain 2.6s ease-in-out both,flood-wave 2.4s ease-in-out 2.6s infinite alternate}
+.storm-now .tile-heat{animation:heat-drop 2.6s ease-in-out both,heat-shimmer 1.8s ease-in-out 2.6s infinite alternate}
+@keyframes flood-drain{0%{height:0}40%{height:calc(var(--rain0)*70%)}60%{height:calc(var(--rain0)*70%)}100%{height:calc(var(--rain)*70%)}}
+@keyframes heat-drop{0%{opacity:0}40%,60%{opacity:var(--heat0)}100%{opacity:var(--heat)}}
+.test-city.storm-now .sky-sun{animation:sun-flare 2s ease-out both}
+.weather-token{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 18px 8px 10px;border:3px dashed #fff;border-radius:999px;background:rgba(48,62,92,.82);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:grab;touch-action:none;animation:token-bob 1.6s ease-in-out infinite}
+.token-sun{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff3a0 0 45%,#ffb02e 46%)}
+.token-cloud{width:44px;height:26px;border-radius:14px;background:#e8f2fb;box-shadow:-8px 6px 0 -2px #cfe1f2,10px 4px 0 -4px #cfe1f2;margin-left:-14px}
+.test-city.drop-hover{outline:4px solid #ffb02e;outline-offset:-4px}
+@keyframes heat-shimmer{to{filter:brightness(1.2)}}
+@keyframes flood-rise{from{height:0}}
+@keyframes flood-wave{to{transform:translateY(-3px)}}
+@keyframes rain-fall{to{background-position:-30px 120px}}
+@keyframes storm-fade{0%{opacity:.95}70%{opacity:.7}100%{opacity:.28}}
+@keyframes sun-flare{0%{transform:scale(1.8);opacity:1}100%{transform:scale(1);opacity:.55}}
+@keyframes token-bob{50%{transform:translate(-50%,calc(-50% - 5px))}}
+@media (prefers-reduced-motion:reduce){.tile-heat,.tile-flood,.sky-rain,.sky-sun,.weather-token{animation:none}}

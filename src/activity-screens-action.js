@@ -6,6 +6,8 @@ import {conceptArt,artImage,dailyArt,effectArt} from './concept-art.js';
 import {escapeText,arr,bounded,activityChoiceOrder,waterAffected,normalizePlan,planCost,evaluateCity,canCompleteStress,freshActivityRecord} from './activity-core.js';
 
 /** Screens cut from mountActivity; ctx is mountActivity's context (rec is fresh on every draw). */
+// When the last test ran: the board plays the storm once right after a run, then stays calm on later redraws.
+let weatherRunAt=0;
 export function actionScreens(ctx){
   const {state,asset,effect,example,commit,tier,b,on,finish,recordRound,frame,draw,replay}=ctx;
   let rec=ctx.rec;
@@ -122,13 +124,13 @@ export function actionScreens(ctx){
     if(phase===0){
       const tested=!!rec.before.heat;
       frame('내가 만든 도시를 시험해요','폭염과 많은 비가 오면 어느 구역에 영향이 남는지 한 번에 확인해요.',stressBoard(rec.baseline,rec.before,'첫 설계'),'첫 설계 시험',b(tested?'설계 고치기 →':'폭염·많은 비 시험','primary run'),'교육용 시험 모형이에요. 실제 재난의 발생 확률이나 피해 규모를 예측하지 않아요.');
-      on('.run','click',()=>{if(!rec.before.heat){rec.before={heat:evaluateCity(rec.baseline,'heat'),rain:evaluateCity(rec.baseline,'rain')};{const c=cityTestCriteria(rec.before,rec.before);rec.feedback=c.passed?`더위 ${c.heat}·빗물 ${c.rain}, 둘 다 약속(각각 10까지)을 지켰어요! 위험이 남은 구역을 바꿔 더 줄여 보거나, 그대로 다시 시험해도 돼요. 다시 시험할 때는 둘을 더한 값이 ${c.limit}보다 커지면 안 돼요.`:`약속은 더위·빗물 각각 10까지예요. ${cityTestGaps(c)} 더 줄여야 해요. 위험이 많이 남은 구역부터 시설을 바꿔 봐요.`;}}else {rec.phase=2;rec.feedback='';}commit();draw();});return;
+      on('.run','click',()=>{if(!rec.before.heat){weatherRunAt=Date.now();rec.before={heat:evaluateCity(rec.baseline,'heat'),rain:evaluateCity(rec.baseline,'rain')};{const c=cityTestCriteria(rec.before,rec.before);rec.feedback=c.passed?`더위 ${c.heat}·빗물 ${c.rain}, 둘 다 약속(각각 10까지)을 지켰어요! 위험이 남은 구역을 바꿔 더 줄여 보거나, 그대로 다시 시험해도 돼요. 다시 시험할 때는 둘을 더한 값이 ${c.limit}보다 커지면 안 돼요.`:`약속은 더위·빗물 각각 10까지예요. ${cityTestGaps(c)} 더 줄여야 해요. 위험이 많이 남은 구역부터 시설을 바꿔 봐요.`;}}else {rec.phase=2;rec.feedback='';}commit();draw();});return;
     }
     if(phase===2){
       const available=rec.plan.every(Boolean)&&planCost(rec.plan)<=CITY_BUDGET;
       frame('첫 결과를 보고 설계를 고쳐요','위험이 남은 곳을 바꾸거나, 충분하다면 같은 설계를 다시 시험해요.',designBody(rec.plan,rec.selected,true),'설계 고치기 · 조건은 그대로',b('다시 시험하기','primary retest',!available),'좋은 설계라면 억지로 바꾸지 않아도 돼요. 같은 조건으로 다시 시험해 두 위험에 모두 대비했는지 확인해요.');
       bindDesign(rec.plan,next=>{rec.plan=next;rec.after={};});
-      on('.retest','click',()=>{if(!rec.plan.every(Boolean)||planCost(rec.plan)>CITY_BUDGET)return;rec.phase=4;rec.after={heat:evaluateCity(rec.plan,'heat'),rain:evaluateCity(rec.plan,'rain')};rec.feedback=cityTestFeedback(rec.before,rec.after);effect(canCompleteStress(rec.before,rec.after)?'success':'retry');commit();draw();});return;
+      on('.retest','click',()=>{if(!rec.plan.every(Boolean)||planCost(rec.plan)>CITY_BUDGET)return;weatherRunAt=Date.now();rec.phase=4;rec.after={heat:evaluateCity(rec.plan,'heat'),rain:evaluateCity(rec.plan,'rain')};rec.feedback=cityTestFeedback(rec.before,rec.after);effect(canCompleteStress(rec.before,rec.after)?'success':'retry');commit();draw();});return;
     }
     const valid=canCompleteStress(rec.before,rec.after);
     frame('처음과 같은 조건에서 다시 확인해요','폭염과 많은 비 조건은 그대로예요. 바꾼 것은 도시의 설계뿐이에요.',`${stressBoard(rec.plan,rec.after,'두 번째 설계')}<div class="comparison-grid"><article class="comparison-card"><h2>첫 설계</h2><p>더위 ${rec.before.heat.total} · 빗물 ${rec.before.rain.total}</p></article><article class="comparison-card"><h2>두 번째 설계</h2><p>더위 ${rec.after.heat.total} · 빗물 ${rec.after.rain.total}</p></article></div>${valid?'<p class="notice">두 위험 모두 기준을 지키고, 처음보다 합계가 커지지 않았어요. 대응안을 보관할 수 있어요.</p>':'<p class="notice">아직 한쪽 위험이 많이 남았거나 합계가 커졌어요. 더위에는 그늘·도시숲, 빗물에는 저류지·흡수 길을 비교해 보세요.</p>'}`,'다시 시험',b(valid?'내 도시 설명하기 →':'설계를 다시 고치기','primary run'),'숫자는 남아 있는 영향을 합친 가상 단계예요. 낮을수록 이 모형에서 영향이 적어요.');
@@ -162,7 +164,12 @@ export function actionScreens(ctx){
     const tested=!!(results?.heat&&results?.rain),left=(h,i)=>results[h].districts[i].risk,name={heat:'더위',rain:'빗물'};
     const rows=i=>`<span class="district-risks">${['heat','rain'].map(h=>`<span aria-label="남은 ${name[h]} ${left(h,i)}단계"><span>${name[h]}</span><b>${left(h,i)}</b><i class="risk-track ${h==='rain'?'rain-risk':''}"><i style="--fill:${left(h,i)/4*100}%"></i></i></span>`).join('')}</span>`;
     const sum=i=>left('heat',i)+left('rain',i),worst=tested?Math.max(...cityDistricts.map((_,i)=>sum(i))):0;
-    return `<div class="city-board test-city" style="background-image:url('${asset('city')}')">${cityDistricts.map((d,i)=>{const f=facilities.find(n=>n.id===plan[i]);return `<article class="district-tile ${tested&&(left('heat',i)>2||left('rain',i)>2)?'at-risk':''}">${f?artImage(f.id,'district-art',true):''}<span class="eyebrow">${escapeText(d.name)}</span><strong>${escapeText(f?.name||'미배치')}</strong>${tested?rows(i):''}</article>`;}).join('')}</div>${tested?`<article class="evidence-card compact"><h2>${escapeText(label)} · 남은 더위 ${results.heat.total} · 남은 빗물 ${results.rain.total}</h2><p>가장 많이 남은 곳: ${escapeText(cityDistricts.filter((_,i)=>sum(i)===worst).map(d=>d.name).join(', '))}</p></article>`:''}`;
+    // 2026-12-22: the result is shown as weather. Heat glows and rain pools on each district as much as is left after the facilities.
+    const now=tested&&Date.now()-weatherRunAt<2000;
+    const sky=tested?`<div class="weather-sky" aria-hidden="true"><i class="sky-sun"></i><i class="sky-rain"></i></div>`:`<button type="button" class="weather-token" aria-label="폭염과 많은 비를 도시로 보내기"><i class="token-sun" aria-hidden="true"></i><i class="token-cloud" aria-hidden="true"></i><span>날씨를 도시로 끌어 보내요</span></button>`;
+    // During the storm the full hazard of the district arrives first, then drops to what the facility leaves.
+    const weather=i=>tested?`<i class="tile-heat" style="--heat0:${cityDistricts[i].heat/4};--heat:${left('heat',i)/4}" aria-hidden="true"></i><i class="tile-flood" style="--rain0:${cityDistricts[i].rain/4};--rain:${left('rain',i)/4}" aria-hidden="true"></i>`:'';
+    return `<div class="city-board test-city ${tested?'weather-on':''} ${now?'storm-now':''}" style="background-image:url('${asset('city')}')">${sky}${cityDistricts.map((d,i)=>{const f=facilities.find(n=>n.id===plan[i]);return `<article class="district-tile ${tested&&(left('heat',i)>2||left('rain',i)>2)?'at-risk':''}">${weather(i)}${f?artImage(f.id,'district-art',true):''}<span class="eyebrow">${escapeText(d.name)}</span><strong>${escapeText(f?.name||'미배치')}</strong>${tested?rows(i):''}</article>`;}).join('')}</div>${tested?`<article class="evidence-card compact"><h2>${escapeText(label)} · 남은 더위 ${results.heat.total} · 남은 빗물 ${results.rain.total}</h2><p>가장 많이 남은 곳: ${escapeText(cityDistricts.filter((_,i)=>sum(i)===worst).map(d=>d.name).join(', '))}</p></article>`:''}`;
   }
   return {runWater,waterExperiment,orderEffects,checkEffectOrder,dailyChoice,compareChoices,stressCriteriaPanel,designBody,bindDesign,designCity,stressTest,responseNote,stressBoard};
 }
