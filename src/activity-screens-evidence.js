@@ -3,11 +3,9 @@ import {voiceLines} from './voice-lines.js';
 import {evidenceSites,observedSites,evidenceTransfer,humanSites,scannedScenes,resourceCategories,relationReasons,relationCases,stageGuesses} from './activity-data.js';
 import {conceptArt,artImage,humanArt,chapterArt} from './concept-art.js';
 import {observationChart} from './observation-visuals.js';
-import {mountRecordRun} from './record-run.js';
+import {mountRecordRun,RUN_CONTROLS} from './record-run.js';
 import {mountBlockRun} from './block-run.js';
 
-// Touch pad under each run canvas: hold an arrow to move, tap 점프 (both at once works).
-const RUN_CONTROLS='<div class="run-controls"><div class="run-pad run-move"><button type="button" class="run-key" data-run-direction="left" aria-label="왼쪽으로"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1 2 5 7 9z"/></svg></button><button type="button" class="run-key" data-run-direction="right" aria-label="오른쪽으로"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 8 5 3 9z"/></svg></button></div><div class="run-pad run-act"><button type="button" class="run-key run-jump" data-run-jump aria-label="점프">점프</button></div></div>';
 import {escapeText,arr,bounded,HAND_COMPARISONS,activityChoiceOrder} from './activity-core.js';
 
 /** Screens cut from mountActivity; ctx is mountActivity's context (rec is fresh on every draw). */

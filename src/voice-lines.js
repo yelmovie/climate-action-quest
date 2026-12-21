@@ -502,8 +502,8 @@ export const voiceLines = {
   },
   "brief-5": {
     "speaker": "mulbangul",
-    "text": "먼저 일어난 일부터 카드를 눌러 세 칸을 채워요. 누른 카드를 다시 누르면 빼요.",
-    "target": "assets/audio/voices/el-brief-5.mp3"
+    "text": "먼저 일어난 일의 카드부터 뛰어올라 닿아요. 칸을 누르면 카드를 빼요.",
+    "target": "assets/audio/voices/el-brief-5-v2.mp3"
   },
   "brief-6": {
     "speaker": "ipsae",

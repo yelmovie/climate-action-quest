@@ -9,7 +9,7 @@ export function activityAction(index,r){
   case 2:return r.collected?.length===scannedScenes.length?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'장면 글을 읽고 맞는 상자를 뛰어올라 쳐요.';
   case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'장면과 결과를 이어 주는 이유 카드를 눌러요.';
   case 4:return r.ran?'결과를 견주고 다음을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
-  case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`먼저 일어난 일부터 차례로 눌러요. ${3-(r.order?.length||0)}장 남았어요.`;
+  case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`먼저 일어난 일의 카드부터 뛰어올라 닿아요. ${3-(r.order?.length||0)}장 남았어요.`;
   case 6:return r.picked===undefined?'생활 선택 카드 하나를 눌러요.':dailyCases[dailyRounds[r.round||0]]?.options[r.picked]?.[2]?'몸을 보호하는 다른 선택을 눌러요.':'선택 기록 · 다음을 눌러요.';
   case 7:return r.round>=4?(r.practice===undefined?'직접 실천할 행동 하나를 눌러요.':'실천 약속을 수첩에 담기를 눌러요.'):r.checked?'비교 기록 · 다음을 눌러요.':'두 선택을 비교하고 더 나은 쪽을 눌러요.';
   case 8:return r.plan?.filter(Boolean).length===6?'설계 저장 · 시험으로를 눌러요.':r.tool?'고른 시설을 놓을 구역을 눌러요. 놓인 시설을 다시 누르면 빠져요.':'시설 하나를 고른 뒤 빈 구역을 눌러요.';
@@ -27,7 +27,7 @@ export function activityGuide(index,r){
   r.collected?.length===scannedScenes.length?'다섯 곳의 조사를 마쳤어! 조사 마무리로 기록을 정리해 봐!':'장면 글에서 무엇을 쓰고 있는지 찾고, 그 상자 밑에서 점프해 봐. 버튼으로 골라도 돼!',
   r.checked?'연결된 이유를 읽고 다음 관계를 찾아봐!':'이유 카드를 가운데 빈칸으로 끌어 두 설명을 이어 봐!',
   r.ran?'내 예상과 물이 닿은 곳을 비교해 봐. 다르게 나타난 곳이 새로운 발견이야!':!has('prediction')?'먼저 물이 닿을 것 같은 구역을 눌러 표시해 봐!':'수위는 준비됐어! 실험 버튼으로 예상과 결과를 비교해 봐!',
-  r.checked?'변화에서 대응까지 이어졌어! 오른쪽 버튼으로 기록해 봐!':'카드를 순서 칸으로 끌어 봐. 놓인 카드의 순서도 바꿀 수 있어!',
+  r.checked?'변화에서 대응까지 이어졌어! 오른쪽 버튼으로 기록해 봐!':'먼저 일어난 일의 카드 밑에서 점프해 봐. 카드를 눌러도 돼!',
   r.picked===undefined?'선택을 눌러 세 막대가 어떻게 달라지는지 살펴봐!':'다른 선택도 비교할 수 있어. 안전한 선택을 기록해 봐!',
   r.round>=4?'직접 해 볼 실천 하나를 골라 내 약속으로 남겨 봐!':'두 선택의 막대를 나란히 보고 더 나은 쪽을 골라 봐!',
   r.tool?'선택한 시설을 여러 구역에 이어 놓아 봐. 잘못 놓았으면 그 구역을 한 번 더 누르면 돼!':'시설을 구역으로 끌어 봐. 시설을 누르고 구역을 눌러도 돼!',

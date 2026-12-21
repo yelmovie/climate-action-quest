@@ -3,6 +3,9 @@
 // The run decides nothing: touching a gate presses the activity's own answer button, so grading, hints and the save stay in activity-screens-evidence.js.
 import {bindDirectionPad,mapKeyDirection} from './map-controls.js';
 
+// Touch pad under each run canvas: hold an arrow to move, tap 점프 (both at once works).
+export const RUN_CONTROLS='<div class="run-controls"><div class="run-pad run-move"><button type="button" class="run-key" data-run-direction="left" aria-label="왼쪽으로"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1 2 5 7 9z"/></svg></button><button type="button" class="run-key" data-run-direction="right" aria-label="오른쪽으로"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 8 5 3 9z"/></svg></button></div><div class="run-pad run-act"><button type="button" class="run-key run-jump" data-run-jump aria-label="점프">점프</button></div></div>';
+
 export const RUN_W=960,RUN_H=360,GROUND=300,VIEW_H=440;
 // Year steps climb to the tower; each is one "해". Heights stay within one jump (max rise about 80).
 export const RUN_STEPS=[{x:540,y:262,w:84},{x:624,y:222,w:84},{x:708,y:182,w:84},{x:792,y:142,w:84}];

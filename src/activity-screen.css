@@ -941,3 +941,22 @@
 @media (max-height:620px){#app .activity-page .scan-run .scene-brief > .concept-art{height:64px}#app .activity-page .scan-run .scene-brief p{font-size:14px}#app .activity-page .scan-run .scene-brief h2{font-size:17px}}
 @media (orientation:portrait){#app .activity-page .scan-run{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#app .activity-page .scan-run .scene-brief > .concept-art{display:none}}
 @media (orientation:landscape) and (max-width:900px){#app .activity-page .scan-run{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}#app .activity-page .scan-run .scene-brief > .concept-art{display:none}}
+/* 2026-12-22 영향 연쇄 run: the answer cards float over the run canvas, 80 world units above a standing head
+   (1 world unit = 100cqw/960, see card-run.js). */
+#app .activity-page .card-run:has(.chain-options[hidden]){display:none}
+#app .activity-page.activity-5 .activity-workspace:has(.card-run){grid-template-rows:auto auto minmax(0,1fr)}
+#app .activity-page.activity-5 .link-chain{min-height:0}
+#app .activity-page.activity-5 .link-chain .chain-slot{min-height:72px;height:auto;padding:6px 8px}
+#app .activity-page.activity-5 .effect-context .concept-art{max-height:96px;width:auto}
+#app .activity-page .card-run{display:flex;flex-direction:column;min-height:0;height:100%}
+#app .activity-page .card-run .run-view{position:relative;flex:1;min-height:19.5cqw;container-type:inline-size}
+#app .activity-page .card-run canvas{position:absolute;inset:0;width:100%;height:100%}
+#app .activity-page .card-run .chain-options{position:absolute;width:auto;left:3cqw;right:3cqw;align-content:stretch;grid-template-rows:100%;bottom:11.46cqw;height:7.2cqw;min-height:46px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw;margin:0}
+#app .activity-page .card-run .chain-options .choice-card{min-height:0;height:100%;padding:4px 10px;font-size:clamp(13px,1.8cqw,19px);line-height:1.25;background:rgba(255,253,245,.96);box-shadow:0 6px 0 rgba(60,80,70,.25);}
+#app .activity-page .card-run .chain-options .choice-card:nth-child(2){animation-delay:-.8s}
+#app .activity-page .card-run .chain-options .choice-card:nth-child(3){animation-delay:-1.6s}
+@keyframes card-float{to{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){#app .activity-page .card-run .chain-options .choice-card{animation:none}}
+/* Phone-height screens have no room for the run: the cards become plain buttons again. */
+@media (max-height:620px){#app .activity-page.activity-5 .link-chain .chain-slot{min-height:56px;padding:4px}#app .activity-page.activity-5 .effect-context .concept-art{display:none}#app .activity-page .card-run :is(canvas,.run-controls){display:none}#app .activity-page .card-run .run-view{min-height:0;container-type:normal}#app .activity-page .card-run .chain-options{position:static;height:auto;min-height:0}#app .activity-page .card-run .chain-options .choice-card{animation:none;min-height:48px;font-size:15px}#app .activity-page.activity-5 .activity-workspace:has(.card-run){grid-template-rows:auto auto auto}}
+#app .activity-page .card-run .chain-options .choice-card[hidden]{display:block;visibility:hidden}

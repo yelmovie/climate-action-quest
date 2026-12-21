@@ -3,13 +3,15 @@ import {cityTestCriteria,cityTestGaps,cityTestFeedback,responseFacts,responseWor
 import {voiceLines} from './voice-lines.js';
 import {coastDistricts,experimentLevels,effectChains,effectLabels,dailyCases,dailyRounds,dailyMetrics,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET} from './activity-data.js';
 import {conceptArt,artImage,dailyArt,effectArt} from './concept-art.js';
+import {mountCardRun} from './card-run.js';
+import {RUN_CONTROLS} from './record-run.js';
 import {escapeText,arr,bounded,activityChoiceOrder,waterAffected,normalizePlan,planCost,evaluateCity,canCompleteStress,freshActivityRecord} from './activity-core.js';
 
 /** Screens cut from mountActivity; ctx is mountActivity's context (rec is fresh on every draw). */
 // When the last test ran: the board plays the storm once right after a run, then stays calm on later redraws.
 let weatherRunAt=0;
 export function actionScreens(ctx){
-  const {state,asset,effect,example,commit,tier,b,on,finish,recordRound,frame,draw,replay}=ctx;
+  const {host,state,asset,effect,example,commit,tier,b,on,finish,recordRound,frame,draw,replay}=ctx;
   let rec=ctx.rec;
   const metrics=levels=>dailyMetrics.map((m,i)=>`<div class="metric" data-level="${levels[i]}"><span>${m.name}</span><strong>${m.words[levels[i]-1]}</strong></div>`).join('');
   function runWater(observe=false){
@@ -36,7 +38,9 @@ export function actionScreens(ctx){
     const total=effectChains.length,summary='생활 영향 두 가지와 환경 영향 두 가지를 원인부터 결과까지 연결했어요.';rec.round=bounded(rec.round,total);rec.chains=arr(rec.chains);rec.order=arr(rec.order).filter(n=>[0,1,2].includes(n));if(rec.round>=total){replay(summary);return;}
     if(!rec.checked&&rec.order.length===3&&rec.order.every((n,i)=>n===i)){checkEffectOrder();commit();}
     const item=effectChains[rec.round],order=rec.order;const trial=arr(sourceActivityRecord(state.records[4]).trials).find(t=>arr(t.affected).some(id=>coastDistricts.find(d=>d.id===id)?.name===item.source));
-    frame('어떤 일이 차례로 이어질까요?','먼저 일어난 일부터 카드를 눌러 세 칸을 채워요. 누른 카드를 다시 누르면 빼요.',`<article class="evidence-card compact effect-context">${artImage(effectArt[rec.round],'effect-art')}<div><span class="eyebrow">${escapeText(item.kind)} 영향 · ${escapeText(item.source)}</span><p>${trial?`내 실험에서 수위 ${bounded(trial.level,4)}단계일 때 물이 닿은 곳이에요.`:coastDistricts.some(d=>d.name===item.source)?'바닷물이 높아졌을 때를 떠올려 봐요.':'이런 일이 생기면 어떻게 될지 떠올려 봐요.'}</p></div></article><div class="link-chain">${[0,1,2].map((n)=>`<button class="button chain-slot ${order[n]!==undefined?'filled':''}" data-remove="${n}"><span class="eyebrow">${n+1}번째</span><p>${order[n]!==undefined?escapeText(item.parts[order[n]]):'카드를 골라 놓아요'}</p></button>`).join('<span class="chain-arrow" aria-hidden="true">→</span>')}</div><div class="choice-grid chain-options">${activityChoiceOrder(rec.round+2).map(n=>`<button class="button choice-card" data-part="${n}" ${order.includes(n)?'disabled':''}>${escapeText(item.parts[n])}</button>`).join('')}</div>`,`영향 연결 ${rec.round+1} / ${total}`,b(rec.checked?'영향 읽고 다음 →':'세 장을 연결해요','primary check',!rec.checked),'기후변화의 영향은 장소와 조건에 따라 달라요. 게임 속 사례가 모든 지역에서 같은 모습으로 나타나는 것은 아니에요.');
+    frame('어떤 일이 차례로 이어질까요?','먼저 일어난 일의 카드부터 뛰어올라 닿아요. 칸을 누르면 카드를 빼요.',`<article class="evidence-card compact effect-context">${artImage(effectArt[rec.round],'effect-art')}<div><span class="eyebrow">${escapeText(item.kind)} 영향 · ${escapeText(item.source)}</span><p>${trial?`내 실험에서 수위 ${bounded(trial.level,4)}단계일 때 물이 닿은 곳이에요.`:coastDistricts.some(d=>d.name===item.source)?'바닷물이 높아졌을 때를 떠올려 봐요.':'이런 일이 생기면 어떻게 될지 떠올려 봐요.'}</p></div></article><div class="link-chain">${[0,1,2].map((n)=>`<button class="button chain-slot ${order[n]!==undefined?'filled':''}" data-remove="${n}"><span class="eyebrow">${n+1}번째</span><p>${order[n]!==undefined?escapeText(item.parts[order[n]]):'카드를 골라 놓아요'}</p></button>`).join('<span class="chain-arrow" aria-hidden="true">→</span>')}</div><div class="record-run card-run" data-card-run><div class="run-view"><canvas role="img" aria-label="카드가 떠 있는 바닷가 길. 먼저 일어난 일의 카드부터 뛰어올라 닿아요."></canvas><div class="choice-grid chain-options">${activityChoiceOrder(rec.round+2).map(n=>`<button class="button choice-card" data-part="${n}" ${order.includes(n)?'disabled':''}>${escapeText(item.parts[n])}</button>`).join('')}</div></div>${rec.checked?'':RUN_CONTROLS}</div>`,`영향 연결 ${rec.round+1} / ${total}`,b(rec.checked?'영향 읽고 다음 →':'세 장을 연결해요','primary check',!rec.checked),'기후변화의 영향은 장소와 조건에 따라 달라요. 게임 속 사례가 모든 지역에서 같은 모습으로 나타나는 것은 아니에요.');
+    const runHost=host.querySelector('[data-card-run]');
+    if(runHost)mountCardRun(runHost,{background:asset('coast'),player:'/assets/home-squirrel.webp',cards:'[data-part]',locked:()=>!!rec.checked,hop:()=>effect('connect')});
     on('[data-part]','click',e=>{if(rec.checked)return;rec.order.push(+e.currentTarget.dataset.part);if(rec.order.length<3)effect('connect');checkEffectOrder();commit();draw();});
     on('[data-remove]','click',e=>{if(rec.checked)return;const n=+e.currentTarget.dataset.remove;if(n<rec.order.length){rec.order.splice(n,1);effect('tap');}rec.feedback='카드를 다시 놓거나 끌어서 순서를 바꿔 보세요.';commit();draw();});
     on('.check','click',()=>{if(!rec.checked)return;rec.chains.push({source:item.source,kind:item.kind,parts:[...item.parts]});rec.round++;rec.order=[];rec.checked=false;rec.feedback='';recordRound(total,summary);});
