@@ -25,23 +25,29 @@ export function stepRunner(p,input){
 }
 export const gateHit=p=>RUN_GATES.find(g=>p.x+PW/2>g.x&&p.x-PW/2<g.x+g.w&&p.y>g.y+10&&p.y-PH<g.y+g.h);
 
-/** Mounts the run into host. answer(i) is called once per gate touch; locked() stops input after a right answer. */
-export function mountRecordRun(host,{background,player,card,at=null,locked=()=>false,answer=()=>{},hop=()=>{}}){
- const canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),abort=new AbortController(),signal=abort.signal;
- const scale=Math.min(2,globalThis.devicePixelRatio||1);canvas.width=RUN_W*scale;canvas.height=VIEW_H*scale;ctx.scale(scale,scale);
- const bg=new Image();bg.src=background;const me=new Image();me.src=player;
- const p={x:(at||RUN_START).x,y:(at||RUN_START).y,vx:0,vy:0,ground:6,face:1};let pad=null,jumpAt=-1,touched=null,frame=0,dust=[];
- const keys=new Map();
+/** Touch pad (hold), jump button and keyboard (arrows, Space) for any run canvas in host. Shared with block-run.js. */
+export function bindRunInput(host,canvas,locked,signal){
+ let pad=null,jumpAt=-1;const keys=new Map();
  bindDirectionPad(host,'[data-run-direction]',b=>b.dataset.runDirection,{signal,blocked:locked,press:d=>{pad=d;},release:()=>{pad=null;},tap:d=>{pad=d;setTimeout(()=>{if(pad===d)pad=null;},300);}});
  host.addEventListener('pointerdown',e=>{if(e.target.closest('[data-run-jump]')&&!locked()){e.preventDefault();jumpAt=performance.now();}},{signal});
  host.addEventListener('click',e=>{if(e.detail===0&&e.target.closest('[data-run-jump]'))jumpAt=performance.now();},{signal});
  document.addEventListener('keydown',e=>{if(locked()||!canvas.isConnected||e.target.closest?.('input,select,textarea'))return;const d=mapKeyDirection(e);if(d==='left'||d==='right'){e.preventDefault();keys.set(e.code||e.key,d);}else if((e.code==='Space'||d==='up')&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)jumpAt=performance.now();}},{signal});
  document.addEventListener('keyup',e=>keys.delete(e.code||e.key),{signal});
- const dirOf=()=>{let x=0;for(const d of new Set([...keys.values(),pad].filter(Boolean)))x+=d==='left'?-1:d==='right'?1:0;return Math.sign(x);};
+ const dir=()=>{let x=0;for(const d of new Set([...keys.values(),pad].filter(Boolean)))x+=d==='left'?-1:d==='right'?1:0;return Math.sign(x);};
+ return {input:()=>({dir:locked()?0:dir(),jump:!locked()&&jumpAt>=0&&performance.now()-jumpAt<160}),used(){jumpAt=-1;}};
+}
+
+/** Mounts the run into host. answer(i) is called once per gate touch; locked() stops input after a right answer. */
+export function mountRecordRun(host,{background,player,card,at=null,locked=()=>false,answer=()=>{},hop=()=>{}}){
+ const canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),abort=new AbortController(),signal=abort.signal;
+ const scale=Math.min(2,globalThis.devicePixelRatio||1);canvas.width=RUN_W*scale;canvas.height=VIEW_H*scale;ctx.scale(scale,scale);
+ const bg=new Image();bg.src=background;const me=new Image();me.src=player;
+ const p={x:(at||RUN_START).x,y:(at||RUN_START).y,vx:0,vy:0,ground:6,face:1};let touched=null,frame=0,dust=[];
+ const ctl=bindRunInput(host,canvas,locked,signal);
  const tick=()=>{
   if(signal.aborted)return;if(!canvas.isConnected){abort.abort();return;}
-  frame++;const input={dir:locked()?0:dirOf(),jump:!locked()&&jumpAt>=0&&performance.now()-jumpAt<160};
-  const wasGround=p.ground>0;stepRunner(p,input);if(input.jumped){jumpAt=-1;hop();}
+  frame++;const input=ctl.input();
+  const wasGround=p.ground>0;stepRunner(p,input);if(input.jumped){ctl.used();hop();}
   if(p.vx)p.face=Math.sign(p.vx);
   if(!wasGround&&p.ground>0||p.ground>0&&p.vx&&frame%9===0)dust.push({x:p.x-p.face*14,y:p.y,life:18});
   const gate=locked()?null:gateHit(p);

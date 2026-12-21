@@ -487,8 +487,8 @@ export const voiceLines = {
   },
   "brief-2": {
     "speaker": "ipsae",
-    "text": "조사 지점을 누르고, 그 활동과 관련된 에너지·자원을 골라요.",
-    "target": "assets/audio/voices/el-brief-2.mp3"
+    "text": "장면 글을 읽고, 그 활동이 쓰거나 지키는 것의 상자를 뛰어올라 쳐요.",
+    "target": "assets/audio/voices/el-brief-2-v2.mp3"
   },
   "brief-3": {
     "speaker": "ipsae",

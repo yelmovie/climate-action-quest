@@ -923,3 +923,21 @@
 @media (max-height:620px){.activity-1 .run-judge .run-card .ov-chart{--ov-unit:3px !important;padding-top:10px}.run-judge{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)}.record-run canvas{max-height:calc(100dvh - 210px);object-fit:contain}.run-card .claim{font-size:15px}.run-fallback .choice-card{min-height:40px}.run-key{min-width:48px;min-height:48px}.run-controls{padding:4px 8px}}
 @media (max-height:420px){.record-run{position:relative}.record-run canvas{max-height:calc(100dvh - 165px);object-fit:cover;object-position:50% 100%}.run-controls{position:absolute;left:0;right:0;bottom:0;background:transparent;pointer-events:none}.run-controls button{pointer-events:auto;opacity:.92}.run-controls .run-move{margin-left:15%}.run-card .ov-legend,.run-card .ov-context{display:none}.run-card .eyebrow{display:none}.run-card .claim{font-size:14px;margin:0}.run-card .ov-data-note{font-size:12px}.run-judge{gap:8px}}
 @media (orientation:portrait) and (max-width:600px){.activity-1 .run-judge .run-card .ov-chart{--ov-unit:4px !important;padding-top:10px}.run-card .claim{font-size:15px;margin:0}.run-card .eyebrow{display:none}.run-fallback .choice-card{min-height:44px}}
+/* 2026-12-22 scanner run: scene card beside the box run. */
+#app .activity-page .scan-run{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}
+#app .activity-page .scan-run .evidence-card{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-height:0;max-height:100%;overflow:auto}
+#app .activity-page .scan-run .scene-brief{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#app .activity-page .scan-run .scene-brief > .concept-art{width:100%;height:clamp(80px,17dvh,170px);object-fit:cover;border-radius:12px}
+#app .activity-page .scan-run .scene-brief > div{display:block !important;grid-row:auto;text-align:left}#app .activity-page .scan-run .scene-brief > div > *{display:block;text-align:left}
+#app .activity-page .scan-run .scene-brief :is(h2,p){text-align:left}
+#app .activity-page .scan-run .scene-brief h2{font-size:21px;margin:2px 0}
+#app .activity-page .scan-run .scene-brief p{margin:0;font-size:17px;line-height:1.4}
+#app .activity-page .scan-run .resource-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#app .activity-page .scan-run .resource-grid .choice-card{min-height:48px;font-size:16px;padding:6px 8px}
+.scan-progress{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+.scan-progress i{width:12px;height:12px;border-radius:50%;background:#d9e3dc;border:2px solid #9db5a5}
+.scan-progress i.on{background:#4f9d62;border-color:#3f7a5a}
+.scan-progress i.now{outline:3px solid #f2b632;outline-offset:1px}
+@media (max-height:620px){#app .activity-page .scan-run .scene-brief > .concept-art{height:64px}#app .activity-page .scan-run .scene-brief p{font-size:14px}#app .activity-page .scan-run .scene-brief h2{font-size:17px}}
+@media (orientation:portrait){#app .activity-page .scan-run{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#app .activity-page .scan-run .scene-brief > .concept-art{display:none}}
+@media (orientation:landscape) and (max-width:900px){#app .activity-page .scan-run{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}#app .activity-page .scan-run .scene-brief > .concept-art{display:none}}

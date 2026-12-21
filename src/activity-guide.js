@@ -6,7 +6,7 @@ export function activityAction(index,r){
  switch(index){
   case 0:return r.collected?.length===observedSites.length?'관측 마무리를 눌러요.':r.collected?.includes(evidenceSites[r.open||0]?.id)?'다음 관측 지점을 눌러요.':r.compared?.includes(evidenceSites[r.open||0]?.id)?'알맞은 말을 눌러요.':'시곗바늘을 한 바퀴 돌려요.';
   case 1:return r.round>=observedSites.length?(r.workComplete||r.plus?.ok?'기록 제출 버튼을 눌러요.':'이 말에 맞는 기록을 눌러요.'):r.checked?'까닭을 읽고 다음 기록 들기를 눌러요.':'기록을 읽고 맞는 문까지 달려가요.';
-  case 2:return r.collected?.length===scannedScenes.length?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'이 장면에서 아끼거나 지켜야 할 것을 눌러요.';
+  case 2:return r.collected?.length===scannedScenes.length?'조사 마무리를 눌러요.':r.collected?.includes(r.open||0)?'다음 조사 지점을 눌러요.':'장면 글을 읽고 맞는 상자를 뛰어올라 쳐요.';
   case 3:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':'장면과 결과를 이어 주는 이유 카드를 눌러요.';
   case 4:return r.ran?'결과를 견주고 다음을 눌러요.':r.prediction?.length?'실험 시작을 눌러요.':'물이 닿을 것 같은 구역을 모두 눌러요.';
   case 5:return r.checked?'연결을 읽고 다음 버튼을 눌러요.':r.order?.length===3?'놓인 카드를 눌러 빼고 순서를 바꿔요.':`먼저 일어난 일부터 차례로 눌러요. ${3-(r.order?.length||0)}장 남았어요.`;
@@ -24,7 +24,7 @@ export function activityGuide(index,r){
  const basic=[
   r.collected?.length===observedSites.length?'관측 기록이 모였어! 관측 마무리로 발견을 정리해 봐!':has('collected')?'수첩에 담았어! 다음 관측 지점에서도 달라진 점을 찾아봐!':'시곗바늘을 한 바퀴 돌리고, 두 기록에서 달라진 점을 골라 봐!',
   r.checked?'까닭을 읽었으면 다음 기록을 들고 또 달려 봐!':'막대 아래 글자를 읽고, 기록을 든 채 맞는 문으로 달려가 봐. 버튼으로 보내도 돼!',
-  r.collected?.length===scannedScenes.length?'다섯 곳의 조사를 마쳤어! 조사 마무리로 기록을 정리해 봐!':'장면에서 아끼거나 지켜야 할 것을 골라 봐. 다음 조사 지점으로 계속 탐험할 수 있어!',
+  r.collected?.length===scannedScenes.length?'다섯 곳의 조사를 마쳤어! 조사 마무리로 기록을 정리해 봐!':'장면 글에서 무엇을 쓰고 있는지 찾고, 그 상자 밑에서 점프해 봐. 버튼으로 골라도 돼!',
   r.checked?'연결된 이유를 읽고 다음 관계를 찾아봐!':'이유 카드를 가운데 빈칸으로 끌어 두 설명을 이어 봐!',
   r.ran?'내 예상과 물이 닿은 곳을 비교해 봐. 다르게 나타난 곳이 새로운 발견이야!':!has('prediction')?'먼저 물이 닿을 것 같은 구역을 눌러 표시해 봐!':'수위는 준비됐어! 실험 버튼으로 예상과 결과를 비교해 봐!',
   r.checked?'변화에서 대응까지 이어졌어! 오른쪽 버튼으로 기록해 봐!':'카드를 순서 칸으로 끌어 봐. 놓인 카드의 순서도 바꿀 수 있어!',

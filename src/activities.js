@@ -184,7 +184,8 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     }
 
     if(index===0||index===2){
-      host.querySelector('.scene-brief h2')?.remove();host.querySelector('.scene-brief .eyebrow')?.remove();
+      // The scanner run (index 2) has no pin map, so its card keeps the scene title.
+      if(host.querySelector('.scan-scene')){host.querySelector('.scene-brief h2')?.remove();host.querySelector('.scene-brief .eyebrow')?.remove();}
       // Match the selected pin number with its evidence title; map labels never cover nearby pins.
       const scene=host.querySelector('.scan-scene');
       scene?.querySelectorAll('.scan-hotspot').forEach(pin=>{
