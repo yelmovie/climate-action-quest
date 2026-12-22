@@ -135,7 +135,17 @@ try{
  await page.locator('[data-guess="2"]').tap();assert.equal((await saved()).records[0].guess,2);
  for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
   // 2026-12-01: the handle is practised on the first two notes; every note is kept only after the learner says what changed.
-  if(i<2)await page.locator('.compare-slider').press('End');
+  if(i===0)await page.locator('.compare-slider').press('End');
+  // 2026-12-22: the second note is compared with the 나중 기간 보기 tab instead of the clock. Under the question the tabs only switch the picture.
+  if(i===1){
+   assert.equal(await page.locator('[data-period="0"]').getAttribute('aria-pressed'),'true');
+   await page.locator('[data-period="1"]').tap();await page.locator('[data-pick^="see:"]').first().waitFor();
+   const kept=JSON.stringify((await saved()).records[0]);assert.ok((await saved()).records[0].compared.includes(site.id));
+   await page.locator('[data-period="0"]').tap();assert.equal(await page.locator('.ov-now').first().getAttribute('aria-hidden'),'true');assert.equal(await page.locator('[data-period="0"]').getAttribute('aria-pressed'),'true');
+   await page.locator('[data-period="1"]').tap();assert.equal(await page.locator('.ov-now').first().getAttribute('aria-hidden'),'false');
+   await page.waitForTimeout(650); // answers wait a moment after a tab has opened the question
+   assert.equal(JSON.stringify((await saved()).records[0]),kept,'switching the period under the question saves nothing');
+  }
   assert.equal((await saved()).records[0].collected.length,i);
   if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/나란히 붙은 두 막대/);}
   await page.locator(`[data-pick="see:${recordChange(site)}"]`).tap();
@@ -143,7 +153,8 @@ try{
   if(i===2){
    for(const [w,h] of [[844,390],[915,412],[1024,768],[1280,800],[1920,1080]]){
     await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);
-    const note=await inViewport(page,'.ov-data-note');assert.ok(note.scroll<=note.client+2);
+    for(const part of ['.ov-context','.ov-quantity']){const note=await inViewport(page,part);assert.ok(note.scroll<=note.client+2,part+' shows all its text');}
+    assert.match(await page.locator('.ov-data-note').innerText(),/가상 자료[\s\S]*상대 단계 0~8/,'badge and axis stay visible at '+w+'x'+h);
     await inViewport(page,'.compare-slider');
     assert.match(await page.locator('.ov-chart').getAttribute('aria-label'),/0부터 8까지의 가상 상대 단계/);
     await capture(page,`observe-${site.id}-${w}x${h}`);
@@ -163,9 +174,18 @@ try{
   await page.locator(`[data-answer="${site.climate?0:1}"]`).tap();
   await page.locator('.check').tap();units++;
  }
+ // 2026-12-22 side-by-side check: one cold snap beside a multi-year record. Wrong card first, reload, then the right one.
+ {const order=(await saved()).records[1].contrast.order,right=order?0:1;
+  await page.locator('.contrast-grid').waitFor();assert.equal(await page.locator('.contrast-grid .ov-context').count(),2);assert.match(await page.locator('.contrast-grid').innerText(),/한파[\s\S]*여러 해의 기록|여러 해의 기록[\s\S]*한파/);
+  await page.locator(`[data-pick="side:${1-right}"]`).tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간을 읽어요/);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.contrast-grid').waitFor();assert.equal((await saved()).records[1].contrast.order,order,'card order survives a refresh');
+  for(const [w,h] of [[800,1280],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="side:${i}"]`);await capture(page,`side-by-side-${w}x${h}`);}
+  await page.locator(`[data-pick="side:${right}"]`).tap();const side=(await saved()).records[1].contrast;assert.equal(side.ok,true);assert.equal(side.firstTry,false);assert.equal(side.tries,2);
+  assert.match(await page.locator('.activity-feedback').innerText(),/며칠 동안의 날씨/);
+  await page.locator('.check').tap();assert.equal((await saved()).records[1].contrast.done,true);await page.locator('.plus-grid:not(.contrast-grid)').waitFor();}
  // +1 check: two multi-year records, only one supports the claim. Wrong card first, reload, then the right one.
  {const order=(await saved()).records[1].plus.order,right=order?1:0;
-  assert.equal(await page.locator('.plus-grid .ov-context').count(),2);assert.match(await page.locator('.plus-grid').innerText(),/가상 자료/);
+  assert.equal(await page.locator('.plus-grid .ov-context').count(),1,'both last-check records share one legend');assert.match(await page.locator('.plus-claim').innerText(),/가상 자료[\s\S]*상대 단계 0~8/);
   await page.locator(`[data-pick="card:${1-right}"]`).tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간은 같아요/);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.plus-grid').waitFor();assert.equal((await saved()).records[1].plus.order,order,'card order survives a refresh');
   for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="card:${i}"]`);await capture(page,`plus-evidence-${w}x${h}`);}
@@ -230,7 +250,12 @@ try{
   if(i===0){await page.getByRole('button',{name:'B의 선택',exact:true}).tap();assert.equal(await page.locator('.check').isDisabled(),true);await voiceRegression('retry-7');await capture(page,'retry-7-v2');}
   await page.getByRole('button',{name:'A의 선택',exact:true}).press('Space');await page.locator('.check').tap();units++;
  }
- await page.locator('[data-practice="1"]').tap();await page.locator('.submit').tap();await done(7);
+ // 2026-12-22: the pledge keeps one action and one reason. A reason that belongs to another action is not kept.
+ await page.locator('[data-practice="1"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);
+ await page.locator('[data-reason="food"]').tap();assert.equal((await saved()).records[7].practiceReason,undefined);assert.match(await page.locator('.activity-feedback').innerText(),/고른 행동을 다시 읽어요/);
+ await page.locator('[data-reason="electricity"]').tap();{const pledge=(await saved()).records[7];assert.equal(pledge.practiceReason,'electricity');assert.equal(pledge.practiceReasonText,'전기를 덜 써요.');}
+ assert.match(await page.locator('.pledge-card').innerText(),/행동[\s\S]*쓰지 않는 조명 확인하기[\s\S]*까닭[\s\S]*전기를 덜 써요/);
+ await page.locator('.submit').tap();await done(7);
  await page.locator('[data-tool="refuge"]').tap();for(let i=0;i<5;i++)await page.locator(`[data-district="${i}"]`).tap();
  assert.equal((await saved()).records[8].plan.filter(Boolean).length,4);assert.match(await page.locator('.activity-feedback').innerText(),/자원이 부족/);
  await setPlan(page,Array(6).fill('shade'),8);units+=6;await page.locator('.submit').tap();await done(8);

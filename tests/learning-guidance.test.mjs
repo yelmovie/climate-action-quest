@@ -30,7 +30,7 @@ test('next actions identify the missing step and exact touch target',()=>{
   assert.match(activityAction(8,{plan:[],tool:'trees'}),/구역/);
   assert.match(activityAction(8,{plan:['shade','pond','shade','pond','trees','trees']}),/설계 저장/);
   assert.match(activityAction(9,{phase:2,plan:[]}),/시설|구역/);
-  assert.match(activityAction(7,{round:4,practice:0}),/실천 약속/);
+  assert.match(activityAction(7,{round:4,practice:0,practiceReason:'things'}),/실천 약속/);
 });
 
 test('each activity help recording reads the standalone deeper hint', () => {

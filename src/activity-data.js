@@ -5,14 +5,16 @@ export const activityTitles = ['도시 이상 신호 스캔','증거 판독실',
 // The years are an example frame only: every value is still invented, not a measurement of those years.
 export const exampleYears={past:[1991,1992,1993,1994],now:[2021,2022,2023,2024]};
 
+// 2026-12-22: every record is drawn on one axis, 상대 단계 0~8. A unit names what was looked at, never a unit of its own
+// (no count of days, no private scale), so a bar's number is read the same way on every chart.
 export const evidenceSites = [
-  {id:'summer',name:'더운 날 기록',x:18,y:27,past:[2,3,3,4],now:[5,6,7,8],unit:'한 해 여름의 매우 더운 날 수',climate:true,clue:'같은 지역에서 30년 전과 요즘에 여러 해 동안 센 기록이에요.',judgment:'매우 더운 날이 옛날보다 많아졌어요.',why:'30년 전보다 네 해 모두 더운 날이 더 많아요. 여러 해를 비교한 기록이라 이렇게 말할 수 있어요.'},
-  {id:'rain',name:'비의 기록',x:86,y:46,past:[2,3,2,3],now:[4,5,5,6],unit:'한 해 동안 많은 비가 내린 날 수',climate:true,clue:'같은 관측소에서 30년 전과 요즘에 여러 해 동안 센 기록이에요.',judgment:'비가 많이 온 날이 옛날보다 많아졌어요.',why:'30년 전보다 네 해 모두 비가 많이 온 날이 더 많아요. 하루가 아니라 여러 해를 비교했어요.'},
+  {id:'summer',name:'더운 날 기록',x:18,y:27,past:[2,3,3,4],now:[5,6,7,8],unit:'한 해 여름의 매우 더운 날',climate:true,clue:'같은 지역에서 30년 전과 요즘에 여러 해 동안 센 기록이에요.',judgment:'매우 더운 날이 옛날보다 많아졌어요.',why:'30년 전보다 네 해 모두 더운 날이 더 많아요. 여러 해를 비교한 기록이라 이렇게 말할 수 있어요.'},
+  {id:'rain',name:'비의 기록',x:86,y:46,past:[2,3,2,3],now:[4,5,5,6],unit:'한 해 동안 비가 많이 내린 날',climate:true,clue:'같은 관측소에서 30년 전과 요즘에 여러 해 동안 센 기록이에요.',judgment:'비가 많이 온 날이 옛날보다 많아졌어요.',why:'30년 전보다 네 해 모두 비가 많이 온 날이 더 많아요. 하루가 아니라 여러 해를 비교했어요.'},
   {id:'snow',name:'오늘의 눈',x:82,y:15,past:[0,0,0,0],now:[0,0,0,7],unit:'내린 눈의 양',periods:['어제','오늘'],groups:['아침','낮','저녁','밤'],climate:false,clue:'어제와 오늘, 이틀의 날씨만 적혀 있어요.',judgment:'눈이 왔으니 지구의 기후변화가 멈췄어요.',why:'눈이 온 것은 오늘 하루의 날씨예요. 기후가 달라졌는지는 여러 해의 기록을 봐야 알 수 있어요.'},
   {id:'flower',chartLabel:'꽃 피는 시기 · 낮을수록 일찍',chartContext:'한 장소 예시',name:'꽃 피는 때',x:47,y:50,past:[7,7,6,7],now:[5,5,4,4],unit:'꽃 피는 시기 · 막대가 낮을수록 일찍 피어요',climate:true,clue:'같은 꽃·같은 장소의 여러 해 가상 기록이에요. 다른 곳은 다를 수 있어요.',seenNote:'막대가 낮을수록 꽃이 일찍 피었다는 뜻이에요.',judgment:'이곳의 꽃이 옛날보다 일찍 피어요.',why:'같은 곳의 꽃이 30년 전보다 네 해 모두 일찍 피었어요. 다른 곳은 다를 수 있어서 다른 기록도 함께 봐야 해요.'},
-  {id:'sea',name:'바닷물 기록',x:69,y:68,past:[2,2,3,2],now:[4,4,5,5],unit:'바닷물 높이 · 가상 눈금',climate:true,clue:'같은 자리에서 30년 전과 요즘에 여러 해 동안 잰 가상 기록이에요.',judgment:'바닷물 높이가 옛날보다 높아졌어요.',why:'같은 자리에서 잰 바닷물이 30년 전보다 네 해 모두 높아요. 밀물 때 한 번만 잰 기록이 아니에요.'},
+  {id:'sea',name:'바닷물 기록',x:69,y:68,past:[2,2,3,2],now:[4,4,5,5],unit:'바닷물 높이',climate:true,clue:'같은 자리에서 30년 전과 요즘에 여러 해 동안 잰 가상 기록이에요.',judgment:'바닷물 높이가 옛날보다 높아졌어요.',why:'같은 자리에서 잰 바닷물이 30년 전보다 네 해 모두 높아요. 밀물 때 한 번만 잰 기록이 아니에요.'},
   {id:'cold',name:'이번 주 추위',x:20,y:60,past:[4,4,4,4],now:[4,2,3,4],unit:'하루 기온 · 높을수록 따뜻해요',periods:['지난주','이번 주'],groups:['월','화','수','목'],climate:false,clue:'지난주와 이번 주, 며칠의 날씨만 적혀 있어요.',judgment:'이번 주가 추웠으니 지구는 더워지지 않아요.',why:'이번 주 추위는 며칠 동안의 날씨예요. 지구가 더워지는지는 여러 해의 기록을 봐야 알 수 있어요.'},
-  {id:'warm',name:'기온 기록',x:34,y:40,past:[2,3,2,3],now:[4,5,5,6],unit:'한 해 평균 기온 · 가상 눈금',climate:true,clue:'같은 방법으로 30년 전과 요즘에 여러 해 동안 잰 기록이에요.',judgment:'한 해 평균 기온이 옛날보다 높아졌어요.',why:'30년 전보다 네 해 모두 평균 기온이 더 높아요. 한 해만 따뜻했던 것이 아니에요.'},
+  {id:'warm',name:'기온 기록',x:34,y:40,past:[2,3,2,3],now:[4,5,5,6],unit:'한 해 평균 기온',climate:true,clue:'같은 방법으로 30년 전과 요즘에 여러 해 동안 잰 기록이에요.',judgment:'한 해 평균 기온이 옛날보다 높아졌어요.',why:'30년 전보다 네 해 모두 평균 기온이 더 높아요. 한 해만 따뜻했던 것이 아니에요.'},
   {id:'storm',name:'어제의 소나기',x:44,y:14,past:[0,0,0,0],now:[0,0,0,6],unit:'내린 비의 양',periods:['그저께','어제'],groups:['아침','낮','저녁','밤'],climate:false,clue:'어제 한 번 내린 소나기 기록뿐이에요.',judgment:'어제 소나기가 왔으니 기후변화가 일어난 거예요.',why:'소나기 한 번은 어제 하루의 날씨예요. 기후가 달라졌는지는 여러 해의 기록을 봐야 알 수 있어요.'},
 ];
 
@@ -22,8 +24,15 @@ export const observedSites=[0,2,5,4];
 
 // +1 check after the judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
 export const evidenceTransfer={claim:'매우 더운 날이 옛날보다 많아졌어요.',cards:[
-  {id:'rise',unit:'한 해 여름의 매우 더운 날 수',past:[2,3,3,4],now:[5,6,7,8],supports:true},
-  {id:'mixed',unit:'한 해 여름의 매우 더운 날 수',past:[4,5,4,5],now:[5,4,5,4],supports:false},
+  {id:'rise',unit:'한 해 여름의 매우 더운 날',past:[2,3,3,4],now:[5,6,7,8],supports:true},
+  {id:'mixed',unit:'한 해 여름의 매우 더운 날',past:[4,5,4,5],now:[5,4,5,4],supports:false},
+]};
+
+// 2026-12-22 side-by-side check: one cold snap (a few days) next to a multi-year record of the same quantity.
+// Both cards are records from evidenceSites, so no new numbers; the claim is the sentence the long record already supports.
+export const evidenceContrast={claim:evidenceSites.find(site=>site.id==='warm').judgment,cards:[
+  {id:'cold',label:'심한 추위(한파) 한 번',supports:false},
+  {id:'warm',label:'여러 해의 기록',supports:true},
 ]};
 
 export const humanSites = [
@@ -67,6 +76,19 @@ export const relationCases = [
  {id:'meal',site:5,middleId:'food-resources',choices:['food-resources','unused-electricity','trees-absorb'],end:'먹지 않고 버린 음식 때문에도 온실 기체가 나와요.',todo:'먹을 만큼 받아 남기지 않으면 온실 기체를 줄일 수 있어요.'},
  {id:'school-forest',site:8,middleId:'trees-absorb',choices:['trees-absorb','cooling-demand','food-resources'],end:'공기 속 이산화 탄소를 줄이는 데 도움이 돼요.',todo:'나무를 심고 돌보는 것도 기후변화를 줄이는 방법이에요.'}
 ].map(item=>({...item,middle:relationReasons[item.middleId]}));
+
+// 2026-12-22: the pledge records one action and one reason. Reasons and their links reuse the relation tracker's sentences.
+export const practices=[
+ {text:'안전하게 다시 쓸 물병 챙기기',reason:'things'},
+ {text:'쓰지 않는 조명 확인하기',reason:'electricity'},
+ {text:'먹을 만큼 받고 골고루 먹기',reason:'food'},
+ {text:'고쳐 쓸 수 있는 물건 살펴보기',reason:'things'}
+];
+export const practiceReasons={
+ electricity:{text:'전기를 덜 써요.',link:relationCases.find(item=>item.id==='classroom').todo},
+ things:{text:relationReasons['less-new-production'],link:relationReasons['production-inputs']},
+ food:{text:'버리는 음식이 줄어요.',link:relationCases.find(item=>item.id==='meal').todo}
+};
 
 export const coastDistricts=[
   {id:'beach',name:'모래 해변',height:1,kind:'environment'},

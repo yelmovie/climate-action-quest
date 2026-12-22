@@ -46,7 +46,10 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   const screens=()=>({...evidenceScreens(ctx),...actionScreens(ctx)});
   function on(selector,event,fn){host.querySelectorAll(selector).forEach(el=>el.addEventListener(event,fn,{signal:controller.signal}));}
   function say(text,good=false){rec.feedback=text;const el=host.querySelector('.activity-feedback');if(el){el.textContent=text;el.classList.toggle('positive',good);}presentAction();effect(good?'success':'retry');announce(text);commit();}
-  function finish(summary){if(finishing)return;finishing=true;playback?.stop();host.querySelector('.activity-help')?.close();rec.workComplete=true;commit();complete(summary);draw();}
+  // 2026-12-22: the completion film loads a moment after the record is kept. Until it is up, the next button that takes the
+  // submit button's place ignores taps, so rapid tapping on submit cannot carry the learner past the film.
+  let presenting=false;
+  function finish(summary){if(finishing)return;finishing=true;playback?.stop();host.querySelector('.activity-help')?.close();rec.workComplete=true;commit();presenting=true;Promise.resolve(complete(summary)).finally(()=>{presenting=false;});draw();}
   function recordRound(total,summary){commit();if(rec.round>=total)finish(summary);else draw();}
   // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
   function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:index===2?arr(rec.collected).length:index===6?rec.round>0||rec.picked!==undefined:arr(rec.plan).some(Boolean));}
@@ -63,7 +66,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function draw(){
     if(disposed)return;
     const active=host.contains(document.activeElement)?document.activeElement:null;
-    const key=active&&Object.keys(active.dataset).find(k=>['site','answer','resource','link','predict','reflect','part','remove','choice','practice','compare','tool','district','pick','guess'].includes(k));
+    const key=active&&Object.keys(active.dataset).find(k=>['site','answer','resource','link','predict','reflect','part','remove','choice','practice','compare','tool','district','pick','guess','period','reason'].includes(k));
     const action=active&&['check','next','run','submit','retest','redesign','finish','replay','next-site'].find(c=>active.classList.contains(c));
     const focusSelector=active?.matches('[data-playback]')?'[data-playback]':active?.matches('.playback-speed select')?'.playback-speed select':active?.matches('[data-city-tool]')?'[data-city-tool]':key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
     controller?.abort();controller=new AbortController();
@@ -78,7 +81,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function reset(){finishing=false;rec=freshActivityRecord(rec,example);state.records[index]=rec;commit();draw();}
   function enhance(){
     const signal=controller.signal;
-    if(rec.workComplete&&rec.done){const next=host.querySelector('.activity-next');if(next){next.innerHTML=b(escapeText(continueLabel()),'primary continue-activity');on('.continue-activity','click',continueActivity);host.querySelector('.activity-feedback').textContent='기록을 마쳤어요. 다음 탐구로 이어 가요.';}}
+    if(rec.workComplete&&rec.done){const next=host.querySelector('.activity-next');if(next){next.innerHTML=b(escapeText(continueLabel()),'primary continue-activity');on('.continue-activity','click',()=>{if(!presenting)continueActivity();});host.querySelector('.activity-feedback').textContent='기록을 마쳤어요. 다음 탐구로 이어 가요.';}}
     on('.guide-avatar','click',()=>{
       playback?.pause();const help=host.querySelector('.activity-help'),tools=host.closest('.screen')?.querySelector('.teacher-dock');
       if(tools&&!help.contains(tools)){const title=document.createElement('h3');title.textContent='교사 단계 이동';help.append(title,tools);}

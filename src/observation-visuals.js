@@ -14,12 +14,16 @@ const resourceIcon=n=>`<svg class="icon ov-resource-icon" aria-hidden="true" foc
 
 // Weather sites name their real short periods (어제·오늘, 요일) so a day's data never looks like a multi-year record.
 // Multi-year records show example years: the span in the legend and one year under each bar.
+// 2026-12-22: every chart carries one badge that also names the shared axis (가상 자료 · 상대 단계 0~max), then what was looked at.
 const periodsOf=periodNames;
 const pairLabel=(site,i)=>{const years=barYears(site,i);return years?`<span class="ov-group-label ov-years"><span>${years[0]}</span><span>${years[1]}</span></span>`:`<span class="ov-group-label">${site.groups?.[i]||i+1}</span>`;};
-export function observationChart(site){
+export function observationChart(site,legend=true){
   const [before,after]=periodsOf(site);
-  return `<div class="ov-legend"><span aria-label="줄무늬 · ${before}"><span class="ov-pattern">줄무늬 · </span>${before}</span><span aria-label="단색 · ${after}"><span class="ov-pattern">단색 · </span>${after}</span>${site.periods?'':'<b class="ov-example">예시 연도</b>'}<small class="ov-data-note"><span class="ov-quantity">${site.chartLabel||site.unit}</span><span class="ov-context">${site.chartContext||'가상 자료'}<span class="ov-scale"> · 가상 상대 단계 0~${chartMaximum}</span></span></small></div><div class="ov-chart" style="--ov-maximum:${chartMaximum}" role="img" aria-label="${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.">${site.past.map((value,i)=>`<div class="ov-pair"><div class="ov-bars"><div class="ov-column ov-past" style="--ov-value:${value}"><span>${value}</span><i></i></div><div class="ov-column ov-now" style="--ov-value:${site.now[i]}"><span>${site.now[i]}</span><i></i></div></div>${pairLabel(site,i)}</div>`).join('')}</div>`;
+  return `${legend?`<div class="ov-legend"><span aria-label="줄무늬 · ${before}"><span class="ov-pattern">줄무늬 · </span>${before}</span><span aria-label="단색 · ${after}"><span class="ov-pattern">단색 · </span>${after}</span>${site.periods?'':'<b class="ov-example">예시 연도</b>'}<small class="ov-data-note"><b class="ov-context">가상 자료<span class="ov-scale"> · 상대 단계 0~${chartMaximum}</span></b><span class="ov-quantity">${site.chartLabel||site.unit}${site.chartContext?` · ${site.chartContext}`:''}</span></small></div>`:''}<div class="ov-chart" style="--ov-maximum:${chartMaximum}" role="img" aria-label="${site.unit}. 같은 눈금, 0부터 ${chartMaximum}까지의 가상 상대 단계. ${before} ${site.past.join(', ')}. ${after} ${site.now.join(', ')}.">${site.past.map((value,i)=>`<div class="ov-pair"><div class="ov-bars"><div class="ov-column ov-past" style="--ov-value:${value}"><span>${value}</span><i></i></div><div class="ov-column ov-now" style="--ov-value:${site.now[i]}"><span>${site.now[i]}</span><i></i></div></div>${pairLabel(site,i)}</div>`).join('')}</div>`;
 }
+
+// The legend alone: two records that share period, quantity and axis show it once above both (last check, 2026-12-22).
+export const observationLegend=site=>observationChart(site).split('<div class="ov-chart"')[0];
 
 /** Presentation only: source values and the activity's saved answers remain unchanged. */
 export function enhanceObservation({host,index,rec,icon=()=>'',effect=()=>{}}){

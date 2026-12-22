@@ -1,14 +1,18 @@
-import {gradeResource,gradeRelation,savedRelationId,seeWords,recordChange,recordSentence,recordHints,spanHints,guessRecap,periodNames,count} from './activity-rules.js';
+import {gradeResource,gradeRelation,savedRelationId,seeWords,recordChange,recordSentence,recordHints,spanHints,contrastHints,guessRecap,periodNames,count} from './activity-rules.js';
 import {voiceLines} from './voice-lines.js';
-import {evidenceSites,observedSites,evidenceTransfer,humanSites,scannedScenes,resourceCategories,relationReasons,relationCases,stageGuesses} from './activity-data.js';
+import {evidenceSites,observedSites,evidenceTransfer,evidenceContrast,humanSites,scannedScenes,resourceCategories,relationReasons,relationCases,stageGuesses} from './activity-data.js';
 import {conceptArt,artImage,humanArt,chapterArt} from './concept-art.js';
-import {observationChart} from './observation-visuals.js';
+import {observationChart,observationLegend} from './observation-visuals.js';
 import {mountRecordRun,RUN_CONTROLS} from './record-run.js';
 import {mountBlockRun} from './block-run.js';
 
 import {escapeText,arr,bounded,HAND_COMPARISONS,activityChoiceOrder} from './activity-core.js';
 
 /** Screens cut from mountActivity; ctx is mountActivity's context (rec is fresh on every draw). */
+// 2026-12-22: the answers come up right beside (upright: exactly where) the period tab, so further quick taps on the tab
+// would answer the question or use up its hints. Answers wait a moment after a tab has opened the question. Kept outside
+// the screen builder because every redraw builds the screens again.
+let tabOpened=-1e9;
 export function evidenceScreens(ctx){
   const {host,index,asset,announce,effect,example,commit,tier,josa,b,on,say,finish,recordRound,frame,draw,replay}=ctx;
   const rec=ctx.rec;
@@ -27,13 +31,24 @@ export function evidenceScreens(ctx){
     if(asking)rec.reveal=100;
     const done=rec.collected.length===total,nextSite=observedSites.find(i=>!rec.collected.includes(evidenceSites[i].id));
     const values=rec.reveal>=90?site.now:site.past,[before,after]=periodNames(site);
-    const control=asking?`<div class="choice-grid see-grid"><p>${escapeText(after)} 막대는 어떻게 됐나요?</p>${Object.entries(seeWords).map(([id,text])=>b(text,'choice-card').replace('<button ',`<button data-pick="see:${id}" `)).join('')}</div>`:`<label class="water-control">이전 기록 ← 비교 → 나중 기록<input class="compare-slider" type="range" min="0" max="100" value="${bounded(rec.reveal,100)}" aria-label="시곗바늘을 돌려 관측 시기 비교" /></label>`;
-    frame('두 시기의 기록을 살펴보세요','시곗바늘을 한 바퀴 돌리고, 두 기록에서 달라진 점을 골라 수첩에 담아요.',`<div class="scan-layout"><div class="scan-scene" style="background-image:url('${conceptArt['scene-observe'].src}')" aria-label="관측소 그림과 네 관측 기록 선택">${observedSites.map((i,n)=>{const s=evidenceSites[i];return `<button class="scan-hotspot ${rec.open===i?'selected':''} ${rec.collected.includes(s.id)?'correct':''}" style="--pin-x:${s.x}%;--pin-y:${s.y}%;--label-shift:${s.x<25?'0':s.x>75?'-100%':'-50%'}" data-site="${i}" aria-label="${escapeText(s.name)} ${rec.collected.includes(s.id)?'기록 완료':'살펴보기'}"><span class="scan-marker" aria-hidden="true">${n+1}</span><span class="scan-label">${escapeText(s.name)}</span></button>`;}).join('')}</div><article class="evidence-card"><div class="scene-brief observation-heading">${artImage(site.id==='snow'?'scene-snow-day':'scene-observe','observation-art',true)}<div><span class="eyebrow">관측 수첩</span><h2>${escapeText(site.name)}</h2></div></div><div class="evidence-data"><strong class="period-label">${rec.reveal>=90?'나중 기록':'이전 기록'}</strong><div class="mini-chart" aria-label="${escapeText(site.unit)}">${values.map((v,i)=>`<div style="height:${28+v*9}px"><span>${i+1}묶음</span></div>`).join('')}</div><p>${escapeText(site.unit)}</p></div>${control}<p class="observation-status ${got?'recorded':''}">${got?'✓ 수첩에 담았어요':'두 시기를 끝까지 비교해 보세요'}</p></article></div>`,`관측 수첩 ${rec.collected.length} / ${total}`,done?b('관측 마무리','primary submit'):b('다음 관측 지점 →','primary next-site',!got));
+    const control=asking?`<div class="choice-grid see-grid"><p>단색 막대는 어떻게 됐나요?</p>${Object.entries(seeWords).map(([id,text])=>b(text,'choice-card').replace('<button ',`<button data-pick="see:${id}" `)).join('')}</div>`:`<label class="water-control">이전 기록 ← 비교 → 나중 기록<input class="compare-slider" type="range" min="0" max="100" value="${bounded(rec.reveal,100)}" aria-label="시곗바늘을 돌려 관측 시기 비교" /></label>`;
+    // 2026-12-22: two tabs show the same two views without turning the clock. Before the comparison they move the real
+    // control (the range input); once the question is up they only switch which bars are drawn. Nothing new is saved.
+    const later=asking||rec.reveal>=90,tab=(n,text,period)=>`<button type="button" class="button choice-card period-tab ${later===!!n?'selected':''}" data-period="${n}" aria-pressed="${later===!!n}" aria-label="${text}: ${escapeText(period)}">${text}</button>`;
+    const periodRow=`<div class="period-row" role="group" aria-label="기간 골라 보기">${tab(0,'이전 기간 보기',before)}${asking?'':control}${tab(1,'나중 기간 보기',after)}</div>${asking?control:''}`;
+    frame('두 시기의 기록을 살펴보세요','시곗바늘을 한 바퀴 돌리고, 두 기록에서 달라진 점을 골라 수첩에 담아요.',`<div class="scan-layout"><div class="scan-scene" style="background-image:url('${conceptArt['scene-observe'].src}')" aria-label="관측소 그림과 네 관측 기록 선택">${observedSites.map((i,n)=>{const s=evidenceSites[i];return `<button class="scan-hotspot ${rec.open===i?'selected':''} ${rec.collected.includes(s.id)?'correct':''}" style="--pin-x:${s.x}%;--pin-y:${s.y}%;--label-shift:${s.x<25?'0':s.x>75?'-100%':'-50%'}" data-site="${i}" aria-label="${escapeText(s.name)} ${rec.collected.includes(s.id)?'기록 완료':'살펴보기'}"><span class="scan-marker" aria-hidden="true">${n+1}</span><span class="scan-label">${escapeText(s.name)}</span></button>`;}).join('')}</div><article class="evidence-card"><div class="scene-brief observation-heading">${artImage(site.id==='snow'?'scene-snow-day':'scene-observe','observation-art',true)}<div><span class="eyebrow">관측 수첩</span><h2>${escapeText(site.name)}</h2></div></div><div class="evidence-data"><strong class="period-label">${rec.reveal>=90?'나중 기록':'이전 기록'}</strong><div class="mini-chart" aria-label="${escapeText(site.unit)}">${values.map((v,i)=>`<div style="height:${28+v*9}px"><span>${i+1}묶음</span></div>`).join('')}</div><p>${escapeText(site.unit)}</p></div>${periodRow}<p class="observation-status ${got?'recorded':''}">${got?'✓ 수첩에 담았어요':'두 시기를 끝까지 비교해 보세요'}</p></article></div>`,`관측 수첩 ${rec.collected.length} / ${total}`,done?b('관측 마무리','primary submit'):b('다음 관측 지점 →','primary next-site',!got),'막대의 숫자는 날 수나 온도가 아니라, 많고 적음을 0부터 8까지로 보여 주는 상대 단계예요. 가상 교육용 자료이고 실제 측정값이 아니에요.');
+    const markTabs=on=>host.querySelectorAll('[data-period]').forEach(el=>{const mine=(el.dataset.period==='1')===on;el.classList.toggle('selected',mine);el.setAttribute('aria-pressed',String(mine));});
+    on('[data-period]','click',e=>{
+      const on=e.currentTarget.dataset.period==='1',slider=host.querySelector('.compare-slider');
+      if(slider){if(on)tabOpened=performance.now();slider.value=on?100:0;for(const type of ['input','change'])slider.dispatchEvent(new Event(type,{bubbles:true}));return;}
+      markTabs(on);const visual=host.querySelector('.ov-chart-wrap');if(!visual)return;
+      visual.style.setProperty('--ov-reveal',on?'1':'0');visual.querySelectorAll('.ov-now').forEach(el=>el.setAttribute('aria-hidden',String(!on)));
+    });
     on('[data-site]','click',e=>{rec.open=+e.currentTarget.dataset.site;rec.reveal=0;rec.feedback='';commit();draw();});
-    on('.compare-slider','input',e=>{rec.reveal=+e.target.value;if(rec.reveal>=90&&!got&&!rec.compared.includes(site.id))rec.compared.push(site.id);commit();});
+    on('.compare-slider','input',e=>{rec.reveal=+e.target.value;markTabs(rec.reveal>=90);if(rec.reveal>=90&&!got&&!rec.compared.includes(site.id))rec.compared.push(site.id);commit();});
     on('.compare-slider','change',()=>{if(got||!rec.compared.includes(site.id))return;rec.feedback='';commit();effect('connect');draw();if(!ctx.playback.snapshot.active)host.querySelector('[data-pick]')?.focus({preventScroll:true});});
     on('[data-pick]','click',e=>{
-      if(!asking)return;const picked=e.currentTarget.dataset.pick.split(':')[1];
+      if(!asking||performance.now()-tabOpened<600)return;const picked=e.currentTarget.dataset.pick.split(':')[1];
       if(picked!==recordChange(site)){say(tier('see:'+site.id,recordHints(site)));return;}
       rec.seen={...rec.seen,[site.id]:picked};rec.collected.push(site.id);rec.feedback=recordSentence(site)+(site===evidenceSites[0]&&Number.isInteger(rec.guess)?' '+guessRecap(0,rec.guess):'')+(rec.collected.length===total?` ${count(total)} 기록을 모두 수첩에 담았어요.`:'');
       commit();effect('collect');draw();if(!ctx.playback.snapshot.active)host.querySelector('.activity-next .button:not(:disabled)')?.focus({preventScroll:true});announce(rec.feedback);
@@ -45,7 +60,7 @@ export function evidenceScreens(ctx){
     const total=observedSites.length;rec.round=bounded(rec.round,total);rec.answers=arr(rec.answers);
     const summary='오랜 기록과 하루 날씨를 구별하며 네 가지 판단의 근거를 확인했어요.';
     // Saves finished before the +1 check existed stay finished; a new run ends with the +1 check.
-    if(rec.round>=total){if(rec.workComplete)replay(summary);else transferEvidence(summary);return;}
+    if(rec.round>=total){if(rec.workComplete)replay(summary);else if(!rec.contrast?.done)contrastEvidence();else transferEvidence(summary);return;}
     const site=evidenceSites[observedSites[rec.round]];rec.selected=rec.selected===0||rec.selected===1?rec.selected:null;
     // 2026-12-18: one plain question per record. How long it runs is read off the chart and is the first hint, not a step of its own.
     const long=site.climate,answers=['네, 말할 수 있어요','아니요, 아직 말할 수 없어요'];
@@ -61,13 +76,22 @@ export function evidenceScreens(ctx){
     on('[data-answer]','click',e=>{if(rec.checked)return;rec.selected=+e.currentTarget.dataset.answer;rec.checked=rec.selected===right;rec.feedback=rec.checked?site.why:tier('judge:'+rec.round,[spanHints(site)[0]+' 따옴표 안의 말이 그 기록으로 알 수 있는 일인지 생각해 봐요.',spanHints(site)[1],'하루나 며칠의 기록으로는 그때의 날씨만 말할 수 있어요. 오랫동안 달라진 일을 말하려면 여러 해의 기록이 있어야 해요. 이 기록은 어느 쪽인가요?']);commit();effect(rec.checked?'success':'retry');draw();});
     on('.check','click',()=>{if(!rec.checked)return;rec.answers.push({site:site.id,climate:site.climate,reason:site.why});rec.round++;rec.selected=null;rec.checked=false;for(const key of ['spanOk','pair','pairOk','pairTries'])delete rec[key];rec.feedback='';commit();draw();});
   }
+  // 2026-12-22 side-by-side check: one cold snap beside a multi-year record of the same quantity. Which one lets you say the claim?
+  // Saved as rec.contrast (a new key): saves that finished before it stay finished, saves in the middle meet it once.
+  function contrastEvidence(){
+    if(!rec.contrast||typeof rec.contrast!=='object'){rec.contrast={order:Math.random()<.5?0:1,tries:0};commit();}
+    const side=rec.contrast,cards=(side.order?[...evidenceContrast.cards].reverse():evidenceContrast.cards).map(card=>({...card,site:evidenceSites.find(s=>s.id===card.id)}));
+    frame('어느 기록을 봐야 이렇게 말할 수 있을까요?','심한 추위 한 번과 여러 해의 기록을 나란히 놓았어요. 따옴표 안의 말을 하려면 봐야 할 기록을 골라요.',`<div class="comparison-grid plus-grid contrast-grid"><p class="plus-claim">“${escapeText(evidenceContrast.claim)}” 이 말을 하려면 어느 기록을 봐야 할까요?</p>${cards.map((card,i)=>`<article class="evidence-card"><span class="eyebrow">${escapeText(card.label)}</span><div class="ov-data">${observationChart(card.site)}</div>${b('이 기록을 볼래요',`choice-card ${side.ok&&side.picked===i?'selected':''}`,!!side.ok).replace('<button ',`<button data-pick="side:${i}" aria-label="${escapeText(card.label)} 기록을 볼래요" `)}</article>`).join('')}</div>`,'나란히 보기',b('마지막 확인으로 →','primary check',!side.ok),'두 기록 모두 이 게임을 위해 만든 가상 자료예요. 막대의 숫자는 온도가 아니라 0부터 8까지의 상대 단계예요.');
+    on('[data-pick]','click',e=>{if(side.ok)return;side.picked=+e.currentTarget.dataset.pick.split(':')[1];side.tries++;side.ok=cards[side.picked]?.supports===true;if(side.ok)side.firstTry=side.tries===1;rec.feedback=side.ok?'맞아요. 심한 추위 한 번은 며칠 동안의 날씨예요. 옛날보다 더워졌는지는 여러 해의 기록을 봐야 알 수 있어요.':tier('side',contrastHints());commit();effect(side.ok?'success':'retry');draw();});
+    on('.check','click',()=>{if(!side.ok||side.done)return;side.done=true;rec.feedback='';commit();draw();});
+  }
   // +1 check: both records cover several years, so the length of the period cannot decide; only the direction of change can.
   function transferEvidence(summary){
     // Which card stands first is drawn once and saved, so a refresh shows the same two cards in the same places.
     if(!rec.plus||typeof rec.plus!=='object'){rec.plus={order:Math.random()<.5?0:1,tries:0};commit();}
     const plus=rec.plus;
     const cards=plus.order?[...evidenceTransfer.cards].reverse():evidenceTransfer.cards,names=['첫째 기록','둘째 기록'];
-    frame('두 기록 가운데 이 말에 맞는 기록은 어느 것일까요?','두 기록은 모두 여러 해의 기록이에요. 막대를 보고 이 말에 맞는 기록을 골라요.',`<div class="comparison-grid plus-grid"><p class="plus-claim">“${escapeText(evidenceTransfer.claim)}” 이 말에 맞는 기록은 어느 것일까요?</p>${cards.map((card,i)=>`<article class="evidence-card"><span class="eyebrow">${names[i]}</span><div class="ov-data">${observationChart(card)}</div>${b(names[i]+'이 맞아요',`choice-card ${plus.ok&&plus.picked===i?'selected':''}`,!!plus.ok).replace('<button ',`<button data-pick="card:${i}" `)}</article>`).join('')}</div>`,'마지막 확인',b('판독 기록 제출','primary submit',!plus.ok),'두 기록 모두 이 게임을 위해 만든 가상 자료예요. 실제 관측값이 아니에요.');
+    frame('두 기록 가운데 이 말에 맞는 기록은 어느 것일까요?','두 기록은 모두 여러 해의 기록이에요. 막대를 보고 이 말에 맞는 기록을 골라요.',`<div class="comparison-grid plus-grid"><div class="plus-claim"><p>“${escapeText(evidenceTransfer.claim)}” 이 말에 맞는 기록은 어느 것일까요?</p>${observationLegend(cards[0])}</div>${cards.map((card,i)=>`<article class="evidence-card"><span class="eyebrow">${names[i]}</span><div class="ov-data">${observationChart(card,false)}</div>${b(names[i]+'이 맞아요',`choice-card ${plus.ok&&plus.picked===i?'selected':''}`,!!plus.ok).replace('<button ',`<button data-pick="card:${i}" `)}</article>`).join('')}</div>`,'마지막 확인',b('판독 기록 제출','primary submit',!plus.ok),'두 기록 모두 이 게임을 위해 만든 가상 자료예요. 실제 관측값이 아니에요.');
     on('[data-pick]','click',e=>{if(plus.ok)return;plus.picked=+e.currentTarget.dataset.pick.split(':')[1];plus.tries++;plus.ok=cards[plus.picked]?.supports===true;if(plus.ok)plus.firstTry=plus.tries===1;rec.feedback=plus.ok?'맞아요. 이 기록은 네 해 모두 더운 날이 늘었어요. 다른 기록은 늘기도 하고 줄기도 해서 많아졌다고 말하기 어려워요.':tier('plus',['두 기록 모두 여러 해의 기록이라 기간은 같아요. 이번에는 더운 날이 늘었는지 줄었는지 막대를 봐요.','한 기록은 늘기도 하고 줄기도 했어요. 다른 기록은 네 해가 모두 같은 쪽으로 달라졌어요.','기록마다 단색 막대가 줄무늬 막대보다 높은 곳이 몇 군데인지 세어 봐요.']);commit();effect(plus.ok?'success':'retry');draw();});
     on('.submit','click',()=>{if(plus.ok)finish(summary);});
   }

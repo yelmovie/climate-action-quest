@@ -52,6 +52,8 @@ export const ACTIVITY_CUES={
  test:[{src:sfx('wind-whoosh-03'),gain:.8}],
  hint:[{src:sfx('open-01'),gain:.76}],
 };
+// Answer outcomes: one at a time (theme-effects `single`), so quick taps never lay a chime over the wrong-answer glide.
+export const ANSWER_CUES=['success','retry','collect'];
 const MIX='20261205';
 export function createAudio(storage){
  // Mix standard of 2026-12-05 (_shared/AUDIO-MIX-STANDARD-20261205.md, earshot): with lines at about -13.6 LUFS the
@@ -59,7 +61,7 @@ export function createAudio(storage){
  let settings={bgm:true,sfx:true,voice:true,volume:50,sfxVolume:25,mix:MIX},quiet=false,voiceQuiet=false,focused=false,unlocked=false,last=0,scene='main',finale=false,finalDone=false,stepTurn=0,ringUntil=0;
  const players={};
  // Effects follow their own size; the music size applies to the background tracks only.
- const effects=createThemeEffects('climate',()=>({enabled:settings.sfx,muted:quiet,volume:settings.sfxVolume/100}),{samples:{...MAP_CUES,...CARD_CUES,...STEP_CUES,...ACTIVITY_CUES}});
+ const effects=createThemeEffects('climate',()=>({enabled:settings.sfx,muted:quiet,volume:settings.sfxVolume/100}),{samples:{...MAP_CUES,...CARD_CUES,...STEP_CUES,...ACTIVITY_CUES},single:ANSWER_CUES});
  try{const s=JSON.parse(storage.getItem(SOUND_KEY));if(s){settings.bgm=s.bgm!==false;settings.sfx=s.sfx!==false;settings.volume=Number.isFinite(s.volume)?Math.max(0,Math.min(100,s.volume)):50;
  // Saves from before the split kept one shared size; start the effect size from it.
  settings.sfxVolume=Number.isFinite(s.sfxVolume)?Math.max(0,Math.min(100,s.sfxVolume)):settings.volume;
@@ -88,7 +90,9 @@ export function createAudio(storage){
   clearInterval(a.fading);a.target=target;
   const g=gainOf(a);
   if(g){const p=g.gain,t=g.context.currentTime;p.cancelScheduledValues(t);
-   if(a.paused)p.setValueAtTime(target,t);else{p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(target,t+.2);}
+   // value is assigned too: a scheduled set does not show in p.value until the context has rendered, and a duck in the
+   // same instant (a voice on the very first tap) would then glide down from the node's full default (2026-12-22).
+   if(a.paused){p.value=target;p.setValueAtTime(target,t);}else{p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(target,t+.2);}
    return;}
   if(a.paused||Math.abs(a.volume-target)<.001){a.volume=target;return;}
   const from=a.volume,start=performance.now();

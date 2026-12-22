@@ -1,7 +1,7 @@
 import {sourceActivityRecord} from './activity-record.js';
-import {cityTestCriteria,cityTestGaps,cityTestFeedback,responseFacts,responseWords,responseSentence,guessRecap,count} from './activity-rules.js';
+import {cityTestCriteria,cityTestGaps,cityTestFeedback,responseFacts,responseWords,responseSentence,guessRecap,count,gradePractice,practiceHints} from './activity-rules.js';
 import {voiceLines} from './voice-lines.js';
-import {coastDistricts,experimentLevels,effectChains,effectLabels,dailyCases,dailyRounds,dailyMetrics,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET} from './activity-data.js';
+import {coastDistricts,experimentLevels,effectChains,effectLabels,dailyCases,dailyRounds,dailyMetrics,compareCaseIndices,facilities,cityDistricts,CITY_BUDGET,practices as pledges,practiceReasons} from './activity-data.js';
 import {conceptArt,artImage,dailyArt,effectArt} from './concept-art.js';
 import {mountCardRun} from './card-run.js';
 import {mountLaneRun,laneControls,laneHurdles} from './lane-run.js';
@@ -72,9 +72,21 @@ export function actionScreens(ctx){
   function compareChoices(){
     rec.round=bounded(rec.round,4);rec.comparisons=arr(rec.comparisons);
     if(rec.round>=4){
-      const practices=['안전하게 다시 쓸 물병 챙기기','쓰지 않는 조명 확인하기','먹을 만큼 받고 골고루 먹기','고쳐 쓸 수 있는 물건 살펴보기'];
-      frame('내 생활에서 해 볼 일을 정해요','가족이나 선생님과 함께 실천할 수 있는 행동 하나를 골라요.',`<div class="choice-grid">${practices.map((p,i)=>`<button class="button choice-card practice-choice ${rec.practice===i?'selected':''}" data-practice="${i}">${artImage(['scene-bottle','scene-classroom','scene-meal','scene-repair'][i],'practice-art',true)}<span>${escapeText(p)}</span></button>`).join('')}</div>${rec.practice!==undefined?`<article class="evidence-card"><h2>나의 실천 약속</h2><p>${escapeText(practices[bounded(rec.practice,3)])}</p><p>먼저 주변 어른과 안전한 방법을 이야기하고, 해 본 뒤 달라진 점을 나눠요.</p></article>`:''}`,'네 가지 조건 비교 완성',b('실천 약속을 수첩에 담기','primary submit',rec.practice===undefined),'게임의 선택 기록은 실제 생활 실천을 대신하지 않아요. 직접 실천하고 이야기 나누는 활동으로 이어가요.');
-      on('[data-practice]','click',e=>{rec.practice=+e.currentTarget.dataset.practice;rec.practiceText=practices[rec.practice];commit();draw();});on('.submit','click',()=>{if(rec.practice!==undefined)finish('같은 조건에서 한 가지 선택만 바꿔 네 번 비교하고, 생활 실천 약속을 정했어요.');});return;
+      // 2026-12-22: the pledge records one action and one reason (rec.practiceReason, a new key). A save that already
+      // finished without a reason stays finished; an unfinished pledge asks for the reason before it is kept.
+      const practices=pledges.map(p=>p.text),chosen=rec.practice===undefined?null:bounded(rec.practice,3);
+      const reason=chosen!==null&&gradePractice(chosen,rec.practiceReason).accepted?practiceReasons[rec.practiceReason]:null;
+      const kept=chosen!==null&&(!!reason||rec.workComplete===true);
+      const reasons=chosen===null?'':`<div class="choice-grid reason-grid"><p>이 행동을 하면 무엇이 달라질까요? 까닭 한 가지를 골라요.</p>${Object.entries(practiceReasons).map(([id,r])=>`<button type="button" class="button choice-card" data-reason="${id}">${escapeText(r.text)}</button>`).join('')}</div>`;
+      const pledge=chosen===null?'':`<article class="evidence-card pledge-card"><h2>나의 실천 약속</h2><p><b>행동</b> ${escapeText(practices[chosen])}</p>${reason?`<p><b>까닭</b> ${escapeText(reason.text)} ${escapeText(reason.link)}</p><p>먼저 주변 어른과 안전한 방법을 이야기하고, 해 본 뒤 달라진 점을 나눠요.</p>`:reasons}</article>`;
+      frame('내 생활에서 해 볼 일을 정해요','가족이나 선생님과 함께 실천할 수 있는 행동 하나를 고르고, 그 까닭도 한 가지 골라요.',`<div class="choice-grid">${practices.map((p,i)=>`<button class="button choice-card practice-choice ${rec.practice===i?'selected':''}" data-practice="${i}">${artImage(['scene-bottle','scene-classroom','scene-meal','scene-repair'][i],'practice-art',true)}<span>${escapeText(p)}</span></button>`).join('')}</div>${pledge}`,'네 가지 조건 비교 완성',b('실천 약속을 수첩에 담기','primary submit',!kept),'게임의 선택 기록은 실제 생활 실천을 대신하지 않아요. 직접 실천하고 이야기 나누는 활동으로 이어가요.');
+      on('[data-practice]','click',e=>{const next=+e.currentTarget.dataset.practice;if(next!==rec.practice){delete rec.practiceReason;delete rec.practiceReasonText;rec.feedback='';}rec.practice=next;rec.practiceText=practices[next];commit();draw();});
+      on('[data-reason]','click',e=>{
+        if(chosen===null||reason)return;const id=e.currentTarget.dataset.reason,result=gradePractice(chosen,id);
+        if(!result.accepted){rec.feedback=tier('why:'+chosen,practiceHints(chosen,id));commit();effect('retry');draw();return;}
+        rec.practiceReason=id;rec.practiceReasonText=result.text;rec.feedback=`${practices[chosen]}. ${result.text} ${result.link}`;commit();effect('success');draw();
+      });
+      on('.submit','click',()=>{if(kept)finish('같은 조건에서 한 가지 선택만 바꿔 네 번 비교하고, 생활 실천 약속과 그 까닭을 정했어요.');});return;
     }
     const caseIndex=compareCaseIndices[rec.round],item=dailyCases[caseIndex];const recorded=arr(sourceActivityRecord(state.records[6]).choices)[caseIndex];const base=recorded===0||recorded===1?recorded:1,other=1-base;const baseline=item.options[base],alternative=item.options[other];
     frame('딱 한 가지를 바꾸면 어떻게 될까요?','선택 하나만 바꾼 두 길이에요. 낭비가 적은 길을 골라 끝까지 달려요.',`<article class="evidence-card compact comparison-context">${artImage(dailyArt[caseIndex],'comparison-art')}<div><span class="eyebrow">비교할 장면 · ${escapeText(item.time)}</span><p>${escapeText(item.situation)}</p></div></article><div class="comparison-grid">${[[baseline,'A · 내가 했던 선택'],[alternative,'B · 한 가지만 바꾼 선택']].map(([o,label])=>`<article class="comparison-card"><h2>${label}</h2><p>${escapeText(o[0])}</p><div class="metric-row">${metrics(o[1])}</div></article>`).join('')}</div><p class="comparison-question">건강·생활을 지키며 낭비를 더 줄인 쪽은?</p><div class="choice-grid compare-answers">${['A의 선택','B의 선택'].map((t,i)=>`<button class="button choice-card ${rec.picked===i?'selected':''}" data-compare="${i}">${t}</button>`).join('')}</div>${rec.checked?'':`<div class="lane-run race-run" data-lane-run style="--lanes:2"><p class="lane-legend">회색 연기는 기후 부담, 상자는 사용 자원이에요. 막대가 길수록 길에 많이 놓여요.</p><div class="run-view"><canvas aria-hidden="true"></canvas></div>${laneControls(true)}</div>`}`,`조건 비교 ${rec.round+1} / 4`,b(rec.checked?'비교 기록 · 다음 →':'더 나은 쪽을 골라요','primary check',!rec.checked),'비교할 때는 한 가지 조건만 바꿔야 해요. 이 비교는 온실 기체의 실제 배출량이나 즉각적인 날씨 변화가 아니에요.');

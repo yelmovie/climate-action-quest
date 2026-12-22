@@ -1,4 +1,4 @@
-import {resourceCategories,relationReasons,stageGuesses,evidenceSites,dailyCases,dailyRounds,scannedScenes,facilities,exampleYears} from './activity-data.js';
+import {resourceCategories,relationReasons,stageGuesses,evidenceSites,evidenceContrast,practices,practiceReasons,dailyCases,dailyRounds,scannedScenes,facilities,exampleYears} from './activity-data.js';
 
 export function gradeResource(site,categoryId){
  const category=resourceCategories.find(item=>item.id===categoryId);
@@ -42,6 +42,19 @@ export function recordHints(site){
 
 // Judging room, first question: is this a few days or several years? The hints point at the words printed on the chart.
 export const spanHints=site=>['막대 아래에 적힌 글자를 봐요. 몇 년인지가 적혀 있나요, 하루의 때나 요일이 적혀 있나요?',`막대 아래에는 ‘${site.past.map((_,i)=>pairName(site,i)).join(', ')}’라고 적혀 있어요. 이것은 하루나 며칠을 나눈 말인가요, 해를 나타내는 말인가요?`,`맨 위를 봐요. ‘${periodNames(site)[0]}’와 ‘${periodNames(site)[1]}’를 비교한 기록이에요. 얼마나 긴 시간인가요?`];
+
+// Side-by-side check (cold snap beside a multi-year record): where to look, what the claim needs, then the rule itself.
+export function contrastHints(){
+ const snap=evidenceSites.find(site=>site.id===evidenceContrast.cards.find(card=>!card.supports).id);
+ return ['두 기록에 적힌 기간을 읽어요. 한쪽은 요일, 다른 쪽은 연도예요. 따옴표 안의 말은 얼마나 긴 시간의 이야기인가요?',`따옴표 안의 말에는 ‘옛날보다’가 들어 있어요. ‘${snap.periods.join('’와 ‘')}’만 적힌 기록으로 옛날과 비교할 수 있을까요?`,'심한 추위 한 번은 며칠 동안의 날씨예요. 옛날과 견주려면 여러 해 동안 잰 기록을 봐야 해요. 어느 쪽인가요?'];
+}
+
+// Pledge (activity 8): the reason has to be the one this action really changes.
+export function gradePractice(index,reasonId){
+ const practice=practices[index],reason=Object.hasOwn(practiceReasons,reasonId)?practiceReasons[reasonId]:null;
+ return {accepted:!!practice&&!!reason&&practice.reason===reasonId,text:reason?.text??null,link:reason?.link??null};
+}
+export const practiceHints=(index,reasonId)=>['고른 행동을 다시 읽어요. 그 행동을 하면 무엇을 덜 쓰거나 덜 버리게 되나요?',`‘${practices[index]?.text}’를 하면 전기, 물건, 음식 가운데 무엇이 달라질까요?`,`‘${practiceReasons[reasonId]?.text}’는 다른 행동의 까닭이에요. 남은 까닭 가운데 골라요.`];
 
 // The stage's prediction said back after the evidence. Every count comes from the game's own data, never from outside.
 export function guessRecap(index,guess,choices=[]){

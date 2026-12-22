@@ -238,7 +238,6 @@
   .activity-1 .judgment-heading .eyebrow { font-size: 18px; }
   .activity-1 .ov-chart { --ov-unit: 5px; padding-top: 16px; }
   .activity-1 .ov-legend { gap: 2px 8px; }
-  .activity-1 .ov-scale { display: none; }
   .activity-1 .comparison-data.ov-data { padding: 2px; margin-top: 4px; gap: 2px; }
   .activity-1 .ov-evidence-clue { padding: 4px; }
   .activity-1 .evidence-card h2 { font-size: 18px; }
@@ -706,8 +705,6 @@
 #app .activity-page :is(.note-grid,.ask-grid,.see-grid) > p,
 #app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
 #app .activity-page.activity-1 .ask-grid { align-content: center; gap: 12px; }
-/* 2026-12-11: the observation and judgment cards keep the chart's "가상 자료" tag; the 0~8 scale stays in the chart's spoken label. */
-#app .activity-page:is(.activity-0,.activity-1) .ov-scale { display: none; }
 #app .activity-page.activity-1 .claim-lead { margin: 0; color: var(--ink-soft); font-size: var(--type-note,18px); font-weight: 800; }
 #app .activity-page.activity-1 h2.claim { margin: 0; }
 #app .activity-page.activity-0 .see-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
@@ -750,8 +747,6 @@
   #app .activity-page.activity-1 .ask-grid .choice-card { min-height: 48px; padding-block: 4px; }
   #app .activity-page.activity-0 .see-grid { gap: 4px 6px; }
   #app .activity-page.activity-0 .see-grid > p { padding: 2px 8px; line-height: 1.25; }
-  #app .activity-page.activity-0 .see-grid .see-long,
-  #app .activity-page.activity-0 .evidence-card:has(.see-grid) .ov-context { display: none; }
   #app .activity-page.activity-0 .see-grid .choice-card { min-height: 44px; padding: 2px 4px; line-height: 1.15; }
 }
 
@@ -980,3 +975,41 @@
 @media (max-height:620px){#app .activity-page .lane-run{background:none;box-shadow:none}#app .activity-page .lane-run :is(canvas,.run-controls,.lane-legend){display:none}#app .activity-page .lane-run .run-view{min-height:0}#app .activity-page .lane-run .lane-targets{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;pointer-events:auto}#app .activity-page.activity-6 .lane-run .lane-targets .choice-card{position:static;height:auto;min-height:48px}#app .activity-page.activity-7 .race-run{display:none}}
 #app .activity-page.activity-7 .race-run{max-height:400px}
 @media (max-width:600px){#app .activity-page.activity-7 .race-run{display:none}}
+
+/* 2026-12-22: one axis on every evidence chart. One badge names the data and the axis (가상 자료 · 상대 단계 0~8) and stays on at every size. */
+#app .activity-page:is(.activity-0,.activity-1) .ov-data-note { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; }
+#app .activity-page:is(.activity-0,.activity-1) .ov-data-note > span { display: inline; }
+#app .activity-page:is(.activity-0,.activity-1) .ov-context { padding: 1px 8px; border: 1px solid var(--forest); border-radius: 999px; color: var(--forest); background: var(--paper); font-weight: 700; line-height: 1.25; white-space: nowrap; }
+/* A phone on its side: the badge joins the first legend line, so the legend is no taller than before the axis was named. */
+@media (max-height:460px) and (min-width:601px) {
+  #app .activity-page:is(.activity-0,.activity-1) .ov-data-note { display: contents; }
+  #app .activity-page:is(.activity-0,.activity-1) .ov-quantity { text-align: center; }
+}
+
+/* 2026-12-22: 이전/나중 기간 보기. Two tabs flank the clock (they move the same control); under the question they sit in one row above the picks. */
+#app .activity-page.activity-0 .period-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+#app .activity-page.activity-0 .period-row > .water-control { grid-column: 2; grid-row: 1; padding-top: 0; border-top: 0; }
+#app .activity-page.activity-0 .period-row:not(:has(.water-control)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#app .activity-page.activity-0 .period-tab { min-height: 48px; height: auto; padding: 6px 10px; justify-content: center; text-align: center; line-height: 1.2; word-break: keep-all; }
+#app .activity-page.activity-0 .period-tab::before { display: none; }
+@media (max-height:460px) and (min-width:601px) {
+  #app .activity-page.activity-0 .period-row { gap: 6px; padding-top: 2px; }
+  #app .activity-page.activity-0 .period-tab { min-height: 44px; padding: 2px 8px; }
+  #app .activity-page.activity-0 .period-row > .water-control { display: grid; grid-template-columns: minmax(0,1fr); }
+  /* A phone on its side has no room for a fourth row under the question: both periods are already drawn side by side there. */
+  #app .activity-page.activity-0 .evidence-card:has(.see-grid) .period-row { display: none; }
+}
+
+/* 2026-12-22: the two last-check records share one legend (same period, quantity and axis), shown once under the question. */
+#app .activity-page.activity-1 .plus-grid > .plus-claim > p { margin: 0; }
+#app .activity-page.activity-1 .plus-grid > .plus-claim > .ov-legend { margin-top: 4px; font-weight: 400; }
+
+/* 2026-12-22: the pledge card asks for one reason under the chosen action. */
+#app .activity-page.activity-7 .pledge-card { display: grid; gap: 8px; }
+#app .activity-page.activity-7 .pledge-card :is(h2,p) { margin: 0; }
+#app .activity-page.activity-7 .pledge-card p > b { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: 999px; background: var(--surface-quiet,var(--mint)); color: var(--forest); }
+#app .activity-page.activity-7 .reason-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
+#app .activity-page.activity-7 .reason-grid > p { grid-column: 1 / -1; margin: 0; font-weight: 800; }
+#app .activity-page.activity-7 .reason-grid .choice-card { min-height: 52px; height: auto; padding: 6px 10px; justify-content: center; text-align: center; line-height: 1.25; word-break: keep-all; }
+#app .activity-page.activity-7 .reason-grid .choice-card::before { display: none; }
+

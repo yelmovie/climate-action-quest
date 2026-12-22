@@ -106,10 +106,10 @@ try{
   await page.locator('.check').click();assert.equal((await record(7)).comparisons.length,round+1);
  }
  const practice=page.locator('[data-practice="2"]'),practiceText=await practice.textContent();
- await practice.click();await page.locator('.submit').click();
+ await practice.click();assert.equal(await page.locator('.submit').isDisabled(),true);await page.locator('[data-reason="food"]').click();await page.locator('.submit').click();
  const comparisons=await completed(7);
  assert.deepEqual(comparisons.comparisons,compareCaseIndices.map(caseIndex=>({caseIndex,baseline:choices[caseIndex],alternative:1-choices[caseIndex],better:0})));
- assert.equal(comparisons.practice,2);assert.equal(comparisons.practiceText,practiceText);
+ assert.equal(comparisons.practice,2);assert.equal(comparisons.practiceText,practiceText);assert.equal(comparisons.practiceReason,'food');assert.equal(comparisons.practiceReasonText,'버리는 음식이 줄어요.');
  checks.push('all four comparisons reuse actual daily records and finish with a saved practice');
 
  assert.deepEqual(errors,[]);

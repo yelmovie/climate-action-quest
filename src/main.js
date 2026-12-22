@@ -197,9 +197,12 @@ async function activity(index){
   // A run is recorded only when it was tracked: a first finish, a fresh replay (earnedRecord), or an activity already on record.
   if(!example){if(!state.completed.includes(index)||record.earnedRecord||state.achievement?.[index])state.achievement={...state.achievement,[index]:betterEvidence(state.achievement?.[index],runEvidence(record))};if(!state.completed.includes(index))state.completed.push(index);}
   if(!wasDone&&chapterDone(state,s.id)&&!studentState)pendingRestoration.add(s.id);
-  save();audio.effect();
+  save();const ring=audio.effect();
   const chapter=chapterDone(state,s.id);
-  watch(example?'교사용 예시 탐구':chapter?s.badge+' 배지 획득!':'탐구 기록 저장 완료');
+  // 2026-12-22: the film, its first spoken caption and the badge line wait for the completion chime to ring out, so the
+  // chime is never under a voice. Leaving the screen in that half second opens nothing. true: the files are not decoded
+  // yet (the very first tap) and the synthesized fanfare of about 0.56 s rang instead.
+  return new Promise(done=>setTimeout(done,ring===true?600:typeof ring==='number'?ring*1000:0)).then(()=>signal.aborted?undefined:watch(example?'교사용 예시 탐구':chapter?s.badge+' 배지 획득!':'탐구 기록 저장 완료'));
  }});
  if(focus&&!document.querySelector('dialog[open]')){const heading=host.querySelector('h1');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});}
 }

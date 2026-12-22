@@ -3,7 +3,7 @@
 // Three lanes share those settings: interface tones (one at a time), sample cues for map fights and rewards (up to
 // four at once; an interface tone or a footstep never cuts them) and the walker's footsteps (their own single voice).
 const CUE_LIMIT = 4, UI_GAIN = .28;
-export function createThemeEffects(theme, getSettings = () => ({}), { samples = {} } = {}) {
+export function createThemeEffects(theme, getSettings = () => ({}), { samples = {}, single = [] } = {}) {
   let context, disposed = false, last = -Infinity;
   const ui = new Set(), cues = [], steps = new Set(), lastCue = new Map(), gains = new WeakMap(), raw = new Map(), buffers = new Map();
   const fetchSample = src => {
@@ -35,6 +35,7 @@ export function createThemeEffects(theme, getSettings = () => ({}), { samples = 
   }
   const scales = { sky: [523.25, 783.99, 1046.5], ecosystem: [587.33, 880, 1174.66], gas: [196, 293.66, 392], climate: [392, 523.25, 783.99] };
   const halt = voices => { for (const voice of voices) { try { voice.stop(); voice.disconnect(); } catch {} } voices.clear(); };
+  const ease = voices => { for (const voice of voices) { try { const g = gains.get(voice).gain, t = context.currentTime; g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .03); voice.stop(t + .04); } catch { try { voice.stop(); } catch {} } } voices.clear(); };
   function stop() { halt(ui); for (const cue of cues) halt(cue); cues.length = 0; halt(steps); }
   function unlock() {
     if (disposed) return;
@@ -69,8 +70,13 @@ export function createThemeEffects(theme, getSettings = () => ({}), { samples = 
     if (samples[kind]) {
       for (let i = cues.length; i--;) if (!cues[i].size) cues.splice(i, 1);
       // The same cue pressed again restarts instead of stacking up louder; different cues still ring together.
-      const previous = lastCue.get(kind);
-      if (previous?.size) { halt(previous); const i = cues.indexOf(previous); if (i >= 0) cues.splice(i, 1); }
+      // 2026-12-22: cues named in `single` answer one question at a time, so a new one also replaces whichever of them
+      // still rings (a right-answer chime no longer sounds over the wrong-answer glide). That one fades for 30 ms.
+      for (const name of single.includes(kind) ? single : [kind]) {
+        const previous = lastCue.get(name); if (!previous?.size) continue;
+        if (name === kind) halt(previous); else ease(previous);
+        const i = cues.indexOf(previous); if (i >= 0) cues.splice(i, 1);
+      }
       while (cues.length >= CUE_LIMIT) halt(cues.shift());
       const voices = new Set(); cues.push(voices); lastCue.set(kind, voices);
       // A cue whose files are not decoded yet falls back to the synthesized tone, in the same lane.
