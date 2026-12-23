@@ -43,7 +43,7 @@ export function yieldNarration(){
  const line=serial;setTimeout(()=>{if(serial===line)stopNarration();},2000);
 }
 const villainDone=()=>new Promise(done=>{const cancel=onNarrationIdle(()=>{clearTimeout(timer);done();}),timer=setTimeout(()=>{cancel();done();},2000);});
-export function voiceControl(host,id,{autoplay=false}={}){
+export function voiceControl(host,id,{autoplay=false,after=0}={}){
  if(!host||!voiceLines[id])return;
  const button=document.createElement('button');button.type='button';button.className='voice-replay';button.dataset.voice=id;button.textContent='음성 듣기';button.setAttribute('aria-label',voiceLines[id].text+' 음성 듣기');button.setAttribute('aria-pressed','false');
  const status=document.createElement('span');status.className='voice-status';status.setAttribute('role','status');
@@ -63,7 +63,8 @@ export function voiceControl(host,id,{autoplay=false}={}){
   current.onplaying=()=>speaking(true);current.onwaiting=current.onpause=()=>speaking(false);
   try{await current.play();if(request!==serial)return;if(document.hidden||!button.isConnected||!voiceOn()){stopNarration();return;}button.dataset.voicePlaying='true';}catch{fail();}
  };
- if(autoplay)button.click();return button;
+ // Voices off or nothing tapped yet: a line that would speak by itself stays quiet. after: it waits for the cue that rings first.
+ if(autoplay&&voiceOn()&&voiceReady()){if(after)setTimeout(()=>{if(button.isConnected&&!player)button.click();},after);else button.click();}return button;
 }
 // Navigation, closing dialogs, mute, new actions and hidden pages never leave a stale voice playing.
 if(typeof document!=='undefined'){

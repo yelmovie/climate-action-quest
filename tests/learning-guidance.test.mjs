@@ -20,16 +20,23 @@ test('each activity has a short concept, a reasoning prompt and an explicit lear
 });
 
 test('next actions identify the missing step and exact touch target',()=>{
-  assert.match(activityAction(0,{collected:[]}),/시곗바늘/);
-  assert.match(activityAction(0,{collected:['summer'],open:0}),/다음 관측 지점/);
-  assert.match(activityAction(1,{spanOk:true,checked:false}),/문까지 달려/);
-  assert.match(activityAction(4,{prediction:[]}),/구역/);
+  assert.match(activityAction(0,{collected:[]}),/하얀 상자를 눌러/);
+  assert.match(activityAction(0,{collected:['summer'],open:2}),/줄무늬 막대를 눌러/);
+  assert.match(activityAction(0,{collected:['summer'],open:2,reveal:20}),/해를 왼쪽에서 오른쪽으로/);
+  assert.match(activityAction(0,{collected:['summer'],compared:['summer','snow'],open:2,reveal:100}),/알맞은 말/);
+  assert.match(activityAction(0,{collected:['summer'],open:0}),/다음 도구/);
+  assert.match(activityAction(1,{spanOk:true,checked:false}),/돋보기/);
+  assert.match(activityAction(1,{found:true}),/도장/);
+  assert.match(activityAction(3,{}),/널빤지/);
+  assert.match(activityAction(4,{prediction:[]}),/깃발/);
   assert.match(activityAction(4,{prediction:['beach']}),/실험 시작/);
-  assert.match(activityAction(5,{order:[0]}),/2장/);
-  assert.match(activityAction(5,{order:[2,0,1]}),/빼고|순서/);
-  assert.match(activityAction(8,{plan:[],tool:'trees'}),/구역/);
+  assert.match(activityAction(5,{order:[]}),/먼저 일어난/);
+  assert.match(activityAction(5,{order:[0]}),/그다음/);
+  assert.match(activityAction(5,{order:[2,0,1]}),/빼거나|자리를 바꿔요/);
+  assert.match(activityAction(8,{plan:[]}),/불꽃과 물방울/);
+  assert.match(activityAction(8,{plan:[],tool:'trees'}),/지을 땅/);
   assert.match(activityAction(8,{plan:['shade','pond','shade','pond','trees','trees']}),/설계 저장/);
-  assert.match(activityAction(9,{phase:2,plan:[]}),/시설|구역/);
+  assert.match(activityAction(9,{phase:2,plan:[]}),/시설을 지어요/);
   assert.match(activityAction(7,{round:4,practice:0,practiceReason:'things'}),/실천 약속/);
 });
 

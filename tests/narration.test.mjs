@@ -72,3 +72,17 @@ test('voices follow their own switch, not the effect switch, and nothing is trie
  audio.settings.voice=true;audio.ready=()=>false;assert.equal(playVoice('villain-1-1'),false);assert.equal(players.length,count);
  audio.ready=()=>true;
 });
+test('with voices off a line that would speak by itself stays quiet; a tap says where to turn voices on',async()=>{
+ Element.prototype.click=function(){this.clicks=(this.clicks||0)+1;return this.onclick();};
+ const h=host();audio.settings.voice=false;const a=voiceControl(h,'retry-7',{autoplay:true});assert.equal(a.clicks,undefined);assert.equal(h.children[1].textContent,undefined);
+ await a.onclick();assert.match(h.children[1].textContent,/목소리를 켜면/);audio.settings.voice=true;
+ assert.equal(voiceControl(host(),'retry-7',{autoplay:true}).clicks,1);stopNarration();
+ // Reopened page, nothing tapped yet: the browser would refuse the voice, so it is not tried and no error line shows.
+ audio.ready=()=>false;const first=host();assert.equal(voiceControl(first,'retry-7',{autoplay:true}).clicks,undefined);assert.equal(first.children[1].textContent,undefined);audio.ready=()=>true;
+});
+test('a line that follows the wrong-answer glide starts after it, and not at all once its screen is gone',async()=>{
+ const later=()=>new Promise(r=>setTimeout(r,45));
+ const a=voiceControl(host(),'retry-7',{autoplay:true,after:20});assert.equal(a.clicks,undefined,'the glide is still ringing');await later();assert.equal(a.clicks,1);stopNarration();
+ const gone=voiceControl(host(),'retry-7',{autoplay:true,after:20});gone.isConnected=false;await later();assert.equal(gone.clicks,undefined,'the learner has moved on');
+ const quiet=voiceControl(host(),'retry-7',{autoplay:true,after:20}),other=voiceControl(host(),'retry-6');other.onclick();await later();assert.equal(quiet.clicks,undefined,'another voice is already speaking');stopNarration();
+});

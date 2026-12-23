@@ -25,6 +25,8 @@ const viewport=process.argv.find(arg=>/^--viewport=\d+x\d+$/.test(arg))?.split('
 const profiles=viewport?[viewport.split('x').map(Number)]:process.argv.includes('--quick')?[[1280,800]]:[[906,755],[1024,768],[1280,720],[1366,768],[1920,1080],[873,580]];
 async function inspect(name,w,h){
  const checks=await page.evaluate(()=>{
+  // Measure where things come to rest: films roll in and cards drop from outside the window.
+  for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getComputedTiming().endTime))a.finish();
   const visible=e=>{const scroll=e.closest('.settings-scroll,.home-copy'),r=e.getBoundingClientRect(),s=scroll?.getBoundingClientRect();return !!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)&&getComputedStyle(e).visibility!=='hidden'&&(!e.closest('details')||e.closest('details').open||e.tagName==='SUMMARY')&&(!s||(r.top<s.bottom&&r.bottom>s.top));};
   const root=document.querySelector('dialog[open]')||document.querySelector('.screen');
   // Map labels live on the pannable world layer; off-screen ones are reached by walking or dragging.
@@ -32,7 +34,7 @@ async function inspect(name,w,h){
   const small=[...root.querySelectorAll('button,input[type=range],[role=button]')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return r.width<43||r.height<43;}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,40));
   const workspace=document.querySelector('.activity-workspace');
   const overlaps=[];
-  for(const group of ['.scan-hotspot','.map-node']){const boxes=[...root.querySelectorAll(group)].filter(visible).map(e=>({name:e.textContent.trim(),r:e.getBoundingClientRect()}));boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>3&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>3)overlaps.push(a.name+' / '+b.name);}));}
+  for(const group of ['.s5-land','.isl-plot','.isl-tool','.st-pick','.map-node']){const boxes=[...root.querySelectorAll(group)].filter(visible).map(e=>({name:e.textContent.trim(),r:e.getBoundingClientRect()}));boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>3&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>3)overlaps.push(a.name+' / '+b.name);}));}
   const shortText=[...root.querySelectorAll('p,strong,.button')].filter(visible).filter(e=>parseFloat(getComputedStyle(e).fontSize)<18).map(e=>e.textContent.trim().slice(0,40));
   return {clipped,small,shortText,overlaps,scroll:workspace?Math.max(0,workspace.scrollHeight-workspace.clientHeight):0,overflowX:document.documentElement.scrollWidth>innerWidth};
  });

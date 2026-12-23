@@ -24,7 +24,7 @@ try{
   const pick=page.locator(`[data-pick="see:${recordChange(site)}"]`);await pick.waitFor({timeout:8000});
   if(i===0){await page.waitForTimeout(700);assert.equal((await record(0)).collected?.length||0,0,'autoplay never answers');assert.match(await page.locator('[data-playback]').innerText(),/답 기다림/);}
   if(i===1)assert.equal(await page.locator('.playback-speed select').inputValue(),'2','2x survives the redraw');
-  await pick.click();
+  await page.waitForTimeout(650);await pick.click(); // answers wait a moment after they come up
  }
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[0].collected?.length===4,{},{timeout:25000});
  assert.equal((await record(0)).done,undefined);assert.equal(await page.locator('.submit').isEnabled(),true);await page.reload();assert.equal((await record(0)).collected.length,observedSites.length);
@@ -39,7 +39,7 @@ try{
  await load(9);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[9].phase===2,{},{timeout:10000});
  const review=await record(9);assert.deepEqual(Object.keys(review.before).sort(),['heat','rain']);assert.equal(review.verified,undefined);assert.equal(await page.locator('[data-playback]').count(),0);
  await page.locator('.retest').click();assert.equal((await record(9)).phase,4,'one retest runs both hazards');
- assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);assert.equal((await record(9)).verified,undefined);assert.equal(await page.locator('.run').isEnabled(),true);
+ assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);assert.equal((await record(9)).verified,undefined);await page.locator('.run:not(:disabled)').waitFor();
  checks.push('city test autoplays heat and rain at once, stop for design review and final approval, and preserve both hazard results');
  await load(0);await page.locator('[data-playback]').click();await page.getByRole('button',{name:'홈',exact:true}).click();const left=await record(0);await page.waitForTimeout(300);assert.deepEqual(await record(0),left);
  checks.push('leaving an activity disposes playback without a late save');

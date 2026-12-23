@@ -1,0 +1,85 @@
+/* The island of activities 9 and 10: six plots lying on the painting, the facility plans, the brick pile and the beaver.
+   A plot is its own ruler, so its picture, flames and drops shrink with the island on every screen. */
+.isl > * { --y: 40%; --tray: clamp(118px, 23cqh, 210px); --pic: min(7.4cqw, 22cqh); --brick: min(8cqh, 3.5cqw); }
+.isl-plot { position: absolute; left: var(--x); top: var(--y1); width: var(--w); height: var(--h); container: plot / size; display: block; }
+button.isl-plot { padding: 0; cursor: pointer; }
+.isl-plot::before { content: ""; position: absolute; inset: 0; clip-path: var(--land); background: #fff3a8; opacity: 0; transition: opacity .18s ease; }
+.isl-aim .isl-bare::before { opacity: .5; animation: isl-land 1.5s ease-in-out infinite; }
+button.isl-plot:hover::before, .isl-plot.st-open::before { opacity: .55; }
+.stage .isl-plot.st-over::before { opacity: .95; background: #ffe15a; animation: none; }
+.stage .isl-plot:is(.st-open, .st-over) { filter: none !important; scale: 1; }
+@keyframes isl-land { 50% { opacity: .12; } }
+.isl-risks { position: absolute; inset: 1cqh 3cqw 16cqh; display: grid; align-content: center; justify-items: center; gap: 1cqh; }
+.isl-row { display: flex; gap: .6cqw; }
+.isl-risks .sp { width: min(22cqw, 39cqh); filter: drop-shadow(0 2px 2px #3b210880); }
+.isl-beside { inset: auto 0 18cqh auto; width: 44cqw; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1cqw; }
+.isl-beside .isl-row { display: contents; }
+.isl-beside .sp { width: min(20cqw, 36cqh); }
+.isl-gone { z-index: 3; }
+.isl-house { position: absolute; left: -5cqw; bottom: 12cqh; width: 74cqw; filter: drop-shadow(0 5px 4px #2a231040); }
+.isl-house > img { width: 100%; height: auto; aspect-ratio: 4 / 3; scale: var(--size); translate: 0 var(--foot); transform-origin: 50% 100%; }
+.isl-name { position: absolute; z-index: 2; left: 50%; bottom: -8cqh; translate: -50%; padding: .06em .62em; border-radius: 99px; background: #fffdf4f2; color: #243c33; font-size: var(--st-small); font-weight: 700; line-height: 1.3; white-space: nowrap; box-shadow: 0 2px 0 #0f2a2a33; }
+.isl-hammer { position: absolute; z-index: 5; right: -4cqw; bottom: -4cqh; } .isl-hammer .sp { width: min(58cqw, 88cqh); }
+
+/* Five plans on the table: the picture is the button, bricks are the price, flames and drops are what it takes away. */
+.isl > .st-tray { align-items: stretch; gap: clamp(4px, .7cqw, 14px); }
+.stage .isl-tool {
+  --b: 1.55em; position: relative; box-sizing: border-box; flex: 1 1 0; max-width: 370px; display: grid; grid-template: auto auto auto / auto auto; align-content: center; justify-content: center; align-items: center; column-gap: .6em; min-width: 0; height: var(--tray); padding: 0 clamp(2px, .4cqw, 8px);
+  border: solid transparent; border-width: 10px; border-image: var(--board) 58 76 fill / 20px 27px / 0 stretch; color: #f4f9ff; font-size: var(--st-small); cursor: grab; touch-action: none; transition: translate .18s ease, filter .18s ease;
+}
+.isl-pic { grid-row: 1 / 4; display: block; width: var(--pic); } .isl-pic > img { width: 100%; height: auto; }
+.isl-title { font-size: var(--st-text); line-height: 1.2; text-align: left; white-space: nowrap; }
+.isl-line { display: flex; align-items: center; gap: .4em; line-height: 1.2; } .isl-line > i { font-style: normal; } .isl-line > span { display: flex; }
+.isl-help .sp { width: 1.4em; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fffb); }
+.isl-brick { flex: none; width: var(--b); margin: calc(var(--b) * -.08) calc(var(--b) * -.05) calc(var(--b) * -.4); clip-path: polygon(0 0, 100% 0, 100% 43.5%, 36% 59.5%, 33% 59.5%, 4% 51%, 0 48%); }
+.stage .isl-tool:hover { translate: 0 -4px; }
+.stage .isl-tool.selected { translate: 0 -8px; filter: drop-shadow(0 0 4px #fff3a8) drop-shadow(0 0 14px #ffd84a); }
+.stage .isl-tool.st-held { border-image: none; } .isl-tool.st-held > :not(.isl-pic) { visibility: hidden; } .isl-tool.st-held > .isl-pic { translate: var(--gx) var(--gy); scale: 1.25; }
+
+.isl-beaver { left: 3cqw; bottom: calc(var(--tray) + 3.4cqh); } .isl-beaver > .sp { width: min(27cqh, 13cqw); filter: drop-shadow(0 6px 6px #1a2a2e55); }
+.isl-beaver.isl-no > .sp { animation: isl-no .3s ease-in-out 4; }
+@keyframes isl-no { 25% { rotate: -5deg; translate: -7px; } 75% { rotate: 5deg; translate: 7px; } }
+.isl-say { position: absolute; left: -1cqw; bottom: 100%; padding: .4em .8em; border-radius: 18px; background: #fffef8; color: #7a2b12; font-size: var(--st-text); line-height: 1.25; white-space: nowrap; box-shadow: 0 4px 0 #17363a2e; --b: 1.6em; display: flex; align-items: center; } .isl-say > span { margin-left: .4em; }
+.isl-pile { --b: var(--brick); position: absolute; z-index: 2; right: 3cqw; bottom: calc(var(--tray) + 3.4cqh); display: grid; justify-items: center; gap: 4px; pointer-events: none; }
+.isl-bricks { display: flex; flex-direction: column-reverse; align-items: center; min-height: calc(var(--b) * .8); } .isl-bricks > span { display: flex; height: calc(var(--b) * .31); } .isl-bricks > span:first-child { height: calc(var(--b) * .6); }
+.isl-bricks .isl-brick { margin-inline: calc(var(--b) * -.14); }
+.stage.isl > .st-fly > .isl-brick { width: calc(var(--brick) * 1.15); }
+.isl-key { position: absolute; z-index: 2; left: 2cqw; top: 9cqh; display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: .7em; margin: 0; padding: 0 .5em; border: solid transparent; border-width: 8px 12px; border-image: var(--board) 58 76 fill / 18px 24px / 0 stretch; color: #40280d; font-size: var(--st-text); font-weight: 700; line-height: 1.3; }
+.isl-key > span { display: flex; align-items: center; gap: .1em; } .isl-key .sp { width: 1.7em; } .isl-key > small { grid-column: 1 / -1; font-size: var(--st-small); font-weight: 400; text-align: center; }
+
+/* Tablets and boards: the plan has the picture on top and the words under it. */
+@container stage (max-aspect-ratio: 22 / 10) {
+  .isl > * { --y: 36%; --tray: clamp(150px, 31cqh, 250px); --pic: min(10cqw, 20cqh); }
+  .stage .isl-tool { grid-template: none / auto; justify-items: center; row-gap: .1em; } .isl-pic { grid-row: auto; }
+}
+/* A plan on a phone: its picture, name, bricks and drops, without the two small words. */
+@container stage (max-height: 330px) or (max-width: 480px) {
+  .stage .isl-tool { --b: 1.25em; border-width: 6px 8px; border-image-width: 12px 16px; padding: 0; } .isl-title { font-size: var(--st-small); } .isl-line > i { display: none; } .isl-help .sp { width: 1.15em; }
+  .isl-pile { gap: 1px; } .isl-pile > .st-label { padding: .05em .5em; font-size: var(--st-small); white-space: nowrap; }
+}
+/* Phones lying down: three plans stand on each side of the island, the last place is the brick pile. */
+@container stage (max-height: 330px) {
+  .isl > * { --y: 24%; --pic: 6.6cqw; --brick: 24px; } .isl-key, .isl-beaver { display: none; }
+  .isl > .st-tray { inset: 1.6cqh .5cqw; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / 18.6cqw 1fr 18.6cqw; gap: 1.6cqh 0; padding: 0; } .stage .isl-tool { height: auto; grid-column: 1; grid-template: auto auto auto / auto auto; justify-items: start; column-gap: .5em; } .isl-title { grid-column: 1 / -1; justify-self: center; } .isl-pic { grid-row: 2 / 4; } .stage .isl-tool:nth-child(n + 4) { grid-column: 3; } .stage .isl-tool:nth-child(4) { grid-row: 1; } .stage .isl-tool:nth-child(5) { grid-row: 2; } .stage .isl-tool.selected { translate: 0 0; }
+  .isl-pile { right: .5cqw; bottom: 1.6cqh; width: 18.6cqw; }
+  .isl-name { bottom: -11cqh; line-height: 1.2; }
+}
+/* Upright: board, beaver with the key, island and plans lie in rows; the pile takes the sixth place next to the five plans. */
+@media (max-aspect-ratio: 1 / 1) {
+  .stage.isl { display: grid; grid-template: auto auto minmax(0, 1fr) auto / 100%; gap: .8%; padding: .8% 0 1.2%; box-sizing: border-box; }
+  .isl > .st-board { position: relative; inset: auto; translate: none; justify-self: center; grid-area: 1 / 1; }
+  .isl > .isl-key { position: relative; inset: auto; justify-self: center; align-self: center; grid-area: 2 / 1; }
+  .isl > .isl-beaver { position: relative; inset: auto; justify-self: start; align-self: end; margin: 0 0 -2.4% 4%; grid-area: 2 / 1; }
+  .isl > .st-art { position: relative; top: auto; translate: -50% 8%; align-self: center; grid-area: 3 / 1; --zoom: 1.64; }
+  .isl > .st-tray { position: relative; inset: auto; grid-area: 4 / 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container stage (max-aspect-ratio: 1 / 1) {
+  .isl > * { --tray: clamp(88px, 17.5cqh, 220px); --pic: min(17cqw, (var(--tray) - 4.5 * var(--st-text)) * 1.33); --brick: 5.4cqw; } .stage .isl-tool { max-width: none; }
+  .isl-pile { right: 1cqw; bottom: 1.2cqh; width: 32cqw; height: var(--tray); align-content: center; } .isl-beaver > .sp { width: 16cqw; } .isl-say { left: 92%; bottom: 30%; } .isl:has(.isl-say) > .isl-key { visibility: hidden; }
+}
+/* Upright phones: the names hang below the plots so that two rows of pictures fit on the land. */
+@container stage (max-width: 480px) {
+  .isl > * { --tray: 106px; --pic: 15cqw; --st-small: 16px; }
+  .isl-name { bottom: -1.05em; padding: 0 .5em; line-height: 1.2; } .isl-risks { inset: 0 2cqw 3cqh; gap: 0; } .isl-plot:nth-child(n + 4) .isl-risks { top: 9cqh; } .isl-risks .sp { width: min(23cqw, 44cqh); } .isl-beside { inset: auto 0 6cqh auto; } .isl-beside .sp { width: min(22cqw, 42cqh); } .isl-house { bottom: 6cqh; }
+}
+@container stage (max-width: 480px) and (max-height: 480px) { .isl > :is(.isl-key, .isl-beaver) { display: none; } }

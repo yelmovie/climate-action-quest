@@ -4,14 +4,13 @@ import assert from 'node:assert/strict';
 import {evidenceSites,evidenceTransfer,evidenceContrast,practices,practiceReasons} from '../src/activity-data.js';
 import {contrastHints,gradePractice,periodNames} from '../src/activity-rules.js';
 import {activityAction} from '../src/activity-guide.js';
-import {observationChart,observationLegend} from '../src/observation-visuals.js';
+import {pictureChart} from '../src/record-pictures.js';
 
 const site=id=>evidenceSites.find(s=>s.id===id);
 
 test('every evidence chart keeps the 가상 자료 badge and one shared axis, 상대 단계 0~8',()=>{
  for(const record of [...evidenceSites,...evidenceTransfer.cards]){
-  const html=observationChart(record);
-  assert.match(html,/class="ov-context">가상 자료<span class="ov-scale"> · 상대 단계 0~8<\/span><\/b>/,record.id+': badge with the shared axis');
+  assert.match(pictureChart(record),/<b>가상 자료 · 상대 단계 0~8<\/b>/,record.id+': badge with the shared axis');
   // No record names a unit of its own (a count of days, a private scale): the bar numbers are stages on every chart.
   assert.ok(!/날 수|눈금|[0-9]일\b/.test(record.unit+(record.chartLabel||'')),record.id+': '+record.unit);
   for(const v of [...record.past,...record.now])assert.ok(Number.isInteger(v)&&v>=0&&v<=8,record.id+': stays on the shared scale');
@@ -56,9 +55,7 @@ test('pledge: one action and one reason; every action has exactly one fitting re
  assert.match(activityAction(7,{round:4,practice:0,workComplete:true,done:true}),/다음 탐구/);
 });
 
-test('the two last-check records share period, quantity and axis, so one legend is true for both',()=>{
+test('the two last-check records share period, quantity and axis, so only their direction tells them apart',()=>{
  const [a,b]=evidenceTransfer.cards;
  assert.deepEqual(periodNames(a),periodNames(b));assert.equal(a.unit,b.unit);assert.equal(a.chartLabel,b.chartLabel);assert.equal(a.chartContext,b.chartContext);
- assert.equal(observationLegend(a),observationLegend(b));
- assert.doesNotMatch(observationChart(a,false),/ov-legend/);assert.match(observationChart(a,false),/role="img" aria-label="[^"]*상대 단계/);
 });

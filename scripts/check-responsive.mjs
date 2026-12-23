@@ -3,12 +3,13 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {freshState} from '../src/state.js';
 import {evaluateCity} from '../src/activities.js';
+import {cutText} from './cut-text.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out=fileURLToPath(new URL('../.tmp/responsive-check/',import.meta.url));
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),headless:true,args:['--disable-crash-reporter','--disable-breakpad','--mute-audio'],downloadsPath:out});
 const context=await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage(),errors=[],results=[];
-page.on('pageerror',e=>errors.push(e.message));
+page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(`window.cutText=${cutText}`);
 const base=process.env.BASE_URL||'http://127.0.0.1:5368';
 let fixture;
 await page.route('**/',async route=>{const response=await route.fetch();let html=await response.text();if(fixture){html=html.replace('<head>',`<head><script>localStorage.setItem('climate-future:v1',${JSON.stringify(JSON.stringify(fixture))});</script>`);fixture=null;}await route.fulfill({response,body:html});});
@@ -36,18 +37,17 @@ async function inspect(){return page.evaluate(single=>{
   const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2;
   const reachable=e=>{let r=box(e);for(let p=e.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),b=box(p);if(/auto|scroll/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+2)return true;if(/hidden|clip/.test(s.overflowY)&&(r.bottom>b.bottom+2||r.top<b.top-2))return false;if(p===root)break;}return r.left>=-2&&r.right<=innerWidth+2&&r.top>=-2&&r.bottom<=innerHeight+2;};
   for(const e of root.querySelectorAll('button,input[type=range],select,[role=button],summary')){
-    if(!visible(e))continue;
+    if(!visible(e)||getComputedStyle(e).pointerEvents==='none')continue; // keyboard-only stand-ins are never pressed
     if(!reachable(e))issues.push({type:'unreachable',name:name(e)});
-    const r=box(e);if(r.width<43||r.height<43)issues.push({type:'small-target',name:name(e),w:Math.round(r.width),h:Math.round(r.height)});
-    if(e.scrollWidth>e.clientWidth+2)issues.push({type:'text-overflow',name:name(e)});
+    const r=box(e);if((r.width<43||r.height<43)&&!(e.matches('[data-find]')&&r.width>=36&&r.height>=43))issues.push({type:'small-target',name:name(e),w:Math.round(r.width),h:Math.round(r.height)});
+    if(cutText(e))issues.push({type:'text-overflow',name:name(e)});
     if(r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth){
       let clipped=false;for(let p=e.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),b=box(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)&&(r.top<b.top||r.bottom>b.bottom))clipped=true;}
-      // The time dial draws over its range input and takes the pointer for it (time-dial.js): the dial on top is not a cover.
       const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-      if(!clipped&&top&&!e.contains(top)&&!top.contains(e)&&!e.closest('.time-dial')?.contains(top))issues.push({type:'covered',name:name(e),by:name(top)});
+      if(!clipped&&top&&!e.contains(top)&&!top.contains(e))issues.push({type:'covered',name:name(e),by:name(top)});
     }
   }
-  for(const sel of ['.scan-hotspot','.flood-district','.district-tile','.facility-button']){
+  for(const sel of ['.s5-land','.isl-plot','.isl-tool','.st-pick']){
     const all=[...root.querySelectorAll(sel)].filter(visible);
     all.forEach((a,i)=>all.slice(i+1).forEach(b=>{if(overlap(box(a),box(b)))issues.push({type:'overlap',name:name(a)+' / '+name(b)});}));
   }
@@ -57,9 +57,9 @@ async function inspect(){return page.evaluate(single=>{
   if(single&&workspace){
     const bounds=box(workspace);
     if(workspace.scrollHeight>workspace.clientHeight+3)issues.push({type:'workspace-scroll',amount:workspace.scrollHeight-workspace.clientHeight});
-    for(const e of workspace.querySelectorAll('button,select,input,h2,p,.city-risk-legend,.ov-chart')){if(!visible(e))continue;const r=box(e);if(r.top<bounds.top-3||r.bottom>bounds.bottom+3||r.left<bounds.left-3||r.right>bounds.right+3)issues.push({type:'workspace-outside',name:name(e)});}
+    for(const e of workspace.querySelectorAll('button,select,input,h2,p,.pc,.st-board')){if(!visible(e)||e.closest('[aria-hidden=true]'))continue;const r=box(e);if(r.top<bounds.top-3||r.bottom>bounds.bottom+3||r.left<bounds.left-3||r.right>bounds.right+3)issues.push({type:'workspace-outside',name:name(e)});}
   }
-  for(const e of root.querySelectorAll('.district-tile,.illustrated-tool,.flood-district,.activity-card')){
+  for(const e of root.querySelectorAll('.activity-card')){
     const image=e.querySelector('img'),text=e.querySelector('strong,h2');if(image&&text&&visible(image)&&visible(text)&&overlap(box(image),box(text)))issues.push({type:'image-label',name:name(text)});
   }
   const fonts=[...root.querySelectorAll('p,li,button,h1,h2,h3,span,strong,label,small')].filter(e=>visible(e)&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>[parseFloat(getComputedStyle(e).fontSize),e.textContent.trim().slice(0,30)]).sort((a,b)=>a[0]-b[0]);

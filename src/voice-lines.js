@@ -87,13 +87,13 @@ export const voiceLines = {
   },
   "hint-0": {
     "speaker": "ipsae",
-    "text": "줄무늬 막대와 단색 막대 중 어느 쪽이 더 높은지 비교해 봐. 여러 해 기록 사이에 하루나 며칠만 적힌 날씨 기록도 섞여 있어!",
-    "target": "assets/audio/voices/el-hint-0.mp3"
+    "text": "도구를 눌러 무엇을 재는지 알아봐. 이전 기간과 나중 기간의 그림을 하나씩 짝지어 보면, 달라진 곳이 보일 거야!",
+    "target": "assets/audio/voices/el-hint-0-v2.mp3"
   },
   "hint-1": {
     "speaker": "ipsae",
-    "text": "기록의 기간이 얼마나 긴지, 장소와 관측 기준이 같은지 확인해 봐. 하루 자료로 긴 변화를 판단할 수 있을까?",
-    "target": "assets/audio/voices/hint-1-lv.mp3"
+    "text": "그림 아래에 적힌 글자를 봐. 몇 년인지 적혀 있을까, 요일이 적혀 있을까? 며칠 날씨만 보고 긴 변화를 말할 수 있을까?",
+    "target": "assets/audio/voices/el-hint-1.mp3"
   },
   "hint-2": {
     "speaker": "ipsae",
@@ -102,8 +102,8 @@ export const voiceLines = {
   },
   "hint-3": {
     "speaker": "ipsae",
-    "text": "처음 활동과 마지막 설명 사이에 어떤 에너지·자원 사용이 있는지 찾아봐!",
-    "target": "assets/audio/voices/hint-3-lv.mp3"
+    "text": "왼쪽 그림에서 무엇을 쓰거나 지키는지 생각해 봐. 그 까닭이 오른쪽 결과로 이어지면 다리가 놓여!",
+    "target": "assets/audio/voices/el-hint-3.mp3"
   },
   "hint-4a": {
     "speaker": "mulbangul",
@@ -112,13 +112,13 @@ export const voiceLines = {
   },
   "hint-4b": {
     "speaker": "mulbangul",
-    "text": "땅 높이와 실험 수위를 비교해 봐. 내 예상이 달라도 새로운 발견이야!",
-    "target": "assets/audio/voices/hint-4b-lv.mp3"
+    "text": "땅 높이와 물 높이를 비교해 봐. 내 예상이 달라도 새로운 발견이야!",
+    "target": "assets/audio/voices/el-hint-4b.mp3"
   },
   "hint-5": {
     "speaker": "mulbangul",
-    "text": "순서대로 놓은 카드를 눌러 다시 읽어 봐. 앞 장면이 다음 장면을 어떻게 바꾸는지 두 장씩 비교해 봐!",
-    "target": "assets/audio/voices/el-hint-5.mp3"
+    "text": "필름을 두 장씩 이어서 읽어 봐. 앞 장면 때문에 다음 장면이 이어지면 차례가 맞는 거야!",
+    "target": "assets/audio/voices/el-hint-5-v2.mp3"
   },
   "hint-6": {
     "speaker": "ipsae",
@@ -127,13 +127,13 @@ export const voiceLines = {
   },
   "hint-7": {
     "speaker": "ipsae",
-    "text": "같은 길이의 막대는 같은 단계를 뜻해. 건강과 생활을 지키는지도 확인해 봐!",
-    "target": "assets/audio/voices/el-hint-7.mp3"
+    "text": "건강과 안전은 지키면서, 무엇을 덜 쓸 수 있는지 찾아봐. 저울에서는 연기 돌과 상자가 적은 쪽이 덜 쓴 거야!",
+    "target": "assets/audio/voices/el-hint-7-v2.mp3"
   },
   "hint-8": {
     "speaker": "ipsae",
-    "text": "구역의 더위·빗물 막대와 시설의 도움을 비교해 봐. 자원이 모자라면 시설을 빼거나 바꿀 수 있어!",
-    "target": "assets/audio/voices/hint-8.mp3"
+    "text": "땅마다 불꽃과 물방울이 몇 개인지 세어 봐. 그걸 줄여 주는 시설을 지으면 돼. 벽돌이 모자라면 바꿔도 좋아!",
+    "target": "assets/audio/voices/el-hint-8.mp3"
   },
   "hint-9": {
     "speaker": "mulbangul",
@@ -167,8 +167,8 @@ export const voiceLines = {
   },
   "retry-5": {
     "speaker": "mulbangul",
-    "text": "앞 카드 때문에 뒤 카드의 일이 생기는지 살펴봐요. 카드를 누르면 빼서 다시 놓을 수 있어요.",
-    "target": "assets/audio/voices/el-retry-5-v3.mp3"
+    "text": "앞 필름 때문에 뒤 필름의 일이 생기는지 살펴봐요. 필름을 누르면 빼서 다시 끼울 수 있어요.",
+    "target": "assets/audio/voices/el-retry-5-v4.mp3"
   },
   "retry-6": {
     "speaker": "ipsae",
@@ -177,13 +177,13 @@ export const voiceLines = {
   },
   "retry-7": {
     "speaker": "ipsae",
-    "text": "건강·생활을 지키며 기후 부담과 사용 자원을 줄인 쪽을 찾아요.",
-    "target": "assets/audio/voices/el-retry-7-v2.mp3"
+    "text": "하트는 양쪽이 똑같아요. 연기 돌과 상자가 더 적은 접시를 찾아요.",
+    "target": "assets/audio/voices/el-retry-7-v3.mp3"
   },
   "retry-8": {
     "speaker": "ipsae",
-    "text": "자원이 부족해요. 비용이 낮은 시설로 바꾸거나 다른 시설을 빼 보세요.",
-    "target": "assets/audio/voices/el-retry-8.mp3"
+    "text": "벽돌이 모자라요. 벽돌이 적게 드는 시설로 바꾸거나, 지은 시설을 빼 봐요.",
+    "target": "assets/audio/voices/el-retry-8-v2.mp3"
   },
   "badge-0": {
     "speaker": "narrator",
@@ -452,8 +452,8 @@ export const voiceLines = {
   },
   "learn-detail-5": {
     "speaker": "mulbangul",
-    "text": "환경이 바뀌면 사람과 생물의 생활도 영향을 받아요. 장소와 조건에 따라 영향이 달라요. 한 번의 폭우나 폭염만으로 기후변화를 확정하지 않아요.",
-    "target": "assets/audio/voices/el-learn-detail-5.mp3"
+    "text": "환경이 바뀌면 사람과 생물의 생활도 영향을 받아요. 장소와 조건에 따라 영향이 달라요. 한 번의 폭우나 폭염만 보고 기후가 변했다고 말할 수는 없어요.",
+    "target": "assets/audio/voices/el-learn-detail-5-v2.mp3"
   },
   "learn-detail-6": {
     "speaker": "ipsae",

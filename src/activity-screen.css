@@ -1,6 +1,7 @@
 /* One lesson fills one viewport. Content and controls share measured grid space. */
 .activity-screen { --edge: 12px; --hud-size: 48px; --hud-gap: 8px; }
 .activity-screen .screen-hud { --edge: 12px; }
+.activity-screen .screen-hud .icon-button { padding: 0; } /* the button is 48px here: any padding pushes its picture off the middle */
 .activity-page {
   --activity-read: var(--type-read,clamp(20px,1.55vw,28px));
   --learning-text: var(--activity-read);
@@ -24,145 +25,14 @@
 }
 .activity-page .activity-workspace > * { min-width: 0; flex-shrink: 1; }
 .activity-page .activity-workspace > :only-child { flex: 1; }
-.activity-page :is(.scan-layout,.experiment-layout,.daily-layout,.city-design-layout,.stress-result-layout) { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); min-height: 0; height: 100%; max-height: none; gap: 8px; align-items: stretch; }
-.activity-page :is(.scan-layout,.experiment-layout,.city-design-layout) > .evidence-card { max-height: none; height: 100%; min-height: 0; overflow: visible; }
-/* Side panels hug their content instead of keeping empty bands above and below. */
-.activity-page:is(.activity-0,.activity-2) .scan-layout > .evidence-card,
-.activity-page.activity-4 .experiment-layout > .evidence-card { height: auto; max-height: 100%; align-self: center; }
-.activity-page :is(.evidence-card,.comparison-card) { min-width: 0; padding: 12px; border-radius: 16px; }
-.activity-page :is(.evidence-card,.comparison-card) p { font-size: var(--activity-read); line-height: 1.3; }
-.activity-page :is(.evidence-card,.comparison-card) h2 { margin: 0 0 6px; font-size: clamp(19px,min(1.8vw,3.2dvh),32px); line-height: 1.2; }
 .activity-page .button { min-height: 44px; font-size: var(--activity-read); padding: 8px 12px; line-height: 1.25; }
-.activity-page .choice-grid { width: 100%; min-height: 0; margin: 0; gap: 8px; }
-.activity-page .choice-card { min-width: 0; min-height: 48px; padding: 10px 12px; font-size: var(--activity-read); line-height: 1.3; }
-.activity-page .choice-card.can-drag { padding-right: 24px; }
-.activity-page .choice-card::before { flex-basis: 18px; width: 18px; height: 18px; }
 .activity-page .notice { margin: 6px 0 0; padding: 6px 8px; font-size: var(--activity-read); line-height: 1.3; }
-.activity-page .scene-brief { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 8px; }
-.activity-page .scene-brief > .concept-art { grid-column: 1; grid-row: 1; width: 56px; height: 48px; }
-.activity-page .scene-brief p { grid-column: 2; grid-row: 1; margin: 0; align-self: center; }
-.activity-page .scene-brief h2 { grid-column: 2; grid-row: 1; }
-.activity-page .scene-brief:has(h2) p { grid-column: 1 / -1; grid-row: 2; }
 
-/* Observation targets and their data remain visible together. */
-#app .activity-page .scan-layout .scan-scene { display: block; position: relative; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-control,14px); box-shadow: none; overflow: hidden; }
-#app .activity-page .scan-hotspot { position: absolute; left: var(--pin-x) !important; top: var(--pin-y) !important; right: auto !important; bottom: auto !important; transform: translate(-50%,-50%); display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; min-height: 48px; max-width: none; padding: 0; border: 2px solid var(--forest); border-radius: 50%; font-size: var(--type-note,18px); line-height: 1; color: var(--forest-dark); background: var(--surface-control,var(--paper)); box-shadow: var(--shadow); overflow: visible; }
-#app .activity-page .scan-hotspot .icon { display: block; width: 20px; height: 20px; }
-.activity-page.activity-0 .activity-workspace > .scan-layout,
-.activity-page.activity-2 .activity-workspace > .scan-layout { flex: 1; height: 100%; min-height: 0; max-height: none; }
-.activity-0 .scan-layout > .evidence-card { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-.activity-0 .evidence-data.ov-data { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; margin: 0; padding: 8px; gap: 4px; }
-.activity-0 .ov-chart,.activity-1 .ov-chart { --ov-unit: clamp(10px,3dvh,30px); padding: 20px 4px 0; gap: 8px; }
-.activity-0 .ov-legend,.activity-1 .ov-legend { font-size: clamp(18px,1vw,18px); gap: 6px 12px; }
-.activity-0 .ov-column > span,.activity-1 .ov-column > span,
-.activity-0 .ov-group-label,.activity-1 .ov-group-label { font-size: clamp(18px,1vw,18px); }
-.activity-0 .evidence-data > p { font-size: clamp(18px,1vw,18px); margin: 0; }
-.activity-page .water-control { display: block; margin: 0; padding: 0; font-size: clamp(18px,1vw,18px); }
 .activity-page input[type=range] { display: block; width: 100%; min-height: 44px; margin: 0; }
-.activity-1 .comparison-grid { height: 100%; align-items: center; }
-.activity-1 .judgment-heading { margin: 0 0 6px; }
-.activity-1 .judgment-heading .observation-art { width: 56px; flex-basis: 56px; height: 44px; }
-.activity-1 .comparison-data.ov-data { margin: 6px 0 0; padding: 6px; }
-.activity-1 .ov-evidence-clue { margin: 0; padding: 6px; }
-.activity-2 .scan-layout > .evidence-card { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.activity-2 .resource-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.activity-2 .ov-resource-choice { min-height: 48px; padding: 8px; gap: 8px; }
-.activity-2 .ov-resource-choice .icon { width: 24px; height: 24px; flex-basis: 24px; }
 
-/* Causal chains use two rows rather than tall nested panels. */
-.activity-3 .activity-workspace { display: grid; grid-template-rows: minmax(0,1fr) auto; }
-.activity-3 .activity-workspace:has(.ov-cause-chain:only-child) { grid-template-rows: minmax(0,1fr); }
-.activity-page .link-chain { min-height: 0; width: 100%; margin: 0; gap: 8px; }
-.activity-3 .ov-cause-chain { grid-template-columns: minmax(0,1fr) 32px minmax(0,1fr) 32px minmax(0,1fr); align-items: center; }
-.activity-page .chain-slot { min-width: 0; min-height: 0; height: 100%; padding: 12px; font-size: var(--activity-read); line-height: 1.3; }
-.activity-page .chain-slot p { font-size: var(--activity-read); line-height: 1.3; }
-.activity-3 .ov-chain-step > .eyebrow { margin-bottom: 6px; font-size: clamp(18px,1vw,18px); }
-.activity-page .chain-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.activity-page .chain-options .choice-card { min-height: 64px; padding: 8px 24px 8px 10px; }
-.activity-5 .activity-workspace { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
-.activity-5 .activity-workspace:has(.chain-options[hidden]) { grid-template-rows: auto minmax(0,1fr); }
-.activity-page .effect-context { padding: 8px 12px; gap: 8px; }
-.activity-page .effect-context .effect-art { width: 64px; flex-basis: 64px; height: 44px; }
-.activity-page .effect-context .eyebrow { font-size: clamp(18px,1vw,18px); }
-.activity-page .effect-context p { margin: 2px 0 0; }
-.activity-5 .effect-step { gap: 6px; }
-.activity-5 .chain-slot p.empty-cause { font-size: 30px; line-height: 1; color: var(--forest); }
-.activity-5 .effect-step-symbol { width: 28px; height: 28px; }
-.activity-5 .effect-step-symbol .icon { width: 22px; height: 22px; }
-.activity-5 .effect-step > .eyebrow { font-size: clamp(18px,1vw,18px); gap: 4px; }
-
-/* One common height scale beside the prediction board. */
-.activity-page .experiment-board { min-height: 0; padding: 8px; place-content: stretch; grid-template-rows: minmax(0,1fr); }
-.activity-page .flood-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); min-height: 0; height: 100%; gap: 8px; }
-.activity-page .flood-district { grid-template-columns: minmax(28px,.6fr) minmax(0,1fr); min-height: 44px; height: 100%; padding: 8px; gap: 6px; }
-.activity-page .flood-district .coast-art { width: 100%; height: clamp(36px,9dvh,96px); }
-.activity-page .flood-copy { gap: 3px; }
-.activity-page .flood-copy strong { font-size: var(--activity-read); }
-.activity-page .flood-copy > span,.activity-page .flood-copy small { font-size: clamp(18px,1.1vw,20px); line-height: 1.2; }
-.activity-page .flood-copy small:empty { display: none; }
-.activity-4 .experiment-layout > .evidence-card { display: flex; flex-direction: column; justify-content: center; }
-.activity-4 .coast-profile { min-height: 0; margin: 4px 0; padding: 6px; }
-.activity-4 .coast-profile figcaption { font-size: clamp(18px,1.1vw,20px); margin-bottom: 4px; }
-.activity-4 .coast-profile-land { height: clamp(100px,36dvh,360px); }
-.activity-4 .coast-profile-names span { font-size: clamp(18px,1vw,18px); }
-
-/* Choices fill their allotted space; explanations appear once. */
-.activity-6 .daily-layout > div:last-child { display: flex; flex-direction: column; justify-content: center; min-height: 0; gap: 8px; }
-.activity-6 .daily-scene { min-height: 0; height: 100%; padding: 8px; }
-.activity-page .daily-scene > .evidence-card { padding: 8px 12px; }
-.activity-page .metric-row { min-width: 0; margin: 0; gap: 6px; }
-.activity-page .metric { min-width: 0; padding: 6px; }
-.activity-page .relative-metric > span:first-child { font-size: clamp(18px,1.05vw,20px); }
-.activity-page .metric strong { font-size: clamp(18px,1.65vw,30px); }
-.activity-page .relative-meter { margin: 4px 0; gap: 4px; }
-.activity-page .relative-meter i { height: 7px; }
-.activity-page .metric-directions { font-size: clamp(18px,1vw,18px); line-height: 1.3; margin: 0; }
-.activity-7 .activity-workspace { display: grid; grid-template-rows: auto minmax(0,1fr); }
-.activity-7 .comparison-context { padding: 6px 12px; gap: 8px; }
-.activity-7 .comparison-context .comparison-art { width: 64px; height: 44px; flex-basis: 64px; }
-.activity-7 .comparison-context .eyebrow { font-size: clamp(18px,1vw,18px); }
-.activity-7 .comparison-context p { margin: 0; }
-.activity-7 .comparison-grid { grid-template-columns: repeat(2,minmax(0,1fr)); min-height: 0; height: 100%; gap: 8px; }
-.activity-7 .comparison-card[role=button] { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 12px; gap: 6px; }
-.activity-7 .comparison-choice-mark { margin: 0; width: 28px; height: 28px; font-size: 18px; }
-.activity-7 .comparison-card > h2 { margin: 0; font-size: clamp(18px,1.6vw,28px); }
-.activity-7 .comparison-card > p { flex: 0 1 auto; }
-.activity-7 .comparison-card .metric-row { width: 100%; }
-.activity-7 .activity-workspace:has(.practice-choice) { display: flex; }
-.activity-7 .practice-choice { grid-template-columns: 48px minmax(0,1fr); }
-.activity-7 .practice-art { width: 48px; height: 40px; }
-
-/* The city and its full tool palette are always beside or above each other. */
-.activity-page .city-design-layout > .evidence-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-.activity-page .city-design-layout > .evidence-card > h2 { font-size: clamp(18px,1.35vw,25px); margin: 0; }
-.activity-page .city-budget { margin: 0; }
-.activity-page .city-budget-track { margin: 0; height: 6px; }
-.activity-page .city-design-layout .facility-palette { flex: 1; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); min-height: 0; margin: 0; gap: 6px; }
-.activity-page .city-design-layout .facility-button { min-height: 44px; min-width: 0; padding: 6px 20px 6px 6px; gap: 4px; }
-.activity-page .city-design-layout .illustrated-tool { grid-template-columns: 88px minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; }
-.activity-page .tool-art { width: 88px; height: clamp(36px,10dvh,100px); }
-.activity-page .illustrated-tool > strong { font-size: var(--activity-read); line-height: 1.2; }
-.activity-page .facility-button > .city-tool-stats { font-size: clamp(18px,1vw,18px); gap: 2px 6px; }
-.activity-page .city-tool-stats > span { font-size: inherit; }
-.activity-page .city-design-layout .city-risk-legend { margin: 0; padding: 4px 6px; font-size: clamp(18px,1vw,18px); }
-.activity-page .city-board { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); min-height: 0; height: 100%; padding: 8px; gap: 6px; }
-.activity-page .city-board .district-tile { grid-template-rows: auto minmax(24px,1fr) auto auto; min-height: 0; height: 100%; padding: 6px; gap: 3px; }
-.activity-page .district-tile > .eyebrow { font-size: clamp(18px,1.15vw,22px); line-height: 1.2; text-align: center; }
-.activity-page .district-tile > .district-art { width: 100%; height: 100%; max-height: 96px; min-height: 0; }
-.activity-page .district-tile > strong { font-size: clamp(18px,1.3vw,24px); }
-.activity-page .district-tile > .district-risks { gap: 3px; }
-.activity-page .district-risks > span { grid-template-columns: auto auto minmax(0,1fr); gap: 4px; font-size: clamp(18px,1vw,18px); line-height: 1.2; }
-.activity-page .district-risks .risk-track { grid-column: 3; height: 5px; }
-.activity-page .test-city { margin: 0; }
-.activity-page .test-city .district-tile > span:not(.eyebrow):not(.risk-track) { font-size: clamp(18px,1.1vw,20px); line-height: 1.2; }
-.activity-page .stress-results { min-height: 0; gap: 8px; }
-.activity-page .stress-results .comparison-grid { gap: 8px; }
-.activity-page .stress-results .comparison-card { padding: 8px; }
-.activity-page .stress-results .comparison-card h2 { font-size: clamp(18px,1.5vw,28px); }
 .activity-page .city-weather-summary { padding-left: 48px; }
 .activity-page .city-weather-symbol { left: 8px; top: 12px; }
 .activity-page .city-weather-symbol .icon { width: 28px; height: 28px; }
-.activity-page .city-test-totals { gap: 6px; }
 
 /* A single action bar: assistance, current step, optional playback, then next. */
 .activity-page .activity-footer-wrap { width: 100%; margin: 0; }
@@ -180,8 +50,6 @@
 .activity-page .playback-speed { display: flex; align-items: center; gap: 4px; font-size: 18px; }
 .activity-page .playback-speed select { min-width: 64px; min-height: 48px; padding: 4px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; font-size: clamp(18px,1.1vw,20px); }
 .activity-page .next-action { outline: 2px solid var(--gold); outline-offset: 2px; }
-.activity-page .action-ready { border-color: var(--forest); }
-.activity-page input.action-ready { outline: 2px solid var(--gold); outline-offset: -4px; border-radius: 10px; }
 /* The hint is a speech bubble rising from the avatar, not a modal: the activity stays in view. */
 .activity-help { position: absolute; z-index: 30; left: 0; right: auto; top: auto; bottom: calc(100% + 12px); margin: 0; width: min(560px,calc(100vw - 24px)); max-height: min(62dvh,560px); padding: 16px 20px 16px; overflow: visible; border: 2px solid var(--forest); border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 10px 28px #193e3533; }
 .activity-help[open] { display: flex; flex-direction: column; }
@@ -214,53 +82,14 @@
 @media (max-height:600px) and (min-width:601px) {
   .activity-page { padding: 4px 8px 8px; gap: 6px; }
   .activity-heading { min-height: 44px; }
-  /* Keep the quantity, direction and fictional scale beside the chart on short landscape. */
-  .activity-0 .ov-legend { gap: 0 10px; line-height: 1.2; }
-  .activity-0 .ov-legend > small { display: block; }
-  .activity-0 .scan-layout > .evidence-card > .water-control { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; }
-  .activity-0 .evidence-data.ov-data { flex-shrink: 0; }
   .activity-screen .screen-hud { --edge: 8px; }
-  #app .activity-page .scan-layout .scan-scene { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 6px; gap: 6px; }
-  .activity-page :is(.evidence-card,.comparison-card) { padding: 8px; }
-  .activity-page .effect-context p { display: none; }
-  .activity-5 .effect-step-symbol { display: none; }
-  .activity-page .chain-slot { padding: 8px; }
-  .activity-page .chain-options .choice-card { min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
-  .activity-page .city-board { padding: 4px; gap: 4px; }
-  .activity-page .district-tile > .district-art { max-height: 32px; }
-  .activity-page .city-board .district-tile { padding: 4px; gap: 2px; }
-  .activity-page .city-design-layout .illustrated-tool { grid-template-columns: 28px minmax(0,1fr); }
-  .activity-page .tool-art { width: 28px; height: 28px; }
   .activity-page .activity-footer { padding: 6px; gap: 6px; }
   .activity-page .playback-speed > span { display: none; }
-  .activity-0 .ov-chart,.activity-1 .ov-chart { --ov-unit: 4px; padding-top: 12px; }
-  .activity-1 .judgment-heading .observation-art { display: none; }
-  .activity-1 .judgment-heading .eyebrow { font-size: 18px; }
-  .activity-1 .ov-chart { --ov-unit: 5px; padding-top: 16px; }
-  .activity-1 .ov-legend { gap: 2px 8px; }
-  .activity-1 .comparison-data.ov-data { padding: 2px; margin-top: 4px; gap: 2px; }
-  .activity-1 .ov-evidence-clue { padding: 4px; }
-  .activity-1 .evidence-card h2 { font-size: 18px; }
-  .activity-4 .coast-profile-land { height: 64px; }
-  .activity-page .flood-district { grid-template-columns: 32px minmax(0,1fr); padding: 4px; gap: 4px; }
-  .activity-page .flood-district .coast-art { width: 32px; height: 40px; }
-  .activity-7 .comparison-context .comparison-art { display: none; }
-  .activity-7 .comparison-choice-mark { width: 24px; height: 24px; font-size: 18px; }
 }
 @media (max-width:600px) {
   .activity-page { padding: 60px 8px 8px; gap: 6px; }
   .activity-heading { min-height: 0; width: 100%; max-width: none; padding: 6px 8px; gap: 2px; }
   .activity-heading h1 { font-size: 22px; }
-  .activity-page :is(.scan-layout,.experiment-layout,.daily-layout,.city-design-layout,.stress-result-layout) { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) minmax(0,1fr); gap: 6px; }
-  #app .activity-page .scan-layout .scan-scene { grid-auto-rows: minmax(44px,1fr); padding: 8px; gap: 6px; }
-  .activity-page :is(.evidence-card,.comparison-card) { padding: 8px; }
-  .activity-0 .scan-layout > .evidence-card { gap: 4px; }
-  .activity-0 .evidence-data.ov-data { padding: 4px; }
-  .activity-0 .ov-chart,.activity-1 .ov-chart { --ov-unit: 7px; padding-top: 18px; }
-  .activity-4 .coast-profile-land { height: 88px; }
-  .activity-page .flood-district { grid-template-columns: 32px minmax(0,1fr); padding: 4px; gap: 4px; }
-  .activity-page .flood-district .coast-art { width: 32px; height: 40px; }
-  .activity-2 .scan-layout > .evidence-card { gap: 8px; }
   .activity-page .activity-footer { grid-template-columns: 48px minmax(0,1fr) auto; gap: 6px; }
   .activity-page .activity-next { grid-row: 2; grid-column: 2 / -1; max-width: none; }
   .activity-page .activity-footer:has(.playback-tools) .playback-tools { grid-row: 2; grid-column: 1 / 3; }
@@ -271,51 +100,12 @@
   .activity-page .playback-speed > span { display: none; }
   .activity-page .playback-toggle { font-size: 18px; }
   .activity-page .activity-next .button { font-size: 18px; padding: 6px 8px; }
-  .activity-3 .activity-workspace { grid-template-rows: minmax(0,1fr) auto; }
-  .activity-3 .ov-cause-chain { grid-template-columns: minmax(0,1fr); grid-template-rows: repeat(3,minmax(0,1fr)); gap: 6px; }
-  .activity-3 .ov-cause-chain > .chain-arrow { display: none; }
-  .activity-page .chain-slot { padding: 8px; }
-  .activity-page .chain-options { grid-template-columns: minmax(0,1fr); gap: 6px; }
-  .activity-page .chain-options .choice-card { min-height: 44px; }
-  .activity-page .effect-context p { display: none; }
-  .activity-5 .effect-step-symbol { display: none; }
-  .activity-5 .link-chain { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: repeat(3,minmax(0,1fr)); gap: 6px; }
-  .activity-5 .link-chain > .chain-arrow { display: none; }
-  .activity-5 .effect-step { min-height: 44px; }
-  .activity-6 .daily-layout { grid-template-rows: minmax(0,.7fr) minmax(0,1.3fr); }
-  .activity-7 .comparison-context .comparison-art { display: none; }
-  .activity-7 .comparison-context .eyebrow { display: none; }
-  .activity-7 .comparison-card[role=button] { padding: 8px; gap: 6px; }
-  .activity-7 .comparison-card > h2 { font-size: 18px; }
-  .activity-7 .comparison-card .metric-row { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
-  .activity-7 .relative-metric { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 6px; }
-  .activity-7 .relative-meter { grid-column: 1 / -1; margin: 0; }
-  .activity-page .city-board { padding: 4px; gap: 4px; }
-  .activity-page .city-board .district-tile { padding: 4px; gap: 2px; }
-  .activity-page .district-tile > .district-art { max-height: 40px; }
-  .activity-page .district-risks > span { grid-template-columns: auto auto; gap: 2px 4px; }
-  .activity-page .district-risks .risk-track { grid-column: 1 / -1; height: 4px; }
-  .activity-page .city-design-layout .facility-button { padding: 6px 20px 6px 6px; }
-  .activity-page .city-design-layout .illustrated-tool { grid-template-columns: 32px minmax(0,1fr); }
-  .activity-page .tool-art { width: 32px; height: 28px; }
-  .activity-page .city-design-layout .facility-palette { gap: 4px; }
-  .activity-page .city-design-layout .city-risk-legend { padding: 0; border: 0; }
-  .activity-page .stress-results .comparison-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (min-width:1600px) and (min-height:800px) {
   .activity-page { padding: 12px 20px 16px; gap: 12px; }
   .activity-page .activity-workspace { gap: 12px; }
-  .activity-page :is(.scan-layout,.experiment-layout,.daily-layout,.city-design-layout,.stress-result-layout) { gap: 12px; }
-  .activity-page :is(.evidence-card,.comparison-card) { padding: 20px; }
   .activity-page .activity-footer { padding: 12px; }
   .activity-page .playback-speed { font-size: 18px; }
-}
-
-/* Short landscape: keep the full evidence chart above the learning footer. */
-@media (max-height: 420px) and (min-width: 761px) and (orientation: landscape) {
-  .activity-1 .judgment-heading { display: none; } /* The chart still names the observed quantity. */
-  .activity-1 .comparison-grid > .evidence-card { padding-top: 4px; padding-bottom: 4px; }
-  .activity-1 .ov-chart { --ov-unit: 4px; padding-top: 12px; }
 }
 
 @media (min-width:1600px) {
@@ -326,74 +116,21 @@
  .activity-help :is(.teacher-keys,.teacher-badge,.teacher-skip small) {font-size:18px;}
 }
 
-/* Give explanatory art enough room to read on classroom tablets. */
-@media (min-width:601px) and (min-height:601px) {
- .activity-2 .scene-brief,.activity-3 .chain-source .scene-brief { grid-template-columns: minmax(0,1fr); }
- .activity-2 .scene-brief > .concept-art,.activity-3 .chain-source .scene-brief > .concept-art { width: 100%; height: clamp(96px,18dvh,190px); object-fit: contain; }
- .activity-2 .scene-brief > div,.activity-3 .chain-source .scene-brief > div { display: block; grid-column: 1; grid-row: 2; }
- .activity-2 .scene-brief p,.activity-3 .chain-source .scene-brief :is(h2,p) { text-align: center; }
- .activity-page .effect-context:has(.art-scene) .effect-art { width: clamp(160px,22vw,300px); flex-basis: clamp(160px,22vw,300px); height: clamp(90px,15dvh,168px); object-fit: contain; }
- .activity-4 .flood-district { grid-template-columns: minmax(0,1fr); align-content: center; justify-items: center; }
- .activity-4 .flood-district .coast-art { height: clamp(56px,12dvh,130px); object-fit: contain; }
- .activity-4 .flood-copy { align-items: center; text-align: center; }
-}
-
-/* Choice columns (2026-11-18 balance): the judgement and daily-choice buttons fill the column beside
-   the evidence instead of floating as a short list in the middle of the background. */
-@media (min-width:761px) and (min-height:501px) and (orientation:landscape) {
- .activity-1 .comparison-grid { align-items: stretch; }
- .activity-1 .comparison-grid > .evidence-card { display: flex; flex-direction: column; justify-content: center; }
- .activity-1 .comparison-grid > .choice-grid,
- .activity-6 .daily-layout > div:last-child > .choice-grid { display: grid; grid-auto-rows: minmax(64px,1fr); align-content: stretch; min-height: 0; margin: 0; }
- .activity-1 .comparison-grid > .choice-grid { height: 100%; }
- .activity-6 .daily-layout > div:last-child { justify-content: stretch; }
- .activity-6 .daily-layout > div:last-child > .choice-grid { flex: 1 1 auto; }
- :is(.activity-1 .comparison-grid,.activity-6 .daily-layout) .choice-card { height: 100%; min-height: 64px; max-height: 30dvh; align-self: center; justify-content: center; font-size: clamp(20px,min(1.9vw,3.2dvh),34px); }
-}
-/* Grid workspaces keep the full width: the flex "justify-content: center" above would otherwise shrink
-   their single column to its content and leave wide empty bands on wide screens (2026-11-18 balance). */
-.activity-page:is(.activity-3,.activity-5,.activity-7) .activity-workspace { grid-template-columns: minmax(0,1fr); }
-
-/* Observation meaning stays visible; compact periods still retain their pattern and accessible labels. */
-.activity-0 .ov-data-note > span,.activity-1 .ov-data-note > span { display: block; }
-@media (max-height:600px) and (min-width:601px) and (orientation:landscape) {
- #app .activity-0 .observation-heading { display: none; }
- #app .activity-0 .ov-pattern { display: none; }
- #app .activity-0 .ov-legend { gap: 2px 10px; }
- #app .activity-0 .ov-data-note { flex-basis:100%; margin:0; }
- #app .activity-0 .scan-layout > .evidence-card { gap:4px; padding:6px; }
- #app .activity-0 .evidence-data.ov-data { padding:4px; }
- #app .activity-0 .ov-chart { --ov-unit:4px; padding-top:18px; }
-}
-
 /* During city editing, totals and all three pass conditions update without changing the chosen plan. */
-.activity-page .compact-city-tools { display:none; }
 .activity-page .stress-criteria { flex:none; display:grid; gap:4px; padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--mint-light); }
 .activity-page .stress-criteria p { margin:0; font-size:18px; line-height:1.2; }
-.activity-page .stress-criteria .criteria-limits { display:flex; flex-wrap:wrap; gap:4px 14px; }
 .activity-page .stress-criteria strong { font-weight:800; }
 .activity-page .stress-criteria small { font-size:inherit; }
 .activity-page .stress-criteria .criteria-gap { font-weight:700; color:var(--forest-dark); }
 @media (max-height:600px) and (min-width:601px) and (orientation:landscape) {
- .activity-9 .city-design-layout .facility-palette,.activity-9 .city-risk-legend { display:none; }
- .activity-9 .compact-city-tools { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px; align-items:center; font-size:18px; }
- .activity-9 .compact-city-tools select { min-width:0; width:100%; min-height:48px; font:inherit; color:var(--ink); border:2px solid var(--line); border-radius:10px; background:var(--paper); }
- .activity-9 .city-design-layout > .evidence-card { overflow:hidden; }
  .activity-page .stress-criteria { gap:2px; padding:4px; }
 }
-
 
 /* Scenery-led activity surfaces. Keep the diagram, not its container, as the main object. */
 #app .activity-page { --activity-scene-radius: var(--radius-control,14px); }
 #app .activity-page .activity-heading { background: var(--surface-read,var(--paper)); box-shadow: none; }
 #app .activity-page .activity-heading h1 { font-size: var(--type-title,24px); }
 #app .activity-page .round-progress { font-size: var(--type-note,18px); background: var(--mint); }
-#app .activity-page :is(.evidence-card,.comparison-card) {
-  background-color: var(--surface-read,var(--paper)) !important;
-  border-color: var(--line); border-radius: var(--activity-scene-radius); box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-#app .activity-page :is(.evidence-card,.comparison-card,.chain-slot) p { font-size: var(--activity-read); line-height: 1.4; }
 #app .activity-page .activity-footer { border: 0; background: transparent; box-shadow: none; padding: 0; }
 #app .activity-page .guide-message { min-width: 0; padding: 10px 12px; border-radius: var(--activity-scene-radius); background: var(--surface-read,var(--paper)); }
 #app .activity-page .activity-feedback { font-size: var(--activity-read); line-height: 1.35; }
@@ -405,611 +142,46 @@
 #app .activity-page .playback-speed > span { display: none; }
 #app .activity-page .playback-speed select { min-width: 60px; font-size: var(--type-note,18px); }
 #app .activity-page .next-action { outline: 0; box-shadow: var(--shadow); }
-#app .activity-page .action-ready { border-color: var(--forest); }
-#app .activity-page :is(.choice-grid,.facility-palette).action-zone { position: relative; }
 #app .activity-page .button:focus-visible { outline: 3px solid var(--forest-dark); outline-offset: 3px; }
 
-/* A numbered pin marks a place; only the selected place needs a text label. */
-#app .activity-page .scan-hotspot.selected { color: var(--paper); background: var(--forest); border-color: var(--paper); z-index: 3; }
-#app .activity-page .scan-hotspot.correct:not(.selected) { border-color: var(--forest); background: var(--mint); color: var(--forest-dark); }
-#app .activity-page .scan-marker { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 800; font-variant-numeric: tabular-nums; }
-#app .activity-page:is(.activity-0,.activity-2) .scan-layout { grid-template-columns: minmax(0,1.6fr) minmax(320px,1fr); gap: 16px; }
-#app .activity-page:is(.activity-0,.activity-2) .scan-layout > .evidence-card { padding: 16px; gap: 12px; }
-#app .activity-page.activity-0 .evidence-data.ov-data,
-#app .activity-page.activity-1 .comparison-data.ov-data { border: 0; padding: 8px 0; background: transparent; }
-#app .activity-page.activity-0 .observation-heading { display: block; }
-#app .activity-page.activity-0 .observation-heading .observation-art { display: none; }
-#app .activity-page.activity-0 .ov-chart { --ov-unit: clamp(8px,2.3dvh,22px); }
-#app .activity-page.activity-0 .water-control { display: block; padding-top: 8px; border-top: 1px solid var(--line); }
+/* The handle that moves the record from the earlier to the later years (activity 1). */
 #app .activity-page .compare-slider { appearance: none; -webkit-appearance: none; background: transparent; padding: 0 1px; min-height: 54px; outline: 0; cursor: ew-resize; }
 #app .activity-page .compare-slider::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: var(--mint); border: 1px solid var(--forest); }
 #app .activity-page .compare-slider::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 44px; height: 44px; margin-top: -18px; border: 3px solid var(--paper); border-radius: 50%; background: var(--forest) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 7 5 5-5 5'/%3E%3C/svg%3E") center/26px 26px no-repeat; box-shadow: var(--shadow); }
 #app .activity-page .compare-slider::-moz-range-track { height: 10px; border-radius: 999px; background: var(--mint); border: 1px solid var(--forest); }
 #app .activity-page .compare-slider::-moz-range-thumb { width: 38px; height: 38px; border: 3px solid var(--paper); border-radius: 50%; background: var(--forest); box-shadow: var(--shadow); }
 #app .activity-page .compare-slider:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
-#app .activity-page.activity-1 .comparison-grid { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 24px; align-items: center; }
-#app .activity-page.activity-1 .comparison-grid > .evidence-card { align-self: center; }
-#app .activity-page.activity-1 .comparison-grid > .choice-grid { height: auto; align-self: center; gap: 16px; grid-auto-rows: auto; }
-#app .activity-page.activity-1 .choice-card { min-height: 104px; height: auto; font-size: var(--activity-read); }
-#app .activity-page.activity-1 .ov-evidence-clue { border: 0; border-radius: 0; background: transparent; padding: 0; }
-#app .activity-page.activity-2 .scene-brief { gap: 10px; }
-#app .activity-page.activity-2 .scene-brief > .resource-art { height: clamp(120px,24dvh,260px); width: 100%; object-fit: cover; }
-#app .activity-page.activity-2 .ov-resource-choice { min-height: 64px; font-size: var(--activity-read); }
 
-/* A cause chain is a connection to complete, not three full-height panels. */
-#app .activity-page.activity-3 .ov-cause-chain { align-self: center; align-items: center; height: auto; gap: 12px; }
-#app .activity-page.activity-3 .chain-slot { height: auto; min-height: 180px; padding: 16px; border-radius: var(--activity-scene-radius); background: var(--surface-control,var(--paper)); box-shadow: none; }
-#app .activity-page.activity-3 .chain-source { min-height: 0; }
-#app .activity-page.activity-3 .chain-source .scene-brief { gap: 10px; }
-#app .activity-page.activity-3 .chain-source .relation-art { height: clamp(100px,22dvh,210px); object-fit: cover; }
-#app .activity-page.activity-3 .ov-chain-step > .eyebrow { font-size: var(--type-note,18px); letter-spacing: 0; color: var(--forest-dark); }
-#app .activity-page.activity-3 .chain-slot:not(.filled) { min-height: 140px; border-style: dashed; background: var(--surface-quiet,var(--mint)); }
-#app .activity-page.activity-3 .chain-slot:not(.filled) > p { color: var(--ink-soft); }
-#app .activity-page .chain-options { align-content: center; }
-#app .activity-page .chain-options .choice-card { min-height: 88px; font-size: var(--activity-read); }
-#app .activity-page.activity-5 .effect-context { align-self: start; width: fit-content; max-width: 100%; padding: 8px 12px; }
-#app .activity-page.activity-5 .effect-context .eyebrow { font-size: var(--type-note,18px); letter-spacing: 0; }
-#app .activity-page.activity-5 .link-chain { align-items: center; align-self: center; }
-#app .activity-page.activity-5 .chain-slot { height: auto; min-height: 176px; padding: 16px; border-radius: var(--activity-scene-radius); background: var(--surface-control,var(--paper)); box-shadow: none; }
-#app .activity-page.activity-5 .chain-slot:not(.filled) { border: 2px dashed var(--forest); background-color: var(--surface-quiet,var(--mint)) !important; }
-#app .activity-page.activity-5 .effect-step > .eyebrow { letter-spacing: 0; font-size: var(--type-note,18px); color: var(--forest-dark); }
-#app .activity-page.activity-5 .chain-slot p.empty-cause { display: grid; place-items: center; width: 48px; height: 48px; margin: auto; border-radius: 50%; color: var(--forest); background: var(--mint); }
-
-#app .activity-page.activity-4 .experiment-layout { grid-template-columns: minmax(0,1.8fr) minmax(260px,1fr); gap: 16px; }
-#app .activity-page.activity-4 .experiment-board { border: 0; border-radius: var(--activity-scene-radius); box-shadow: none; }
-#app .activity-page.activity-4 .flood-district { background-color: var(--surface-control,var(--paper)); border-radius: var(--activity-scene-radius); }
-#app .activity-page.activity-4 .coast-profile { background: transparent; border: 0; padding: 0; }
-#app .activity-page.activity-4 .coast-profile-land { height: clamp(110px,28dvh,240px); }
-#app .activity-page.activity-4 .flood-copy strong { font-size: var(--activity-read); }
-#app .activity-page.activity-4 .flood-copy > span,
-#app .activity-page.activity-4 .flood-copy small { font-size: var(--type-note,18px); }
-
-#app .activity-page.activity-6 .daily-layout { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 20px; }
-#app .activity-page.activity-6 .daily-scene { border: 0; border-radius: var(--activity-scene-radius); box-shadow: none; padding: 12px; }
-#app .activity-page.activity-6 .daily-layout > div:last-child { justify-content: center; gap: 12px; }
-#app .activity-page.activity-6 .daily-layout > div:last-child > .choice-grid { flex: none; height: auto; grid-auto-rows: auto; gap: 12px; }
-#app .activity-page.activity-6 .choice-card { min-height: 88px; height: auto; max-height: none; font-size: var(--activity-read); }
-#app .activity-page.activity-6 .daily-scene > .evidence-card { padding: 10px 12px; }
-#app .activity-page.activity-6 .daily-scene h2 { display: none; }
-#app .activity-page.activity-6 .daily-scene p { margin: 0; }
-#app .activity-page.activity-7 .comparison-context { width: fit-content; max-width: 100%; align-self: center; }
-#app .activity-page.activity-7 .comparison-context .comparison-art { width: clamp(100px,14vw,180px); height: clamp(64px,12dvh,108px); flex-basis: clamp(100px,14vw,180px); }
-#app .activity-page.activity-7 .comparison-grid { align-items: center; gap: 24px; }
-#app .activity-page.activity-7 .comparison-card[role=button] { height: auto; min-height: 280px; padding: 18px; gap: 12px; }
-#app .activity-page.activity-7 .comparison-card > p { font-size: var(--activity-read); }
-#app .activity-page.activity-7 .comparison-card > h2 { display: none; }
-#app .activity-page.activity-7 .comparison-card .metric-row { margin-top: 4px; }
-#app .activity-page.activity-7 .comparison-choice-mark { width: 36px; height: 36px; font-size: var(--activity-read); }
-#app .activity-page :is(.metric,.relative-metric) { padding: 8px; background: transparent; border: 0; border-radius: 0; }
-#app .activity-page .relative-metric > span:first-child { font-size: var(--type-note,18px); }
-#app .activity-page .metric strong { font-size: var(--activity-read); }
-
-/* The tool tray has no enclosing panel. The selected tool leads to all city plots equally. */
-#app .activity-page:is(.activity-8,.activity-9) .city-design-layout { grid-template-columns: minmax(0,1.7fr) minmax(290px,1fr); gap: 16px; }
-#app .activity-page:is(.activity-8,.activity-9) .city-design-layout > .evidence-card { align-self: center; height: auto; padding: 0; border: 0; background-color: transparent !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
-#app .activity-page:is(.activity-8,.activity-9) .city-design-layout > .evidence-card > h2 { width: fit-content; max-width: 100%; padding: 8px 12px; border-radius: var(--activity-scene-radius); background: var(--surface-read,var(--paper)); font-size: var(--activity-read); }
-#app .activity-page:is(.activity-8,.activity-9) .city-board { padding: 12px; gap: 12px; border: 0; border-radius: var(--activity-scene-radius); box-shadow: none; }
-#app .activity-page:is(.activity-8,.activity-9) .city-board .district-tile { min-height: 0; height: clamp(150px,25dvh,230px); max-height: 100%; align-self: center; border-radius: var(--activity-scene-radius); padding: 10px; gap: 6px; background-color: var(--surface-control,var(--paper)); grid-template-rows: auto minmax(36px,1fr) auto auto; }
-#app .activity-page .district-name { grid-column: 1; grid-row: 1; font-size: var(--type-note,18px); font-weight: 800; line-height: 1.25; }
-#app .activity-page .district-tile > .district-art { grid-row: 2; }
-#app .activity-page .district-tile > strong { grid-row: 3; font-size: var(--activity-read); }
-#app .activity-page .district-tile > .district-risks { grid-row: 4; }
-#app .activity-page .district-tile > .district-risks > span { grid-template-columns: auto auto minmax(0,1fr); gap: 5px; }
-#app .activity-page .district-risks .risk-track { grid-column: 3; height: 6px; }
-#app .activity-page:is(.activity-8,.activity-9) .city-design-layout .facility-palette { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); gap: 8px; }
-#app .activity-page:is(.activity-8,.activity-9) .city-design-layout .facility-button { min-height: 72px; padding: 8px; gap: 4px; border-radius: var(--activity-scene-radius); }
-#app .activity-page:is(.activity-8,.activity-9) .city-design-layout .illustrated-tool { grid-template-columns: 44px minmax(0,1fr); grid-template-rows: auto auto; }
-#app .activity-page .city-design-layout .tool-art { width: 44px; height: 44px; }
-#app .activity-page .illustrated-tool > strong { font-size: var(--activity-read); }
-#app .activity-page .facility-button > .city-tool-stats { font-size: var(--type-note,18px); gap: 2px 6px; }
-#app .activity-page .stress-result-layout { grid-template-columns: minmax(0,1.5fr) minmax(300px,1fr); gap: 16px; }
-#app .activity-page .stress-results .comparison-card { height: auto; }
 #app .activity-page .activity-help p { font-size: var(--activity-read); }
 
-@media (min-width:601px) and (max-height:640px) {
-  #app .activity-page:is(.activity-0,.activity-2) .scan-layout { grid-template-columns: minmax(0,1.5fr) minmax(330px,1fr); gap: 12px; }
-  #app .activity-page:is(.activity-0,.activity-2) .scan-layout > .evidence-card { padding: 10px; gap: 6px; }
-  #app .activity-page.activity-0 .ov-chart,
-  #app .activity-page.activity-1 .ov-chart { --ov-unit: 7px; }
-  #app .activity-page.activity-0 .ov-legend { gap: 4px 10px; }
-  #app .activity-page.activity-0 .observation-heading { display: none; }
-  #app .activity-page.activity-2 .scene-brief > .resource-art { height: 115px; }
-  #app .activity-page.activity-2 .ov-resource-choice { min-height: 60px; }
-  #app .activity-page.activity-3 .chain-slot { min-height: 130px; padding: 12px; }
-  #app .activity-page.activity-3 .chain-source .relation-art { height: 100px; }
-  #app .activity-page .chain-options .choice-card { min-height: 68px; }
-  #app .activity-page.activity-4 .coast-profile-land { height: 100px; }
-  #app .activity-page.activity-5 .effect-context .effect-art { height: 70px; }
-  #app .activity-page.activity-5 .chain-slot { min-height: 130px; padding: 12px; }
-  #app .activity-page.activity-6 .choice-card { min-height: 64px; padding: 8px; }
-  #app .activity-page.activity-7 .comparison-card[role=button] { min-height: 240px; gap: 8px; padding: 12px; }
-  #app .activity-page.activity-7 .comparison-context .comparison-art { width: 90px; height: 54px; flex-basis: 90px; display: block; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-board { padding: 8px; gap: 8px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-board .district-tile { padding: 6px; gap: 4px; }
-  #app .activity-page .city-design-layout .facility-button { min-height: 64px; }
-}
 @media (max-width:600px) {
   #app .activity-page { height: 100%; }
   #app .activity-page .activity-heading h1 { font-size: 22px; }
   #app .activity-page .activity-heading { flex-wrap: wrap; gap: 6px; }
-  #app .activity-page :is(.scan-layout,.experiment-layout,.daily-layout,.city-design-layout,.stress-result-layout),
-  #app .activity-page.activity-1 .comparison-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
-  #app .activity-page:is(.activity-0,.activity-2) .scan-layout { grid-template-rows: minmax(150px,.7fr) minmax(0,1.3fr); }
-  #app .activity-page:is(.activity-0,.activity-2) .scan-layout > .evidence-card { padding: 10px; gap: 6px; }
-  #app .activity-page .scan-hotspot { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   #app .activity-page .guide-message { padding: 8px; }
   #app .activity-page .activity-footer .activity-next { max-width: none; }
-  #app .activity-page.activity-1 .comparison-grid { grid-template-rows: minmax(0,1fr) auto; }
-  #app .activity-page.activity-1 .comparison-grid > .choice-grid { grid-template-columns: 1fr; gap: 8px; }
-  #app .activity-page.activity-1 .choice-card { min-height: 64px; }
-  #app .activity-page.activity-0 .observation-heading { display: none; }
-  #app .activity-page.activity-0 .ov-chart,
-  #app .activity-page.activity-1 .ov-chart { --ov-unit: 5px; }
-  #app .activity-page.activity-2 .scene-brief { grid-template-columns: 80px minmax(0,1fr); }
-  #app .activity-page.activity-2 .scene-brief > .resource-art { width: 80px; height: 64px; }
-  #app .activity-page.activity-2 .scene-brief > div { grid-column: 2; grid-row: 1; }
-  #app .activity-page.activity-2 .ov-resource-choice { min-height: 64px; font-size: var(--type-note,18px); }
-  #app .activity-page.activity-3 .ov-cause-chain { grid-template-columns: 1fr; gap: 8px; }
-  #app .activity-page.activity-3 .chain-slot { min-height: 72px; padding: 8px; }
-  #app .activity-page.activity-3 .chain-source .scene-brief { grid-template-columns: 80px minmax(0,1fr); }
-  #app .activity-page.activity-3 .chain-source .relation-art { grid-row: 1 / 3; width: 80px; height: 80px; }
-  #app .activity-page.activity-3 .chain-source .scene-brief > div { grid-column: 2; grid-row: 1; }
-  #app .activity-page.activity-3 .chain-source .scene-brief p { text-align: left; }
-  #app .activity-page .chain-options .choice-card { min-height: 54px; font-size: var(--type-note,18px); }
-  #app .activity-page.activity-4 .experiment-layout { grid-template-rows: minmax(0,1fr) auto; }
-  #app .activity-page.activity-4 .coast-profile { display: none; }
-  #app .activity-page.activity-4 .experiment-layout > .evidence-card { padding: 8px; }
-  #app .activity-page.activity-4 .flood-district { padding: 6px; }
-  #app .activity-page.activity-5 .chain-slot { min-height: 76px; padding: 8px; }
-  #app .activity-page.activity-5 .effect-context { padding: 8px; }
-  #app .activity-page.activity-5 .effect-context .effect-art { width: 72px; height: 48px; flex-basis: 72px; }
-  #app .activity-page.activity-6 .daily-layout { grid-template-rows: minmax(150px,.8fr) minmax(0,1.2fr); }
-  #app .activity-page.activity-6 .choice-card { min-height: 64px; }
-  #app .activity-page.activity-7 .comparison-context { padding: 8px; }
-  #app .activity-page.activity-7 .comparison-context .comparison-art { width: 80px; height: 54px; flex-basis: 80px; display: block; }
-  #app .activity-page.activity-7 .comparison-grid { gap: 8px; }
-  #app .activity-page.activity-7 .comparison-card[role=button] { min-height: 0; padding: 10px; gap: 6px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout { grid-template-rows: minmax(0,1fr) auto; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-board { gap: 6px; padding: 6px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-board .district-tile { height: 100%; padding: 6px; gap: 4px; grid-template-rows: auto minmax(24px,1fr) auto auto; }
-  #app .activity-page .city-design-layout .facility-palette { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 6px; }
-  #app .activity-page .city-design-layout .illustrated-tool { grid-template-columns: 30px minmax(0,1fr); }
-  #app .activity-page .city-design-layout .tool-art { width: 30px; height: 30px; }
-  #app .activity-page .city-design-layout .facility-button { min-height: 60px; padding: 6px; }
-  #app .activity-page .illustrated-tool > strong { font-size: var(--type-note,18px); }
-  #app .activity-page .facility-button > .city-tool-stats { display: flex; justify-content: center; gap: 2px 6px; font-size: var(--type-note,18px); }
-  #app .activity-page .city-design-layout .facility-palette { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  #app .activity-page .district-tile > .district-risks > span { grid-template-columns: auto auto minmax(0,1fr); gap: 3px; }
-  #app .activity-page .district-risks .risk-track { grid-column: 3; }
-  #app .activity-page .district-tile > strong { font-size: var(--type-note,18px); }
 }
 
-#app .activity-page .empty-cause .icon { width: 30px; height: 30px; margin: auto; }
-#app .activity-page.activity-3 .empty-cause { display: grid; place-items: center; width: 52px; height: 52px; margin: auto; color: var(--forest); background: var(--mint); border-radius: var(--radius-control,14px); }
-#app .activity-page .empty-plot .icon { width: 30px; height: 30px; margin: auto; }
-
-#app .activity-page .scan-place-label { position: absolute; z-index: 4; left: var(--pin-x); top: var(--label-top); transform: translate(var(--label-shift,-50%),var(--label-rise,0)); width: max-content; max-width: 160px; padding: 6px 10px; border-radius: 8px; background: var(--surface-read,var(--paper)); color: var(--ink); font-size: var(--type-note,18px); font-weight: 800; line-height: 1.3; text-align: center; pointer-events: none; }
-#app .activity-page.activity-4 .flood-district { align-self: center; height: clamp(140px,26dvh,220px); max-height: 100%; }
-@media (min-width:601px) and (max-height:640px) {
-  #app .activity-page.activity-4 .flood-district { grid-template-columns: 54px minmax(0,1fr); padding: 8px; gap: 6px; }
-  #app .activity-page.activity-4 .flood-district .coast-art { width: 54px; height: 64px; }
-}
-@media (max-width:600px) {
-  #app .activity-page:is(.activity-0,.activity-2) .scan-layout,
-  #app .activity-page.activity-4 .experiment-layout,
-  #app .activity-page.activity-6 .daily-layout,
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout,
-  #app .activity-page.activity-9 .stress-result-layout { grid-template-columns: minmax(0,1fr); }
-  #app .activity-page:is(.activity-0,.activity-2) .scan-layout { grid-template-rows: minmax(220px,.8fr) minmax(0,1.2fr); }
-  #app .activity-page.activity-4 .flood-grid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); }
-  #app .activity-page.activity-4 .flood-district { height: 100%; min-height: 80px; grid-template-columns: 40px minmax(0,1fr); padding: 6px; gap: 6px; }
-  #app .activity-page.activity-4 .flood-district .coast-art { width: 40px; height: 44px; }
-  #app .activity-page .scan-place-label { max-width: 140px; padding: 4px 6px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout { grid-template-rows: minmax(0,1fr) auto; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .facility-palette { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .illustrated-tool { grid-template-columns: 30px minmax(0,1fr); }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .tool-art { width: 30px; height: 30px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .facility-button { min-height: 72px; padding: 6px; }
-}
-
-@media (max-width:600px) {
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .facility-palette { display: none; }
-  #app .activity-page:is(.activity-8,.activity-9) .compact-city-tools { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; font-size: var(--activity-read); }
-  #app .activity-page:is(.activity-8,.activity-9) .compact-city-tools select { min-width: 0; width: 100%; min-height: 48px; padding: 6px 8px; border: 2px solid var(--forest); border-radius: var(--radius-control,14px); color: var(--ink); background: var(--surface-read,var(--paper)); font: inherit; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout > .evidence-card { width: 100%; gap: 8px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-budget { display: none; }
-}
-
-#app .activity-page .scan-place-label { position: static; z-index: auto; display: block; align-self: start; width: auto; max-width: 100%; margin: 0; padding: 0; transform: none; background: transparent; color: var(--forest-dark); font-size: var(--activity-read); font-weight: 800; line-height: 1.3; text-align: left; }
-
-/* Short landscape keeps the full chart legend and the slider above the action row. */
 @media (max-height:460px) and (min-width:601px) {
-  #app .activity-page.activity-0 .scan-layout > .evidence-card { padding: 6px; gap: 4px; }
-  #app .activity-page.activity-0 .scan-place-label { display: none; }
-  #app .activity-page.activity-0 .evidence-data.ov-data { padding: 0; gap: 2px; }
-  #app .activity-page.activity-0 .evidence-data.ov-data > .ov-chart-wrap { gap: 2px; }
-  #app .activity-page.activity-0 .ov-chart { --ov-unit: 4px; padding-top: 18px; gap: 6px; }
-  #app .activity-page.activity-0 .ov-legend { gap: 2px 8px; line-height: 1.15; }
-  #app .activity-page.activity-0 .ov-data-note { flex-basis: 100%; }
-  #app .activity-page.activity-0 .water-control { display: grid; grid-template-columns: 88px minmax(0,1fr); align-items: center; gap: 6px; padding-top: 2px; }
   #app .activity-page.activity-0 .compare-slider { min-height: 48px; }
 }
 
-/* Low landscape screens use the same controls with compact arrangements, never smaller reading text. */
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page.activity-1 .comparison-grid > .evidence-card { padding: 8px; }
-  #app .activity-page.activity-1 .comparison-data.ov-data { padding: 2px 0; gap: 2px; }
-  #app .activity-page.activity-1 .ov-chart { --ov-unit: 4px; padding-top: 18px; }
-  #app .activity-page.activity-1 .ov-legend { gap: 2px 8px; line-height: 1.15; }
-  #app .activity-page.activity-1 .ov-evidence-clue { line-height: 1.3; }
-
-  #app .activity-page.activity-2 .scan-layout > .evidence-card { padding: 8px; gap: 6px; }
-  #app .activity-page.activity-2 .scene-brief { grid-template-columns: 88px minmax(0,1fr); gap: 8px; }
-  #app .activity-page.activity-2 .scene-brief > .resource-art { grid-column: 1; grid-row: 1; width: 88px; height: 64px; }
-  #app .activity-page.activity-2 .scene-brief > div { display: block; grid-column: 2; grid-row: 1; }
-  #app .activity-page.activity-2 .scene-brief p { margin: 0; text-align: left; }
-  #app .activity-page.activity-2 .ov-resource-choice { min-height: 52px; padding: 6px 8px; }
-
-  #app .activity-page.activity-6 .daily-layout > div:last-child { gap: 6px; }
-  #app .activity-page.activity-6 .daily-layout > div:last-child > .choice-grid { gap: 6px; }
-  #app .activity-page.activity-6 .choice-card { min-height: 48px; padding: 6px 8px; gap: 8px; }
-  #app .activity-page.activity-6 .relative-metric { padding: 4px; }
-  #app .activity-page.activity-6 .relative-meter { margin: 3px 0; }
-
-  #app .activity-page.activity-7 .comparison-context { padding: 6px 10px; }
-  #app .activity-page.activity-7 .comparison-card[role=button] { min-height: 0; padding: 8px; gap: 4px; }
-  #app .activity-page.activity-7 .comparison-card .metric-row { margin: 0; gap: 4px; }
-  #app .activity-page.activity-7 .relative-metric { padding: 4px; }
-  #app .activity-page.activity-7 .relative-meter { margin: 3px 0; }
-  #app .activity-page.activity-7 .comparison-choice-mark { width: 28px; height: 28px; }
-
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .facility-palette { display: none; }
-  #app .activity-page:is(.activity-8,.activity-9) .compact-city-tools { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 6px; font-size: var(--type-note,18px); }
-  #app .activity-page:is(.activity-8,.activity-9) .compact-city-tools select { min-width: 0; width: 100%; min-height: 48px; padding: 6px 8px; border: 2px solid var(--forest); border-radius: var(--radius-control,14px); color: var(--ink); background: var(--surface-read,var(--paper)); font: inherit; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout > .evidence-card { gap: 6px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-budget { display: none; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-board { min-height: 0; padding: 6px; gap: 6px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-board .district-tile { display: grid; grid-template-columns: 28px minmax(0,1fr); grid-template-rows: auto minmax(28px,1fr) auto; min-height: 0; height: 100%; padding: 3px; gap: 2px; }
-  #app .activity-page:is(.activity-8,.activity-9) .district-name { grid-column: 1 / -1; grid-row: 1; }
-  #app .activity-page:is(.activity-8,.activity-9) .district-tile > .district-art { grid-column: 1; grid-row: 2; width: 28px; height: 28px; max-height: 28px; align-self: center; }
-  #app .activity-page:is(.activity-8,.activity-9) .district-tile > .empty-plot { grid-column: 1 / -1; justify-self: center; width: 44px; }
-  #app .activity-page:is(.activity-8,.activity-9) .district-tile > strong { grid-column: 2; grid-row: 2; align-self: center; padding: 0; font-size: var(--type-note,18px); }
-  #app .activity-page:is(.activity-8,.activity-9) .district-tile > .district-risks { grid-column: 1 / -1; grid-row: 3; gap: 2px; }
-  #app .activity-page.activity-9 .test-city { min-height: 0; }
-  #app .activity-page.activity-9 .test-city .district-tile > span:not(.district-name):not(.risk-track) { grid-column: 1 / -1; grid-row: 3; }
-  #app .activity-page.activity-9 .test-city .district-tile > .risk-track { grid-column: 1 / -1; grid-row: 4; }
-}
-
-/* 2026-11-30: bar-pair pick and the two +1 checks. Options in one group share one look, so neither place nor colour hints at the answer. */
-#app .activity-page.activity-9 .note-grid > p { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
-#app .activity-page:is(.activity-1,.activity-9) :is(.note-grid,.plus-grid) .choice-card { min-height: 56px; height: auto; max-height: none; }
-#app .activity-page.activity-1 .comparison-grid.plus-grid { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto minmax(0,1fr); gap: 10px 16px; align-items: stretch; }
-#app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; font-size: var(--activity-read,20px); font-weight: 900; }
-#app .activity-page.activity-1 .plus-grid > .evidence-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-#app .activity-page.activity-1 .plus-grid .choice-card { width: 100%; }
-#app .activity-page.activity-9 .note-layout { align-items: center; height: 100%; }
-#app .activity-page.activity-9 .note-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
-#app .activity-page.activity-9 .note-layout > .note-grid:only-child { grid-column: 1 / -1; }
-#app .activity-page.activity-9 .note-grid > .notice { grid-column: 1 / -1; margin: 0; }
-
-/* Compact +1 charts keep both evidence choices above the action row. */
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page.activity-1 .comparison-grid.plus-grid { gap: 4px 10px; }
-  #app .activity-page.activity-1 .plus-grid > .evidence-card { padding: 4px 6px; gap: 2px; align-self: start; }
-  #app .activity-page.activity-1 .plus-grid .ov-chart { --ov-unit: 3px; padding-top: 15px; }
-  #app .activity-page.activity-1 .plus-grid .ov-pair { gap: 1px; }
-  #app .activity-page.activity-1 .plus-grid .choice-card { min-height: 44px; padding-block: 4px; }
-}
-
-/* 2026-12-01 activity polish: questions sit on panels, observed pictures are large, a finished record has a summary card. */
-#app .activity-page :is(.note-grid,.ask-grid,.see-grid) > p,
-#app .activity-page.activity-1 .plus-grid > .plus-claim { grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; font-size: var(--activity-read,20px); font-weight: 900; line-height: 1.35; }
-#app .activity-page.activity-1 .ask-grid { align-content: center; gap: 12px; }
-#app .activity-page.activity-1 .claim-lead { margin: 0; color: var(--ink-soft); font-size: var(--type-note,18px); font-weight: 800; }
-#app .activity-page.activity-1 h2.claim { margin: 0; }
-#app .activity-page.activity-0 .see-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
-#app .activity-page.activity-0 .see-grid > p { padding: 6px 10px; box-shadow: none; background: var(--surface-quiet,var(--mint)); }
-#app .activity-page.activity-0 .see-grid .choice-card { min-height: 52px; height: auto; padding: 6px 8px; justify-content: center; text-align: center; line-height: 1.25; }
-#app .activity-page.activity-3 .chain-slot:not(.filled):has(.relation-retry) { background: #fbfdf8 !important; backdrop-filter: none; }
-#app .activity-page.activity-0 .see-grid .choice-card::before { display: none; }
-#app .activity-page.activity-6 .metric-row { padding: 10px 12px; border-radius: 14px; background: var(--surface-control,var(--paper)); box-shadow: 0 2px 8px #173c3324; }
-#app .activity-page .done-card { display: flex; align-items: center; gap: clamp(14px,2.4vw,32px); width: min(100%,920px); height: auto; margin: auto; padding: clamp(12px,2.4vw,28px); }
-#app .activity-page .activity-workspace:has(> .done-card) { display: grid; place-items: center; }
-#app .activity-page .done-card .done-art { flex: 0 0 42%; width: 42%; height: auto; max-height: 46dvh; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--activity-scene-radius,18px); }
-#app .activity-page .done-card .done-art.art-object { object-fit: contain; background: var(--surface-quiet,var(--mint)); }
-#app .activity-page .done-card > div { display: grid; gap: 8px; min-width: 0; justify-items: start; }
-#app .activity-page .done-card :is(h2,p) { margin: 0; }
-#app .activity-page .done-card .done-key { padding: 8px 12px; border-radius: 12px; background: var(--surface-quiet,var(--mint)); font-weight: 800; }
-#app .activity-page .done-card .done-key strong { color: var(--forest); }
-@media (min-width: 1000px) and (min-height: 700px) {
-  #app .activity-page.activity-0 .ov-chart { --ov-unit: clamp(12px,2.8dvh,30px); }
-  #app .activity-page.activity-0 .evidence-card:has(.see-grid) .ov-chart { --ov-unit: clamp(10px,2.3dvh,24px); }
-  #app .activity-page.activity-5 .effect-context { gap: 16px; padding: 10px 14px; }
-  #app .activity-page.activity-5 .effect-context .effect-art { width: clamp(180px,20vw,280px); flex-basis: clamp(180px,20vw,280px); height: clamp(104px,17dvh,160px); object-fit: contain; }
-  #app .activity-page.activity-5 .effect-context .effect-art.art-scene { object-fit: cover; border-radius: 12px; }
-  #app .activity-page.activity-7 .choice-grid:has(.practice-choice) { grid-template-columns: repeat(4,minmax(0,1fr)); align-self: start; gap: 12px; }
-  #app .activity-page.activity-7 .practice-choice { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 8px; height: auto; padding: 10px; text-align: center; }
-  #app .activity-page.activity-7 .practice-art { width: 100%; height: clamp(120px,24dvh,210px); object-fit: cover; border-radius: 12px; }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .illustrated-tool { grid-template-columns: 60px minmax(0,1fr); }
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .tool-art { width: 60px; height: 52px; }
-}
-@media (min-width: 1000px) and (min-height: 780px) {
-  #app .activity-page:is(.activity-8,.activity-9) .city-design-layout .district-tile > .district-art:not(.empty-plot) { height: clamp(64px,10dvh,92px); max-height: none; }
-}
-@media (max-width: 999px), (max-height: 699px) {
-  #app .activity-page .done-card .done-art { flex-basis: 34%; width: 34%; max-height: 40dvh; }
-  #app .activity-page :is(.note-grid,.ask-grid,.see-grid) > p,
-  #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 6px 10px; }
-  #app .activity-page.activity-1 .claim-lead { display: none; }
-  #app .activity-page.activity-6 .metric-row { padding: 2px 8px; }
-  #app .activity-page.activity-1 .ask-grid { gap: 6px; }
-  #app .activity-page.activity-1 .ask-grid > p { padding: 3px 8px; line-height: 1.2; }
-  #app .activity-page.activity-1 .ask-grid .choice-card { min-height: 48px; padding-block: 4px; }
-  #app .activity-page.activity-0 .see-grid { gap: 4px 6px; }
-  #app .activity-page.activity-0 .see-grid > p { padding: 2px 8px; line-height: 1.25; }
-  #app .activity-page.activity-0 .see-grid .choice-card { min-height: 44px; padding: 2px 4px; line-height: 1.15; }
-}
-
 /* 2026-12-01 phone landscape (2026-12-02: also short tablets): the voice control sits beside the feedback, so a voiced hint no longer doubles the footer. */
-@media (max-height:640px) and (min-width:601px) {
-  #app .activity-page .guide-message:has(> .voice-replay) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 8px; }
-  #app .activity-page .guide-message:has(> .voice-replay) > p { grid-column: 1; grid-row: 1 / span 2; }
-  #app .activity-page .guide-message > .voice-replay { grid-column: 2; grid-row: 1; min-height: 44px; padding: 2px 10px; }
-  #app .activity-page .guide-message > .voice-status { grid-column: 2; grid-row: 2; text-align: center; line-height: 1.1; }
-}
+/* 2026-12-24: the same at every size, so a wrong try never shrinks the picture. */
+#app .activity-page .guide-message:has(> .voice-replay) { display: grid; grid-template-columns: minmax(0,1fr) fit-content(min(11em,42%)); align-items: center; column-gap: 8px; }
+#app .activity-page .guide-message:has(> .voice-replay) > p { grid-column: 1; grid-row: 1 / span 2; }
+#app .activity-page .guide-message > .voice-replay { grid-column: 2; grid-row: 1; align-self: end; min-height: 48px; padding: 2px 10px; }
+#app .activity-page .guide-message > .voice-status { grid-column: 2; grid-row: 2; align-self: start; text-align: center; line-height: 1.1; }
 @media (max-height:460px) and (min-width:601px) {
-  #app .activity-page .guide-message:has(> .voice-replay) { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 8px; }
-  #app .activity-page .guide-message:has(> .voice-replay) > p { grid-column: 1; grid-row: 1 / span 2; }
-  #app .activity-page .guide-message > .voice-replay { grid-column: 2; grid-row: 1; min-height: 44px; padding: 2px 10px; }
-  #app .activity-page .guide-message > .voice-status { grid-column: 2; grid-row: 2; text-align: center; line-height: 1.1; }
-  /* Chains (activities 4 and 6): slots and option cards share a short screen without touching. */
-  #app .activity-page:is(.activity-3,.activity-5) .activity-workspace { gap: 6px; }
-  #app .activity-page:is(.activity-3,.activity-5) .chain-slot { min-height: 0; padding: 6px 8px; gap: 2px; }
-  #app .activity-page:is(.activity-3,.activity-5) .chain-slot p { line-height: 1.25; }
-  #app .activity-page:is(.activity-3,.activity-5) .chain-options { gap: 6px; }
-  #app .activity-page:is(.activity-3,.activity-5) .chain-options .choice-card { min-height: 48px; padding-block: 3px; line-height: 1.2; }
-  #app .activity-page.activity-3 .chain-slot .relation-art { width: 52px; flex-basis: 52px; height: 40px; }
-  #app .activity-page.activity-3 .chain-slot .scene-brief { gap: 6px; }
-  #app .activity-page.activity-5 .effect-context { padding: 3px 8px; gap: 6px; }
-  #app .activity-page.activity-5 .effect-context .effect-art { width: 54px; flex-basis: 54px; height: 38px; }
-  #app .activity-page.activity-5 .chain-slot { min-height: 60px; }
-  #app .activity-page.activity-6 .daily-layout > div:last-child,
-  #app .activity-page.activity-6 .daily-layout > div:last-child > .choice-grid { gap: 4px; }
-  #app .activity-page.activity-6 .choice-card { padding: 2px 8px; line-height: 1.2; }
-  #app .activity-page.activity-6 .metric-row { margin: 0; padding: 0 8px; }
-  /* Coast model (activity 5): the footer keeps the play button only, the tested profile drops its legend line. */
+  /* The footer keeps the play button only. */
   #app .activity-page .playback-speed { display: none; }
-  #app .activity-page.activity-4 .coast-profile.is-tested figcaption { display: none; }
-  #app .activity-page.activity-4 .experiment-layout > .evidence-card .notice { margin: 2px 0 0; padding: 4px 8px; line-height: 1.2; }
-  #app .activity-page.activity-4 .flood-copy small > i { display: none; }
-  #app .activity-page.activity-4 .coast-profile.is-tested .coast-profile-land { height: 66px; }
-  #app .activity-page.activity-4 .coast-profile-names { margin-top: 4px; }
-  #app .activity-page.activity-4 .coast-profile-ground { display: flex; align-items: flex-end; justify-content: center; }
-  #app .activity-page.activity-4 .coast-profile-names span { line-height: 1.1; overflow-wrap: normal; letter-spacing: -.04em; }
-  #app .activity-page.activity-4 .flood-copy strong { font-size: 18px; }
-  #app .activity-page.activity-4 .flood-district { grid-template-columns: 46px minmax(0,1fr); column-gap: 6px; }
-  #app .activity-page.activity-4 .flood-district .coast-art { width: 46px; }
-  #app .activity-page.activity-4 .flood-copy small > span { display: block; }
-  #app .activity-page.activity-1 .plus-grid > .plus-claim { padding: 2px 8px; line-height: 1.2; }
-  /* After the judgment the footer carries the reason; the record's caption makes room for the pair buttons. */
-  #app .activity-page.activity-9 .note-layout .evidence-card { padding: 6px 8px; gap: 2px; }
-  #app .activity-page.activity-9 .note-layout .evidence-card :is(h2,p) { margin: 0; line-height: 1.25; }
 }
-#app .activity-page.activity-4 .flood-copy small > span { white-space: nowrap; }
-#app .activity-page.activity-4 .flood-copy small > i { font-style: normal; }
 
-/* Stage prediction card (2026-12-02): the picture and the question side by side, three equal choices. */
-#app .activity-page .predict-card .predict-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; width: 100%; margin: 4px 0 0; }
-#app .activity-page .predict-card .predict-grid .choice-card { min-height: 56px; height: auto; justify-content: flex-start; text-align: left; }
-#app .activity-page .predict-card h2 { line-height: 1.35; }
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page .predict-card { padding: 8px 12px; gap: 12px; }
-  #app .activity-page .predict-card .eyebrow { display: none; }
-  /* The finished-record card: the header already names the activity, and the picture gives its width to the text. */
-  #app .activity-page .done-card:not(.predict-card) { padding: 8px 12px; }
-  #app .activity-page .done-card:not(.predict-card) :is(.done-art,.eyebrow,h2) { display: none; }
-  #app .activity-page .done-card:not(.predict-card) > div { gap: 4px; }
-  #app .activity-page .done-card :is(p,.done-key) { line-height: 1.3; }
-  #app .activity-page .done-card .done-key { padding: 4px 10px; }
-  #app .activity-page .predict-card .predict-grid { gap: 6px; }
-  #app .activity-page .predict-card .predict-grid .choice-card { min-height: 48px; padding-block: 4px; }
-  #app .activity-page .predict-card h2 { font-size: var(--activity-read,20px); }
-}
-/* 2026-12-11: the legend swatch already shows stripes vs solid (the words stay in each item's aria-label).
-   The bars of the two last-check cards are read by direction, not by number. 2026-12-17: both cards name their years again, so neither looks like a chart without a period. */
-#app .activity-page:is(.activity-0,.activity-1) .ov-pattern { display: none; }
-#app .activity-page.activity-1 .plus-grid .ov-column > span { display: none; }
 @media (max-height:460px) {
-  #app .activity-page.activity-1 .plus-grid .ov-group-label { display: none; }
-  /* Each bar already carries its year and pattern chip here, so the legend keeps only the example tag and what was counted. */
-  #app .activity-page.activity-0 .ov-legend:has(.ov-example) > span { display: none; }
-  #app .activity-page.activity-0 .ov-legend:has(.ov-example) > .ov-data-note { flex: 1 1 0; min-width: 0; }
   /* On a phone the footer line already asks for the pick and names the rules; the room goes to the buttons. */
-  #app .activity-page.activity-2 .ov-resource-question,
   #app .activity-page .stress-criteria > p:first-child { display: none; }
 }
-/* The shortest phones: a two-line reason under the finished dial leaves less room for the chart. */
-@media (max-height:400px) {
-  #app .activity-page.activity-0 .ov-chart { --ov-unit: 3.2px; }
-  #app .activity-page.activity-0 .ov-years { line-height: 1.08; }
-}
-/* The answer that was not chosen stays readable after the judgment. */
-#app .activity-page.activity-1 .ask-grid .choice-card:disabled:not(.selected) { opacity: 1; background: #f7faf6d9; color: var(--ink-soft); border-color: var(--line); }
 /* 2026-12-11: on portrait tablets the top-left HUD now holds three buttons (home, back, map), so the title keeps clear of both HUD groups and wraps its progress chip under the title instead. */
 @media (min-width:601px) and (max-width:1100px) and (orientation:portrait) {
   #app .activity-page .activity-heading { max-width: calc(100% - 380px); flex-wrap: wrap; row-gap: 2px; }
-  #app .activity-page.activity-5 .chain-slot { padding-inline: 4px; }
-  #app .activity-page.activity-6 .metric { padding-inline: 0; }
 }
-
-/* 2026-12-11: the time control is a brass clock. The range input lies over the face unseen (it keeps keyboard, focus
-   ring and autoplay); the hand and the swept time are drawn from its value by time-dial.js. */
-#app .activity-page.activity-0 .water-control:has(.time-dial) { display: grid; place-items: center; padding-top: 8px; }
-#app .activity-page .time-dial { position: relative; display: block; width: clamp(104px, 18dvh, 168px); aspect-ratio: 128 / 136; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#app .activity-page .time-dial.td-held { cursor: grabbing; }
-#app .activity-page .time-dial svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 #17403d55); }
-#app .activity-page .time-dial .td-crown { fill: #c98a2b; stroke: #6f4512; stroke-width: 2; }
-#app .activity-page .time-dial .td-bezel { fill: #e9a93c; stroke: #6f4512; stroke-width: 3; }
-#app .activity-page .time-dial .td-face { fill: var(--paper); stroke: #8c5c17; stroke-width: 2; }
-#app .activity-page .time-dial .td-sweep { fill: none; stroke: #8fd6b4; stroke-width: 48; opacity: .8; }
-#app .activity-page .time-dial .td-tick { stroke: var(--forest-dark); stroke-width: 1.6; stroke-linecap: round; }
-#app .activity-page .time-dial .td-quarter { stroke-width: 3.2; }
-#app .activity-page .time-dial :is(.td-hour, .td-hand line) { stroke: var(--forest-dark); stroke-linecap: round; }
-#app .activity-page .time-dial .td-hour { stroke-width: 5; transform: rotate(calc(var(--turn, 0) * 30deg)); }
-#app .activity-page .time-dial .td-hand { transform: rotate(calc(var(--turn, 0) * 360deg)); }
-#app .activity-page .time-dial .td-hand line { stroke-width: 3.4; }
-#app .activity-page .time-dial .td-knob { fill: var(--gold); stroke: var(--forest-dark); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
-#app .activity-page .time-dial .td-cap { fill: var(--forest-dark); stroke: var(--gold); stroke-width: 1.5; }
-#app .activity-page .time-dial .td-hint { fill: none; stroke: var(--forest); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 6; animation: td-march 1.1s linear infinite; }
-#app .activity-page .time-dial .td-hint-head { stroke-dasharray: none; animation: none; }
-#app .activity-page .time-dial.td-started .td-hint { display: none; }
-#app .activity-page .time-dial.td-done .td-sweep { stroke: var(--gold); opacity: 1; }
-#app .activity-page .time-dial.td-done svg { animation: td-ring .5s ease-out; }
-#app .activity-page .time-dial:has(.action-ready):not(.td-held) .td-knob { animation: td-knob 1.2s ease-in-out infinite; }
-#app .activity-page .time-dial .compare-slider { position: absolute; left: 0; right: 0; bottom: 0; top: 10.3%; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; border-radius: 50%; pointer-events: none; cursor: inherit; }
-#app .activity-page .time-dial .compare-slider.action-ready { outline: 0; }
-#app .activity-page .time-dial .compare-slider:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
-#app .activity-page .time-dial .compare-slider::-webkit-slider-runnable-track { background: transparent; border-color: transparent; }
-#app .activity-page .time-dial .compare-slider::-webkit-slider-thumb { background: transparent; border-color: transparent; box-shadow: none; }
-#app .activity-page .time-dial .compare-slider::-moz-range-track { background: transparent; border-color: transparent; }
-#app .activity-page .time-dial .compare-slider::-moz-range-thumb { background: transparent; border-color: transparent; box-shadow: none; }
-@keyframes td-march { to { stroke-dashoffset: -22; } }
-@keyframes td-knob { 50% { transform: scale(1.28); } }
-@keyframes td-ring { 0% { filter: drop-shadow(0 4px 0 #17403d55) drop-shadow(0 0 0 #ffd574); } 40% { filter: drop-shadow(0 4px 0 #17403d55) drop-shadow(0 0 14px #ffd574); transform: scale(1.06); } 100% { filter: drop-shadow(0 4px 0 #17403d55) drop-shadow(0 0 0 #ffd574); } }
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page.activity-0 .water-control:has(.time-dial) { display: grid; grid-template-columns: none; padding-top: 2px; }
-  #app .activity-page .time-dial { width: 92px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #app .activity-page .time-dial :is(.td-hint, .td-knob, svg) { animation: none !important; }
-}
-
-/* 2026-12-11: on a portrait tablet the three answers were 91px wide and their second line crossed the border; they stack instead. */
-@media (orientation: portrait) and (min-width: 601px) {
-  #app .activity-page.activity-0 .see-grid { grid-template-columns: minmax(0,1fr); }
-}
-
-/* 2026-12-21: the experiment tile says where the learner's prediction missed; the relation chain ends at the warming it leads to. */
-#app .activity-page .flood-miss { color: #9a4b00; font-weight: 800; }
-#app .activity-page .chain-warming { margin-top: 6px; padding: 4px 10px; border-radius: 12px; background: #fff1d6; color: #7a3d00; font-weight: 700; font-size: .92em; }
-
-/* 2026-12-22 증거 판독실 달리기: 기록을 들고 날씨 문 또는 기후 탑까지 달린다. */
-.run-judge{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(250px,1fr);gap:12px;align-items:start;min-height:0}
-.record-run{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(40,50,70,.18);background:#cfe6f3;touch-action:none;user-select:none;-webkit-user-select:none}
-.record-run canvas{display:block;width:100%;aspect-ratio:960/440;height:auto}
-.run-view{position:relative}
-.run-controls{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#3d5a46}
-.run-pad{display:flex;gap:10px}
-.run-key{min-width:58px;min-height:58px;border:3px solid rgba(255,255,255,.95);border-radius:50%;background:rgba(45,58,74,.62);color:#fff;font:inherit;font-size:22px;font-weight:800;touch-action:none;cursor:pointer}
-.run-key[data-map-pad-held],.run-key:active{background:rgba(45,58,74,.88);transform:scale(.95)}
-.run-jump{min-width:76px;border-radius:30px;font-size:18px;background:rgba(214,120,48,.85)}
-.run-stamp{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:999px;background:#2f7d56;color:#fff;font-weight:800;animation:run-stamp .5s ease-out}
-@keyframes run-stamp{from{transform:translateX(-50%) scale(1.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-.run-card .claim{font-size:clamp(17px,1.7vw,21px);margin:4px 0 6px}
-.run-card .ov-data{margin:0 0 6px}
-.run-card .ov-chart,.run-card .ov-bars{max-height:190px}
-.run-fallback{gap:6px}.run-fallback p{margin:0;font-size:13px;color:#5b6470}
-.run-fallback .choice-card{min-height:44px;padding:6px 10px;font-size:15px}
-@media (max-width:900px),(orientation:portrait){.run-judge{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.run-stamp{animation:none}}
-.run-key svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}
-.activity-1 .run-judge .run-card .ov-chart{--ov-unit:9px !important;padding-top:16px}
-.run-card{display:flex;flex-direction:column;gap:4px;min-height:0}
-@media (max-height:620px){.activity-1 .run-judge .run-card .ov-chart{--ov-unit:3px !important;padding-top:10px}.run-judge{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)}.record-run canvas{max-height:calc(100dvh - 210px);object-fit:contain}.run-card .claim{font-size:15px}.run-fallback .choice-card{min-height:40px}.run-key{min-width:48px;min-height:48px}.run-controls{padding:4px 8px}}
-@media (max-height:420px){.record-run{position:relative}.record-run canvas{max-height:calc(100dvh - 165px);object-fit:cover;object-position:50% 100%}.run-controls{position:absolute;left:0;right:0;bottom:0;background:transparent;pointer-events:none}.run-controls button{pointer-events:auto;opacity:.92}.run-controls .run-move{margin-left:15%}.run-card .ov-legend,.run-card .ov-context{display:none}.run-card .eyebrow{display:none}.run-card .claim{font-size:14px;margin:0}.run-card .ov-data-note{font-size:12px}.run-judge{gap:8px}}
-@media (orientation:portrait) and (max-width:600px){.activity-1 .run-judge .run-card .ov-chart{--ov-unit:4px !important;padding-top:10px}.run-card .claim{font-size:15px;margin:0}.run-card .eyebrow{display:none}.run-fallback .choice-card{min-height:44px}}
-/* 2026-12-22 scanner run: scene card beside the box run. */
-#app .activity-page .scan-run{grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}
-#app .activity-page .scan-run .evidence-card{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-height:0;max-height:100%;overflow:auto}
-#app .activity-page .scan-run .scene-brief{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-#app .activity-page .scan-run .scene-brief > .concept-art{width:100%;height:clamp(80px,17dvh,170px);object-fit:cover;border-radius:12px}
-#app .activity-page .scan-run .scene-brief > div{display:block !important;grid-row:auto;text-align:left}#app .activity-page .scan-run .scene-brief > div > *{display:block;text-align:left}
-#app .activity-page .scan-run .scene-brief :is(h2,p){text-align:left}
-#app .activity-page .scan-run .scene-brief h2{font-size:21px;margin:2px 0}
-#app .activity-page .scan-run .scene-brief p{margin:0;font-size:17px;line-height:1.4}
-#app .activity-page .scan-run .resource-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#app .activity-page .scan-run .resource-grid .choice-card{min-height:48px;font-size:16px;padding:6px 8px}
-.scan-progress{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
-.scan-progress i{width:12px;height:12px;border-radius:50%;background:#d9e3dc;border:2px solid #9db5a5}
-.scan-progress i.on{background:#4f9d62;border-color:#3f7a5a}
-.scan-progress i.now{outline:3px solid #f2b632;outline-offset:1px}
-@media (max-height:620px){#app .activity-page .scan-run .scene-brief > .concept-art{height:64px}#app .activity-page .scan-run .scene-brief p{font-size:14px}#app .activity-page .scan-run .scene-brief h2{font-size:17px}}
-@media (orientation:portrait){#app .activity-page .scan-run{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#app .activity-page .scan-run .scene-brief > .concept-art{display:none}}
-@media (orientation:landscape) and (max-width:900px){#app .activity-page .scan-run{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}#app .activity-page .scan-run .scene-brief > .concept-art{display:none}}
-/* 2026-12-22 영향 연쇄 run: the answer cards float over the run canvas, 80 world units above a standing head
-   (1 world unit = 100cqw/960, see card-run.js). */
-#app .activity-page .card-run:has(.chain-options[hidden]){display:none}
-#app .activity-page.activity-5 .activity-workspace:has(.card-run){grid-template-rows:auto auto minmax(0,1fr)}
-#app .activity-page.activity-5 .link-chain{min-height:0}
-#app .activity-page.activity-5 .link-chain .chain-slot{min-height:72px;height:auto;padding:6px 8px}
-#app .activity-page.activity-5 .effect-context .concept-art{max-height:96px;width:auto}
-#app .activity-page .card-run{display:flex;flex-direction:column;min-height:0;height:100%}
-#app .activity-page .card-run .run-view{position:relative;flex:1;min-height:19.5cqw;container-type:inline-size}
-#app .activity-page .card-run canvas{position:absolute;inset:0;width:100%;height:100%}
-#app .activity-page .card-run .chain-options{position:absolute;width:auto;left:3cqw;right:3cqw;align-content:stretch;grid-template-rows:100%;bottom:11.46cqw;height:7.2cqw;min-height:46px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw;margin:0}
-#app .activity-page .card-run .chain-options .choice-card{min-height:0;height:100%;padding:4px 10px;font-size:clamp(13px,1.8cqw,19px);line-height:1.25;background:rgba(255,253,245,.96);box-shadow:0 6px 0 rgba(60,80,70,.25);}
-#app .activity-page .card-run .chain-options .choice-card:nth-child(2){animation-delay:-.8s}
-#app .activity-page .card-run .chain-options .choice-card:nth-child(3){animation-delay:-1.6s}
-@keyframes card-float{to{transform:translateY(-5px)}}
-@media (prefers-reduced-motion:reduce){#app .activity-page .card-run .chain-options .choice-card{animation:none}}
-/* Phone-height screens have no room for the run: the cards become plain buttons again. */
-@media (max-height:620px){#app .activity-page.activity-5 .link-chain .chain-slot{min-height:56px;padding:4px}#app .activity-page.activity-5 .effect-context .concept-art{display:none}#app .activity-page .card-run :is(canvas,.run-controls){display:none}#app .activity-page .card-run .run-view{min-height:0;container-type:normal}#app .activity-page .card-run .chain-options{position:static;height:auto;min-height:0}#app .activity-page .card-run .chain-options .choice-card{animation:none;min-height:48px;font-size:15px}#app .activity-page.activity-5 .activity-workspace:has(.card-run){grid-template-rows:auto auto auto}}
-#app .activity-page .card-run .chain-options .choice-card[hidden]{display:block;visibility:hidden}
-/* Lane runs (2026-12-22 round 4): activity 7's three-way road and activity 8's two-lane race (see lane-run.js).
-   The lane finish signs are the activity's own buttons; on short screens the run folds back to plain buttons. */
-#app .activity-page .lane-run{display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;background:#3d5a46;box-shadow:0 4px 14px #173c3330}
-#app .activity-page .lane-run .run-view{position:relative;flex:1 1 auto;min-height:150px}
-#app .activity-page .lane-run canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#app .activity-page .lane-run .lane-targets{position:absolute;inset:0;display:block;margin:0;pointer-events:none}
-#app .activity-page.activity-6 .lane-run .lane-targets .choice-card{position:absolute;left:52%;right:1.5%;top:calc(var(--lane)*100%/var(--lanes) + 6px);height:calc(100%/var(--lanes) - 12px);min-height:0;max-height:none;margin:0;padding:4px 10px;gap:6px;font-size:clamp(18px,1.7vw,22px);line-height:1.25;text-align:left;justify-content:flex-start;background:rgba(255,253,245,.96);box-shadow:0 5px 0 rgba(60,80,70,.25);pointer-events:auto}
-#app .activity-page.activity-6 .daily-layout:has(.lane-run){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
-#app .activity-page.activity-6 .daily-layout:has(.lane-run) .daily-scene{flex-direction:row;align-items:center;height:auto;padding:8px;gap:10px}
-#app .activity-page.activity-6 .daily-layout:has(.lane-run) .daily-scene > .daily-art{position:static;z-index:0;flex:0 0 auto;width:clamp(120px,20vw,230px);height:clamp(70px,14dvh,130px);object-fit:cover;border-radius:12px}
-#app .activity-page.activity-6 .daily-layout:has(.lane-run) .daily-scene > .evidence-card{margin:auto 0;flex:1;width:auto}
-#app .activity-page.activity-6 .daily-layout > div:last-child:has(.lane-run){justify-content:stretch;gap:8px}
-#app .activity-page.activity-6 .daily-run{flex:1 1 auto}
-#app .activity-page .lane-legend{margin:0;padding:6px 12px;color:#fff;font-size:18px;line-height:1.3;word-break:keep-all}
-#app .activity-page.activity-7 .activity-workspace:has(.race-run){grid-template-rows:auto auto minmax(0,1fr);gap:10px}
-#app .activity-page.activity-7 .activity-workspace:has(.race-run) .comparison-card[role=button]{min-height:0;padding:10px 14px;gap:6px}
-#app .activity-page.activity-7 .race-run .run-view{min-height:120px}
-@media (max-height:620px){#app .activity-page .lane-run{background:none;box-shadow:none}#app .activity-page .lane-run :is(canvas,.run-controls,.lane-legend){display:none}#app .activity-page .lane-run .run-view{min-height:0}#app .activity-page .lane-run .lane-targets{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;pointer-events:auto}#app .activity-page.activity-6 .lane-run .lane-targets .choice-card{position:static;height:auto;min-height:48px}#app .activity-page.activity-7 .race-run{display:none}}
-#app .activity-page.activity-7 .race-run{max-height:400px}
-@media (max-width:600px){#app .activity-page.activity-7 .race-run{display:none}}
-
-/* 2026-12-22: one axis on every evidence chart. One badge names the data and the axis (가상 자료 · 상대 단계 0~8) and stays on at every size. */
-#app .activity-page:is(.activity-0,.activity-1) .ov-data-note { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; }
-#app .activity-page:is(.activity-0,.activity-1) .ov-data-note > span { display: inline; }
-#app .activity-page:is(.activity-0,.activity-1) .ov-context { padding: 1px 8px; border: 1px solid var(--forest); border-radius: 999px; color: var(--forest); background: var(--paper); font-weight: 700; line-height: 1.25; white-space: nowrap; }
-/* A phone on its side: the badge joins the first legend line, so the legend is no taller than before the axis was named. */
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page:is(.activity-0,.activity-1) .ov-data-note { display: contents; }
-  #app .activity-page:is(.activity-0,.activity-1) .ov-quantity { text-align: center; }
-}
-
-/* 2026-12-22: 이전/나중 기간 보기. Two tabs flank the clock (they move the same control); under the question they sit in one row above the picks. */
-#app .activity-page.activity-0 .period-row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-#app .activity-page.activity-0 .period-row > .water-control { grid-column: 2; grid-row: 1; padding-top: 0; border-top: 0; }
-#app .activity-page.activity-0 .period-row:not(:has(.water-control)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-#app .activity-page.activity-0 .period-tab { min-height: 48px; height: auto; padding: 6px 10px; justify-content: center; text-align: center; line-height: 1.2; word-break: keep-all; }
-#app .activity-page.activity-0 .period-tab::before { display: none; }
-@media (max-height:460px) and (min-width:601px) {
-  #app .activity-page.activity-0 .period-row { gap: 6px; padding-top: 2px; }
-  #app .activity-page.activity-0 .period-tab { min-height: 44px; padding: 2px 8px; }
-  #app .activity-page.activity-0 .period-row > .water-control { display: grid; grid-template-columns: minmax(0,1fr); }
-  /* A phone on its side has no room for a fourth row under the question: both periods are already drawn side by side there. */
-  #app .activity-page.activity-0 .evidence-card:has(.see-grid) .period-row { display: none; }
-}
-
-/* 2026-12-22: the two last-check records share one legend (same period, quantity and axis), shown once under the question. */
-#app .activity-page.activity-1 .plus-grid > .plus-claim > p { margin: 0; }
-#app .activity-page.activity-1 .plus-grid > .plus-claim > .ov-legend { margin-top: 4px; font-weight: 400; }
-
-/* 2026-12-22: the pledge card asks for one reason under the chosen action. */
-#app .activity-page.activity-7 .pledge-card { display: grid; gap: 8px; }
-#app .activity-page.activity-7 .pledge-card :is(h2,p) { margin: 0; }
-#app .activity-page.activity-7 .pledge-card p > b { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: 999px; background: var(--surface-quiet,var(--mint)); color: var(--forest); }
-#app .activity-page.activity-7 .reason-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
-#app .activity-page.activity-7 .reason-grid > p { grid-column: 1 / -1; margin: 0; font-weight: 800; }
-#app .activity-page.activity-7 .reason-grid .choice-card { min-height: 52px; height: auto; padding: 6px 10px; justify-content: center; text-align: center; line-height: 1.25; word-break: keep-all; }
-#app .activity-page.activity-7 .reason-grid .choice-card::before { display: none; }
-

@@ -1,0 +1,139 @@
+/* Ten illustrated stages (2026-12-24). Pictures come from sprite sheets; CSS places, moves and lights them.
+   .st-art is the 16:9 picture box: anything that has to line up with the painting sits inside it in %. */
+#app .activity-page .activity-workspace:has(> .stage) { display: flex; padding: 0; }
+/* The three text sizes are measured on the stage once and inherited as they are, also inside smaller boxes with their own ruler. */
+@property --st-big { syntax: '<length>'; inherits: true; initial-value: 24px; }
+@property --st-text { syntax: '<length>'; inherits: true; initial-value: 20px; }
+@property --st-small { syntax: '<length>'; inherits: true; initial-value: 18px; }
+.stage {
+  position: relative; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; overflow: hidden; isolation: isolate;
+  container: stage / size; border-radius: 20px; background: #cfe3e6; color: var(--ink); user-select: none; -webkit-user-select: none;
+}
+.stage > * { --st-big: clamp(22px, min(2.5cqw, 5.4cqh), 46px); --st-text: clamp(20px, min(1.75cqw, 4cqh), 32px); --st-small: clamp(18px, min(1.3cqw, 3cqh), 24px); }
+.stage::before { content: ""; position: absolute; inset: -24px; z-index: -1; background: var(--art) center / cover; filter: blur(18px) brightness(.94); }
+.st-art {
+  position: absolute; left: 50%; top: var(--y, 50%); width: max(100cqw, 177.78cqh); aspect-ratio: 16 / 9;
+  translate: -50% calc(var(--y, 50%) * -1); background: var(--art) center / 100% 100% no-repeat; container-type: inline-size;
+}
+.sp { display: block; aspect-ratio: var(--ratio, 1); background: var(--sheet) var(--at) / calc(var(--cols) * 100%) calc(var(--rows) * 100%) no-repeat; pointer-events: none; }
+.sp.cycle { animation: sp-cycle var(--beat, .34s) infinite; }
+@keyframes sp-cycle { 0%, 49.99% { background-position: var(--at); } 50%, 100% { background-position: var(--at2); } }
+
+/* The question stands at the top centre on a painted board that belongs to its stage. */
+.st-board {
+  position: absolute; z-index: 3; left: 50%; top: 1.2cqh; translate: -50%; box-sizing: border-box; display: grid; justify-items: center; align-content: center; gap: 2px;
+  width: max-content; max-width: min(94cqw, 1180px); min-width: min(64cqw, 460px); padding: clamp(2px, .8cqh, 10px) var(--pad, clamp(6px, 1cqw, 20px));
+  border: solid transparent; border-width: clamp(10px, 2.2cqh, 20px) clamp(20px, 2.2cqw, 38px); --edge-y: clamp(18px, 4.4cqh, 38px); --edge-x: clamp(26px, 3cqw, 50px);
+  border-image: var(--board) var(--slice, 58 76) fill / var(--edge-y) var(--edge-x) / 0 stretch;
+  background: linear-gradient(var(--fill), var(--fill)) center / calc(100% - var(--edge-x) * 1.3) calc(100% - var(--edge-y) * 1.3) no-repeat border-box; /* hides the hairline where the pieces of the board meet */
+  text-align: center; filter: drop-shadow(0 6px 10px #10242a40);
+}
+.st-board :is(h2, p) { margin: 0; text-wrap: balance; word-break: keep-all; }
+.st-board h2 { font-size: var(--st-big); line-height: 1.25; font-weight: 700; }
+.st-keep { white-space: nowrap; }
+.st-board p { font-size: var(--st-text); line-height: 1.32; }
+.board-wood { --fill: #ecac56; color: #3d2409; } .board-paper { --fill: #f9dda5; color: #40280d; } .board-story { --fill: #fcd0ad; color: #5a2d23; } .board-marquee { --fill: #fce8bb; color: #4c1f0c; } .board-lab { --fill: #f3f2f2; color: #123c55; }
+.board-scanner { --fill: #013133; color: #dcfff3; } .board-station { --fill: #1d3e20; color: #fff4d6; } .board-chalk { --fill: #2b4d32; color: #f6fff2; } .board-blueprint { --fill: #1b5da6; color: #f1f8ff; }
+.board-wood { --pad: clamp(22px, 2.6cqw, 48px); --slice: 118 122 60 122; --edge-y: clamp(28px, 6.2cqh, 56px); --edge-x: clamp(30px, 3.2cqw, 58px); border-image-width: var(--edge-y) var(--edge-x) calc(var(--edge-y) * .5) var(--edge-x); background-size: calc(100% - var(--edge-x) * 1.3) calc(100% - var(--edge-y) * 1.05); background-position: 50% calc(var(--edge-y) * .65); }
+.board-story { --slice: 92 112; --edge-y: clamp(26px, 5.4cqh, 48px); --edge-x: clamp(32px, 3.2cqw, 58px); }
+
+/* Answers are big things at the bottom centre. The picture is the button. */
+.st-tray { position: absolute; z-index: 4; left: 0; right: 0; bottom: 1.4cqh; display: flex; justify-content: center; align-items: end; gap: clamp(8px, 1.8cqw, 34px); padding: 0 1cqw; pointer-events: none; }
+.st-tray > * { pointer-events: auto; }
+.stage button { margin: 0; border: 0; background: none; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.stage button:focus-visible { outline: 4px solid #ffb21e; outline-offset: 3px; border-radius: 16px; }
+.st-pick { position: relative; display: grid; justify-items: center; align-content: end; gap: 2px; min-width: 64px; min-height: 56px; padding: 2px; cursor: grab; touch-action: none; transition: scale .16s ease, filter .16s ease, opacity .2s ease; }
+.st-pick:hover:not(:disabled) { scale: 1.04; }
+.st-pick:active:not(:disabled) { scale: .97; }
+.stage button:disabled { opacity: 1; filter: none; cursor: default; }
+.st-pick > .sp { width: clamp(72px, 19cqh, 170px); filter: drop-shadow(0 6px 6px #1a2a2e55); }
+.st-label { display: block; padding: .28em .8em; border-radius: 14px; background: #fffdf4f2; color: #243c33; box-shadow: 0 3px 0 #0f2a2a33; font-size: var(--st-text); font-weight: 700; line-height: 1.25; text-align: center; word-break: keep-all; text-wrap: balance; }
+.st-pick.selected > .st-label, .st-pick.correct > .st-label { background: #dff6cf; color: #18452c; box-shadow: 0 0 0 3px #4f9a4a; }
+.st-held { z-index: 30 !important; cursor: grabbing; filter: drop-shadow(0 16px 14px #10242a66); scale: 1.08; transition: none !important; }
+.st-open { filter: drop-shadow(0 0 10px #fff6b0) drop-shadow(0 0 3px #ffd860); }
+.st-over { filter: drop-shadow(0 0 16px #ffe45c) drop-shadow(0 0 5px #ff9f1c) !important; scale: 1.04; }
+.stage .try-again { animation: st-no .42s ease; } .stage .st-pick.try-again { filter: grayscale(.7) opacity(.75); } /* tried once: paler, never boxed in */
+@keyframes st-no { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+/* The picture inside pulses, the button itself holds still: a finger (and a check script) can always hit it. */
+.st-ready > :not(.cycle) { animation: st-ready 1.5s ease-in-out var(--wait, 0s) infinite; }
+@keyframes st-ready { 50% { filter: drop-shadow(0 0 14px #fff1a0) brightness(1.06); scale: 1.035; } }
+.st-fly { position: absolute; z-index: 20; pointer-events: none; } .st-fly > .sp { width: clamp(56px, 12cqh, 120px); }
+.st-guest { position: absolute; z-index: 2; pointer-events: none; }
+.st-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Thought before a stage: every friend has an idea of their own, and each is a button. */
+.st-thought { position: relative; display: grid; place-items: center; min-height: 3.4em; padding: .5em .9em; margin-bottom: 26px; border-radius: 28px; background: #fffef8f5; color: #2b3f3a; box-shadow: 0 5px 0 #17363a2e; font-size: var(--st-text); font-weight: 700; line-height: 1.28; text-wrap: balance; word-break: keep-all; }
+.st-thought::before, .st-thought::after { content: ""; position: absolute; border-radius: 50%; background: inherit; box-shadow: 0 3px 0 #17363a2e; }
+.st-thought::before { width: 22px; height: 18px; left: 46%; bottom: -17px; }
+.st-thought::after { width: 12px; height: 10px; left: 49%; bottom: -30px; }
+.st-guess .st-tray { gap: clamp(8px, 2.4cqw, 48px); bottom: 2cqh; }
+.st-guess .st-pick { flex: 0 1 clamp(100px, 27cqw, 430px); min-width: 0; }
+.st-guess .st-pick > .sp { width: auto; height: clamp(90px, 42cqh, 330px); }
+@container stage (max-aspect-ratio: 6 / 5) { .st-guess .st-pick > .sp { height: clamp(90px, 24cqh, 300px); } .st-guess .st-tray { bottom: 12cqh; gap: 10px; padding: 0 6px; } .st-guess .st-pick { flex-basis: 31%; } }
+@container stage (max-width: 480px) { .st-guess .st-tray { gap: 6px; } .st-guess .st-pick > .sp { height: 19cqh; } .st-thought { padding: .5em .4em; border-radius: 20px; font-size: 18px; } }
+@container stage (max-height: 330px) { .st-guess .st-pick > .sp { height: 40cqh; } .st-thought { min-height: 2.5em; padding: .2em .8em; margin-bottom: 20px; } .st-thought::before { width: 16px; height: 12px; bottom: -12px; } .st-thought::after { bottom: -21px; } }
+
+/* A finished stage: the friend of that place cheers beside the kept note. */
+.st-kept-friend { left: 5cqw; bottom: 2cqh; width: min(31cqw, 62cqh); filter: drop-shadow(0 10px 10px #1a2a2e55); animation: st-cheer 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes st-cheer { 50% { scale: 1.02 .985; } }
+.st-kept-note { left: 38cqw; top: 55%; translate: 0 -50%; width: 56cqw; min-width: 0; max-width: 1060px; gap: clamp(6px, 1.6cqh, 16px); padding: clamp(8px, 2cqh, 22px) clamp(10px, 2cqw, 34px); }
+.st-kept-note .done-key { padding: .3em .9em; border-radius: 16px; background: #fff3c4cc; font-size: var(--st-big); font-weight: 700; line-height: 1.3; }
+.st-kept-note .done-key strong { color: #1f6b46; white-space: nowrap; }
+.st-kept-note .done-record { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--st-small); }
+#app .st-kept-note .button { min-height: 52px; padding: .3em 1.3em; border-radius: 16px; color: #1d5439; font-size: var(--st-text); font-weight: 700; box-shadow: 0 4px 0 #b99654; }
+@media (max-aspect-ratio: 1 / 1) {
+  .stage.st-kept { display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; justify-items: center; gap: 10px; padding: 8px 0; box-sizing: border-box; }
+  .st-kept > :is(.st-board, .st-kept-friend) { position: relative; inset: auto; translate: none; }
+  .st-kept > .st-kept-note { grid-row: 2; width: 92cqw; }
+  .st-kept > .st-kept-friend { grid-row: 3; align-self: end; width: auto; height: 100%; max-height: 38cqh; }
+}
+@container stage (max-height: 330px) { .st-kept-note { top: 57%; gap: 3px; padding: 0 6px; } #app .st-kept-note .button { min-height: 48px; padding: 0 1em; } .st-kept-note .done-key { padding: 0 .8em; } .st-kept-note .done-record img { width: 28px; height: 28px; } }
+
+/* Picture chart: one picture is one step (0-8). The earlier and the later period stand side by side. */
+.pc { position: relative; container: pc / inline-size; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 3%; row-gap: 2px; width: 100%; height: 100%; min-height: 0; color: #3b2a14; }
+.pc > * { --st-text: clamp(20px, min(1.75cqw, 4cqh), 32px); --st-small: clamp(18px, min(1.3cqw, 3cqh), 24px); }
+.pc-group { display: grid; grid-row: 1 / 3; grid-template-rows: subgrid; min-width: 0; min-height: 0; padding: 2% 2% 1%; border-radius: 14px; background: #fff7dccc; transition: opacity .25s ease, filter .25s ease; }
+.pc-group.pc-now { background: #ffeccbcc; }
+.pc-col > b i { font-style: normal; }
+.pc-group > h3 { margin: 0 0 3px; font-size: var(--st-text); line-height: 1.2; text-align: center; }
+.pc-group > h3 small { display: block; font-size: var(--st-small); font-weight: 400; color: #6b5433; }
+.pc-cols { display: grid; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1%; min-height: 0; }
+.pc-col { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; padding: 0; border-radius: 10px; }
+.pc-well { position: relative; min-height: 0; container: well / size; border-bottom: 3px solid #a07b45; }
+.pc-col > b { font-size: clamp(18px, min(1.25cqw, 3cqh), 24px); line-height: 1.3; font-weight: 700; text-align: center; white-space: nowrap; }
+.pc-col > b small { font-size: max(16px, .8em); font-weight: 400; }
+.pc-stack { position: absolute; inset: 0; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; }
+.pc-sun { flex: none; width: min(94cqw, 12.2cqh); aspect-ratio: 1; background: center / contain no-repeat; }
+.pc-tool { position: absolute; left: 50%; bottom: 0; height: 100%; width: min(70cqw, 17cqh); translate: -50%; background: center / 100% 100% no-repeat; }
+.pc-kind-thermo .pc-tool { width: min(86cqw, 30cqh); }
+.pc-fill { position: absolute; left: 4%; right: 4%; bottom: 0; height: calc(var(--v) / 8 * 100%); background: 50% 62% / auto 260%; border-top: 4px solid #fff; border-radius: 6px 6px 0 0; transition: height .5s ease; }
+.pc-kind-thermo .pc-fill { left: 50%; right: auto; translate: -50%; bottom: 19%; width: min(15cqw, 5.2cqh); height: calc(var(--v) / 8 * 68%); border: 0; border-radius: 99px 99px 0 0; background: linear-gradient(90deg, #ff6a55, #d92b22 60%, #b51c18); }
+.pc-kind-thermo .pc-fill::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 250%; aspect-ratio: 1; translate: -50% 52%; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #ff9a86, #d92b22 58%, #b51c18); }
+.pc-value { position: absolute; left: 50%; translate: -50%; bottom: calc(var(--v) / 8 * 100% + 2px); padding: 0 .35em; border-radius: 8px; background: #fffef8e6; font-size: clamp(18px, min(1.2cqw, 2.8cqh), 22px); font-weight: 700; line-height: 1.2; }
+.pc-kind-thermo .pc-value { bottom: calc(20% + var(--v) / 8 * 68%); }
+.pc-blank :is(.pc-value, .pc-fill) { display: none; }
+@container pc (max-width: 640px) { .pc-col > b small { display: none; } }
+/* On a phone eight years stand side by side: 91 92 93 94, with the full years in the heading. */
+@container pc (max-width: 400px) { .pc-col > b i { display: none; } }
+.pc-badge { grid-column: 1 / -1; margin: 0; font-size: var(--st-small); line-height: 1.3; text-align: center; color: #6a4a20; }
+.pc-badge b { color: #8a3d12; }
+.pc[data-focus="0"] .pc-now, .pc[data-focus="1"] .pc-past { opacity: .34; filter: grayscale(.6); }
+.pc-col.pc-blank { opacity: .38; }
+.pc-new { animation: pc-pop .34s ease-out; }
+@keyframes pc-pop { from { scale: .2; opacity: 0; } 70% { scale: 1.18; } }
+
+/* Upright screens: the picture takes the width, its own blurred copy fills above and below. */
+@container stage (max-aspect-ratio: 6 / 5) {
+  .st-art { top: var(--py, 50%); width: calc(100cqw * var(--zoom, 1.28)); translate: -50% -50%; mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent); }
+  .st-board { max-width: 96cqw; min-width: 84cqw; }
+}
+@container stage (max-aspect-ratio: 6 / 5) { .stage > * { --st-big: clamp(24px, 3.7cqw, 38px); --st-text: clamp(20px, 2.9cqw, 30px); --st-small: clamp(18px, 2.3cqw, 24px); } }
+/* Phones lying down: the words stay readable, the boards lose their padding. */
+@container stage (max-height: 330px) { .st-board { border-width: 10px 16px; padding: 0 6px; gap: 0; } .board-wood { padding: 0 24px; } .stage > * { --st-big: 20px; --st-text: 18px; --st-small: 16px; } .st-pick > .sp { width: 60px; } }
+/* Upright phones: the guide line gets the whole width; the next button joins under it once there is something to press. */
+@media (max-width: 480px) and (orientation: portrait) {
+  #app .activity-page:has(.stage) .activity-footer:not(:has(.playback-tools)) .guide-message { grid-column: 2 / -1; }
+  #app .activity-page:has(.stage) .activity-footer:not(:has(.playback-tools)) .activity-next { grid-row: 2; grid-column: 1 / -1; max-width: none; justify-self: end; }
+  #app .activity-page:has(.stage) .activity-footer:not(:has(.playback-tools)) .activity-next:has(> .button:disabled) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; } }

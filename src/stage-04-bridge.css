@@ -1,0 +1,153 @@
+/* Activity 4: the train at the broken bridge. Rails, gap, train and earth sit inside the painting; the two cliff signs and
+   the planks stand on the stage. --P is the height of the whole painting, --top where it begins, --rail-y its painted rail.
+   --need is the room for three planks: on a low stage the painting moves up, so the planks always start below the gap. */
+.s4 { --train: 19%; --ride: 50cqi;
+  /* The outline of the open sky and valley in the painting: only that part changes its colour with the hour. */
+  --sky: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 941' preserveAspectRatio='none'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M74 0L70 8L92 24L80 40L164 56L150 72L178 96L167 112L179 128L117 144L137 160L126 168L143 176L139 192L86 208L-6 216L-6 232L33 240L23 264L42 280L-6 288L-6 336L59 344L56 352L74 360L67 376L113 392L112 424L151 440L130 456L184 464L186 480L210 488L201 496L217 504L207 512L303 520L303 528L516 528L516 950L1160 950L1160 528L1299 528L1390 504L1405 496L1405 472L1430 456L1502 440L1505 432L1487 424L1519 408L1536 360L1604 344L1582 336L1583 320L1437 312L1435 288L1450 280L1447 272L1387 256L1389 232L1411 224L1422 184L1543 160L1481 144L1506 96L1502 80L1472 72L1569 56L1562 40L1584 16L1678 8L1678 -9z'/%3E%3C/svg%3E"); }
+.s4 > * { --P: max(56.25cqw, 100cqh); --plank: 62px; --need: calc(3 * var(--plank) + 16px + 1.8cqh); --side: 25cqw;
+  --top: max(100cqh - var(--P), min(.8 * (100cqh - var(--P)), 100cqh - var(--need) - .64 * var(--P))); --rail-y: calc(var(--top) + .564 * var(--P)); }
+@container stage not (max-aspect-ratio: 6 / 5) { .s4 > .st-art { top: var(--top); width: calc(var(--P) * 16 / 9); translate: -50% 0; } }
+
+/* Four hours of the day over one painting. */
+.s4-light, .s4-glow { position: absolute; inset: 0; pointer-events: none; }
+.s4-dusk :is(.s4-light, .s4-glow) { display: none; }
+.s4-night .s4-light { background: linear-gradient(#2a3f8c, #3f63b0 42%, #4a6ea8 56%, #33508a); mix-blend-mode: color; opacity: .72; }
+.s4-night .s4-glow { background: linear-gradient(#2a3676, #5c6bb8 42%, #7f8fd0 56%, #6f7dbe); mix-blend-mode: multiply; }
+.s4-dawn .s4-light { background: linear-gradient(#7fb6ee, #a9c9f5 26%, #ffd3df 38%, #ffe3cf 44%, #a9bfe6 50%, #86a6c4 62%, #7aa0a8); mix-blend-mode: color; mask: var(--sky) 0 0 / 100% 100%; }
+.s4-dawn .s4-glow { background: linear-gradient(#bcd6ff55, #ffe9f055 40%, #fff1e066 50%, #dfe9ff44 60%, #0000 80%); mix-blend-mode: screen; }
+.s4-day .s4-light { background: linear-gradient(#2f8ae8, #5db4f7 30%, #a8dcff 42%, #7fb0d8 47%, #74a9b0 54%, #5fa27a 64%, #4f9a6a 80%, #3c8f9a); mix-blend-mode: color; mask: var(--sky) 0 0 / 100% 100%; }
+.s4-day .s4-glow { background: linear-gradient(#9fd4ff66, #dff3ff66 40%, #d8f0ff55 50%, #d6f3df33 62%, #eaffd822); mix-blend-mode: screen; }
+.s4-orb { position: absolute; left: 3%; top: 28%; width: 9.5%; animation: s4-float 5s ease-in-out infinite alternate; }
+.s4-drift { position: absolute; left: 1%; top: 27%; width: 11%; animation: s4-drift 9s ease-in-out infinite alternate; } .s4-far { left: 62%; top: 35%; width: 7%; animation-duration: 13s; }
+@keyframes s4-drift { to { translate: 3cqi 0; } } @keyframes s4-float { to { translate: 0 -6%; } }
+
+/* Wood: one picture for a plank in the hand and for the piece that carries the train. The pale plate keeps the words readable. */
+.s4-wood { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: .45em; box-sizing: border-box; width: 100%; min-height: var(--plank); padding: .15em 1em .2em; border: solid transparent; border-width: 11px 14px 4px; border-image: url(/assets/stages/rail.webp) 24 40 78 40 fill / 14px 26px 0 / 0 stretch; color: #2f1503; font-size: var(--st-text); font-weight: 700; line-height: 1.2; text-align: center; word-break: keep-all; text-wrap: balance; filter: drop-shadow(0 6px 5px #1b102a55); }
+.s4-wood::before { content: ""; position: absolute; z-index: -1; inset: 3px 4px 1px; border-radius: 12px; background: #ffe9bfe0; box-shadow: inset 0 2px 4px #7a3d1266; }
+.s4-tag { display: inline-block; padding: .1em .7em; border-radius: 99px; background: linear-gradient(#ffe08a, #f7b94a); color: #4b2304; box-shadow: 0 2px 0 #7a3d1280; font-size: var(--st-small); font-style: normal; font-weight: 700; line-height: 1.35; }
+.s4-gap { position: absolute; left: 30.75%; top: 56%; width: 38.5%; }
+.s4-gap .s4-wood { min-height: 7.4cqi; padding: 0; border-width: 1.1cqi 1.7cqi 3.3cqi; border-image-width: 1.1cqi 1.7cqi 3.4cqi; font-size: calc(var(--st-text) * 1.12); }
+/* The name hangs on the middle post, so the words keep the whole plank and stay on one line. */
+.s4-gap .s4-tag { position: absolute; left: 50%; top: 100%; translate: -50% 0; }
+.s4:not(.s4-done, .s4-joined) .s4-gap .s4-wood { border-image-source: none; color: #fff7dd; font-size: calc(var(--st-text) * 1.25); filter: none; }
+.s4:not(.s4-done, .s4-joined) .s4-gap .s4-wood::before { inset: -.6cqi .3cqi -.4cqi; border: 4px dashed #ffe08a; background: #2b174a99; box-shadow: 0 0 26px #ffe08a80; animation: s4-call 1.6s ease-in-out infinite; }
+@keyframes s4-call { 50% { box-shadow: 0 0 44px #ffe08ae0; } }
+
+.s4-train { position: absolute; left: 11.4%; bottom: 42.1%; width: var(--train); z-index: 1; }
+.s4-train .sp { width: 100%; transform-origin: 50% 100%; filter: drop-shadow(0 6px 5px #1b102a55); animation: s4-puff 1.7s ease-in-out infinite alternate; } .s4-train .sp.cycle { animation: sp-cycle .3s infinite; }
+@keyframes s4-puff { to { scale: 1 1.018; } }
+.s4-done .s4-train { translate: var(--ride) 0; }
+.s4-stack { position: absolute; left: 74%; top: 14%; width: 6%; aspect-ratio: 1; }
+.s4-night .s4-train::before { content: ""; position: absolute; left: 84%; top: 34%; width: 86%; height: 62%; background: linear-gradient(90deg, #fff2a8b0, #fff2a800); clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%); mask-image: linear-gradient(transparent, #000 34% 66%, transparent); }
+.s4-done .s4-train::before { display: none; }
+.s4-earth { position: absolute; left: 76%; top: 21.5%; width: 19.5%; } .s4-earth > .sp { width: 100%; animation: s4-float 4.5s ease-in-out infinite alternate; }
+.s4-haze { position: absolute; inset: 0; opacity: 0; } .s4-done .s4-haze { opacity: 1; }
+.s4-haze .sp { position: absolute; width: 34%; left: 0; top: 60%; } .s4-haze .sp:nth-child(2) { width: 28%; left: 70%; top: 64%; } .s4-haze .sp:nth-child(3) { width: 24%; left: 76%; top: 8%; }
+.s4-day .s4-haze { display: none; }
+.s4 > .st-board h2 { font-size: calc(var(--st-big) * 1.12); }
+.s4-bell { position: absolute; right: 6%; top: calc(100% + 2px); width: 2.2em; font-size: var(--st-big); transform-origin: 50% 8%; animation: s4-ring 3.6s ease-in-out infinite; } .s4-bell .sp { width: 100%; }
+@keyframes s4-ring { 0%, 70%, 100% { rotate: 0deg; } 76%, 88% { rotate: 7deg; } 82%, 94% { rotate: -7deg; } } .s4-joined .s4-bell { animation: s4-peal .5s ease-in-out infinite; } @keyframes s4-peal { 25% { rotate: 20deg; } 75% { rotate: -20deg; } }
+
+/* The two cliff signs: the activity on the left, its result on the right. */
+.s4-sign { position: absolute; z-index: 2; box-sizing: border-box; width: var(--side); margin: 0; padding: .5cqh .5cqw; border: solid transparent; border-width: 12px 16px; border-image: url(/assets/stages/board-station.webp) 58 76 fill / 26px 34px / 4px stretch; color: #fff4d6; filter: drop-shadow(0 7px 9px #1b102a66); word-break: keep-all; }
+.s4-from { left: 1cqw; top: calc(var(--rail-y) + 3.4cqh); } .s4-to { right: 1cqw; top: calc(var(--rail-y) + 3.4cqh); }
+.s4-sign img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.s4-sign figcaption { padding-top: .5cqh; font-size: var(--st-small); line-height: 1.28; text-align: center; text-wrap: balance; } .s4-from figcaption b { display: block; color: #ffd772; font-size: var(--st-text); line-height: 1.2; }
+.s4-from .s4-tag { position: absolute; left: 2px; top: 2px; }
+.s4-to { display: grid; justify-items: center; gap: .6cqh; padding-block: .8cqh; text-align: center; } .s4-to p { margin: 0; font-size: calc(var(--st-text) * 1.12); line-height: 1.3; text-wrap: balance; }
+.s4-to .s4-so { display: none; } .s4-done .s4-so { display: block; width: 100%; padding-top: .8cqh; border-top: 3px dotted #ffd77299; font-size: var(--st-small); }
+
+/* Planks: three long pieces of the bridge, one above the other. Only the picture inside moves; the button holds still. */
+.s4 > .st-tray { left: max(27.2cqw, 50cqw - 370px); right: max(27.2cqw, 50cqw - 370px); bottom: 1.8cqh; flex-direction: column; align-items: stretch; gap: clamp(4px, (98.2cqh - var(--top) - .64 * var(--P) - 3 * var(--plank) - 8px) / 2, 2.5cqh); padding: 0; }
+.stage .s4-plank { min-height: var(--plank); padding: 0; justify-items: stretch; } .s4:not(.s4-by-river) .s4-plank:nth-child(1) { z-index: 3; } .s4:not(.s4-by-river) .s4-plank:nth-child(2) { z-index: 2; }
+.s4:not(.s4-by-hook) .s4-plank:nth-child(odd) { margin-right: 2.2cqw; } .s4:not(.s4-by-hook) .s4-plank:nth-child(even) { margin-left: 2.2cqw; }
+.stage .s4-plank.try-again { background: none; box-shadow: none; }
+.s4-ride { position: relative; display: block; transform-origin: 50% -40%; animation: s4-sway 3.4s ease-in-out var(--wait) infinite alternate; }
+.s4-ride .sp { position: absolute; z-index: -1; } .s4-l { left: 5%; } .s4-r { right: 5%; }
+.s4-tried .s4-wood { filter: saturate(.35) brightness(.82); }
+.s4-busy .s4-ride { animation-play-state: paused; } .s4-joined > .st-tray { opacity: 0; transition: opacity .5s ease .2s; }
+@keyframes s4-sway { from { rotate: -.5deg; } to { rotate: .5deg; } } @keyframes s4-bob { from { translate: 0 -2px; rotate: -.4deg; } to { translate: 0 4px; rotate: .4deg; } } @keyframes s4-slide { from { translate: -5px 0; } to { translate: 5px 0; } }
+.s4-by-hook .s4-ride .sp { width: 11cqh; bottom: 58%; } .s4-by-hook .s4-l { left: calc(-3.4cqh + 4px); } .s4-by-hook .s4-r { right: calc(-3.4cqh + 4px); }
+.s4-by-river .s4-ride { animation-name: s4-bob; animation-duration: 2.4s; }
+.s4-wave { position: absolute; z-index: 1; left: -14%; right: -14%; top: calc(100% - 13px); height: 62px; background: url(/assets/stages/water.webp) 50% 0 / 100% auto no-repeat; mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent), linear-gradient(#000 60%, transparent); mask-composite: intersect; pointer-events: none; animation: s4-slide 3s ease-in-out infinite alternate; }
+.s4-plank:nth-child(2) .s4-wave { scale: -1 1; } .s4-night .s4-wave { filter: brightness(.72) saturate(.9) hue-rotate(14deg); }
+.s4-by-cloud .s4-ride { animation-name: s4-slide; animation-duration: 4.4s; } .s4-by-cloud .s4-ride .sp { width: 13cqh; bottom: -34%; } .s4-by-cloud .s4-l { left: -5%; } .s4-by-cloud .s4-r { right: -5%; }
+.s4-by-leaf .s4-ride .sp { width: 9.5cqh; bottom: 48%; }
+.s4-fresh .s4-plank { animation: s4-in .7s cubic-bezier(.2, .9, .3, 1.15) calc(.25s + var(--wait)) backwards; } .s4-by-hook, .s4-by-leaf { --from: 0 -60cqh; } .s4-by-river { --from: 60cqw 0; } .s4-by-cloud { --from: -60cqw 0; }
+@keyframes s4-in { from { translate: var(--from); opacity: 0; } }
+
+/* The end: the four photos hang from the finished bridge, each with the reason that carried it over. */
+.stage.s4-end { --ride: 0cqi; } .s4-end .s4-gap .s4-wood::before { display: none; } .s4-end .s4-orb { top: 34%; } /* below the button in the corner */
+.s4-album { position: absolute; z-index: 2; left: 1.2cqw; right: 1.2cqw; top: calc(var(--rail-y) + 5.4cqh); display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; }
+.s4-album .s4-sign { position: relative; width: auto; } .s4-album figcaption { font-size: var(--st-text); }
+.s4-album .s4-sign > .sp { position: absolute; z-index: -1; left: 50%; bottom: calc(100% - 4px); width: 9cqh; translate: -50% 0; }
+.s4-mine { left: 50%; bottom: calc(100cqh - var(--rail-y)); z-index: 3; width: max-content; max-width: 38cqw; translate: -50%; font-size: var(--st-text); line-height: 1.3; text-align: center; text-wrap: balance; }
+.s4-again { position: absolute; z-index: 3; left: 1.4cqw; top: 2cqh; cursor: pointer; } .s4-again .s4-wood { padding-inline: 1.1em; }
+
+/* Upright: board, painting, the two signs side by side, then the planks lie in rows (.stage cannot be reached by its own container query). */
+@media (max-aspect-ratio: 1 / 1) {
+  .stage.s4 { display: grid; grid-template: auto minmax(0, 1fr) auto auto / 1fr 1fr; gap: 1.1% 2%; padding: 1.2% 2%; box-sizing: border-box; --train: 24%; --ride: 24cqi; }
+  .stage.s4 > :is(.st-board, .s4-sign, .s4-album, .s4-again, .st-tray) { position: relative; inset: auto; translate: none; width: auto; max-width: none; }
+  .stage.s4 > .st-board { grid-area: 1 / 1 / 2 / 3; justify-self: center; }
+  .stage.s4 > .st-art { grid-area: 2 / 1 / 3 / 3; }
+  .stage.s4 > .s4-from { grid-area: 3 / 1; } .stage.s4 > .s4-to { grid-area: 3 / 2; align-content: center; }
+  .stage.s4 > .st-tray { grid-area: 4 / 1 / 5 / 3; }
+  .stage.s4 > .s4-album { grid-area: 3 / 1 / 4 / 3; grid-template-columns: 1fr 1fr; gap: 1cqh 2cqw; } .stage.s4 > .s4-again { grid-area: 4 / 1 / 5 / 3; place-self: center; }
+  .stage.s4 > .s4-mine { grid-area: 4 / 1; display: grid; align-content: center; } .stage.s4 > .s4-mine ~ .s4-again { grid-area: 4 / 2; }
+}
+@media (max-aspect-ratio: 1 / 1) and (min-width: 600px) { .stage.s4 > .s4-mine { grid-area: 4 / 1 / 5 / 3; width: 70%; } .stage.s4 > .s4-mine ~ .s4-again { grid-area: 4 / 1 / 5 / 3; justify-self: end; } }
+/* Nearly square windows (an unfolded phone) cut the painting at both sides: the earth moves in and up, and the laid plank and the right board keep their words inside. */
+@container stage (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 1.55) { .s4-earth { left: 70.5%; top: 9%; } }
+@container stage (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 1.72) { .s4-gap .s4-wood, .s4-done .s4-to p:not(.s4-so) { font-size: var(--st-text); } }
+@container stage (max-aspect-ratio: 6 / 5) {
+  .s4 > .st-art { --py: 46%; --zoom: 1.34; } .s4-done > .st-art { --zoom: 1.78; --py: 49%; }
+  .s4-train { left: 14%; } .s4-earth { left: 68%; top: 16%; } .s4-done .s4-earth { left: 60%; top: 12%; } .s4-orb { left: 14%; top: 12%; } .s4-drift { left: 13%; top: 12%; } .s4-far { left: 55%; top: 26%; } .s4-done :is(.s4-orb, .s4-drift) { left: 23%; }
+  .s4-plank { min-height: 72px; } .s4-wood { min-height: 70px; } .s4-by-hook .s4-ride .sp, .s4-by-leaf .s4-ride .sp { width: 6cqh; } .s4-by-hook .s4-l { left: 0; } .s4-by-hook .s4-r { right: 0; } .s4-by-cloud .s4-ride .sp { width: 7cqh; }
+  .s4-by-cloud .s4-l { left: 0; } .s4-by-cloud .s4-r { right: 0; }
+  .s4-gap .s4-wood { min-height: 11cqi; font-size: var(--st-text); }
+  .s4-album .s4-sign > .sp { display: none; }
+  .s4-end :is(.s4-orb, .s4-earth) { top: 17%; } .s4-end > .st-art { --py: calc(100% - 6.4cqw - 16px); } /* the end: the rails stand on the album, so every face has its room */
+}
+/* Phones and squarer tablets have less room above the album: a smaller scene, and on the squarest ones flatter photos. */
+@container stage (max-width: 480px) or ((min-aspect-ratio: 7 / 10) and (max-aspect-ratio: 6 / 5)) {
+  .s4-end > .st-art { --zoom: 1.5; --py: calc(100% - 5.4cqw - 16px); } .s4-end .s4-train { width: 21%; } .s4-end .s4-earth { left: 63%; top: 28%; width: 15.5%; } .s4-end .s4-orb { left: 19%; top: 28%; }
+}
+@container stage (min-aspect-ratio: 4 / 5) and (max-aspect-ratio: 6 / 5) and (min-width: 481px) { .s4-album img { aspect-ratio: 5 / 2; } }
+@container stage (max-width: 480px) {
+  .s4-bell { display: none; } .s4 > .st-board h2 { font-size: 22px; } .s4 > .st-board p { font-size: 18px; } .s4 > .st-tray { gap: 8px; }
+  .s4-done > .st-art { --zoom: 1.9; } .s4-done .s4-far { display: none; }
+  /* The end: one row for each line of the board. */
+  .s4-end > .st-board { min-width: 100%; border-inline-width: 14px; padding-inline: 0; } .s4-end > .st-board :is(h2, p) { letter-spacing: -.03em; white-space: nowrap; } .s4-end > .st-board h2 { font-size: 21px; }
+  .s4-mine { font-size: 18px; line-height: 1.22; } .s4-mine > span { display: none; }
+  .s4-sign { border-width: 10px 11px; border-image-width: 20px 26px; padding: 0; } .s4-sign figcaption, .s4-album figcaption { font-size: 18px; line-height: 1.22; } .s4-from figcaption b { display: none; } .s4-to p { font-size: 18px; line-height: 1.25; }
+  .s4-plank { min-height: 58px; } .s4-wood { min-height: 60px; padding: 3px .4em 1px; line-height: 1.14; } .s4-gap .s4-wood { font-size: 18px; } .s4-gap .s4-tag { display: none; }
+}
+@container stage (max-width: 335px) { .s4-end > .st-board h2 { letter-spacing: -.05em; } .s4-end > .st-board p { max-width: 12em; white-space: normal; } }
+@container stage (max-width: 480px) and (max-height: 570px) { .s4-from img { display: none; } .s4-from .s4-tag { position: static; display: block; width: max-content; margin: 0 auto; } .s4-from figcaption { padding: 0; } .s4-album img { aspect-ratio: 5 / 2; } .s4-end :is(.s4-train, .s4-earth, .s4-orb) { display: none; } }
+@container stage (max-width: 480px) and (max-height: 640px) { .s4-mine ~ .s4-album img { aspect-ratio: 5 / 2; } }
+@container stage (max-width: 480px) and (max-height: 480px) { .stage.s4 > .s4-mine { display: none; } .stage.s4 > .s4-mine ~ .s4-again { grid-area: 4 / 1 / 5 / 3; } }
+/* A long hint makes the stage of a small phone low: smaller scene, flatter planks and tags on the frames, so nothing covers the gap. */
+@container stage (max-width: 480px) and (max-height: 530px) {
+  .s4:not(.s4-done) > .st-art { --zoom: 1.05; --py: calc(100% - 3.8cqw - 32px); } .s4:not(.s4-done) .s4-train { width: 19%; } .s4:not(.s4-done) .s4-earth { top: 31%; width: 15%; } .s4:not(.s4-done) :is(.s4-orb, .s4-drift) { top: 32%; }
+  .s4:not(.s4-done, .s4-joined) .s4-gap .s4-wood { font-size: 20px; } .s4 > .st-tray { gap: 5px; } .stage .s4-plank, .s4 > .st-tray .s4-wood { min-height: 56px; }
+  .s4:not(.s4-done) > .s4-sign .s4-tag { position: absolute; top: -34px; left: 14px; } .s4:not(.s4-done) > .s4-to .s4-tag { left: auto; right: 14px; }
+}
+/* Unfolded phones and low windows: flatter planks with their words on one line, and a larger painting, so the gap keeps its place above them. */
+@container stage (min-aspect-ratio: 1 / 1) and (min-height: 331px) and (max-height: 590px) and (max-width: 1060px) {
+  .s4 > * { --plank: 56px; --P: max(56.25cqw, 100cqh, 530px); } .s4 > .st-tray .s4-wood { padding-inline: .3em; font-size: clamp(18px, 2.1cqw, 20px); letter-spacing: -.02em; }
+  .s4-gap .s4-wood { font-size: var(--st-text); } .s4-gap .s4-tag { display: none; } .s4-again .s4-wood { padding-inline: .4em; }
+  .s4-from figcaption b { display: none; } .s4-to { gap: 2px; padding-block: 0; } .s4-to p { font-size: var(--st-text); line-height: 1.25; } .s4-done .s4-to { width: 27cqw; } .s4-done .s4-so { padding-top: 4px; }
+}
+/* Phones lying down: photo and words side by side on the cliffs, the three planks in one row below. */
+@media (max-height: 480px) and (min-aspect-ratio: 1 / 1) { .stage.s4 { --train: 14%; } .stage.s4-end { --train: 10%; --ride: 13cqi; } }
+@container stage (max-height: 330px) {
+  .s4 > * { --side: 30cqw; --need: 0px; } .s4-bell { display: none; } .s4 > .st-board { min-width: 0; } .s4 > .st-board h2 { font-size: var(--st-big); } .s4 > .st-board p { display: none; }
+  .s4-earth { width: 14%; left: 80%; top: 32%; } .s4-orb, .s4-drift { top: 36%; width: 7%; }
+  .s4-sign { border-width: 7px 9px; border-image-width: 14px 20px; padding: 0; } .s4-from { display: flex; align-items: center; gap: 6px; left: 4px; top: calc(var(--rail-y) + 14px); } .s4-from img { width: 44%; } .s4-from figcaption { flex: 1; padding: 0; line-height: 1.2; } .s4-from figcaption b, .s4-from .s4-tag { display: none; }
+  .s4-to { right: 4px; top: calc(var(--rail-y) + 14px); gap: 0; padding-block: 0; } .s4-to p { font-size: var(--st-text); line-height: 1.22; } .s4-to .s4-tag { line-height: 1.1; } .s4-done .s4-so { margin-top: 3px; padding-top: 3px; }
+  .s4 > .st-tray { left: 4px; right: 4px; bottom: 4px; flex-direction: row; gap: 8px; } .s4 .s4-plank { flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0 !important; } .s4-wood { min-height: 56px; padding: 0 .3em; border-width: 10px 8px 3px; font-size: var(--st-small); line-height: 1.14; }
+  .s4-by-hook .s4-ride .sp { width: 34px; bottom: 66%; } .s4-by-leaf .s4-ride .sp { width: 30px; } .s4-by-cloud .s4-ride .sp { width: 40px; }
+  .s4-gap .s4-wood { min-height: 6.2cqi; font-size: var(--st-text); } .s4-gap .s4-tag { display: none; }
+  .s4-mine { display: none; }
+  .s4-album { left: 6px; right: 6px; gap: 6px; } .s4-album .s4-sign > .sp { display: none; } .s4-album figcaption { font-size: var(--st-small); line-height: 1.15; padding-top: 2px; } .s4-album .s4-sign img { height: 24cqh; } .s4-again { left: 6px; top: 6px; } .s4-again .s4-wood { min-height: 48px; }
+}

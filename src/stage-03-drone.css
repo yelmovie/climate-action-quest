@@ -1,0 +1,75 @@
+/* Activity 3: a small drone over five places of the town. The place fills the stage; its cover gives way where the drone shines.
+   Colours and shapes are pictures, CSS only covers, lights and places them. */
+.s3 { --bot: clamp(96px, min(27cqh, 21cqw), 210px); overflow: clip; }
+.s3 > * { --bot: clamp(96px, min(27cqh, 21cqw), 210px); } .s3-ask > * { --bot: clamp(104px, min(33cqh, 25cqw), 260px); } .s3-got-it > * { --bot: clamp(110px, min(35cqh, 40cqw), 260px); }
+.s3-drone, .s3-bot > .sp { width: var(--bot); }
+.s3-find > .st-board h2 { font-size: calc(var(--st-big) * 1.2); }
+.s3-guess .st-art { filter: brightness(.78) saturate(.9); }
+.s3-find { touch-action: none; cursor: crosshair; } .s3-find:focus-visible { outline: none; }
+.s3-find .st-art { overflow: hidden; background: none; } .s3-clear .st-art { background: var(--art) center / 100% 100% no-repeat; }
+.s3-cover, .s3-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s3-cover { background: var(--art) center / 100% 100% no-repeat; }
+.s3-by-tiles .s3-cover { background: #0a3335; }
+.s3-by-fog .s3-cover { inset: -5%; width: 110%; height: 110%; filter: blur(1.5cqi) saturate(.3) contrast(.5) brightness(1.45); }
+.s3-by-beam .s3-cover { filter: grayscale(1) sepia(1) hue-rotate(118deg) saturate(2.4) brightness(.5); }
+.s3-by-lamp .s3-cover { background: linear-gradient(#0b1f45d9, #0b1f45d9), var(--art) center / 100% 100% no-repeat; filter: brightness(.62); }
+.s3-by-colour .s3-cover { filter: grayscale(1) contrast(.8) brightness(1.08); }
+
+/* Things to look at lie under see-through buttons. The cursor stays as it is: it must not tell where they are. */
+.stage .s3-spot { position: absolute; padding: 0; cursor: inherit; touch-action: none; }
+.s3-star { position: absolute; left: 50%; top: 50%; width: clamp(48px, 11cqi, 110px); translate: -50% -50%; animation: s3-twinkle 1.3s ease-in-out infinite; }
+@keyframes s3-twinkle { 0%, 100% { scale: .72; opacity: .55; } 50% { scale: 1.08; opacity: 1; } }
+
+.s3-light, .s3-ray, .s3-drone, .s3-word { position: absolute; left: 0; top: 0; pointer-events: none; }
+.s3-light { z-index: 2; width: 0; height: 0; }
+.s3-light::before { content: ""; position: absolute; left: calc(var(--reach) * -1); top: calc(var(--reach) * -1); width: calc(var(--reach) * 2); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #d8fff41f 55%, #b9ffe95c 88%, #b9ffe900 100%); }
+.s3-by-beam .s3-light::before { top: -200cqh; height: 400cqh; aspect-ratio: auto; border-radius: 0; background: linear-gradient(90deg, #7dffdc00, #7dffdc8c 10%, #7dffdc14 24%, #7dffdc14 76%, #7dffdc8c 90%, #7dffdc00); }
+.s3-ask .s3-light, .s3-ask .s3-ray { visibility: hidden; }
+/* The ring fills while the light is held still over a thing. */
+.s3-ring { position: absolute; width: clamp(92px, 20cqh, 170px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: conic-gradient(#8dffd9 calc(var(--k, 0) * 1turn), #0b3b3a8c 0); mask: radial-gradient(farthest-side, #0000 calc(100% - 13px), #000 calc(100% - 12px)); filter: drop-shadow(0 0 6px #5dffd0); opacity: 0; scale: 1.35; transition: opacity .16s ease, scale .2s ease; }
+.s3-on > .s3-ring { opacity: 1; scale: 1; } .s3-got > .s3-ring { scale: 1.04; }
+.s3-spark { position: absolute; width: clamp(34px, 7cqh, 64px); left: 0; top: 0; translate: -50% -50%; animation: s3-spark .8s ease-out both; }
+@keyframes s3-spark { from { transform: rotate(var(--a)) translateY(0) scale(.3); opacity: 1; } to { transform: rotate(var(--a)) translateY(calc(var(--reach) * -1.25)) scale(1.1) rotate(80deg); opacity: 0; } }
+.s3-ray { z-index: 2; height: clamp(56px, 13cqh, 120px); margin-top: calc(clamp(56px, 13cqh, 120px) / -2); transform-origin: 0 50%; background: linear-gradient(90deg, #c9fff2b3, #c9fff21a); clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%); }
+.s3-drone { z-index: 5; filter: drop-shadow(0 14px 10px #06201f70); }
+.s3-word { z-index: 6; max-width: min(78cqw, 21em); background: #eafff6; } .s3-word[hidden] { display: none; }
+
+/* What was found stands in the light, the rest steps back. */
+.s3-dim { position: absolute; inset: 0; background: radial-gradient(ellipse calc(var(--w) * .95) calc(var(--h) * .95) at var(--x) var(--yy), #0000 62%, #031b1f5c 100%); }
+.s3-halo { position: absolute; border-radius: 50%; border: max(4px, .42cqi) solid #baffea; box-shadow: 0 0 26px #7dffdccc, inset 0 0 22px #7dffdc80; box-sizing: border-box; animation: s3-halo 1.7s ease-in-out infinite; }
+@keyframes s3-halo { 50% { box-shadow: 0 0 44px #a6ffe6, inset 0 0 30px #a6ffe6a6; } }
+.s3-badge { position: absolute; translate: -50% 50%; width: clamp(52px, 9cqi, 110px); filter: drop-shadow(0 5px 5px #06201f80); }
+
+.s3-capsule > .sp { width: clamp(88px, min(27cqh, 21cqw), 220px); filter: drop-shadow(0 8px 8px #06201f8c); }
+.s3-pile { position: absolute; z-index: 2; right: 1.4cqw; bottom: 1.6cqh; width: calc(var(--p) * 3); height: calc(var(--p) * 1.9); --p: clamp(44px, 9.5cqh, 84px); pointer-events: none; }
+.s3-pile > .sp { position: absolute; width: var(--p); right: calc(var(--i) * var(--p) * .98); bottom: 0; filter: drop-shadow(0 4px 4px #06201f80); }
+.s3-pile > .sp:nth-child(4) { right: calc(var(--p) * .49); bottom: calc(var(--p) * .84); }
+
+/* The drone holds the capsule in its claws. */
+.s3-carry { position: absolute; z-index: 4; left: clamp(33%, var(--carry), 70%); bottom: 3cqh; translate: -50%; display: grid; justify-items: center; transform-origin: 50% 0; pointer-events: none; }
+.s3-bot { display: block; position: relative; z-index: 1; filter: drop-shadow(0 14px 10px #06201f80); }
+.s3-caught { display: grid; justify-items: center; gap: 6px; margin-top: calc(var(--bot) * -.15); } .s3-caught > .sp { width: calc(var(--bot) * .84); filter: drop-shadow(0 10px 10px #06201f80); }
+.s3-caught > .st-label { font-size: var(--st-big); }
+
+@container stage (max-width: 1100px) { .s3-ask > .s3-pile { display: none; } }
+@container stage (min-aspect-ratio: 21 / 10) and (min-height: 331px) { .s3-carry { left: var(--carry); } }
+
+/* Upright: the picture is as wide as it can be while its own things stay in view. */
+@container stage (max-aspect-ratio: 6 / 5) {
+  .s3 > .st-art { left: calc(50cqw - (var(--px) - .5) * 100cqw * var(--zoom)); --py: 57%; } .s3-ask > .st-art { --py: calc(56% - var(--y) * .06); }
+  .s3-carry { left: clamp(33%, var(--carry), 67%); } .s3-pile { --p: 60px; width: var(--p); height: calc(var(--p) * 4); } .s3-pile > .sp:nth-child(n) { right: 0; bottom: calc(var(--i) * var(--p) * .98); }
+}
+@container stage (max-width: 480px) {
+  .s3-guess .st-pick > .sp { height: 16.5cqh; }
+  .s3-ask > .st-tray { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; padding: 0 4px; } .s3-here { display: none; }
+  .s3-capsule { grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 3px; } .s3-capsule > .sp { width: 78px; } .s3-capsule > .st-label { padding: .3em .35em; font-size: 18px; }
+  .s3-pile { --p: 36px; }
+}
+/* Phone lying down: names stand beside what they name, so that the picture keeps its room. */
+@container stage (max-height: 330px) {
+  .s3-find > .st-board h2 { font-size: var(--st-big); }
+  .s3-find > * { --bot: 84px; } .s3-ask > * { --bot: 88px; } .s3-got-it > * { --bot: 100px; }
+  .s3-capsule > .sp { width: 78px; } .s3-capsule > .st-label { margin-top: -16px; }
+  .s3-caught { grid-template-columns: auto auto; align-items: center; } .s3-caught > .st-label { font-size: var(--st-text); }
+  .s3-carry { left: clamp(33%, var(--carry), 67%); } .s3-pile { --p: 40px; } .s3-ask > .s3-pile { display: block; }
+}

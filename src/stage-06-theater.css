@@ -1,0 +1,161 @@
+/* Activity 6: the raccoon's little cinema. The painted theatre, films, raccoon and audience are pictures; CSS hangs, rolls and lights them.
+   Three views share one screen: the work table (desk), the show, and the finished story on the big screen (end). */
+.s6 {
+  --y: 60%; --slot: min(31cqh, 15.5cqw); --can: min(24.5cqh, 13.4cqw); --ray: min(50cqh, 21cqw); --fan: min(55cqh, 22cqw); --hole: clamp(9px, 2.3cqh, 17px); --gap: clamp(8px, 1.1cqw, 20px);
+  --strip: calc(var(--slot) * 3 + var(--gap) * 2 + 24px); --strip-top: 22.4cqh; --cap: clamp(18px, min(1.6cqw, 3.5cqh), 28px); --wide: max(100cqw, 230cqh); --sky: 0px;
+  --sl: calc(50cqw - var(--wide) * .296); --st: calc(var(--sky) + var(--wide) * .0484); --sw: calc(var(--wide) * .591); --sh: calc(var(--wide) * .297); /* the painted screen, measured in the picture */
+  --film: repeating-linear-gradient(90deg, transparent 0 5px, #f6e9cb 5px 13px, transparent 13px 18px);
+  background: #24130d;
+}
+/* --- the hall: curtain and sign take a new colour for every film. The outline goes around the vine leaves, so they stay green. --- */
+.s6-drape { position: absolute; inset: 0; background: var(--drape); mix-blend-mode: hue; }
+.s6-drape.s6-left { clip-path: polygon(10.5% 3%, 12.6% 2.6%, 12.7% 4.6%, 13.5% 7%, 14.5% 4.5%, 15.1% 4.4%, 16.2% 3.6%, 16.4% 5.2%, 16.8% 7.6%, 18.2% 5.4%, 18.4% 4.8%, 19% 5.6%, 19.6% 5.6%, 19.6% 14%, 19.3% 20%, 19.3% 69.8%, 16.8% 70.4%, 14% 71.4%, 11.6% 71.4%, 8.7% 70.4%, 9.2% 60%, 10% 50%, 10.3% 44%, 10.5% 37%); }
+.s6-drape.s6-right { clip-path: polygon(80.3% 3.4%, 81.4% 4.4%, 82% 2.8%, 82.4% 3%, 82.5% 4.6%, 83.3% 6.6%, 84.2% 4.2%, 85.3% 4%, 85.9% 2.6%, 88.6% 2.6%, 89.6% 3.6%, 89.5% 37%, 89.7% 44%, 90% 50%, 90.7% 60%, 91.3% 70.2%, 88.3% 71.4%, 85.7% 71%, 83.2% 70.2%, 80.6% 69.8%, 80.6% 20%, 80.3% 14%); }
+.s6-road { --drape: #1b6fc0; --sign: 205deg; } .s6-wetland { --drape: #23934f; --sign: 125deg; } .s6-heat { --drape: #ff7a1a; --sign: 12deg; } .s6-drought { --drape: #8a4fd0; --sign: 265deg; }
+.s6 .st-board { filter: hue-rotate(var(--sign)) drop-shadow(0 6px 10px #10242a70); }
+.s6-prop { position: absolute; top: 0; width: 8.4%; height: 44%; margin-left: -4.2%; transform-origin: 50% 0; animation: s6-swing 3.4s ease-in-out infinite alternate; }
+.s6-prop.s6-left { left: 15.6%; } .s6-prop.s6-right { left: 84.4%; animation-delay: -1.6s; }
+.s6-prop::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 34%; width: 3px; translate: -50%; background: repeating-linear-gradient(#e9c98a 0 5px, #b98d4a 5px 8px); }
+.s6-prop > .sp { position: absolute; left: 50%; bottom: 0; width: 100%; translate: -50%; filter: drop-shadow(0 8px 8px #1a0c0866); }
+@keyframes s6-swing { from { rotate: -4deg; } to { rotate: 4deg; } }
+.s6-dim { position: absolute; inset: 0; background: #140a18; opacity: 0; }
+
+.s6 .st-guest .sp { width: 100%; filter: drop-shadow(0 8px 6px #1a0c0877); }
+.s6-ray { left: 1.2cqw; bottom: 1.2cqh; width: var(--ray); }
+.s6-crowd { right: 1cqw; bottom: .4cqh; width: var(--fan); transform-origin: 50% 100%; }
+
+/* --- the strip: three places, one per scene, fed from the projector --- */
+.s6-strip { position: absolute; z-index: 3; left: 50%; top: var(--strip-top); translate: -50%; display: flex; gap: var(--gap); padding: var(--hole) 12px; border-radius: 10px; background: var(--film) 0 4px / 100% calc(var(--hole) - 7px) no-repeat, var(--film) 0 calc(100% - 4px) / 100% calc(var(--hole) - 7px) no-repeat, #2a201c; box-shadow: 0 10px 18px #1a0c0866; }
+.s6.st-holding .s6-strip:has(.st-held) { z-index: 6; }
+.s6-gate { position: absolute; left: -11px; top: -9px; bottom: -9px; width: 20px; border-radius: 8px; background: linear-gradient(90deg, #7a4d12, #ffdc85 40%, #c98a2b 70%, #6d430f); box-shadow: 0 4px 8px #1a0c0866; }
+.s6-slot { position: relative; width: var(--slot); height: var(--slot); padding: 0; touch-action: none; }
+.s6-window { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 8px; background: radial-gradient(circle, #fffbe9, #f0dfb6); box-shadow: inset 0 0 0 3px #8d6b3d, inset 0 6px 14px #5a3a1455; }
+.s6-window::before { content: attr(data-n); color: #d9b678; font-size: calc(var(--slot) * .56); font-weight: 700; line-height: 1; }
+.s6-plate { position: absolute; z-index: 2; left: 50%; top: calc(var(--hole) * -1 - .75em); translate: -50%; display: flex; align-items: center; gap: .35em; padding: .12em .8em .12em .2em; border-radius: 99px; background: linear-gradient(#ffe69a, #e7ad3e); color: #4a2a08; box-shadow: 0 2px 0 #8a5a14, 0 5px 8px #1a0c0855; font-size: var(--st-small); line-height: 1.3; white-space: nowrap; }
+.s6-plate i { display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #7a2f16; color: #fff; font-style: normal; }
+.s6-slot .s6-film { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.s6-slot .s6-frame { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; }
+.s6-slot .s6-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: .7em .4em .25em; border-radius: 0 0 8px 8px; background: linear-gradient(transparent, #160c08d9 38%); color: #fff; font-size: max(18px, min(var(--cap), var(--slot) * .1)); }
+.s6-slot:disabled .s6-film { cursor: default; }
+.s6-told { display: none; }
+.s6-slot.s6-look::after { content: ""; position: absolute; z-index: 1; inset: -5px; border: 6px solid #ffa62b; border-radius: 12px; pointer-events: none; animation: s6-look 1.1s ease-in-out infinite; } .s6-look .s6-plate { background: linear-gradient(#ffd0b0, #ff9a56); }
+@keyframes s6-look { 50% { box-shadow: 0 0 22px 8px #ffd77a, inset 0 0 14px 2px #ffd77a; } }
+.s6-lead { position: absolute; z-index: 2; left: calc(1.2cqw + var(--ray) * .765); width: calc(50cqw - var(--strip) / 2 - 1.2cqw - var(--ray) * .765 + 2px); top: var(--strip-top); height: calc(100cqh - var(--strip-top) - 1.2cqh - var(--ray) * .47); overflow: visible; }
+.s6-tape { fill: #2a201c; } .s6-holes { fill: none; stroke: #f6e9cb; stroke-width: 6px; stroke-dasharray: 8 10; vector-effect: non-scaling-stroke; }
+
+/* The strip comes back under a finger that may still be tapping: for half a second a tap goes through. Keys work at once. */
+.s6-desk.s6-from-show .s6-slot { animation: s6-calm .5s step-end; } @keyframes s6-calm { from { pointer-events: none; } to { pointer-events: none; } }
+
+/* --- loose films. Each show brings them in differently. The film inside swings or bobs, the button itself holds still. --- */
+.s6 .st-tray { gap: clamp(4px, .8cqw, 16px); }
+.s6 .st-tray { align-items: start; }
+.s6-spot { position: relative; display: grid; align-items: start; justify-items: center; width: min(var(--can) * 1.9, (100cqw - var(--ray) - var(--fan) - 3cqw) / 3); min-height: calc(var(--can) + var(--hole) * 2 + var(--cap) * 2.6 + 6px); }
+.s6-spot:empty::after { content: ""; align-self: end; width: var(--can); height: 2.2cqh; border-radius: 50%; background: #1a0c0855; }
+.s6-can { padding: 0; rotate: var(--tilt, 0deg); } /* the button leans, not its place: a leaning place would lead a carried film away from the finger */
+.s6-film { display: grid; justify-items: center; }
+.s6-can .s6-frame { width: var(--can); padding: var(--hole) 5px; border-radius: 9px; background: var(--film) 0 3px / 100% calc(var(--hole) - 7px) no-repeat, var(--film) 0 calc(100% - 3px) / 100% calc(var(--hole) - 7px) no-repeat, #2a201c; box-shadow: 0 8px 12px #1a0c0877; }
+.s6-frame > .sp { width: 100%; border-radius: 6px; }
+.s6-cap { display: block; font-weight: 700; line-height: 1.25; text-align: center; word-break: keep-all; text-wrap: balance; }
+.s6-can .s6-cap { margin-top: -5px; padding: .28em .6em; border-radius: 12px; background: #fff6df; color: #40240f; box-shadow: 0 3px 0 #b98d4a, 0 7px 10px #1a0c0855; font-size: var(--cap); }
+.s6-by-roll .s6-spot { --tilt: calc((var(--i) - 1) * -2deg); }
+.s6-by-leaf .s6-spot { --tilt: calc((var(--i) - 1) * 4deg); }
+/* The picture moves, never its button: a film can be pressed or carried off while it is still coming in. The way in stands last, so it leads until it ends. */
+.s6 .s6-can > .s6-film { animation: st-ready 1.5s ease-in-out var(--wait, 0s) infinite, var(--sway, none), var(--come, none); }
+.s6-by-hang .s6-can { --sway: s6-swing 2.6s calc(var(--i) * -.7s) ease-in-out infinite alternate; } .s6-by-hang .s6-can > .s6-film { transform-origin: 50% -2cqh; }
+.s6-by-hang .s6-film::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -1.6cqh; width: 16px; height: 4.4cqh; translate: -50%; border-radius: 5px; background: linear-gradient(90deg, #b67a35, #f0c078 45%, #a96c2a); box-shadow: 0 2px 3px #1a0c0866; }
+.s6-by-hang .s6-slot .s6-film::before { content: none; }
+.s6-rope { position: absolute; z-index: -1; left: 50%; bottom: calc(var(--can) + var(--hole) * 2 + var(--cap) * 2.6); width: 62cqw; height: 5cqh; translate: -50%; border: solid #c79a58; border-width: 0 0 6px; border-radius: 0 0 50% 50%; filter: drop-shadow(0 3px 2px #1a0c0866); }
+.s6-by-pop .s6-can { --sway: s6-bob 1.5s calc(var(--i) * -.4s) ease-in-out infinite alternate; }
+@keyframes s6-bob { to { translate: 0 -1.6cqh; } }
+.s6-in.s6-by-roll .s6-can { --come: s6-roll 1s calc(.3s + (2 - var(--i)) * .22s) cubic-bezier(.2, .8, .35, 1) backwards; }
+@keyframes s6-roll { from { translate: -75cqw 0; rotate: -540deg; } }
+.s6-in.s6-by-hang .s6-can { --come: s6-drop 1s calc(.3s + var(--i) * .18s) cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes s6-drop { from { translate: 0 -95cqh; } }
+.s6-in.s6-by-pop .s6-can { --come: s6-pop .8s calc(.3s + var(--i) * .2s) ease-out backwards; }
+@keyframes s6-pop { from { translate: 0 60cqh; scale: .7 1.2; } 55% { translate: 0 -12cqh; scale: 1; } 80% { translate: 0 1cqh; scale: 1.06 .94; } }
+.s6-in.s6-by-leaf .s6-can { --come: s6-leaf 1.5s calc(.2s + var(--i) * .2s) ease-in-out backwards; }
+@keyframes s6-leaf { from { translate: -12cqw -95cqh; rotate: -34deg; } 30% { translate: 7cqw -62cqh; rotate: 26deg; } 58% { translate: -5cqw -32cqh; rotate: -18deg; } 82% { translate: 2cqw -9cqh; rotate: 9deg; } }
+
+/* --- the show: the camera looks up, the lights go down --- */
+.s6:is(.s6-show, .s6-end) { --ray: min(40cqh, 16.5cqw); --fan: min(42cqh, 17.5cqw); }
+.s6:is(.s6-show, .s6-end) .st-art { width: var(--wide); top: var(--sky); translate: -50% 0; }
+.s6-show.s6-from-desk .st-art { animation: s6-up 1s .25s ease-in-out backwards; }
+@keyframes s6-up { from { top: 60%; width: max(100cqw, 177.78cqh); translate: -50% -60%; } }
+.s6-desk:is(.s6-from-show, .s6-from-end) .st-art { animation: s6-down .9s ease-in-out; }
+@keyframes s6-down { from { top: var(--sky); width: var(--wide); translate: -50% 0; } }
+.s6-show .s6-dim { opacity: .72; animation: s6-fade 1s; } .s6-end .s6-dim { opacity: .2; animation: s6-light 1s; } .s6-desk.s6-from-show .s6-dim { animation: s6-lights-up .9s; }
+@keyframes s6-fade { from { opacity: 0; } } @keyframes s6-light { from { opacity: .72; } } @keyframes s6-lights-up { from { opacity: .72; } to { opacity: 0; } }
+.s6-screen { position: absolute; z-index: 1; left: var(--sl); top: var(--st); width: var(--sw); height: var(--sh); container: screen / size; } .s6-show > .s6-screen { overflow: hidden; }
+.s6-scene { position: absolute; inset: 0; overflow: hidden; background: #1a1210; }
+.s6-scene > .sp { width: 100%; animation: s6-pan 1.6s ease-in-out both; }
+@keyframes s6-pan { from { translate: 0 var(--from); } to { translate: 0 var(--to); } }
+.s6-scene p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1.4em 3cqw .55em; background: linear-gradient(transparent, #140a08d9 46%); color: #fff; font-size: clamp(20px, 4.1cqw, 44px); font-weight: 700; line-height: 1.25; text-align: center; text-shadow: 0 2px 4px #000; word-break: keep-all; }
+.s6-scene p i { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; margin-right: .4em; border-radius: 50%; background: #ffd166; color: #4a2208; font-style: normal; text-shadow: none; }
+/* Light leaves the lens and lands on the whole screen. The lens and the four corners are measured in the pictures. */
+.s6-beam { position: absolute; z-index: 1; inset: 0; mix-blend-mode: screen; background: radial-gradient(circle at var(--lx) var(--ly), #fff2c0, #ffe9a88c 7cqw, #ffe9a84d 18cqw, #ffe9a81f 40cqw, #ffe9a80f); filter: blur(3px); animation: s6-fade .5s 1s backwards, s6-flicker .22s 1.5s steps(2) infinite alternate;
+  --lx: calc(1.2cqw + var(--ray) * .87); --ly: calc(98.8cqh - var(--ray) * .24); --sr: calc(var(--sl) + var(--sw)); --sb: calc(var(--st) + var(--sh));
+  clip-path: polygon(var(--lx) calc(var(--ly) + 1.4cqh), var(--lx) calc(var(--ly) - 1.4cqh), var(--sl) var(--st), var(--sr) var(--st), var(--sr) var(--sb), var(--sl) var(--sb)); }
+@keyframes s6-flicker { to { opacity: .72; } }
+.s6-show .st-guest { filter: brightness(.6) saturate(.9); animation: s6-dusk 1s; } .s6-show:is(.s6-bravo, .s6-huh) .st-guest { filter: none; transition: filter .3s; }
+@keyframes s6-dusk { from { filter: none; } }
+.s6-show .s6-lead { opacity: 0; animation: s6-gone .5s; } @keyframes s6-gone { from { opacity: 1; } }
+
+/* --- the finished story stays on the big screen; the guests sit lower and smaller so that no word is hidden --- */
+.s6-end > .s6-screen { background: radial-gradient(circle at 50% 40%, #fffdf3, #fdeec9); }
+ .s6-end .s6-crowd { bottom: -1.5cqh; } .s6-end .s6-ray { bottom: 0; }
+.s6-story { --pic: min(27.5cqw, 53cqh); --go: 5.6cqw; position: absolute; inset: 0; display: grid; grid-template-columns: var(--pic) var(--go) var(--pic) var(--go) var(--pic); justify-content: center; align-content: center; gap: 1cqw; margin: 0; padding-bottom: 1cqh; list-style: none; color: #3f2411; font-size: clamp(18px, 2.9cqw, 31px); font-weight: 700; line-height: 1.25; }
+.s6-story li { display: grid; align-content: start; justify-items: center; gap: .3em; text-align: center; word-break: keep-all; text-wrap: balance; }
+.s6-story b { padding: .1em .9em; border-radius: 99px; background: #7a2f16; color: #fff3d6; }
+.s6-story .s6-frame { width: 100%; padding: 5px; box-sizing: border-box; border-radius: 12px; background: #2a201c; box-shadow: 0 6px 10px #3f241155; }
+.s6-arrow { width: 100%; margin-top: calc(1.75em + (var(--pic) - var(--go)) / 2); fill: #e4572e; filter: drop-shadow(0 3px 2px #3f241155); }
+.s6-end.s6-from-show .s6-story li { animation: s6-card .45s calc(.15s + var(--i) * .3s) cubic-bezier(.3, 1.5, .5, 1) backwards; } .s6-end.s6-from-show .s6-arrow { animation: s6-card .4s .5s cubic-bezier(.3, 1.5, .5, 1) backwards; } .s6-end.s6-from-show .s6-arrow ~ .s6-arrow { animation-delay: .8s; }
+@keyframes s6-card { from { scale: .3; opacity: 0; } }
+.s6-star { position: absolute; left: var(--x); top: 0; width: clamp(34px, 8.4cqw, 92px); translate: -50% -50%; filter: drop-shadow(0 4px 4px #1a0c0866); animation: s6-twinkle 1.6s calc(var(--i) * -.37s) ease-in-out infinite alternate; }
+@keyframes s6-twinkle { from { scale: .82; rotate: -14deg; } to { scale: 1.1; rotate: 14deg; } }
+
+/* --- every audience cheers in its own way --- */
+.s6:is(.s6-bravo, .s6-end) .s6-crowd { animation-duration: .5s; animation-timing-function: ease-in-out; animation-iteration-count: 7; animation-direction: alternate; }
+.s6-jump:is(.s6-bravo, .s6-end) .s6-crowd { animation-name: s6-cheer-jump; } .s6-sway:is(.s6-bravo, .s6-end) .s6-crowd { animation-name: s6-cheer-sway; } .s6-hop:is(.s6-bravo, .s6-end) .s6-crowd { animation-name: s6-cheer-hop; } .s6-wave:is(.s6-bravo, .s6-end) .s6-crowd { animation-name: s6-cheer-wave; }
+@keyframes s6-cheer-jump { to { translate: 0 -5cqh; } } @keyframes s6-cheer-sway { from { rotate: -4deg; } to { rotate: 4deg; } } @keyframes s6-cheer-hop { from { scale: 1.06 .94; } to { scale: .96 1.08; translate: 0 -3cqh; } } @keyframes s6-cheer-wave { from { translate: -1.2cqw 0; } to { translate: 1.2cqw -2cqh; } }
+.s6-huh .s6-crowd { animation: s6-huh .5s ease-in-out 2 alternate; } @keyframes s6-huh { to { rotate: -4deg; } }
+
+/* Upright screens: sign, strip, films and guests stand in rows, so nothing can run into anything else. */
+@media (max-aspect-ratio: 1 / 1) {
+  .stage.s6 { display: grid; grid-template: auto auto minmax(0, 1fr) auto / 100%; align-items: center; box-sizing: border-box; padding: 1vh 0 0; --zoom: 1.34; --wide: 134cqw; --sky: 13cqh; --slot: min(28.5cqw, 23cqh); --can: min(27cqw, 17.5cqh); --ray: min(46cqw, 26cqh); --fan: min(50cqw, 28cqh); --cap: clamp(18px, 2.9cqw, 26px); --gap: 1.4cqw; }
+  .stage.s6 > :is(.st-board, .s6-strip, .st-tray, .st-guest) { position: relative; inset: auto; translate: none; grid-column: 1; }
+  .stage.s6 > .st-board { grid-row: 1; justify-self: center; } .stage.s6 > .s6-strip { grid-row: 2; justify-self: center; margin-top: calc(var(--hole) + 2em); }
+  .stage.s6 > .st-tray { grid-row: 3; padding: 0; gap: 1cqw; } .stage.s6 > .st-guest { grid-row: 4; align-self: end; } .stage.s6 > .s6-crowd { justify-self: end; margin-right: 1cqw; } .stage.s6 > .s6-ray { margin: 0 0 1.2cqh 1.2cqw; }
+  .s6-spot { width: 31.5cqw; } .s6-lead { display: none; } .s6-rope { width: 104cqw; bottom: auto; top: -2cqh; } .s6-desk > .st-art { --py: 44%; } .s6 > .st-art { animation: none !important; }
+  .s6-show::before { filter: blur(18px) brightness(.12); }
+  /* The pictures are square, so the upright cinema gets a square screen of its own. */
+  .stage.s6-show { --ray: min(44cqw, 24cqh); --fan: min(48cqw, 26cqh); --sw: min(92cqw, 60cqh); --sh: var(--sw); --sl: calc(50cqw - var(--sw) / 2); --st: calc((100cqh - var(--ray) * .86 - var(--sw)) / 2); } .s6-show > .s6-screen { border: clamp(7px, 1.5cqw, 14px) solid #5b3010; box-sizing: border-box; border-radius: 10px; }
+  .s6-scene > .sp { animation-name: s6-near; } @keyframes s6-near { to { scale: 1.08; } } .s6-scene p { font-size: clamp(20px, 5.4cqw, 40px); }
+  .stage.s6-end { grid-template-rows: auto minmax(0, 1fr) auto; } .stage.s6-end > .st-guest { grid-row: 3; } .stage.s6-end { --ray: min(40cqw, 21cqh); --fan: min(43cqw, 23cqh); }
+  .stage.s6-end > .s6-screen { position: relative; inset: auto; grid-column: 1; grid-row: 2; align-self: stretch; justify-self: center; width: 92cqw; height: auto; margin: 3.4cqh 0 1cqh; box-sizing: border-box; border: clamp(7px, 1.5cqw, 14px) solid #8d4d1d; border-radius: 10px; box-shadow: inset 0 0 0 3px #5e2f0e, 0 8px 14px #1a0c0866; }
+  .s6-story { --pic: min(44cqw, 25cqh); --go: 7.4cqh; grid-template: repeat(5, auto) / var(--pic) minmax(0, 1fr); gap: .6cqh 4cqw; padding: 1cqh 4cqw 0; font-size: clamp(20px, 5.2cqw, 38px); }
+  .s6-story li { grid-column: 1 / 3; grid-template: auto auto / subgrid; align-content: center; align-items: center; justify-items: start; text-align: left; gap: .2em 4cqw; } .s6-story .s6-frame { grid-area: 1 / 1 / 3 / 2; } .s6-story b { align-self: end; } .s6-story li > span:last-child { align-self: start; }
+  .s6-arrow { width: var(--go); margin: 0 0 0 calc((var(--pic) - var(--go)) / 2); rotate: 90deg; }
+}
+/* Phones, both ways round: plates carry only their number, the empty windows carry the name, films carry their words at the side. */
+@media (max-aspect-ratio: 1 / 1) and (max-width: 500px), (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
+  .stage.s6 { --cap: 18px; --hole: 11px; } .s6-desk > .st-board p, .s6-slot .s6-cap, .s6-spot:empty::after, .s6-rope, .s6-by-hang .s6-film::before { display: none; }
+  .s6-plate { top: calc(var(--hole) * -1 - 12px); padding: 0; font-size: 0; } .s6-plate i { font-size: 18px; }
+  .s6-told p { margin: 0; padding: .3em .7em .35em .4em; border-radius: 12px; background: #fff6df; color: #40240f; font-size: 18px; font-weight: 700; line-height: 1.3; word-break: keep-all; } .s6-told p.s6-look { box-shadow: 0 0 0 4px #ffa62b; }
+  .s6-told i { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; margin-right: .3em; border-radius: 50%; background: #7a2f16; color: #fff; font-style: normal; } .s6-told b { display: inline-block; margin-right: .5em; color: #a34a12; }
+  .s6-window::before { content: attr(data-name); padding: 0 .4em; color: #8a5a14; font-size: 18px; line-height: 1.25; text-align: center; word-break: keep-all; }
+  .s6-spot { min-height: calc(var(--can) + var(--hole) * 2); justify-items: stretch; } .s6-can { rotate: none; } .s6-can > .s6-film { grid-template-columns: auto minmax(0, 1fr); align-items: center; } .s6-can .s6-cap { margin: 0 0 0 -4px; padding: .4em .6em; border-radius: 0 12px 12px 0; text-align: left; }
+}
+@media (max-aspect-ratio: 1 / 1) and (max-width: 500px) {
+  .stage.s6 { --can: min(20cqw, 11cqh); --slot: min(28cqw, 17cqh); --wide: 164cqw; --sky: 8cqh; } .stage.s6-desk { --ray: min(30cqw, 16cqh); --fan: min(33cqw, 17cqh); }
+  .stage.s6 > .s6-strip { margin-top: 22px; } .stage.s6 > .st-tray { flex-direction: column; align-items: stretch; gap: 1cqh; margin: 0 3cqw; } .s6-spot { width: auto; }
+  .s6-spot:empty { display: none; } .s6-told:not(:empty) { display: grid; gap: .8cqh; } .s6-story { --pic: min(44cqw, 22.5cqh); line-height: 1.18; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
+  .stage.s6 { --slot: 76px; --strip-top: 60px; --can: 72px; --ray: 116px; --fan: 124px; --sky: -11cqh; } .s6-lead { display: none; }
+  .s6-desk > .s6-ray { left: 11cqw; top: 50px; bottom: auto; } .s6-desk > .s6-crowd { right: 11cqw; top: 46px; bottom: auto; }
+  .s6 .st-tray { bottom: 4px; gap: 1cqw; padding: 0 1cqw; } .s6-spot { width: 32cqw; } /* all three are in: their words take the place of the loose films */
+  .st-tray:not(:has([data-part])) > .s6-spot { display: none; } .st-tray:not(:has([data-part])) > .s6-told { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2cqw; margin-bottom: 4px; } .s6-told p { font-size: 17px; line-height: 1.24; }
+  .stage.s6-end { --ray: 66px; --fan: 74px; } .s6-end > .s6-ray { left: 5cqw; bottom: calc(100% - 55px); } .s6-end > .s6-crowd { right: 5cqw; bottom: calc(100% - 55px); } /* up on the frame, one at each side of the sign: down in the corners they would stand on the words */
+  .stage.s6-end > .s6-screen { left: 2cqw; top: 46px; width: 96cqw; height: calc(100cqh - 52px); box-sizing: border-box; border: 8px solid #8d4d1d; border-radius: 10px; }
+  .s6-story { --pic: calc(100cqh - 76px); --go: 34px; grid-template-columns: minmax(0, 196px) var(--go) minmax(0, 196px) var(--go) minmax(0, 196px); gap: 6px; padding: 0; font-size: 18px; line-height: 1.2; } .s6-story li { position: relative; gap: 4px; } .s6-story .s6-frame { width: var(--pic); } .s6-story b { position: absolute; z-index: 1; left: calc(50% - var(--pic) / 2 - 16px); top: -2px; padding: 0 .55em .06em; } .s6-arrow { margin-top: calc((var(--pic) - var(--go)) / 2); } .s6-star { display: none; }
+}

@@ -1,0 +1,149 @@
+/* Activity 1: observation tools. First the tool alone takes the stage; once it is met, the game fills the left and the
+   notebook with the picture chart slides in on the right. .s1-field is the game's own box and ruler: inside it 1u is one
+   hundredth of the box's height, so pictures, finger places and gaps shrink together in every screen shape. */
+.s1-guess { --y: 82%; }
+.s1 { --y: 82%; --rail: 9.4cqw; --note: 34cqw; --u: 1cqh; --top: 22; }
+.s1:not(.s1-met):not(.s1-asking) { --note: 0cqw; }
+.s1-snow { --y: 88%; } .s1-cold { --y: 92%; } .s1-sea { --y: 80%; }
+.s1 > .st-art { transition: top .5s ease, width .5s ease; }
+.s1 > .st-board { z-index: 4; left: calc((100cqw + var(--rail) - var(--note)) / 2); max-width: calc(97cqw - var(--rail) - var(--note)); min-width: 36cqw; }
+.s1-rail { position: absolute; z-index: 5; left: .8cqw; top: 1.4cqh; bottom: 1.4cqh; width: calc(var(--rail) - 1cqw); display: grid; align-content: center; gap: 1.4cqh; --tile: 22.6cqh; }
+.stage .s1-tool { position: relative; display: grid; justify-items: center; align-content: center; min-width: 48px; min-height: 48px; height: var(--tile); padding: 4px; border-radius: 20px; background: #fffbe8d9; box-shadow: 0 5px 0 #24463c42; cursor: pointer; }
+.s1-pic { display: grid; place-items: center; height: calc(var(--tile) - 1.9em - 8px); min-height: 0; }
+.s1-pic .sp { height: 100%; width: auto; }
+.s1-tool b { font-size: var(--st-small); line-height: 1.3; white-space: nowrap; }
+.stage .s1-tool.selected { background: #fff0ad; box-shadow: 0 0 0 4px #ef9f22, 0 8px 14px #24463c42; }
+.s1-tick { position: absolute; right: -4px; top: -4px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #3f8f4f; color: #fff; font-size: 22px; font-style: normal; font-weight: 700; line-height: 1; box-shadow: 0 0 0 3px #fffbe8; }
+
+.s1-field { position: absolute; inset: 0 var(--note) 0 var(--rail); container: s1-field / size; }
+.s1-field .st-label { width: max-content; }
+.s1-meet { position: absolute; z-index: 1; display: grid; justify-items: center; cursor: pointer; transition: left .5s ease, scale .5s ease; }
+.s1:not(.s1-met) .s1-meet > .sp { animation: st-ready 1.5s ease-in-out infinite; }
+.s1-slider { position: absolute; z-index: 6; left: calc(var(--rail) + 2%); right: calc(var(--note) + 2%); bottom: 1cqh; opacity: 0; pointer-events: none; } .s1-slider:focus-within { opacity: 1; } .s1-slider input { width: 100%; }
+.s1-when { position: absolute; z-index: 5; left: 50%; translate: -50%; top: calc((var(--top) + 1) * var(--u)); transition: background .4s ease; }
+.s1-when:empty, .s1:not(.s1-met) .s1-when, .s1:not(.s1-met) :is(.s1-scarf, .s1-ribbon) { display: none; }
+.s1 :is(.s1-tied, .s1-swimmer, .s1-when, .s1-cloud) { pointer-events: none; }
+
+/* The notebook: painted paper, two period tabs, the chart. */
+.s1-note { position: absolute; z-index: 3; right: .8cqw; top: 1.4cqh; bottom: 1.4cqh; width: calc(var(--note) - 1.6cqw); display: grid; grid-template-rows: auto minmax(0, 1fr); transition: translate .5s ease; }
+.s1:not(.s1-met):not(.s1-asking) .s1-note { translate: 110% 0; visibility: hidden; }
+.s1-tabs { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw; padding: 0 2cqw; margin-bottom: -6px; }
+.stage .s1-tab { min-height: 52px; padding: 4px 6px 8px; border-radius: 16px 16px 0 0; background: #d9b878; color: #4b3110; font-size: var(--st-small); font-weight: 700; line-height: 1.2; cursor: pointer; word-break: keep-all; }
+.stage .s1-tab.selected { background: #fff0c2; box-shadow: 0 -4px 0 #ef9f22; }
+.s1-tab i { font-style: normal; }
+.s1-sheet { min-height: 0; padding: 1.6cqh 1.1cqw 1cqh; border: solid transparent; border-width: 8px; border-image: url(/assets/stages/board-paper.webp) 70 84 fill / 34px 40px / 0 stretch; filter: drop-shadow(0 8px 12px #10242a40); }
+/* Narrow beside the game: one row per period, so the same day stands under the same day. */
+.s1:not(.s1-asking) .pc { grid-template: auto minmax(0, 1fr) auto minmax(0, 1fr) auto / 1fr; }
+.s1:not(.s1-asking) .pc-group { grid-row: auto / span 2; }
+.s1:not(.s1-asking) .pc-group > h3 small { display: inline; margin-left: .4em; }
+.s1:not(.s1-asking) .pc .pc-col > b i { display: inline; }
+.s1:not(.s1-asking) .s1-long { display: none; }
+
+/* Hot days: the squirrel runs for the suns. */
+.s1-shelter { left: 1%; bottom: calc(2 * var(--u)); } .s1-shelter .sp { height: calc(46 * var(--u)); }
+.s1-summer:not(.s1-met) .s1-shelter { left: 38%; scale: 1.25; transform-origin: bottom; }
+.s1-catcher { position: absolute; z-index: 2; bottom: calc(-1 * var(--u)); translate: -50%; pointer-events: none; } .s1-catcher .sp { height: calc(46 * var(--u)); }
+.s1-summer:not(.s1-met) .s1-catcher { opacity: 0; }
+.s1-summer .s1-field { touch-action: none; cursor: grab; }
+.s1-sun { position: absolute; z-index: 3; width: calc(15 * var(--u)); margin: calc(-9 * var(--u)) 0 0 calc(-7.5 * var(--u)); pointer-events: none; filter: drop-shadow(0 0 14px #ffd75a); }
+.s1-hot .s1-when { background: #ffd9a8; }
+.s1-hot .st-art { filter: saturate(1.15) sepia(.12) brightness(1.04); }
+
+/* Snow: the sun is a clock you push across the sky. */
+.s1-night { position: absolute; inset: 0; background: center / 100% 100%; opacity: var(--dark, 0); }
+.s1-ruler { left: 42%; bottom: calc(7 * var(--u)); } .s1-ruler .sp { height: calc(50 * var(--u)); } .s1-ruler .st-label { position: absolute; bottom: calc(-6.4 * var(--u)); z-index: 3; }
+.s1-bank { position: absolute; z-index: 2; left: var(--over-l, -18%); right: var(--over-r, -62%); bottom: 0; height: calc(58 * var(--u)); translate: 0 calc(51 * var(--u) - var(--deep, 0) * 50 * var(--u)); background: center / 100% 100%; opacity: min(1, calc(var(--deep, 0) * 30)); pointer-events: none; }
+.s1-bank::after, .s1-flood::after { content: ""; position: absolute; inset: 99% 0 auto; height: calc(110 * var(--u)); background: #e4ebf7; }
+.s1-orb { position: absolute; z-index: 4; display: grid; justify-items: center; translate: -50% -50%; touch-action: none; pointer-events: none; } .s1-orb .sp { width: calc(27 * var(--u)); } .s1-orb .st-label { margin-top: calc(-3 * var(--u)); }
+.s1-orb.s1-live { pointer-events: auto; cursor: grab; } .s1-orb.s1-live:not(.st-held) .sp { animation: st-ready 1.5s ease-in-out infinite; }
+.s1-snow:not(.s1-met) .s1-orb { display: none; }
+.s1-cloud { position: absolute; left: 30%; top: calc((var(--top) - 2) * var(--u)); opacity: 0; transition: opacity .3s ease; } .s1-cloud .sp { width: calc(34 * var(--u)); }
+.s1-flakes { position: absolute; z-index: 1; inset: calc(26 * var(--u)) -2% 0 0; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.s1-flakes i { position: absolute; left: var(--x); top: 0; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 35%, #fff0 70%); }
+.s1-snowing :is(.s1-flakes, .s1-cloud) { opacity: 1; } .s1-snowing .s1-flakes i { animation: s1-flake var(--t) linear var(--d) infinite; }
+@keyframes s1-flake { from { translate: 0 calc(-4 * var(--u)); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } to { translate: 3cqw calc(70 * var(--u)); opacity: 0; } }
+
+/* Cold: four friends, four thermometers, last week's mark on each. */
+.s1-friends { position: absolute; inset: auto 1% calc(1.4 * var(--u)) 15%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.s1-friend { position: relative; display: grid; justify-content: center; justify-items: center; align-items: end; min-width: 0; overflow: hidden; padding: 0; cursor: pointer; border-radius: 24px; }
+.s1-friend > * { grid-column: 1; }
+.s1-glass { position: relative; height: calc(41 * var(--u)); } .s1-glass .sp { height: 100%; width: auto; }
+.s1-red { position: absolute; left: 46.2%; width: 5.8%; bottom: 20%; height: calc(var(--v) / 8 * 62%); border-radius: 99px 99px 0 0; background: linear-gradient(90deg, #ff6a55, #d92b22 60%, #b51c18); transition: height .9s ease; }
+.s1-red::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 280%; aspect-ratio: 1; translate: -50% 52%; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #ff9a86, #d92b22 58%, #b51c18); }
+.s1-last { position: absolute; left: 34%; right: 34%; bottom: calc(20% + 4 / 8 * 62%); border-top: 4px dashed #164f86; opacity: 0; transition: opacity .4s ease; }
+.s1-week .s1-last { opacity: 1; }
+.s1-friend .s1-body { height: calc(34 * var(--u)); margin-top: calc(-3 * var(--u)); } .s1-friend .st-label { margin-top: calc(-1 * var(--u)); }
+.s1-cover { inset: calc((var(--top) + 2) * var(--u)) 0 0; z-index: 3; } .s1-met .s1-cover { display: none; }
+/* 이번 주, and what the dashed line is */
+.s1-cold .s1-when { left: 7.5%; top: calc((var(--top) + 4) * var(--u)); padding: .3em .5em; }
+.s1-when small { display: block; font-size: max(16px, .8em); font-weight: 400; color: #164f86; } .s1-when small::before { content: ""; display: block; margin: .15em auto 0; width: 2.6em; border-top: 4px dashed #164f86; }
+.s1-field .s1-scarf { position: absolute; z-index: 6; left: .5%; top: calc(48 * var(--u)); } .s1-scarf > .sp { height: calc(23 * var(--u)); width: auto; }
+.s1-cold:not(.s1-week) .s1-scarf { visibility: hidden; }
+
+/* Sea: water leaves marks on the wall, the ribbon keeps the highest one. */
+.s1-wall { position: absolute; inset: 0; --pole: calc((88 - var(--top)) * var(--u)); --foot: calc(6 * var(--u)); }
+.s1-pole { left: 38%; bottom: var(--foot); } .s1-pole .sp { height: var(--pole); } .s1-pole .st-label { position: absolute; bottom: calc(-5 * var(--u)); z-index: 5; }
+.s1-flood { position: absolute; z-index: 3; left: var(--over-l, -18%); right: var(--over-r, -62%); bottom: 0; height: calc(64 * var(--u)); translate: 0 calc(64 * var(--u) - 1.4 * var(--u) - var(--foot) - var(--level, 0) * var(--pole)); background: center / 100% 100%; opacity: .84; pointer-events: none; }
+.s1-flood::after { background: #128f8b; }
+/* On a phone the two lines stand closer than a finger. The space between them is shared: the upper line is pressed from there upward, the lower one downward. */
+.s1-mark { --half: min(28px, var(--pole) / 16); --line: calc(100% - var(--half)); position: absolute; z-index: 2; left: 6%; right: 6%; bottom: calc(var(--foot) + var(--v) / 8 * var(--pole) - var(--half)); height: 56px; opacity: 0; padding: 0; }
+.s1-mark:has(+ .s1-mark) { --line: var(--half); bottom: calc(var(--foot) + var(--v) / 8 * var(--pole) + var(--half) - 56px); }
+.s1-mark i { position: absolute; left: 0; right: 0; top: calc(var(--line) - 6px); height: 12px; border-radius: 6px; background: center / auto 200%; opacity: .8; }
+.s1-mark b { position: absolute; right: 0; top: var(--line); translate: 0 -50%; padding: 0 .5em; border-radius: 10px; background: #fffdf4ec; font-size: var(--st-small); white-space: nowrap; }
+.s1-met .s1-pole { pointer-events: none; }
+.s1-mark.seen { opacity: 1; } .s1-tying .s1-mark.seen { cursor: pointer; }
+.s1-tied { position: absolute; z-index: 4; left: calc(38% + var(--pole) * .375); bottom: calc(var(--foot) + 3 / 8 * var(--pole)); translate: -50% 50%; opacity: 0; } .s1-tied .sp { height: calc(20 * var(--u)); } .s1-tide .s1-tied { opacity: 1; }
+.s1-swimmer { position: absolute; z-index: 2; left: 17%; bottom: calc(var(--foot) + var(--level, 0) * var(--pole)); translate: -50% 42%; } .s1-swimmer .sp { width: calc(26 * var(--u)); animation: s1-bob 1.8s ease-in-out infinite alternate; }
+@keyframes s1-bob { to { translate: 0 6px; rotate: 3deg; } }
+.s1-field .s1-ribbon { position: absolute; z-index: 6; left: 1.5%; top: calc((var(--top) + 3) * var(--u)); } .s1-ribbon > .sp { height: calc(26 * var(--u)); width: auto; } .s1-sea:not(.s1-tying) .s1-ribbon { visibility: hidden; }
+
+/* The question: the chart takes the middle, the words hang below it. */
+.s1-asking { --y: 60%; }
+.s1-asking > .st-board { left: calc((100cqw + var(--rail)) / 2); max-width: 74cqw; }
+.s1-asking .s1-note { left: calc(var(--rail) + 5cqw); right: 14cqw; width: auto; top: 17cqh; bottom: 18.5cqh; }
+.s1-asking .pc-group > h3 { display: none; }
+.s1-asking > .st-tray { left: var(--rail); right: 13cqw; bottom: 2cqh; }
+.s1-got .s1-note { bottom: 2cqh; }
+.s1-guest { right: -.4cqw; bottom: 0; } .s1-guest .sp { width: 15cqw; } .s1-asking:not(.s1-got) .s1-guest { scale: -1 1; }
+.st-sign { cursor: pointer; }
+.st-sign > span { display: grid; place-items: center; min-height: clamp(56px, 13cqh, 96px); min-width: clamp(150px, 17cqw, 330px); padding: .2em 1.3em; border: 0 solid; border-image: url(/assets/stages/board-wood.webp) 118 118 60 118 fill / 28px 28px 14px 28px / 0 stretch; color: #3d2409; font-size: var(--st-text); font-weight: 700; line-height: 1.2; word-break: keep-all; text-wrap: balance; filter: drop-shadow(0 5px 5px #10242a4d); }
+@container stage (max-width: 1100px) { .s1-tab i { display: none; } }
+
+/* Upright: board, game, notebook and tools lie in rows. .stage itself cannot be reached by its own container query. */
+@media (max-aspect-ratio: 1 / 1) {
+  .stage.s1 { display: grid; grid-template: auto minmax(0, 1fr) var(--sheet-h, 30%) var(--rail-h, 11.5%) / 100%; gap: .8%; padding: .8% 0; box-sizing: border-box; --rail: 0px; --note: 0px; --top: 2; --over-l: 0%; --over-r: 0%; }
+  .stage.s1 > :is(.st-board, .s1-field, .s1-note, .s1-rail, .st-tray) { position: relative; inset: auto; translate: none; width: auto; max-width: none; }
+  .stage.s1 > .st-board { grid-row: 1; justify-self: center; width: 96%; }
+  .stage.s1 > .s1-field { grid-row: 2; } .stage.s1:not(.s1-met) > .s1-field { grid-row: 2 / 4; }
+  .stage.s1 > .s1-note { grid-row: 3; margin: 0 2%; } .stage.s1 > .s1-rail { grid-row: 4; margin: 0 2%; }
+  .stage.s1:not(.s1-met):not(.s1-asking) > .s1-note { position: absolute; }
+  .stage.s1-asking { grid-template-rows: auto minmax(0, 1fr) auto var(--rail-h, 11.5%); } .stage.s1-asking > .s1-note { grid-row: 2; margin: 0 1%; } .stage.s1-asking > .st-tray { grid-row: 3; margin: 1.5% 0; flex-wrap: wrap; }
+  .stage.s1-got { grid-template-rows: auto minmax(0, 1fr) 17% var(--rail-h, 11.5%); } .stage.s1-got > .s1-guest { position: relative; inset: auto; grid-row: 3; justify-self: end; }
+}
+@container stage (max-aspect-ratio: 6 / 5) {
+  .s1 > .st-art { --py: 33%; --zoom: 1.36; } .s1:not(.s1-met):not(.s1-asking) > .st-art { --py: 46%; --zoom: 2.05; }
+  .s1-rail { grid-template-columns: repeat(4, 1fr); align-content: stretch; gap: 2cqw; --tile: 100%; } .stage .s1-tool { min-height: 0; } .s1-pic { height: 7.2cqh; }
+  .s1-friends { left: 1%; } .s1-cold .s1-when { left: 30%; } .s1-field .s1-scarf { left: 48%; top: calc(-3 * var(--u)); }
+  .s1:not(.s1-asking) .pc { grid-template: auto minmax(0, 1fr) auto / 1fr 1fr; } .s1:not(.s1-asking) .pc-group { grid-row: 1 / 3; }
+  .s1-long { display: none; } .s1-asking .pc-group > h3 { display: block; } .s1-asking .pc-group > h3 small { display: inline; margin-left: .4em; }
+  .s1-guest .sp { width: auto; height: 17cqh; } .s1-asking:not(.s1-got) .s1-guest { display: none; }
+}
+/* Upright phones: fewer words on the board, answers side by side. */
+@container stage (max-width: 480px) {
+  .s1-mark b > span { display: none; } .s1-mark:has(+ .s1-mark) b { right: 3.9em; } /* short years, side by side: the lines are closer than two labels */
+  .s1-met > .st-board p { display: none; } .stage .s1-tab { font-size: 16px; min-height: 48px; } .s1-tool b { font-size: 16px; } .s1-pic { height: 4cqh; } .s1-tick { width: 24px; height: 24px; font-size: 16px; }
+  .s1 .pc-group > h3 { font-size: 18px; } .s1:not(.s1-asking) .pc-group > h3 small, .s1:not(.s1-asking) .pc .pc-col > b i, .s1-sheet .pc-rule { display: none; } .s1-asking .pc-group > h3 small { display: block; margin: 0; font-size: 16px; } .s1-sheet { padding: 4px 2px 0; }
+  .s1-glass { height: calc(37 * var(--u)); } .s1-friend .s1-body { height: calc(32 * var(--u)); } .s1-cold .s1-when { left: 13%; top: 0; } .s1-field .s1-scarf { left: 50%; top: 0; min-height: 48px; } .s1-scarf > .sp { height: 48px; }
+  .s1-asking > .st-tray { flex-wrap: nowrap; gap: 4px; padding: 0 4px; } .st-sign { flex: 1 1 0; min-width: 0; } .st-sign > span { min-width: 0; width: 100%; min-height: 76px; padding: .3em .3em .2em; border-image-width: 18px 16px 9px 16px; font-size: 18px; box-sizing: border-box; }
+}
+/* Phones lying down: pictures without captions, the notebook keeps its half, answers stand beside the chart. */
+@container stage (max-height: 330px) {
+  .s1-tool b, .s1-field .s1-meet .st-label { display: none; } .s1-pic { height: calc(var(--tile) - 8px); }
+  .s1 > .st-board { min-width: 0; padding: 0 16px; } .s1-met > .st-board p, .s1-sheet .pc-rule { display: none; } .stage .s1-tab { min-height: 48px; font-size: 16px; padding: 0 4px; }
+  .s1:not(.s1-asking) .pc .pc-col > b i { display: none; } .s1:not(.s1-asking) .pc { grid-template: auto minmax(0, 1fr) / 1fr 1fr; } .s1:not(.s1-asking) .pc-group { grid-row: 1 / 3; } .s1:not(.s1-asking) .pc-group > h3 small { display: none; }
+  .s1-asking .s1-note { left: calc(var(--rail) + 1cqw); right: 31cqw; top: 46px; bottom: 4px; } .s1-asking > .st-board { max-width: 90cqw; }
+  .s1-asking > .st-tray { left: auto; right: .6cqw; width: 29cqw; top: 46px; bottom: 4px; flex-direction: column; align-items: stretch; gap: 6px; padding: 0; } .st-sign > span { min-height: 62px; min-width: 0; padding: .3em 1.5em .2em; } .s1-asking:not(.s1-got) .s1-guest { display: none; }
+}
+@media (max-aspect-ratio: 1 / 1) and (max-width: 500px) { .stage.s1 { --sheet-h: 35%; --rail-h: 9.5%; } }
+@media (max-aspect-ratio: 1 / 1) and (max-width: 500px) and (max-height: 790px) { .stage.s1 { --sheet-h: 41%; } } /* short phones: the numbers stay below the headings */
+@media (max-height: 480px) and (min-aspect-ratio: 1 / 1) { .stage.s1 { --rail: 8.6cqw; --note: 38cqw; } .stage.s1:not(.s1-met):not(.s1-asking) { --note: 0cqw; } }

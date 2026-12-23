@@ -1,0 +1,132 @@
+/* Activity 5: a coast in a glass tank. Inside .s5-tank 1cqw and 1cqh are 1% of the painting, so the numbers of the rules
+   (--sea, --step) place land, water and the pole as they are. Upright screens only change the --x numbers. */
+.s5 { --y: 100%; }
+.s5 .st-art > .s5-light, .s5-tank { position: absolute; inset: 0; }
+.s5-tank { container: s5 / size; --x0: 30.3; --w: 10.23; --hx: 8.6; --hw: 9.4; --px: 17.9; --home: 20.6; --ox: var(--home); --rise: 5.1cqw; --foot: 1.2cqh; }
+.s5-night:is(.s5-show, .s5-done) .s5-tank { --ox: 30.5; } /* four steps up the otter swims over the sunken beach */
+.s5-tank > *, .s5-land > *, .s5-water, .s5-water::before, .s5-water::after { position: absolute; }
+.s5-tank :is(i, img, span, b, div) { pointer-events: none; }
+
+/* The time of day changes the room, not the coast: gold in the second round, night in the last one. */
+.s5-light { opacity: 0; mix-blend-mode: multiply; }
+.s5-gold .s5-light { opacity: 1; background: linear-gradient(200deg, #ffd9a0, #ffb871 60%, #f79a62); }
+.s5-night .s5-light { opacity: 1; background: radial-gradient(circle at var(--lamp, 5% 90%), #ffe3ae, #9aa0dc 22%, #5663b4 55%, #3d4a9a); }
+.s5-night:is(.s5-show, .s5-done) { --lamp: 12% 46%; }
+
+/* Water behind the land and a thin sheet of it in front. The crest strip is pressed flat: the still line is the level, waves go over it. */
+.s5-sea { left: 8.55cqw; width: 83.25cqw; top: 36.9cqh; bottom: 5.3cqh; overflow: hidden; pointer-events: none; }
+.s5-back { z-index: 1; } .s5-front { z-index: 5; opacity: .52; }
+.s5-water { --crest: 2.4cqh; left: -2cqw; right: -2cqw; bottom: -4cqh; top: calc((var(--sea) - var(--level) * var(--step) - 36.9) * 1cqh - var(--crest)); }
+.s5-water::before, .s5-water::after { content: ""; left: 0; right: 0; background: url(/assets/stages/water.webp) no-repeat; animation: s5-sway 6s ease-in-out var(--t) infinite; }
+.s5-water::before { top: 0; height: calc(var(--crest) + 1px); background-size: 100% calc(var(--crest) / .127); }
+.s5-water::after { top: var(--crest); bottom: 0; background-size: 100% 51cqh; background-position: 0 -6.5cqh; }
+@keyframes s5-sway { 50% { translate: 1.8cqw 0; } }
+
+.s5-rock { z-index: 3; --tuft: .6cqh; background: url(/assets/stages/land.webp) top / cover no-repeat; } /* the grass tips stand above the measured line */
+.s5-hill { left: calc(var(--hx) * 1cqw); width: calc(var(--hw) * 1cqw); top: calc((var(--sea) - var(--hill) * var(--step)) * 1cqh - var(--tuft)); bottom: calc((100 - var(--floor)) * 1cqh); }
+.s5-ice { z-index: 3; left: calc(var(--hx) * 1cqw - .6cqw); width: calc(var(--hw) * 1cqw + 1.2cqw); bottom: calc((100 - var(--sea) + var(--hill) * var(--step)) * 1cqh - .9cqh); display: flex; align-items: end; justify-content: center; }
+.s5-ice > .sp { width: 10.4cqw; } .s5-ice > .sp + .sp { margin-left: -4.4cqw; } .s5-night .s5-ice > .sp { width: 7.6cqw; }
+/* The painted stripes are the steps: the lowest border is the sea before the experiment. */
+.s5-pole { z-index: 4; left: calc(var(--px) * 1cqw); width: 3cqw; top: calc((var(--sea) - .828 * var(--step) * 7.463) * 1cqh); bottom: calc((100 - var(--floor)) * 1cqh); background: url(/assets/stages/one-pole.webp) top / 100% calc(var(--step) * 7.463 * 1cqh) no-repeat; }
+.s5-goal { z-index: 8; right: calc((100 - var(--px)) * 1cqw - .5cqw); top: calc((var(--sea) - var(--goal) * var(--step)) * 1cqh); translate: 0 -50%; padding: .22em 1em .26em .5em; background: linear-gradient(#ff7a4d, #d9431f); color: #fff; font-size: var(--st-text); line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; clip-path: polygon(0 12%, 5% 0, calc(100% - .8em) 0, 100% 50%, calc(100% - .8em) 100%, 5% 100%, 0 88%); }
+
+.s5-land { display: block; padding: 0; left: calc((var(--x0) + var(--i) * var(--w)) * 1cqw); width: calc(var(--w) * 1cqw + .6px); top: calc((var(--sea) - var(--h) * var(--step)) * 1cqh - var(--rise)); bottom: var(--foot); cursor: pointer; touch-action: manipulation; }
+.s5-land > .s5-rock { left: -.12cqw; right: -.12cqw; top: calc(var(--rise) - var(--tuft)); bottom: calc((100 - var(--floor)) * 1cqh - var(--foot)); }
+.s5-land > .s5-rock::after { content: ""; position: absolute; inset: var(--tuft) 0 auto; height: calc(var(--h) * var(--step) * 1cqh); clip-path: inset(4px 0 0); background: repeating-linear-gradient(to top, transparent 0 calc(var(--step) * 1cqh - 3px), #33261a66 calc(var(--step) * 1cqh - 3px) calc(var(--step) * 1cqh - 1.5px), #fff6dc99 calc(var(--step) * 1cqh - 1.5px) calc(var(--step) * 1cqh)); mask: repeating-linear-gradient(90deg, #000 0 .7cqw, transparent .7cqw 1.15cqw); }
+.s5-place { z-index: 2; left: 50%; top: 0; width: 11.5cqw; height: auto; translate: -50%; transition: scale .16s ease; transform-origin: 50% 80%; }
+.s5-land:hover:not(:disabled) .s5-place { scale: 1.06; }
+.s5-flag { z-index: 6; width: 6.2cqw; left: -.5cqw; top: calc(var(--rise) + 1.2cqh - 6cqw); transform-origin: 40% 96%; filter: drop-shadow(0 4px 3px #1a2a2e55); }
+.s5-name { z-index: 7; left: 2.5%; right: 2.5%; bottom: 0; height: 5.9cqh; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(#fff3cd, #ecc873); box-shadow: inset 0 0 0 2px #b3853a, 0 3px 0 #75531d; color: #3b2a10; font-size: var(--st-text); line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; }
+.selected > .s5-name { background: linear-gradient(#ffe88a, #ffc130); }
+
+.s5-otter { z-index: 4; width: 10cqw; left: calc(var(--ox) * 1cqw); top: calc((var(--sea) - var(--level) * var(--step)) * 1cqh - 7.7cqw); }
+.s5-otter > .sp { animation: s5-bob 3s ease-in-out var(--t) infinite; }
+@keyframes s5-bob { 50% { translate: 0 -.7cqh; rotate: 3deg; } }
+
+/* The lamp stands beside the tank until it is held to the ice. It shines to the right, so the picture is mirrored. */
+.s5 .st-tray { justify-content: space-between; padding: 0; bottom: .6cqh; }
+.s5-lamp > span, .s5-lit { display: block; } .s5-lamp .sp, .s5-lit .sp { width: 100%; transform: scaleX(-1); }
+.s5-lamp { width: max(64px, min(9cqw, 20cqh)); padding: 0; cursor: grab; touch-action: none; }
+.s5-stand { position: relative; width: max(56px, calc(50cqw - .418 * max(100cqw, 177.78cqh) - 4px)); aspect-ratio: 1; }
+.s5-stand > * { position: absolute; bottom: 0; left: 4%; width: 92%; } .s5-stand > :nth-child(1) { rotate: -13deg; left: -4%; } .s5-stand > :nth-child(2) { rotate: 12deg; left: 14%; }
+.s5-spare { cursor: grab; touch-action: none; } .s5-spare > .sp { width: 100%; } .s5-stand > * { filter: drop-shadow(0 0 1.5px #5a2f12) drop-shadow(0 5px 4px #33190799); }
+.s5:is(.s5-show, .s5-done) .st-tray { visibility: hidden; }
+.s5-lit { z-index: 6; width: 9cqw; left: .3cqw; top: 35cqh; }
+.s5-heat { z-index: 4; left: 3cqw; width: 17cqw; top: 34cqh; height: 27cqh; background: radial-gradient(closest-side, #fff0b8d9, #ffcf6a80 45%, transparent); mix-blend-mode: screen; animation: s5-warm 2s ease-in-out infinite; }
+@keyframes s5-warm { 50% { opacity: .65; } }
+/* Melt water falls down the cliff into the sea: a few drops, a stream, a wide fall. The painted water is turned on its side, so its
+   waves run downwards; the script cuts the fall off at the rising surface. */
+.s5-flow { --long: calc(var(--hill) * var(--step) * 1cqh + 2.2cqh); --wide: 4.6cqw; z-index: 4; left: calc((var(--hx) + var(--hw) * .5) * 1cqw); width: var(--wide); height: var(--long); translate: -50%; top: calc((var(--sea) - var(--hill) * var(--step)) * 1cqh - 1.8cqh); mask: linear-gradient(transparent, #000 9%); animation: s5-open var(--show) ease both; }
+.s5-stream .s5-flow { --wide: 3.6cqw; } .s5-fall .s5-flow { --wide: 6.6cqw; }
+.s5-flow::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--long); height: var(--wide); translate: -50% -50%; rotate: 90deg; background: linear-gradient(#eafcff66, #eafcff66), url(/assets/stages/water.webp) 0 24% / auto 24cqw; mask: linear-gradient(transparent, #000 26% 74%, transparent); animation: s5-pour var(--show) linear both; }
+.s5-drip .s5-flow::before { display: none; }
+.s5-flow > .sp { position: absolute; top: 0; left: calc((var(--wide) - 1.7cqw) * var(--x) / 100); width: 1.7cqw; animation: s5-drop .85s cubic-bezier(.5, 0, .9, .6) calc(var(--k) * -.23s) infinite; }
+@keyframes s5-pour { from { background-position: 0 0, 92% 24%; } from, 22% { clip-path: inset(0 100% 0 0 round 0 3cqw 3cqw 0); } 42%, to { clip-path: inset(0 0 0 0 round 0 3cqw 3cqw 0); } }
+@keyframes s5-drop { from { scale: .3; } 25% { scale: 1; } to { translate: 0 calc(var(--hill) * var(--step) * 1cqh); } }
+@keyframes s5-open { from, 22% { opacity: 0; } 32%, 84% { opacity: 1; } to { opacity: 0; } }
+
+/* The result: one band over all lands the water reached, one over the dry ones. */
+.s5-band { z-index: 7; top: 85.4cqh; height: 6.2cqh; display: flex; align-items: center; justify-content: center; gap: .3em; border-radius: 99px; font-size: var(--st-text); font-weight: 700; line-height: 1.08; text-align: center; word-break: keep-all; box-shadow: 0 3px 6px #10242a55; }
+.s5-band > .sp { flex: none; height: 78%; } .s5-one > .sp, .s5-one .s5-long { display: none; } .s5-wet.s5-one > .sp { display: block; } .s5-wet.s5-one .s5-long { display: inline; } .s5-dry.s5-one { letter-spacing: -.05em; white-space: nowrap; }
+.s5-wet { left: calc((var(--home) + .2) * 1cqw); width: calc((var(--x0) + var(--n) * var(--w) - var(--home) - .5) * 1cqw); background: linear-gradient(#2b93cf, #0f6299); color: #fff; }
+.s5-dry { left: calc((var(--x0) + var(--n) * var(--w) + .3) * 1cqw); width: calc(((6 - var(--n)) * var(--w) - .6) * 1cqw); background: linear-gradient(#fff0c4, #f6ce7c); color: #5a3a0c; }
+.s5-mark { z-index: 7; left: 50%; top: 0; translate: -50% -55%; } .s5-mark > .sp { width: 4.2cqw; filter: drop-shadow(0 0 8px #fff3a8) drop-shadow(0 3px 3px #1a2a2e66); }
+.s5-new { padding: .16em .55em .2em; border-radius: 99px; background: linear-gradient(#fff, #ffe9c9); box-shadow: 0 0 0 2px #e0792a, 0 3px 5px #10242a55; color: #a8450d; font-size: var(--st-small); font-style: normal; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.s5-pop { animation: s5-plant .4s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes s5-plant { from { translate: 0 -9cqh; rotate: -16deg; } 60% { translate: 0; rotate: 6deg; } }
+.s5-asking .s5-place { animation: st-ready 1.8s ease-in-out calc(var(--i) * .22s) infinite; }
+.s5 > .board-lab { background-size: calc(100% - var(--edge-x) * 1.3) calc(100% - var(--edge-y) * .8); } /* this frame is thin: the plain middle reaches further out */
+
+/* Squarer tablets cut the room at both sides: the flags stand beside the lamp, and the lit lamp hangs over the edge of the tank. */
+@container stage (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 1.68) {
+  .s5-stand { width: max(64px, 7cqw); margin: 0 auto 0 4px; } .s5-lit { left: 5.8cqw; top: 29cqh; }
+}
+
+/* Nearly square windows (an unfolded phone): the painting shrinks until the ice and all six lands are in sight; its top fades into the room. */
+@container stage (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 1.5) { .s5 > .st-art { width: min(177.78cqh, 118cqw); mask-image: linear-gradient(transparent, #000 6%); } }
+
+/* Unfolded phones and low tablets: the lands are narrower than their names in the usual size. */
+@container stage (min-aspect-ratio: 1 / 1) and (max-width: 1000px) { .s5-name, .s5-dry.s5-one { font-size: var(--st-small); letter-spacing: -.08em; } }
+
+/* Upright: board, tank, tools. The room above the tank is cut away; the tank is as tall as its row and its frame as wide as
+   the screen, so all six lands, the pole and the ice stay in sight. Name plates and tools stand on the table below. */
+@media (max-aspect-ratio: 1 / 1) {
+  .s5 > * { --plate: calc(var(--st-text) * 2.5); --table: calc(var(--plate) * -1 - 26cqw); }
+  .stage.s5 { display: grid; grid-template: auto minmax(0, 1fr) auto / 100%; }
+  .stage.s5 > :is(.st-board, .st-tray) { position: relative; inset: auto; translate: none; }
+  .stage.s5 > .st-board { grid-row: 1; justify-self: center; margin: 8px 0; min-height: calc(var(--st-big) * 1.25 + var(--st-text) * 1.32 + 30px); }
+  .stage.s5 > .st-tray { grid-row: 3; padding: 0 3cqw 8px; align-items: center; }
+  .stage.s5 > .st-art { grid-row: 2; position: relative; inset: auto; left: -9.2cqw; width: 117.9cqw; height: calc((100% - var(--plate)) * 1.534); margin-bottom: var(--plate); aspect-ratio: auto; align-self: end; translate: none; mask-image: none; clip-path: inset(34.8% 0 var(--table)); }
+  .s5 > .st-art::before { content: ""; position: absolute; inset: 96.2% 0 var(--table); background: linear-gradient(#4a240d99, #7a451a40 14px, #7a451a59), url(/assets/stages/board-wood.webp) 50% 58% / 190cqw auto; }
+  .s5 .st-art > .s5-light { bottom: var(--table); }
+  .s5-tank { --hw: 8.6; --px: 16.9; --home: 18; --x0: 25; --w: 11.12; --rise: 5.7cqw; --foot: calc(1.4cqh - var(--plate)); }
+  .s5-night:is(.s5-show, .s5-done) .s5-tank { --ox: 25.5; }
+  .s5-goal { padding: .2em .8em .24em .2em; line-height: 1.02; white-space: normal; word-break: keep-all; width: min-content; }
+  .s5-name { height: var(--plate); white-space: normal; word-spacing: 40cqw; }
+  .s5-place { width: 12.8cqw; } .s5-flag { width: 6.8cqw; top: calc(var(--rise) + .4cqh - 6cqw); }
+  .s5-otter { width: 8.8cqw; top: calc((var(--sea) - var(--level) * var(--step)) * 1cqh - 6.8cqw); }
+  .s5-ice { z-index: 5; } .s5-ice > .sp { width: 9.8cqw; } .s5-ice > .sp + .sp { margin-left: -4.6cqw; } .s5-night .s5-ice > .sp { width: 7.2cqw; }
+  .s5-lit { left: 8.2cqw; top: 40cqh; } .s5-heat { top: 38cqh; }
+  .s5-lamp, .s5-stand { width: clamp(76px, 17cqw, 130px); }
+  /* The result stands under the names, where the tools were. */
+  .s5-band { top: calc(98.6cqh + var(--plate) + 12px); height: calc(var(--st-text) * 2.2); } .s5-band > .sp { height: 74%; }
+  .s5-wet { left: 8.6cqw; width: calc((var(--x0) + var(--n) * var(--w) - 8.9) * 1cqw); }
+  .s5-dry.s5-one { white-space: normal; word-spacing: 40cqw; font-size: var(--st-small); }
+}
+@container stage (max-width: 480px) {
+  .s5 > * { --plate: 46px; } .s5-tank { --hw: 7.5; --px: 15.7; --home: 16.8; --x0: 23.3; --w: 11.4; }
+  .s5 > .st-board p { font-size: 18px; letter-spacing: -.02em; }
+  .s5-goal { right: calc((97 - var(--px)) * 1cqw - 1px); padding: .2em .65em .24em .2em; font-size: 17px; letter-spacing: -.05em; } .s5-band .s5-long, .s5-wet.s5-one .s5-long { display: none; }
+  .s5-name { left: 1%; right: 1%; font-size: 18px; letter-spacing: -.11em; border-radius: 8px; } .s5-band { font-size: 18px; }
+  .s5-dry.s5-one > .sp { display: block; } .s5-dry.s5-one > span { display: none; } .s5-new { padding: .1em .3em .14em; font-size: 16px; letter-spacing: -.06em; }
+}
+/* The narrowest phones: the frame leaves the screen at both sides, so each land stays 48px wide. */
+@container stage (max-width: 360px) {
+  .stage.s5 > .st-art { left: -10.6cqw; width: 121cqw; } .s5-tank { --hw: 6.6; --px: 14.8; --home: 15.9; --x0: 22; --w: 11.6; }
+  .s5-goal { right: calc((97 - var(--px)) * 1cqw - 5px); padding-inline: .12em .55em; letter-spacing: -.1em; }
+}
+/* Phones lying down: the tank takes the whole height; question and answer stand on one line. */
+@container stage (max-height: 330px) {
+  .s5 > .st-art { width: 100cqw; height: 150cqh; aspect-ratio: auto; } .s5 > .st-board { grid-auto-flow: column; column-gap: .7em; align-items: center; min-width: 0; }
+  .s5-name { font-size: var(--st-small); border-radius: 7px; } .s5-band, .s5-goal { font-size: var(--st-small); } .s5-goal { letter-spacing: -.05em; } .s5-lamp { width: 64px; } .s5-mark { translate: -50% -12%; }
+}

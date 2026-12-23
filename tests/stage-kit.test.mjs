@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
+import {SHEETS} from '../src/stage-sheets.js';
+import {sprite,cellAt,boardOf,stage,nearest,inside,keepDots} from '../src/stage-kit.js';
+
+const root=new URL('../',import.meta.url);
+
+test('a sprite shows exactly one cell of its sheet, and an unknown pose fails loudly instead of showing a wrong picture',()=>{
+ for(const [name,s] of Object.entries(SHEETS)){
+  assert.equal(s.poses.length,s.cols*s.rows,name);assert.equal(new Set(s.poses).size,s.poses.length,name+': one name per cell');
+  const cells=s.poses.map(p=>cellAt(name,p));assert.equal(new Set(cells).size,cells.length,name);
+  assert.equal(cells[0],'0% 0%');assert.equal(cells.at(-1),`${s.cols>1?100:0}% ${s.rows>1?100:0}%`,name);
+ }
+ assert.throws(()=>cellAt('owl','unicorn'),/owl\/unicorn/);assert.throws(()=>cellAt('nothing','x'),/nothing/);
+ const still=sprite('owl','owl-think','guest');assert.match(still,/class="sp guest"/);assert.match(still,/aria-hidden="true"/);assert.doesNotMatch(still,/cycle/);
+ const run=sprite('squirrel',['basket-run1','basket-run2']);assert.match(run,/class="sp cycle/);assert.match(run,/--at2:/);
+});
+
+test('every sheet, board and backdrop named in scripts/stage-art.json ships as a picture and is credited',()=>{
+ const cfg=JSON.parse(readFileSync(new URL('scripts/stage-art.json',root),'utf8')),credits=readFileSync(new URL('assets/CREDITS.md',root),'utf8');
+ const files=[...Object.keys(cfg.sheets),...cfg.boards.names.map(n=>'board-'+n),...Object.keys(cfg.films).map(n=>'film-'+n),...Object.keys(cfg.single),...Object.keys(cfg.backgrounds).map(n=>'bg-'+n)];
+ for(const f of files)assert.ok(existsSync(new URL(`assets/stages/${f}.webp`,root)),f);
+ assert.deepEqual(readdirSync(new URL('assets/stages/',root)).filter(f=>!f.startsWith('._')&&f.endsWith('.webp')).map(f=>f.replace('.webp','')).filter(f=>!files.includes(f)),[],'no picture without a source');
+ assert.match(credits,/assets\/stages/);
+});
+
+test('the stage puts the question on its own board and keeps scene pieces inside the picture box',()=>{
+ const html=stage({art:'hill',board:boardOf('wood','<h2>질문</h2>'),scene:'<b>장면</b>',tray:'<button>답</button>',cls:'s1'});
+ assert.match(html,/class="stage s1"/);assert.match(html,/bg-hill\.webp/);assert.match(html,/st-art[^>]*>[\s\S]*장면[\s\S]*<\/div>[\s\S]*board-wood\.webp[\s\S]*질문[\s\S]*st-tray[\s\S]*답/);
+});
+
+test('a dropped piece goes to the nearest place that is really under it, or nowhere',()=>{
+ const zones=[{x:0,y:0,w:100,h:100},{x:120,y:0,w:100,h:100}];
+ assert.equal(nearest(zones,{x:50,y:50}),0);assert.equal(nearest(zones,{x:180,y:20}),1);
+ assert.equal(nearest(zones,{x:108,y:50}),0,'a near miss within the margin still lands');
+ assert.equal(nearest(zones,{x:400,y:400}),-1);assert.equal(nearest([],{x:0,y:0}),-1);
+ assert.equal(inside({x:0,y:0,w:10,h:10},{x:12,y:5},4),true);assert.equal(inside({x:0,y:0,w:10,h:10},{x:12,y:5},1),false);
+});
+
+test('words joined by a middle dot are kept on one line and nothing else is touched',()=>{
+ assert.equal(keepDots('할 전기·연료·물건·숲을 찾아요.'),'할 <span class="st-keep">전기·연료·물건·숲을</span> 찾아요.');assert.equal(keepDots('점이 없는 글'),'점이 없는 글');
+});

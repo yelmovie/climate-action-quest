@@ -93,6 +93,9 @@
 .teacher-where { max-width: 28vw; overflow: hidden; font-size: 18px; white-space: nowrap; text-overflow: ellipsis; }
 .teacher-keys { padding: 2px 8px; border: 1px solid #ffffff40; border-radius: 8px; color: #cfe3d5; font: inherit; font-size: 18px; white-space: nowrap; }
 .teacher-skip { display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 8px 6px 18px; border: 2px solid #8c5c17; border-radius: 16px; background: linear-gradient(180deg, #ffecb0, #f4bf52); color: #3d2708; font: inherit; font-size: 18px; text-align: left; box-shadow: 0 4px 0 #8c5c17, var(--shadow); cursor: pointer; }
+/* On the map the button sits in a shrink-to-fit column, so a percentage max-width squeezed it to one letter per line (2026-12-24).
+   It keeps its own width here and stands above the two round map tools. */
+#app .map-stack-right > .teacher-skip { flex: none; width: auto; max-width: 100%; margin-bottom: 68px; white-space: nowrap; }
 .teacher-skip:hover { background: linear-gradient(180deg, #fff3cc, #f8cc6c); }
 .teacher-skip:active { transform: translateY(3px); box-shadow: 0 1px 0 #8c5c17; }
 .teacher-skip small { display: block; color: #7a5414; font-size: 18px; }

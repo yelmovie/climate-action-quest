@@ -36,8 +36,6 @@
 .ach-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 .ach-print { display: inline-flex; align-items: center; gap: 8px; }
 .ach-print img { width: 36px; height: 36px; }
-#app .activity-page .done-card .done-record { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; }
-#app .activity-page .done-card .done-record img { width: 40px; height: 40px; flex: 0 0 auto; }
 @media (max-height: 460px) {
   .achievement-dialog .dialog-body { padding: 12px 14px; }
   .ach-head-badge, .ach-head p { display: none; }

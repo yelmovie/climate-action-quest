@@ -22,6 +22,15 @@ export const evidenceSites = [
 // Saves keep the original index (rec.open) and id (rec.collected); the full list stays for the films and charts.
 export const observedSites=[0,2,5,4];
 
+// 2026-12-24: each observation tool is its own small game. name/does say what the tool measures (met first, before any record);
+// ask/says put the closing question in that record's own words. The answer ids (up/down/few) and the saves stay as they were.
+export const observationTools={
+ summer:{name:'백엽상',label:'더운 날',wonder:'이 하얀 상자로 무엇을 잴까요?',meet:'하얀 상자를 눌러 열어 봐요.',does:'백엽상 속 온도계로 공기의 온도를 재요',goal:'매우 더운 날마다 내려오는 해를 받아요!',how:'화면을 누른 채 바구니를 움직여요.',ask:'매우 더운 날은 30년 사이에 어떻게 달라졌나요?',says:{up:'훨씬 많아졌어요',down:'훨씬 적어졌어요',few:'거의 그대로예요'},found:'요즘 네 해 모두 30년 전보다 매우 더운 날이 많았어요!'},
+ snow:{name:'눈 높이 자',label:'눈',wonder:'이 줄무늬 막대로 무엇을 잴까요?',meet:'줄무늬 막대를 눌러 봐요.',does:'눈 높이 자로 쌓인 눈의 높이를 재요',goal:'해를 끌어서 어제와 오늘을 보내요!',how:'하늘의 해를 왼쪽에서 오른쪽으로 끌면 시간이 흘러요.',ask:'어제와 오늘, 눈은 어떻게 내렸나요?',says:{up:'이틀 내내 쌓였어요',down:'쌓인 눈이 줄었어요',few:'한 번만 쌓였어요'},found:'눈은 오늘 밤에만 쌓였어요!'},
+ cold:{name:'온도계',label:'추위',wonder:'친구들 옆의 긴 유리관으로 무엇을 잴까요?',meet:'온도계를 눌러 봐요.',does:'빨간 줄이 내려가면 더 추운 거예요',goal:'지난주보다 추운 날의 친구에게 목도리를 둘러 줘요!',how:'목도리를 친구에게 끌어요. 친구를 눌러도 돼요.',ask:'이번 주는 지난주와 무엇이 달랐나요?',says:{up:'날마다 더 따뜻했어요',down:'날마다 더 추웠어요',few:'이틀만 더 추웠어요'},found:'화요일과 수요일만 지난주보다 추웠어요!'},
+ sea:{name:'물 높이 자',label:'바닷물',wonder:'벽에 세운 긴 자로 무엇을 잴까요?',meet:'긴 자를 눌러 봐요.',does:'물 높이 자로 바닷물의 높이를 재요',goal:'30년 전 가장 높았던 물 자국에 리본을 묶어요!',how:'리본을 물 자국으로 끌어요. 자국을 눌러도 돼요.',ask:'바닷물 높이는 30년 사이에 어떻게 달라졌나요?',says:{up:'더 높아졌어요',down:'더 낮아졌어요',few:'거의 그대로예요'},found:'요즘 네 해 모두 바닷물이 리본보다 높았어요!'}
+};
+
 // +1 check after the judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
 export const evidenceTransfer={claim:'매우 더운 날이 옛날보다 많아졌어요.',cards:[
   {id:'rise',unit:'한 해 여름의 매우 더운 날',past:[2,3,3,4],now:[5,6,7,8],supports:true},
@@ -148,7 +157,7 @@ export const CITY_BUDGET=18;
 // One prediction opens each stage that had none (stage 3 already predicts in the coast model). Any choice is accepted;
 // the activity says the guess back once the learner has seen the evidence (activity-rules.js guessRecap).
 export const stageGuesses={
- 0:{question:`같은 곳에서 ${exampleYears.past[0]}~${exampleYears.past.at(-1)}년과 ${exampleYears.now[0]}~${exampleYears.now.at(-1)}년에 ‘매우 더운 날’을 세었어요(예시 자료). 30년 뒤에는 어떻게 됐을까요?`,options:['더 많아졌을 것 같아요','더 적어졌을 것 같아요','거의 그대로일 것 같아요']},
+ 0:{question:'30년 전과 요즘, ‘매우 더운 날’은 어떻게 달라졌을까요?',note:`${exampleYears.past[0]}~${exampleYears.past.at(-1)}년과 ${exampleYears.now[0]}~${exampleYears.now.at(-1)}년의 가상 자료로 확인해요.`,options:['더 많아졌을 것 같아요','더 적어졌을 것 같아요','거의 그대로일 것 같아요']},
  2:{question:'도시의 여러 생활 모습 가운데 전기·연료·물건·숲과 이어진 것은 얼마나 될까요?',options:['몇 곳뿐일 것 같아요','절반쯤일 것 같아요','거의 모두일 것 같아요']},
  6:{question:'하루 동안, 건강과 안전을 지키면서 기후 부담도 줄이는 선택은 얼마나 있을까요?',options:['거의 없을 것 같아요','몇 번 있을 것 같아요','대부분 있을 것 같아요']},
  8:{question:'시설 하나가 더위와 많은 비를 모두 막아 줄까요?',options:['하나로 둘 다 막아 줘요','시설마다 덜어 주는 것이 달라요','시설은 아무것도 못 막아요']},
@@ -171,14 +180,14 @@ export const contentReview={needsReview:true,source:'2022 개정 과학과 교�
 
 // One visible idea per activity. Longer explanations and talk prompts live in the existing help.
 export const activityLearning=[
- {standard:'4과16-01',lead:'자료는 ',key:'같은 기준',tail:'으로 길게 비교해요.',detail:'같은 장소에서 같은 방법으로 모은 기록을 비교해요. 오늘의 날씨와 여러 해의 기록은 구별해서 살펴요.',question:'두 기록에서 무엇이 달라졌나요? 어느 막대가 근거인가요?',bridge:'모은 관측 수첩으로 다음 활동에서 판단의 근거를 찾아요.'},
+ {standard:'4과16-01',lead:'자료는 ',key:'같은 기준',tail:'으로 길게 비교해요.',detail:'같은 장소에서 같은 방법으로 모은 기록을 비교해요. 오늘의 날씨와 여러 해의 기록은 구별해서 살펴요.',question:'두 기록에서 무엇이 달라졌나요? 어느 그림을 보고 알았나요?',bridge:'모은 기록을 들고 다음 활동에서 하루의 기록과 여러 해의 기록을 나눠 봐요.'},
  {standard:'4과16-01',lead:'하루 날씨만으로는 ',key:'긴 변화',tail:'를 알기 어려워요.',detail:'한 번의 눈·추위·소나기만으로 기후변화를 판단하지 않아요. 긴 기간의 기록과 다른 자료를 함께 살펴요.',question:'이 판단을 뒷받침하는 기록은 어느 기간의 자료인가요?',bridge:'긴 기록을 살펴봤어요. 이제 우리 생활의 어떤 활동이 기후변화와 관련되는지 조사해요.'},
  {standard:'4과16-01',lead:'생활 속 ',key:'에너지·자원',tail:' 사용을 찾아요.',detail:'전기는 에너지의 한 형태예요. 연료를 태우면 에너지를 얻어요. 물건과 음식을 만들 때도 재료와 에너지가 쓰여요. 숲의 변화도 함께 살펴요.',question:'이 장면에서 쓰는 것은 무엇인가요? 어디에서 찾았나요?',bridge:'조사한 장면을 다음 활동의 연결 고리로 이어 봐요.'},
  {standard:'4과16-01',lead:'',key:'불필요한 사용 줄이기',tail:'도 기후 대응이에요.',detail:'생활에 필요한 에너지와 자원은 쓰되 낭비를 줄여요. 온실 기체는 지구를 따뜻하게 하는 작용이 있는 공기 속 기체예요. 전기를 만드는 방법에 따라 나오는 양이 달라요.',words:'온실 기체는 지구를 따뜻하게 하는 작용이 있는 공기 속 기체예요.',question:'처음 활동과 마지막 설명을 이어 주는 이유를 내 말로 말해 볼까요?',bridge:'인간 활동과의 관계를 찾았어요. 다음에는 물의 높이가 달라질 때 생활과 환경에 생기는 영향을 실험해요.'},
  {standard:'4과16-02',lead:'',key:'땅 높이와 수위',tail:'를 함께 비교해요.',detail:'수위는 물 표면의 높이예요. 이 모형에서는 낮은 곳부터 물이 닿아요. 실제 해안에는 밀물·파도·둑 등 다른 조건도 있어요. 실험의 한 단계는 실제 몇 년이나 몇 미터를 뜻하지 않아요.',words:'수위는 물 표면의 높이예요. 실제 해안에는 밀물·파도·둑 등 다른 조건도 있어요. 실험의 한 단계는 실제 몇 년이나 몇 미터를 뜻하지 않아요.',question:'내 예상과 달랐던 구역은 어디인가요? 땅 높이와 수위로 설명해 볼까요?',bridge:'모형에서 물이 닿은 곳을 바탕으로 다음 활동에서 사람과 생물의 영향을 생각해요.'},
- {standard:'4과16-02',lead:'',key:'변화 → 영향 → 대응',tail:'으로 이어 생각해요.',detail:'환경이 바뀌면 사람과 생물의 생활도 영향을 받아요. 장소와 조건에 따라 영향이 달라요. 한 번의 폭우나 폭염만으로 기후변화를 확정하지 않아요.',question:'같은 변화가 사람과 생물에게 각각 어떤 영향을 줄까요?',bridge:'영향을 알아봤으니 우리 생활에서 안전하게 할 수 있는 대응을 찾아요.'},
+ {standard:'4과16-02',lead:'',key:'변화 → 영향 → 대응',tail:'으로 이어 생각해요.',detail:'환경이 바뀌면 사람과 생물의 생활도 영향을 받아요. 장소와 조건에 따라 영향이 달라요. 한 번의 폭우나 폭염만 보고 기후가 변했다고 말할 수는 없어요.',question:'같은 변화가 사람과 생물에게 각각 어떤 영향을 줄까요?',bridge:'영향을 알아봤으니 우리 생활에서 안전하게 할 수 있는 대응을 찾아요.'},
  {standard:'4과16-03',lead:'',key:'건강과 안전',tail:'을 먼저 지켜요.',detail:'기후 부담은 이 게임에서 선택을 비교하는 표시예요. 건강·생활은 지키고 필요 없는 사용을 줄여요. 한 번의 행동으로 오늘의 날씨가 바로 바뀌지는 않아요.',words:'기후 부담은 이 게임에서 선택을 비교하는 표시예요.',question:'이 선택은 몸을 보호하면서 무엇의 낭비를 줄이나요?',bridge:'내가 기록한 선택을 다음 활동에서 다른 선택과 나란히 비교해요.'},
  {standard:'4과16-03',lead:'',key:'한 가지 선택',tail:'만 바꿔 비교해요.',detail:'장소와 상황은 같게 두고 생활의 선택만 바꿔요. 건강·생활을 지키면서 기후 부담과 자원 사용이 어떻게 달라지는지 봐요.',words:'기후 부담은 이 게임에서 선택을 비교하는 표시예요.',question:'같게 둔 조건과 바꾼 선택을 각각 말해 볼까요?',bridge:'약속은 생활에서 직접 실천하고 돌아봐요. 다음에는 우리 동네가 함께 할 수 있는 대응을 설계해요.'},
  {standard:'4과16-03',lead:'',key:'구역의 위험',tail:'에 맞는 시설을 골라요.',detail:'저류지는 빗물을 잠시 모아 두는 곳이에요. 시설마다 돕는 일이 달라요. 대피소는 사람이 피할 공간을 마련해요. 시설을 놓아도 날씨 자체가 바뀌지는 않아요.',words:'저류지는 빗물을 잠시 모아 두는 곳이에요. 대피소는 사람이 피할 공간을 마련해요.',question:'이 구역에는 왜 이 시설이 필요할까요? 다른 시설과 비교해 볼까요?',bridge:'내가 만든 설계를 다음 활동에서 더위와 많은 비 조건으로 시험해요.'},
- {standard:'4과16-03',lead:'',key:'같은 조건',tail:'으로 다시 시험해요.',detail:'처음 설계와 검토한 설계를 같은 더위·빗물 조건에서 비교해요. 숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.',words:'숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.',question:'어느 구역의 영향이 줄었나요? 어떤 시설이 도움이 되었나요?',bridge:'열 활동의 기록이 최종 보고로 이어져요. 친구와 근거를 나누고 생활 속 실천도 계속해요.'}
+ {standard:'4과16-03',lead:'',key:'같은 조건',tail:'으로 다시 시험해요.',detail:'처음 설계와 검토한 설계를 같은 더위·빗물 조건에서 비교해요. 숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.',words:'숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.',question:'어느 구역의 영향이 줄었나요? 어떤 시설이 도움이 되었나요?',bridge:'열 활동의 기록이 최종 보고로 이어져요. 친구와 까닭을 나누고 생활 속 실천도 계속해요.'}
 ];

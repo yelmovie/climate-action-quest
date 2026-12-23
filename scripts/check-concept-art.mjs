@@ -4,8 +4,10 @@ import {createRequire} from 'node:module';
 import {mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {freshState,SAVE_KEY} from '../src/state.js';
-import {conceptArt} from '../src/concept-art.js';
-import {dailyRounds,scannedScenes} from '../src/activity-data.js';
+import {conceptArt,humanArt} from '../src/concept-art.js';
+import {scannedScenes} from '../src/activity-data.js';
+import {SHEETS} from '../src/stage-sheets.js';
+import {SCENES} from '../src/stage-07-day.js';
 
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
@@ -30,9 +32,10 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||(process
 const context=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'}),page=await context.newPage();
 page.setDefaultTimeout(15000);
 page.on('pageerror',e=>errors.push(e.message));
-page.on('request',request=>{const url=new URL(request.url());if(url.pathname.startsWith('/assets/concept-art/'))requests.push(url.pathname);});
-page.on('response',response=>{if(response.url().includes('/assets/concept-art/')&&response.status()>=400)failedAssets.push({url:response.url(),status:response.status()});});
-page.on('requestfailed',request=>{if(request.url().includes('/assets/concept-art/')&&request.failure()?.errorText!=='net::ERR_ABORTED')failedAssets.push({url:request.url(),error:request.failure()?.errorText});});
+const isArt=url=>/^\/assets\/(concept-art|stages)\//.test(new URL(url).pathname);
+page.on('request',request=>{if(isArt(request.url()))requests.push(new URL(request.url()).pathname);});
+page.on('response',response=>{if(isArt(response.url())&&response.status()>=400)failedAssets.push({url:response.url(),status:response.status()});});
+page.on('requestfailed',request=>{if(isArt(request.url())&&request.failure()?.errorText!=='net::ERR_ABORTED')failedAssets.push({url:request.url(),error:request.failure()?.errorText});});
 const fiveTypes=['trees','shade','pond','refuge','ground','shade'];
 async function fixture(index,record={},previous={},finished=false){
  const state=freshState();state.adminUnlocked=true;state.introSeen=true;
@@ -41,6 +44,16 @@ async function fixture(index,record={},previous={},finished=false){
  state.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record,done:finished,workComplete:finished};if(!finished)state.completed=state.completed.filter(i=>i!==index);
  await page.evaluate(({state,index,key})=>{localStorage.setItem(key,JSON.stringify(state));history.replaceState(null,'','#activity/'+index);},{state,index,key:SAVE_KEY});
  await page.reload();await page.locator('.activity-page').waitFor();
+}
+const artwork=name=>`/assets/stages/${name}.webp`;
+// 2026-12-24: the stages draw their pictures as backdrops, boards and sprites. Every named picture is on screen inside `selector` and decodes.
+async function drawn(selector,...files){
+ await page.locator(selector).first().waitFor();
+ const look=()=>page.evaluate(selector=>[...document.querySelectorAll(selector)].flatMap(root=>[root,...root.querySelectorAll('*')]).filter(el=>{const r=el.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(el).visibility!=='hidden';}).flatMap(el=>{
+  const s=getComputedStyle(el),before=getComputedStyle(el,'::before');return [el.currentSrc||'',s.backgroundImage,s.borderImageSource,before.backgroundImage,s.getPropertyValue('--sheet')&&el.matches('.sp')?s.getPropertyValue('--sheet'):''];}).join(' '),selector);
+ let found=await look();for(let i=0;i<30&&!files.every(file=>found.includes(file));i++){await page.waitForTimeout(100);found=await look();} // a picture has no size until it is loaded
+ for(const file of files)assert.ok(found.includes(file),`${selector} shows ${file}`);
+ await page.evaluate(files=>Promise.all(files.map(src=>{const image=new Image();image.src=src;return image.decode();})),files);
 }
 async function rendered(id,scope=page){
  const image=scope.locator(`img.concept-art[src="${conceptArt[id].src}"]`).first();
@@ -59,13 +72,14 @@ try{
  assert.deepEqual([...new Set(requests)],[conceptArt['scene-observe'].src],'facility loads only its own illustration');
  checks.push('home requests no new activity art; first facility requests only its own concept image');
 
- // Since 2026-11-25 the observation screen shows the station as its large scene (a background), not as a thumbnail.
- await fixture(0);assert.ok((await page.locator('.scan-scene').evaluate(el=>getComputedStyle(el).backgroundImage)).includes(conceptArt['scene-observe'].src),'observation scene is the weather station');
- await fixture(1);await rendered('scene-observe');
- checks.push('observation and evidence judgment display the weather observation context');
-
- await fixture(1,{round:1});await rendered('scene-snow-day');
- checks.push('the short snowy-day records use the newly generated local weather illustration');
+ // Every stage has a place, a board and characters of its own.
+ const places=[];
+ for(const [index,sheet,record={}] of [[0,'tools'],[1,'owl'],[3,'train'],[4,'lab'],[5,'raccoon'],[7,'bear'],[8,'beaver'],[9,'weather']]){
+  await fixture(index,record);await drawn('.stage',artwork(sheet));
+  places.push(await page.locator('.st-art').evaluate(el=>[el,...el.querySelectorAll('*')].map(e=>[getComputedStyle(e).backgroundImage,getComputedStyle(e,'::before').backgroundImage].join(' ')).join(' ').match(/\/assets\/stages\/(bg-[a-z0-9-]+)\.webp/)?.[1]||getComputedStyle(el.parentElement).getPropertyValue('--art').match(/stages\/(bg-[a-z0-9-]+)/)?.[1]));
+ }
+ assert.ok(places.every(Boolean),'every stage has a backdrop: '+places);assert.equal(new Set(places).size,places.length,'no two stages share a backdrop: '+places);
+ checks.push('eight stages show their own backdrop and characters: '+places.join(', '));
 
  for(let index=0;index<10;index++){
   // 2026-12-11: before the child finishes, the bubble only asks where to look; the concept is named after the discovery.
@@ -90,26 +104,21 @@ try{
  }
  checks.push('all ten activities ask where to look before the discovery and name the concept, explanation prompt and next-learning bridge after it; coastal model limits are readable');
 
- await fixture(5,{round:2,order:[],chains:[]});await rendered('scene-heat');
+ for(const [round,film] of ['road','wetland','heat','drought'].entries()){await fixture(5,{round,order:[],chains:[]});await drawn('.stage',artwork('film-'+film));}
  await page.screenshot({path:out+'/heat-learning.png'});
- checks.push('heavy rain impact uses the newly generated safe-route scene');
+ checks.push('each of the four stories runs its own film');
 
- const daily=['scene-home','scene-commute','scene-classroom','scene-meal','scene-heat','scene-reuse','scene-repair','scene-cooling','scene-bottle','scene-power'];
- // 2026-12-18: the day plays five of the ten scenes; each shows its own picture.
- for(const [round,caseIndex] of dailyRounds.entries()){await fixture(6,{round,choices:[]});await rendered(daily[caseIndex],page.locator('.daily-scene'));assert.equal(await page.locator('.daily-scene img.concept-art').count(),1,'one scene for daily situation '+caseIndex);}
- checks.push('all 5 played daily situations display the matching scene instead of the shared bedroom');
+ // 2026-12-18: the day plays five of the ten scenes; each has its own painting.
+ assert.equal(new Set(SCENES.map(scene=>scene.art)).size,5);
+ for(const [round,scene] of SCENES.entries()){await fixture(6,{round,choices:[]});await drawn('.stage',artwork('bg-'+scene.art),artwork('squirrel'));}
+ checks.push('all 5 played daily situations display their own place');
 
- const human=['scene-classroom','scene-commute','scene-cooling','scene-workshop','scene-forest','scene-meal','scene-bus','scene-repair','scene-school-forest','scene-power'];
- for(const open of scannedScenes){await fixture(2,{open,collected:[]});await rendered(human[open],page.locator('.evidence-card'));}
- checks.push('all 5 visited human activity scenes display their relevant context');
-
- await fixture(5,{round:3,order:[],chains:[]});await rendered('scene-drought');
- assert.equal(await page.locator(`img.concept-art[src="${conceptArt['scene-forest'].src}"]`).count(),0,'drought is not illustrated as tree clearing');
- checks.push('drought impact uses the drought scene rather than the deforestation scene');
+ for(const open of scannedScenes){await fixture(2,{open,collected:[],spotted:[open]});await drawn('.stage',conceptArt[humanArt[open]].src,artwork('drone'),artwork('capsules'));}
+ checks.push('all 5 visited human activity scenes fill the stage with their relevant picture');
 
  await fixture(4);
- for(const id of ['beach','road','wetland','homes','park','school'])await rendered(id,page.locator(`[data-predict="${id}"]`));
- assert.equal(await page.locator('.flood-grid img.concept-art').count(),6);
+ for(const id of ['beach','road','wetland','homes','park','school'])await drawn(`[data-predict="${id}"]`,conceptArt[id].src);
+ assert.equal(await page.locator('[data-predict] img').count(),6);
  await page.screenshot({path:out+'/coastal-places.png'});
  checks.push('all six coastal prediction places have visible decoded illustrations');
 
@@ -119,19 +128,22 @@ try{
  await page.locator('[data-tool="pond"]').click();await page.locator('[data-district="0"]').click();await rendered('pond',page.locator('[data-district="0"]'));
  await page.locator('[data-tool="shade"]').click();await page.locator('[data-district="0"]').click();await rendered('shade',page.locator('[data-district="0"]'));
  assert.equal(await page.locator(`[data-district="0"] img[src="${conceptArt.pond.src}"]`).count(),0,'replaced facility leaves no stale artwork');
- await page.locator('[data-district="0"]').click();assert.equal(await page.locator('[data-district="0"] img.concept-art').count(),0,'tapping the same facility again clears the placed illustration');
+ await page.waitForTimeout(500);/* two quick taps on a plot count as one */await page.locator('[data-district="0"]').click();assert.equal(await page.locator('[data-district="0"] img.concept-art').count(),0,'tapping the same facility again clears the placed illustration');
  checks.push('five facility tools and placed facilities use real art; replacements and removal update the image');
 
  await fixture(9,{});
- for(let district=0;district<fiveTypes.length;district++)await rendered(fiveTypes[district],page.locator('.test-city .district-tile').nth(district));
+ for(let district=0;district<fiveTypes.length;district++)await drawn(`[data-plot="${district}"]`,conceptArt[fiveTypes[district]].src);
  await page.screenshot({path:out+'/city-test-art.png'});
  checks.push('stress test reuses the actual facility illustration in every district');
 
  // This deliberate library-wide decode happens last, after demand-loading assertions.
  const decoded=await page.evaluate(async entries=>Promise.all(entries.map(async ([id,art])=>{const image=new Image();image.src=art.src;await image.decode();return {id,width:image.naturalWidth,height:image.naturalHeight};})),Object.entries(conceptArt));
  assert.equal(decoded.length,31);assert.ok(decoded.every(image=>image.width>0&&image.height>0));
+ // Every sprite sheet holds the cells its list names: whole columns and rows of the promised shape.
+ const sheets=await page.evaluate(async entries=>Promise.all(entries.map(async ([id,s])=>{const image=new Image();image.src=`/assets/stages/${id}.webp`;await image.decode();return {id,width:image.naturalWidth,height:image.naturalHeight,shape:image.naturalWidth/s.cols/(image.naturalHeight/s.rows),ratio:s.ratio,cells:s.cols*s.rows,poses:s.poses.length};})),Object.entries(SHEETS));
+ for(const s of sheets){assert.ok(Math.abs(s.shape/s.ratio-1)<.02,`${s.id}: cell shape ${s.shape} is ${s.ratio}`);assert.ok(s.poses<=s.cells,s.id);}
  assert.deepEqual(failedAssets,[]);assert.deepEqual(errors,[]);
- checks.push('all 31 shipped images decode successfully with no missing art requests or page errors');
+ checks.push(`all 31 scene pictures and ${sheets.length} sprite sheets decode with no missing art requests or page errors`);
  await writeFile(out+'/art.json',JSON.stringify({checks,decoded,errors,failedAssets},null,2)+'\n');
  console.log(JSON.stringify({passed:checks.length,checks,errors,failedAssets},null,2));
 }catch(error){console.error('Concept art validation failed:',error);await page.screenshot({path:out+'/failure.png',timeout:5000}).catch(()=>{});throw error;}finally{await browser.close();}

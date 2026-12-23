@@ -5,8 +5,6 @@ import {coastDistricts,dailyCases,facilities,cityDistricts} from './activity-dat
 export const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const arr=value=>Array.isArray(value)?value:[];
 export const bounded=(value,max)=>Math.max(0,Math.min(max,Number.isFinite(+value)?Math.floor(+value):0));
-// The time handle is practised on the first two notes; later notes open with both records side by side.
-export const HAND_COMPARISONS=2;
 const threeOrders=[[0,2,1],[1,0,2],[2,1,0],[2,0,1],[0,1,2],[1,2,0]];
 export const activityChoiceOrder=round=>[...threeOrders[bounded(round,10000)%threeOrders.length]];
 export const waterAffected=level=>coastDistricts.filter(d=>d.height<=bounded(level,4)).map(d=>d.id);

@@ -1,0 +1,23 @@
+// Made by scripts/build-stage-art.py from scripts/stage-art.json. Do not edit by hand.
+export const SHEETS={
+ "owl":{cols:4,rows:2,ratio:1.0,poses:["owl", "owl-peer", "owl-think", "owl-joy", "magpie", "magpie-note", "magpie-puzzled", "magpie-nod"]},
+ "desk":{cols:4,rows:2,ratio:1.0,poses:["lens", "stamp-yes", "stamp-more", "bell", "mark-yes", "mark-more", "postcard", "folders"]},
+ "squirrel":{cols:4,rows:2,ratio:1.0,poses:["basket", "basket-run1", "basket-run2", "basket-joy", "cold", "scarf", "hot", "point"]},
+ "tools":{cols:4,rows:2,ratio:0.75,poses:["shelter", "shelter-open", "thermo", "snow-ruler", "tide-pole", "scarf", "ribbon", "hot-sun"]},
+ "drone":{cols:3,rows:2,ratio:1.0,poses:["hover1", "hover2", "scan", "joy", "puzzled", "grab"]},
+ "capsules":{cols:2,rows:2,ratio:1.0,poses:["electricity", "transport-fuel", "production", "forest"]},
+ "train":{cols:2,rows:2,ratio:1.3333,poses:["roll1", "roll2", "stop", "joy"]},
+ "bridge":{cols:4,rows:2,ratio:1.0,poses:["hook", "smoke", "leaf", "bell", "earth-calm", "earth-warm", "earth-hot", "earth-relief"]},
+ "lab":{cols:4,rows:2,ratio:1.0,poses:["ice1", "ice2", "ice3", "lamp", "flag", "ring", "otter", "otter-wow"]},
+ "raccoon":{cols:4,rows:2,ratio:1.1667,poses:["hello", "crank", "puzzled", "clap", "crowd", "crowd-wow", "crowd-puzzled", "crowd-joy"]},
+ "gauges":{cols:4,rows:2,ratio:1.0,poses:["smoke", "heart", "crate", "star", "heat", "rain", "bricks", "leaf-check"]},
+ "scale":{cols:3,rows:2,ratio:1.0,poses:["stand", "beam", "pan", "stone", "box", "pin"]},
+ "bear":{cols:4,rows:1,ratio:1.0,poses:["hello", "think", "wow", "joy"]},
+ "beaver":{cols:4,rows:1,ratio:0.9,poses:["hello", "hammer1", "hammer2", "joy"]},
+ "weather":{cols:4,rows:2,ratio:1.125,poses:["cloud-sleep", "cloud", "cloud-grey", "storm", "sun", "sun-hot", "moon", "snow-cloud"]},
+ "friends":{cols:4,rows:3,ratio:0.8889,poses:["rabbit-ok", "hedgehog-ok", "duck-ok", "kitten-ok", "rabbit-cold", "hedgehog-cold", "duck-cold", "kitten-cold", "rabbit-scarf", "hedgehog-scarf", "duck-scarf", "kitten-scarf"]},
+ "film-road":{cols:3,rows:1,ratio:1,poses:["0","1","2"]},
+ "film-wetland":{cols:3,rows:1,ratio:1,poses:["0","1","2"]},
+ "film-heat":{cols:3,rows:1,ratio:1,poses:["0","1","2"]},
+ "film-drought":{cols:3,rows:1,ratio:1,poses:["0","1","2"]},
+};

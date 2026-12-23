@@ -1,0 +1,430 @@
+{
+ "note": "열 스테이지 놀이 그림(2026-12-24). 원본은 references/generated/play-20261224, 결과는 assets/stages 와 src/stage-sheets.js. 실행: scripts/build-stage-art.py",
+ "sheets": {
+  "owl": {
+   "source": "sheet-owl-magpie",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    360,
+    360
+   ],
+   "poses": [
+    "owl",
+    "owl-peer",
+    "owl-think",
+    "owl-joy",
+    "magpie",
+    "magpie-note",
+    "magpie-puzzled",
+    "magpie-nod"
+   ]
+  },
+  "desk": {
+   "source": "sheet-desk",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    320,
+    320
+   ],
+   "align": "middle",
+   "poses": [
+    "lens",
+    "stamp-yes",
+    "stamp-more",
+    "bell",
+    "mark-yes",
+    "mark-more",
+    "postcard",
+    "folders"
+   ]
+  },
+  "squirrel": {
+   "source": "sheet-squirrel-play",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    360,
+    360
+   ],
+   "poses": [
+    "basket",
+    "basket-run1",
+    "basket-run2",
+    "basket-joy",
+    "cold",
+    "scarf",
+    "hot",
+    "point"
+   ]
+  },
+  "tools": {
+   "source": "sheet-tools",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    360,
+    480
+   ],
+   "each": true,
+   "poses": [
+    "shelter",
+    "shelter-open",
+    "thermo",
+    "snow-ruler",
+    "tide-pole",
+    "scarf",
+    "ribbon",
+    "hot-sun"
+   ]
+  },
+  "drone": {
+   "source": "sheet-drone",
+   "grid": [
+    3,
+    2
+   ],
+   "cell": [
+    320,
+    320
+   ],
+   "align": "middle",
+   "poses": [
+    "hover1",
+    "hover2",
+    "scan",
+    "joy",
+    "puzzled",
+    "grab"
+   ]
+  },
+  "capsules": {
+   "source": "sheet-capsules",
+   "grid": [
+    2,
+    2
+   ],
+   "cell": [
+    360,
+    360
+   ],
+   "align": "middle",
+   "poses": [
+    "electricity",
+    "transport-fuel",
+    "production",
+    "forest"
+   ]
+  },
+  "train": {
+   "source": "sheet-mole-train",
+   "grid": [
+    2,
+    2
+   ],
+   "cell": [
+    480,
+    360
+   ],
+   "poses": [
+    "roll1",
+    "roll2",
+    "stop",
+    "joy"
+   ]
+  },
+  "bridge": {
+   "source": "sheet-bridge",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    320,
+    320
+   ],
+   "align": "middle",
+   "poses": [
+    "hook",
+    "smoke",
+    "leaf",
+    "bell",
+    "earth-calm",
+    "earth-warm",
+    "earth-hot",
+    "earth-relief"
+   ]
+  },
+  "lab": {
+   "source": "sheet-lab",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    360,
+    360
+   ],
+   "poses": [
+    "ice1",
+    "ice2",
+    "ice3",
+    "lamp",
+    "flag",
+    "ring",
+    "otter",
+    "otter-wow"
+   ]
+  },
+  "raccoon": {
+   "source": "sheet-raccoon",
+   "fill": [
+    [
+     950,
+     300,
+     972,
+     324
+    ]
+   ],
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    420,
+    360
+   ],
+   "poses": [
+    "hello",
+    "crank",
+    "puzzled",
+    "clap",
+    "crowd",
+    "crowd-wow",
+    "crowd-puzzled",
+    "crowd-joy"
+   ]
+  },
+  "gauges": {
+   "source": "sheet-gauges",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    220,
+    220
+   ],
+   "align": "middle",
+   "poses": [
+    "smoke",
+    "heart",
+    "crate",
+    "star",
+    "heat",
+    "rain",
+    "bricks",
+    "leaf-check"
+   ]
+  },
+  "scale": {
+   "source": "sheet-scale",
+   "grid": [
+    3,
+    2
+   ],
+   "cell": [
+    480,
+    480
+   ],
+   "align": "middle",
+   "each": true,
+   "poses": [
+    "stand",
+    "beam",
+    "pan",
+    "stone",
+    "box",
+    "pin"
+   ]
+  },
+  "bear": {
+   "source": "sheet-bear",
+   "grid": [
+    4,
+    1
+   ],
+   "cell": [
+    400,
+    400
+   ],
+   "poses": [
+    "hello",
+    "think",
+    "wow",
+    "joy"
+   ]
+  },
+  "beaver": {
+   "source": "sheet-beaver",
+   "grid": [
+    4,
+    1
+   ],
+   "cell": [
+    360,
+    400
+   ],
+   "poses": [
+    "hello",
+    "hammer1",
+    "hammer2",
+    "joy"
+   ]
+  },
+  "weather": {
+   "source": "sheet-weather",
+   "grid": [
+    4,
+    2
+   ],
+   "cell": [
+    360,
+    320
+   ],
+   "align": "middle",
+   "poses": [
+    "cloud-sleep",
+    "cloud",
+    "cloud-grey",
+    "storm",
+    "sun",
+    "sun-hot",
+    "moon",
+    "snow-cloud"
+   ]
+  },
+  "friends": {
+   "source": "sheet-friends",
+   "grid": [
+    4,
+    3
+   ],
+   "cell": [
+    320,
+    360
+   ],
+   "poses": [
+    "rabbit-ok",
+    "hedgehog-ok",
+    "duck-ok",
+    "kitten-ok",
+    "rabbit-cold",
+    "hedgehog-cold",
+    "duck-cold",
+    "kitten-cold",
+    "rabbit-scarf",
+    "hedgehog-scarf",
+    "duck-scarf",
+    "kitten-scarf"
+   ]
+  }
+ },
+ "boards": {
+  "source": "sheet-boards",
+  "grid": [
+   3,
+   3
+  ],
+  "names": [
+   "paper",
+   "wood",
+   "scanner",
+   "station",
+   "lab",
+   "marquee",
+   "story",
+   "chalk",
+   "blueprint"
+  ]
+ },
+ "films": {
+  "road": "film-road",
+  "wetland": "film-wetland",
+  "heat": "film-heat",
+  "drought": "film-drought"
+ },
+ "single": {
+  "rail": {
+   "source": "piece-rail",
+   "width": 900
+  },
+  "snow": {
+   "source": "piece-snow",
+   "width": 1600,
+   "trim": 0.015
+  },
+  "water": {
+   "source": "piece-water",
+   "width": 1600,
+   "trim": 0.015
+  },
+  "land": {
+   "source": "piece-land",
+   "width": 520
+  },
+  "one-sun": {
+   "source": "sheet-tools",
+   "sheet": "tools",
+   "pose": "hot-sun",
+   "width": 220
+  },
+  "one-ruler": {
+   "source": "sheet-tools",
+   "sheet": "tools",
+   "pose": "snow-ruler",
+   "width": 120
+  },
+  "one-pole": {
+   "source": "sheet-tools",
+   "sheet": "tools",
+   "pose": "tide-pole",
+   "width": 120
+  },
+  "one-thermo": {
+   "source": "sheet-tools",
+   "sheet": "tools",
+   "pose": "thermo",
+   "width": 200
+  }
+ },
+ "backgrounds": {
+  "desk": "bg-desk",
+  "hill": "bg-hill-summer",
+  "yard-day": "bg-yard-day",
+  "yard-night": "bg-yard-night",
+  "quay": "bg-quay",
+  "canyon": "bg-canyon",
+  "lab": "bg-lab",
+  "theater": "bg-theater",
+  "day-morning": "bg-day-morning",
+  "day-road": "bg-day-road",
+  "day-lunch": "bg-day-lunch",
+  "day-heat": "bg-day-heat",
+  "day-bag": "bg-day-bag",
+  "market": "bg-market",
+  "promise": "bg-promise",
+  "island": "bg-island",
+  "island-storm": "bg-island-storm",
+  "frost": "bg-frost-path"
+ }
+}

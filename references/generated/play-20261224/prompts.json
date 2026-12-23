@@ -1,0 +1,356 @@
+{
+ "styles": {
+  "char": "Match the character rendering of the reference sheet exactly: soft painterly children's storybook mascots with big heads, rounded bodies, large friendly eyes, gentle fur texture, warm light, clean crisp silhouettes. Fully transparent background (real alpha), no ground shadow, no scenery, no text, no letters, no numbers, no logos, no frame lines between cells.",
+  "prop": "Soft painterly children's storybook game props, warm light from the upper left, clean crisp silhouettes, gentle texture, same rendering as the reference characters. Fully transparent background (real alpha), no ground shadow, no scenery, no text, no letters, no numbers, no logos, no frame lines between cells.",
+  "bg": "Rich painterly children's storybook game background, detailed and luminous like the reference, wide 16:9 landscape, crisp edges, no text, no letters, no numbers, no signs with writing, no user interface, no people and no animals unless asked for.",
+  "film": "Warm painterly children's storybook illustration, clear simple staging readable at small size, the same place and the same people in all three panels, no text, no letters, no numbers, no signs with writing."
+ },
+ "images": [
+  {
+   "id": "sheet-owl-magpie",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 2 rows, eight separate full-body figures, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale in every cell, feet on one common baseline per row. Top row: the same owl detective in a small brown checked cape and round glasses, four poses in order: standing calmly facing front; leaning forward and peering closely through one round lens of the glasses; thinking with a wing on the chin and head tilted; delighted with both wings raised. Bottom row: the same cheerful magpie news reporter (black, white and blue feathers) with a small beret and a shoulder bag, four poses in order: talking excitedly with beak open and one wing out; scribbling on a small notepad; puzzled with head tilted; happily nodding with wings together."
+  },
+  {
+   "id": "bg-desk",
+   "refs": [
+    "room.png"
+   ],
+   "style": "bg",
+   "prompt": "Straight top-down view of an owl detective's big walnut desk at night, lit by one warm lamp glow from the upper left, deep blue night tone at the edges. Small objects only along the outer border: ink bottle and feather pen, brass pushpins, a corner of a rolled old map, a cocoa mug, a few leaves, a brass compass. The whole middle eighty percent of the desk is empty smooth wood so that papers can be laid on it later."
+  },
+  {
+   "id": "sheet-desk",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game prop sprite sheet with exactly 4 columns and 2 rows, eight separate objects, one centered per equal cell with generous empty margin so nothing touches a neighbour. Top row in order: a large magnifying glass with a brass rim, a wooden handle pointing to the lower right, and completely empty see-through lens; a chunky wooden hand stamp with a green rubber base seen from the front; a chunky wooden hand stamp with an orange rubber base seen from the front; a brass desk bell. Bottom row in order: a round green ink stamp mark with a bold check mark inside, slightly uneven ink; a round orange ink stamp mark with a small magnifying glass drawn inside, slightly uneven ink; a blank cream postcard with rounded corners and a small leaf sticker in one corner; a small bundle of closed record folders tied with string."
+  },
+  {
+   "id": "sheet-boards",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game user-interface board sprite sheet with exactly 3 columns and 3 rows, nine separate blank horizontal boards, each about two and a half times wider than tall, one centered per equal cell with generous empty margin so nothing touches a neighbour. Every board has a completely plain empty middle and decoration only along its thin outer border. In order: a cream paper note held by two brass pins; a light wooden sign plank with a rope loop at each upper corner and a small leaf; a glossy dark teal scanner screen with a glowing mint rim; a dark green railway station board with a brass rim; a clean white laboratory board with a sky-blue rim; a cream theater marquee with a red and gold rim and tiny round bulbs; a pale peach storybook frame with small flowers in the corners; a green chalkboard with a light wooden frame; a deep blue blueprint sheet with a thin white line border and folded corners."
+  },
+  {
+   "id": "bg-hill-summer",
+   "refs": [
+    "observe.png",
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "A blazing midsummer weather-observation hill seen straight on at eye level. The lower third is a wide flat empty lawn used as a play field, a low wooden fence far behind it, sunflowers at both far edges, distant green mountains, and a huge bright blue summer sky with two small white clouds filling the upper two thirds. Strong hot golden light. The lawn is completely empty: no instruments, no boxes, no poles."
+  },
+  {
+   "id": "sheet-squirrel-play",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 2 rows, eight separate full-body figures of the orange squirrel from the reference (leaf on the head, green neckerchief, cream explorer vest), one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale in every cell, feet on one common baseline per row. Top row, holding one wide open woven basket up in front with both hands, in order: standing and looking up; running to the right, left leg forward; running to the right, right leg forward; jumping for joy with the basket. Bottom row without a basket, in order: shivering with cold, arms wrapped around the body, bluish cheeks; smiling warmly while wearing a thick red knitted scarf; hot and sweating, wiping the forehead; surprised and pointing up with one paw."
+  },
+  {
+   "id": "sheet-tools",
+   "refs": [
+    "observe.png",
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game prop sprite sheet with exactly 4 columns and 2 rows, eight separate weather-observation objects, one centered per equal cell with generous empty margin so nothing touches a neighbour. Top row in order: a white louvered weather instrument shelter box on four legs with its door closed, front view; the very same white louvered shelter with its front door swung wide open showing one tall red-liquid thermometer hanging inside; a tall outdoor wall thermometer on a plain wooden board with an empty clear glass tube and a round bulb, no scale numbers; a tall square wooden snow-depth measuring stake with alternating red and white bands, no numbers. Bottom row in order: a tall sea-level measuring pole with alternating yellow and dark blue bands, no numbers; a thick red knitted scarf folded in a loop; a bright green ribbon tied in a bow with two tails; a round glossy sticker of a very hot smiling sun with flame-like rays."
+  },
+  {
+   "id": "sheet-friends",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 3 rows, twelve separate full-body figures, one centered per equal cell with generous empty margin so nothing touches a neighbour, all the same height, feet on one common baseline per row. Each column is one animal child: column one a white rabbit in a blue vest, column two a small hedgehog in a yellow vest, column three a yellow duckling in a green vest, column four a grey kitten in an orange vest. Row one: each stands comfortably and smiles facing front. Row two: the same four shiver with cold, arms wrapped around the body, bluish cheeks. Row three: the same four smile warmly while wearing a thick red knitted scarf."
+  },
+  {
+   "id": "piece-water",
+   "refs": [
+    "city.png"
+   ],
+   "style": "prop",
+   "prompt": "One single very wide body of clear turquoise sea water in strict side view like a cross section through a tank, about twice as wide as tall, gentle waves with a thin white foam line along the top edge, soft light rays and a few small bubbles inside, slightly darker toward the bottom, left, right and bottom edges cut perfectly straight. Solid and opaque water, no fish, no ground."
+  },
+  {
+   "id": "piece-snow",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "One single very wide bank of fresh fluffy white snow in strict side view, about four times wider than tall, soft gently wavy top edge with tiny sparkles, pale blue shading below, flat straight bottom edge, left and right ends cut perfectly vertical so it can cover the whole ground of a scene. Solid and opaque."
+  },
+  {
+   "id": "bg-quay",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "An old harbour quay wall seen straight on from the water. A tall plain wall of large pale stones fills the lower two thirds from edge to edge, with moss near the bottom and a few iron rings only at the far left and far right. On top of the wall: a small red-roofed harbour house at the left, bollards, a lighthouse at the far right, and bright morning sky above. The middle of the wall is plain and empty. No boats and no water in front of the wall."
+  },
+  {
+   "id": "bg-yard-day",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "A small elementary school yard in early winter seen straight on at eye level, soft neutral daylight, bare trees, a two-storey school building on the left with a clock-free facade, a low fence, bare brown ground with no snow at all across the lower third, and a very wide empty pale sky filling the upper two thirds."
+  },
+  {
+   "id": "bg-yard-night",
+   "refs": [
+    "references/generated/play-20261224/bg-yard-day.png"
+   ],
+   "style": "bg",
+   "prompt": "Exactly the same school yard as the reference picture with the same camera, the same building, trees, fence and ground in the same places, now late at night: deep blue starry sky, warm light in a few windows, one glowing street lamp, bare ground without any snow."
+  },
+  {
+   "id": "bg-frost-path",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "A frosty winter morning on a school path seen straight on at eye level, pale blue and pink dawn light, trees with white frost on bare branches at both far edges, a low stone wall and a school gate far behind. The lower third is one wide completely empty stone-paved path from edge to edge used as a stage floor. Large calm pale sky in the upper half. No snow on the ground, only light frost."
+  },
+  {
+   "id": "sheet-drone",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 3 columns and 2 rows, six separate figures of the same small round friendly flying scanner robot with a glossy white and mint shell, one big round glass eye, tiny leaf-shaped antenna and two small propellers, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale in every cell. In order: hovering calmly with propellers drawn wide; hovering calmly with propellers drawn narrow as the next animation frame; scanning with the glass eye glowing bright cyan; overjoyed with a curved happy eye; confused with a tilted body; reaching down with two small claw arms."
+  },
+  {
+   "id": "sheet-capsules",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game prop sprite sheet with exactly 2 columns and 2 rows, four separate large round glass capsules with brass rims, one centered per equal cell with generous empty margin so nothing touches a neighbour, all the same size. Top left: a capsule filled with a glowing yellow lightning bolt and a small light bulb. Top right: a capsule holding a blue fuel can with one drop of fuel. Bottom left: a capsule holding a small cardboard box, a loaf of bread and an apple. Bottom right: a capsule holding a small green tree growing from soil."
+  },
+  {
+   "id": "bg-canyon",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "Side view of a deep river canyon at dusk with a violet and orange sky and the first stars. Two flat grassy cliff tops stand at exactly the same height: the left cliff covers the left thirty percent of the picture and the right cliff covers the right thirty percent, with a completely empty gap between them. The flat cliff-top surface lies at sixty-five percent of the picture height from the top. A single straight railway track lies along each cliff top and ends cleanly at the edge of the gap. Far below a river glows softly, distant mountains behind. No bridge, no train."
+  },
+  {
+   "id": "sheet-mole-train",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 2 columns and 2 rows, four separate figures of the same small rounded green and brass toy locomotive in strict side view facing right, driven by a cheerful mole engineer with a blue cap and goggles leaning out of the cab, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale and the same wheel baseline in every cell. In order: rolling along, wheels in the first position; rolling along, wheels turned to the next position; stopped, the mole startled with paws on the cheeks; the mole cheering with one arm raised."
+  },
+  {
+   "id": "piece-rail",
+   "refs": [
+    "city.png"
+   ],
+   "style": "prop",
+   "prompt": "One single wide straight wooden railway bridge segment in strict side view, a thick plank deck with one steel rail along the top edge and sturdy cross beams below, both ends cut perfectly vertical, about five times wider than tall, the plain wide wooden side board empty and smooth so that words can be written on it later, centered with a small margin."
+  },
+  {
+   "id": "sheet-bridge",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game prop sprite sheet with exactly 4 columns and 2 rows, eight separate objects, one centered per equal cell with generous empty margin so nothing touches a neighbour. Top row in order: a big steel crane hook hanging from a short chain; a fluffy grey smoke puff; a fluffy fresh green puff made of leaves; a brass station bell. Bottom row: the same friendly planet Earth with a simple face in four states in order: comfortable and smiling with a light blue glow; warm and a little sweaty with a soft orange glow; very hot and dizzy with a strong red glow; relieved and smiling with small green leaves around it."
+  },
+  {
+   "id": "bg-lab",
+   "refs": [
+    "room.png"
+   ],
+   "style": "bg",
+   "prompt": "A bright seaside science laboratory seen straight on. One very large empty clean glass aquarium tank with thin brass edges stands in front, filling the middle eighty-four percent of the width and the lower seventy percent of the height, its front face parallel to the picture, completely empty inside with a plain pale back wall. Behind and above it: shelves with shells and glass flasks, a round window with sunshine, soft teal, white and pale wood colours."
+  },
+  {
+   "id": "piece-land",
+   "refs": [
+    "city.png"
+   ],
+   "style": "prop",
+   "prompt": "One single tall rectangular block of coastal land in strict front view like a cross section, about twice as tall as wide, a flat top with a thin layer of green grass, below it brown soil and layered warm grey rock all the way down, left, right and bottom edges cut perfectly straight and vertical, nothing standing on it."
+  },
+  {
+   "id": "sheet-lab",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game prop sprite sheet with exactly 4 columns and 2 rows, eight separate objects, one centered per equal cell with generous empty margin so nothing touches a neighbour. Top row in order: a large thick block of glacier ice on a piece of brown rock; the same glacier ice half melted and dripping on the same rock; the same rock with only a little ice left and water running down; a warm desk heat lamp with an orange glowing bulb facing left. Bottom row in order: a small yellow triangular flag on a stick; a striped swim ring; the brown otter from the reference sitting in a striped swim ring with arms up, happy; the same otter in the swim ring looking surprised with a small splash."
+  },
+  {
+   "id": "bg-island",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "Isometric bird's-eye view of one small seaside island town in clear morning light. Six large empty square building plots of light sand colour, clearly separated and all the same size, are arranged in two rows of three across the middle of the picture. Around the back left plot: a school with a running track. Around the back center plot: low houses with red roofs in a dip of the land. Around the back right plot: a paved bus plaza with two buses. Around the front left plot: a riverside footpath. Around the front center plot: a market street with colourful awnings. Around the front right plot: a small grassy hill park. Blue sea around the island. The six plots are completely empty."
+  },
+  {
+   "id": "bg-island-storm",
+   "refs": [
+    "references/generated/play-20261224/bg-island.png"
+   ],
+   "style": "bg",
+   "prompt": "Exactly the same island town as the reference picture with the same camera, the same buildings and the same six empty square plots in the same places, now on a dramatic stormy summer evening: dark violet and orange sky light, wet shining streets, choppy dark sea, long shadows. The six plots stay clearly visible and empty."
+  },
+  {
+   "id": "sheet-gauges",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game icon sprite sheet with exactly 4 columns and 2 rows, eight separate chunky rounded glossy icons, one centered per equal cell with generous empty margin so nothing touches a neighbour, all the same visual size. Top row in order: a dark grey smoke cloud; a red heart; a wooden crate; a golden star. Bottom row in order: a hot orange flame-like heat wave drop; a blue rain drop; a neat stack of two orange building bricks; a green leaf with a check mark."
+  },
+  {
+   "id": "sheet-weather",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 2 rows, eight separate figures, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale in every cell. Top row: the same chubby cloud character in four states in order: white and fast asleep; white and smiling awake; grey and puffing out its cheeks ready to rain; big dark blue storm cloud, determined, with rain falling from it. Bottom row: the same round sun character in four states in order: gentle pale yellow and smiling; bright orange and very hot with long flaming rays; a sleepy crescent moon character with a nightcap; a small snow cloud character, pale blue, happily scattering snowflakes."
+  },
+  {
+   "id": "sheet-beaver",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 1 row, four separate full-body figures of the same cheerful beaver builder with a yellow safety helmet, blue overalls and a tool belt, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale and the same baseline in every cell. In order: standing and holding a rolled blueprint; swinging a wooden hammer up; hitting down with the wooden hammer; cheering with both arms up."
+  },
+  {
+   "id": "bg-theater",
+   "refs": [
+    "room.png"
+   ],
+   "style": "bg",
+   "prompt": "Inside a tiny cozy forest movie theater seen straight on from the back. One large blank cream-white screen with a thin wooden frame hangs in the center of the upper part, sixty percent of the picture width and fifty percent of the picture height, perfectly flat and parallel to the picture. Deep red velvet curtains with gold tassels on both sides, warm small wall lamps, a wooden stage edge below the screen, and a dark empty floor across the lower quarter."
+  },
+  {
+   "id": "sheet-raccoon",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 2 rows, eight separate figures, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale within each row, on one common baseline per row. Top row: the same raccoon movie projectionist in a dark blue vest and bow tie standing beside a small brass film projector, four poses in order: greeting with one paw; turning the projector crank; scratching the head, puzzled; clapping happily. Bottom row: a small group of three animal children (hedgehog, rabbit and duckling) sitting together on one red cinema bench seen from the front, four moods in order: waiting calmly; watching in wonder with open mouths; puzzled with tilted heads; cheering with arms up."
+  },
+  {
+   "id": "film-road",
+   "refs": [
+    "city.png"
+   ],
+   "style": "film",
+   "prompt": "Three separate square story illustrations of equal size side by side in one row with plain white gaps between them, about a low coastal road beside the sea. Panel one: high sea water washes over the low coastal road. Panel two: a small bus and a cyclist have stopped safely before the flooded road and cannot pass. Panel three: the same bus and cyclist travel happily along another road higher up on the hill, away from the water."
+  },
+  {
+   "id": "film-wetland",
+   "refs": [
+    "city.png"
+   ],
+   "style": "film",
+   "prompt": "Three separate square story illustrations of equal size side by side in one row with plain white gaps between them, about a reed wetland at a river mouth. Panel one: sea water flows deep into the reed wetland. Panel two: water birds and small crabs crowd together on one small patch of reeds that is left. Panel three: an adult and two children with binoculars and rubber boots watch over the birds and plant new reeds on higher ground."
+  },
+  {
+   "id": "film-heat",
+   "refs": [
+    "city.png"
+   ],
+   "style": "film",
+   "prompt": "Three separate square story illustrations of equal size side by side in one row with plain white gaps between them, about a very hot summer in a city park. Panel one: a huge blazing sun over the city park with shimmering hot air. Panel two: the playground stands empty and two children with an adult are too hot to play, sweating. Panel three: the same children and adult rest happily under a wide shade canopy with water bottles and a cool mist."
+  },
+  {
+   "id": "film-drought",
+   "refs": [
+    "city.png"
+   ],
+   "style": "film",
+   "prompt": "Three separate square story illustrations of equal size side by side in one row with plain white gaps between them, about a small forest without rain. Panel one: a cloudless pale sky over the forest and a stream that has nearly dried up. Panel two: cracked dry soil with drooping young trees and brown leaves. Panel three: an adult and two children check the soil and water the young trees with watering cans."
+  },
+  {
+   "id": "bg-market",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "An autumn village market stall seen straight on. A long sturdy wooden counter crosses the whole picture and its top surface lies at seventy-five percent of the picture height from the top. A green and cream striped awning hangs along the top edge with small warm lanterns. On the far left and far right ends of the counter: baskets with folded clothes, jars and repaired toys. Behind the counter a soft blurred golden autumn village square. The middle seventy percent above the counter is empty so that a large weighing scale can stand there."
+  },
+  {
+   "id": "sheet-scale",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "prop",
+   "prompt": "A game prop sprite sheet with exactly 3 columns and 2 rows, six separate parts of one brass and dark wood balance scale and its weights, one centered per equal cell with generous empty margin so nothing touches a neighbour. In order: the tall centre stand with a heavy round foot and a small pointed top, without arms; one long perfectly horizontal decorated brass beam with a ring in the middle and a small hook at each end; one wide shallow brass pan hanging from three short chains that meet in one ring at the top; a round heavy grey stone weight shaped like a smoke cloud; a heavy wooden crate weight with rope; a red locking pin with a round pull ring."
+  },
+  {
+   "id": "sheet-bear",
+   "refs": [
+    "chars.png"
+   ],
+   "style": "char",
+   "prompt": "A game character sprite sheet with exactly 4 columns and 1 row, four separate figures of the same big gentle brown bear shopkeeper with a green apron and a straw hat, drawn from the waist up as if standing behind a counter, one centered per equal cell with generous empty margin so nothing touches a neighbour, the same scale in every cell. In order: smiling with paws resting in front; holding one paw to the chin and thinking; surprised with raised eyebrows and open mouth; laughing and giving a thumbs up."
+  },
+  {
+   "id": "bg-promise",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "A giant friendly old tree on a grassy hill at golden sunset seen straight on. Its thick branches spread horizontally across the whole upper third of the picture with green and gold leaves and a few short empty strings hanging down. Below the branches a wide open warm sky and soft meadow with small lights. The middle of the picture is open and calm."
+  },
+  {
+   "id": "bg-day-morning",
+   "refs": [
+    "room.png"
+   ],
+   "style": "bg",
+   "prompt": "A cozy child's bedroom in early morning seen straight on like a dollhouse room, with three clearly separate places across the picture. Left: a dim shadowy reading corner under the stairs with one small stool and a pile of books. Center: a wide ceiling lamp, a floor lamp and a desk lamp all around one armchair. Right: a big sunny window seat with cushions, bright daylight streaming onto it. The floor in front is open."
+  },
+  {
+   "id": "bg-day-road",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "A friendly neighbourhood street on the way to school in the morning seen straight on like a stage, with three clearly separate places across the picture. Left: one parked family car at the curb with its door open. Center: a safe leafy footpath with a zebra crossing and a traffic light showing green for walking. Right: a wide busy road full of fast cars with no crossing. The pavement in front is open."
+  },
+  {
+   "id": "bg-day-lunch",
+   "refs": [
+    "room.png"
+   ],
+   "style": "bg",
+   "prompt": "A bright school lunch room at noon seen straight on like a stage, with three clearly separate places across the picture. Left: one table with an overfull tray piled with far too much food beside a food waste bin. Center: an empty table with an empty tray and an empty chair. Right: a serving counter where a tray holds a neat balanced meal of rice, soup, vegetables and fish in sensible portions. The floor in front is open."
+  },
+  {
+   "id": "bg-day-heat",
+   "refs": [
+    "city.png"
+   ],
+   "style": "bg",
+   "prompt": "A school yard on a very hot early afternoon seen straight on like a stage, with three clearly separate places across the picture. Left: a big leafy tree with cool shade, a bench and a drinking fountain. Center: an open sun-baked playground with shimmering hot air and no shade. Right: the open glass door of a cool indoor shelter room with blue curtains, a water jug and soft seats. The ground in front is open."
+  },
+  {
+   "id": "bg-day-bag",
+   "refs": [
+    "room.png"
+   ],
+   "style": "bg",
+   "prompt": "A cozy craft corner of a home in golden late afternoon light seen straight on like a stage, with three clearly separate places across the picture. Left: a sturdy repair table with a sewing kit, thread, scissors in a cup and patches. Center: a shop window with brand-new shiny backpacks on display. Right: a very heavy pile of books and a worn old green backpack with a torn hanging strap. The floor in front is open."
+  }
+ ]
+}

@@ -23,7 +23,7 @@
 | `assets/home.webp` | `references/backgrounds/chatgpt_generated_13.png` | 시작·작전실 | WebP, 1672×941 |
 | `assets/city.webp` | `references/backgrounds/chatgpt_generated_14.png` | 도시 조사 | WebP, 1672×941 |
 | `assets/coast.webp` | `references/backgrounds/chatgpt_generated_15.png` | 해수면 모형 실험 | WebP, 1672×941 |
-| `assets/generated/round2/record-run-bg.webp` | GPT 이미지(gpt-imagegen, 2026-12-22, `assets/concept-art/scene-observe-v2.webp` 참고, 글자 없음) | 증거 판독실 달리기 배경 | WebP, 1440×450 |
+| `_unused/art-superseded-20261224/record-run-bg.webp`(2026-12-24 화면에서 빠짐) | GPT 이미지(gpt-imagegen, 2026-12-22, `assets/concept-art/scene-observe-v2.webp` 참고, 글자 없음) | 증거 판독실 달리기 배경 | WebP, 1440×450 |
 | `assets/bedroom.webp` | `references/backgrounds/chatgpt_generated_17.png` | 생활 선택 | WebP, 1672×941 |
 | `assets/design.webp` | `references/backgrounds/chatgpt_generated_19.png` | 도시 설계 | WebP, 1672×941 |
 | `assets/storm.webp` | `references/backgrounds/chatgpt_generated_20.png` | 기후 조건 시험 | WebP, 1672×941 |
@@ -277,3 +277,25 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 
 - `audio/bgm/final-theme-lv.mp3`: 같은 Suno 곡에 +2.6 dB만 더한 파일(메인 테마와 크기 맞춤). 출처·권리는 위 배경음 2곡 줄과 같다.
 - `audio/voices/{welcome-1,facility-0~4,hint-1~3,hint-4a,hint-4b,hint-9}-lv.mp3`: 같은 ElevenLabs 녹음에 +2.2~3.3 dB와 −1.5 dBTP 리미터만 더한 파일. 목소리·요금제·권리는 원래 줄과 같고, 줄마다 `audio/voices/manifest.json`에 원본 SHA를 남겼다. 원본은 `_unused/audio-superseded-20261205/`.
+
+## 열 스테이지 놀이 그림 · 2026-12-24 (`assets/stages/*.webp`)
+
+- 원본: `references/generated/play-20261224/*.png`. GPT 이미지(Codex 기본 이미지 도구, ChatGPT 로그인, `gpt-imagegen` 스킬)로 2026-12-24에 한 장씩 만들었다. 캐릭터는 이 게임의 기존 다람쥐·수달 그림을 참고 이미지로 넣어 화풍을 맞췄고, 글자·로고·실제 상표는 넣지 않았다. 프롬프트 전부는 `references/generated/play-20261224/prompts.json`.
+- 가공: `scripts/build-stage-art.py` + `scripts/stage-art.json`(어느 원본의 어느 칸이 어떤 이름인지). 옅은 안개를 걷고 칸마다 잘라 같은 크기 시트로 다시 짰다. 그림 내용은 바꾸지 않았다.
+
+| 파일 | 쓰는 곳 |
+| --- | --- |
+| `board-paper·wood·scanner·station·lab·marquee·story·chalk·blueprint` | 활동마다 다른 질문판(원본 `sheet-boards`) |
+| `tools`, `friends`, `squirrel`, `weather`, `snow`, `water`, `one-sun·ruler·pole·thermo`, `bg-hill·yard-day·yard-night·frost·quay` | 활동 1 관측 도구 놀이, 활동 1·2 그림표 |
+| `owl`, `desk`, `bg-desk` | 활동 2 부엉이 탐정의 밤 책상 |
+| `drone`, `capsules` | 활동 3 꼬마 드론 스캐너 |
+| `train`, `bridge`, `rail`, `bg-canyon` | 활동 4 협곡 다리와 두더지 기차 |
+| `lab`, `land`, `water`, `bg-lab` | 활동 5 바닷가 수조 |
+| `raccoon`, `film-road·wetland·heat·drought`, `bg-theater` | 활동 6 꼬마 극장 |
+| `squirrel`, `gauges`, `weather`, `bg-day-morning·road·lunch·heat·bag` | 활동 7 다람쥐의 하루 |
+| `bear`, `scale`, `gauges`, `bg-market`, `bg-promise` | 활동 8 저울 가게와 약속 나무 |
+| `beaver`, `gauges`, `weather`, `bg-island`, `bg-island-storm` | 활동 9·10 섬 도시와 폭풍 시험 |
+
+## 안내 말을 맞춘 목소리 11개 · 2026-12-24
+
+- `audio/voices/{el-hint-0-v2,el-hint-1,el-hint-3,el-hint-7-v2,el-hint-8,el-retry-7-v3,el-retry-8-v2}.mp3`(잎새 · ElevenLabs Bee), `audio/voices/{el-hint-4b,el-hint-5-v2,el-retry-5-v4,el-learn-detail-5-v2}.mp3`(물방울 · ElevenLabs SK): 활동 화면이 새 놀이로 바뀌어 화면 글과 말을 맞추려고 같은 목소리·`eleven_v4`·공식 API로 다시 만들었다. 줄별 요청 ID와 받아쓰기 결과는 `docs/VOICE-FILL-20261118.json`. 요금제·권리는 다른 ElevenLabs 대사와 같다.

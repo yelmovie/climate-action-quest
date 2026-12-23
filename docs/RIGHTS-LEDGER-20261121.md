@@ -166,3 +166,14 @@
 | VOX-05 | 해당 없음(재생 안 하는 파일) | 근거 약함(그대로) | Higgsfield 조건 |
 
 - 줄 수(12-06): 전체 34줄 · 확인됨 30 · 근거 약함 4(IMG-14, VID-04, VOX-02, VOX-05) · 출처 미확인 0. 오답음 `wrong-glide-01.mp3`(자체 제작, 위 절)는 효과음 줄 밖의 새 파일이라 줄 수에 넣지 않았다.
+
+## 2026-12-24 추가한 그림과 목소리
+
+활동 1~10의 놀이 화면을 새로 만들며 더한 파일이다. 상태는 2026-12-06 증빙 연결 절과 같은 증빙으로 적었다.
+
+| 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
+|---|---|---|---|---|---|
+| **IMG-17** 열 활동 놀이 그림 55장: `assets/stages/*.webp` | Codex 기본 이미지 도구(GPT 이미지, ChatGPT 로그인). 이 게임의 다람쥐·수달 그림을 화풍 참고로 붙였다. 자르기·크기 맞춤은 `scripts/build-stage-art.py`(Pillow) | 2026-12-24. 원본 43장 `references/generated/play-20261224/*.png`, 프롬프트 전부 `references/generated/play-20261224/prompts.json`, 어느 원본의 어느 칸인지 `scripts/stage-art.json` | IMG-04 등과 같은 도구·계정(`chatgpt-plan-pro`, `openai-terms-output-ownership`) | 위 파일, `assets/CREDITS.md` 「열 스테이지 놀이 그림」, `docs/rights-evidence/` | 확인됨 · 요금제 캡처는 2026-12-06 시점 |
+| **VOX-08** 안내 말을 맞춘 새 녹음 11개: `el-hint-0-v2`, `el-hint-1`, `el-hint-3`, `el-hint-7-v2`, `el-hint-8`, `el-retry-7-v3`, `el-retry-8-v2`(잎새 Bee), `el-hint-4b`, `el-hint-5-v2`, `el-retry-5-v4`, `el-learn-detail-5-v2`(물방울 SK) | ElevenLabs 공식 API `eleven_v4`, VOX-01과 같은 목소리·계정 | 2026-12-24. 줄별 요청 ID·받아쓰기·SHA-256: `docs/VOICE-FILL-20261118.json` | ElevenLabs Creator 유료 요금제(`elevenlabs-plan-creator-20261206-masked`) | `docs/VOICE-FILL-20261118.json`, `assets/CREDITS.md`, `src/voice-lines.js` | 확인됨 |
+
+- 줄 수(12-24): 전체 36줄 · 확인됨 32 · 근거 약함 4 · 출처 미확인 0. 새 녹음으로 바뀐 옛 파일(`hint-1-lv`, `hint-3-lv`, `hint-4b-lv`, `el-hint-0`, `el-hint-5`, `el-hint-7`, `hint-8`, `el-retry-5-v3`, `el-retry-7-v2`, `el-retry-8`, `el-learn-detail-5`)은 `_unused/audio-superseded-20261224/voices/`로 옮겨 배포본에서 뺐다.

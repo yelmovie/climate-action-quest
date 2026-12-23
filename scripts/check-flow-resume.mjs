@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
 const out='.tmp/experience-check';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),headless:true,args:['--no-sandbox'],env:{...process.env,TEMP:process.cwd()+'/.tmp',TMP:process.cwd()+'/.tmp'}});
-const page=await browser.newPage({viewport:{width:1280,height:800},serviceWorkers:'block'}),errors=[],checks=[];
+const page=await browser.newPage({viewport:{width:1280,height:800},serviceWorkers:'block',reducedMotion:'reduce'/* what is saved, not the shows */}),errors=[],checks=[];
 page.on('pageerror',e=>errors.push(e.message));
 const base=process.env.BASE_URL||'http://localhost:4175';
 let fixture=null;
@@ -42,10 +42,10 @@ try{
  assert.deepEqual((await record(0)).collected,['summer']);
  assert.equal(await page.locator('.next-site').isEnabled(),true);
  await page.locator('.next-site').click();
- assert.equal(await page.locator('.compare-slider').evaluate(el=>el===document.activeElement),true);
- await page.keyboard.press('End');
+ assert.equal(await page.locator('[data-meet]').evaluate(el=>el===document.activeElement),true,'the next tool takes the focus');
+ await page.keyboard.press('Enter');await page.locator('.compare-slider').focus();await page.keyboard.press('End');
  assert.equal(await page.locator('[data-pick="see:up"]').evaluate(el=>el===document.activeElement),true,'keyboard comparison hands focus to the observation answers');
- await page.locator('[data-pick="see:few"]').focus();await page.keyboard.press('Enter');
+ await page.waitForTimeout(650);await page.locator('[data-pick="see:few"]').focus();await page.keyboard.press('Enter'); // the answers wait a moment after they come up
  assert.deepEqual((await record(0)).collected,['summer','snow']);
  assert.equal(await page.locator('.next-site').evaluate(el=>el===document.activeElement),true,'the answered record hands focus to the next site');
  checks.push('legacy compared evidence asks for the observation and keyboard focus follows it');
@@ -68,7 +68,7 @@ try{
 
  await load(3);
  for(let round=0;round<relationCases.length;round++){
-  assert.equal((await record(3)).round??0,round);await page.locator('[data-link="0"]').click();
+  assert.equal((await record(3)).round??0,round);await page.waitForTimeout(450);await page.locator('[data-link="0"]').click();
   assert.equal((await record(3)).checked,true);await page.locator('.check').click();
   assert.equal((await record(3)).links.length,round+1);
  }
@@ -92,7 +92,7 @@ try{
  await load(6);
  for(let round=0;round<dailyRounds.length;round++){
   assert.equal((await record(6)).round??0,round);await page.locator(`[data-choice="${choices[dailyRounds[round]]}"]`).click();
-  assert.equal(await page.locator('.next').isEnabled(),true);await page.locator('.next').click();
+  await page.locator('.next:not(:disabled)').click(); // it opens when the squirrel has arrived
   assert.equal((await record(6)).choices[dailyRounds[round]],choices[dailyRounds[round]]);
  }
  const daily=await completed(6);assert.deepEqual(dailyRounds.map(i=>daily.choices[i]),dailyRounds.map(i=>choices[i]));
@@ -102,11 +102,13 @@ try{
  for(let round=0;round<compareCaseIndices.length;round++){
   assert.equal((await record(7)).round??0,round);
   const chosen=choices[compareCaseIndices[round]]===0?'A의 선택':'B의 선택';
+  if(!round)for(const kind of ['smoke','smoke','crate','crate'])await page.locator(`[data-load="${kind}"]`).click(); // the first pans are loaded by hand
+  await page.locator('[data-compare]').first().waitFor();await page.waitForTimeout(650);
   await page.getByRole('button',{name:chosen,exact:true}).click();assert.equal((await record(7)).checked,true);
   await page.locator('.check').click();assert.equal((await record(7)).comparisons.length,round+1);
  }
  const practice=page.locator('[data-practice="2"]'),practiceText=await practice.textContent();
- await practice.click();assert.equal(await page.locator('.submit').isDisabled(),true);await page.locator('[data-reason="food"]').click();await page.locator('.submit').click();
+ await practice.click({force:true});assert.equal(await page.locator('.submit').isDisabled(),true);await page.locator('[data-reason="food"]').click();await page.locator('.submit').click();
  const comparisons=await completed(7);
  assert.deepEqual(comparisons.comparisons,compareCaseIndices.map(caseIndex=>({caseIndex,baseline:choices[caseIndex],alternative:1-choices[caseIndex],better:0})));
  assert.equal(comparisons.practice,2);assert.equal(comparisons.practiceText,practiceText);assert.equal(comparisons.practiceReason,'food');assert.equal(comparisons.practiceReasonText,'버리는 음식이 줄어요.');

@@ -2,19 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {evidenceSites,evidenceTransfer,cityDistricts,facilities} from '../src/activity-data.js';
-import {spanHints,responseFacts,responseSentence,responseWords} from '../src/activity-rules.js';
+import {recordChange,responseFacts,responseSentence,responseWords} from '../src/activity-rules.js';
 import {activityAction} from '../src/activity-guide.js';
-import {observationChart} from '../src/observation-visuals.js';
+import {pictureChart} from '../src/record-pictures.js';
 import {freshState,normalizeState,chapterDone} from '../src/state.js';
 
 const district=id=>cityDistricts.find(d=>d.id===id),facility=id=>facilities.find(f=>f.id===id);
 
-test('each judging-room record shows whether it runs for days or years, and the hints never say which',()=>{
+test('each judging-room record shows whether it runs for days or years, in words a child would say',()=>{
  for(const site of evidenceSites){
   assert.equal(Boolean(site.periods),!site.climate,site.id+': short weather records and multi-year records are told apart by their labels');
-  const hints=spanHints(site);assert.equal(hints.length,3);
-  for(const hint of hints){assert.ok(!/하루나 며칠 동안의 기록|여러 해 동안의 기록|날씨|기후/.test(hint),site.id+': hint names the answer');}
-  assert.match(hints[1],site.climate?/1991·2021/:/밤|월/);
   // The claim is a sentence a child would say; the reason after it talks about this record, without research words.
   for(const text of [site.judgment,site.why,site.clue])assert.ok(!/경향|근거|기준점|장기적|확정/.test(text),site.id+': '+text);
  }
@@ -26,7 +23,7 @@ test('+1 check: two records of the same period, only one supports the claim',()=
  const [a,b]=evidenceTransfer.cards;
  assert.equal(evidenceTransfer.cards.length,2);assert.equal(evidenceTransfer.cards.filter(c=>c.supports).length,1);
  // Same quantity and the same (multi-year) period on both cards: the period cannot be the deciding clue.
- assert.equal(a.unit,b.unit);for(const card of [a,b]){assert.equal(card.periods,undefined);assert.match(observationChart(card),/1991~1994년/);assert.match(observationChart(card),/2021~2024년/);assert.match(observationChart(card),/예시 연도/);assert.match(observationChart(card),/가상 자료/);}
+ assert.equal(a.unit,b.unit);for(const card of [a,b]){assert.equal(card.periods,undefined);for(const words of [/1991~1994년/,/2021~2024년/,/가상 자료/])assert.match(pictureChart(card),words);}
  const up=evidenceTransfer.cards.find(c=>c.supports),mixed=evidenceTransfer.cards.find(c=>!c.supports);
  assert.ok(up.now.every((v,i)=>v>up.past[i]),'supporting record rises in every pair');
  // The other record also changes in every pair, so "the bars differ" is not enough either: it has no direction.
@@ -61,10 +58,10 @@ test('learning judgments are kept in the activity records; city props still open
 });
 
 test('next-action lines name the new steps',()=>{
- assert.match(activityAction(1,{}),/맞는 문까지 달려/);
+ assert.match(activityAction(1,{}),/돋보기/);
  assert.match(activityAction(0,{open:0,compared:['summer'],collected:[]}),/알맞은 말/);
  // A save left in the older bar-pair step (checked, no pairOk) simply goes on.
- assert.match(activityAction(1,{checked:true}),/다음 기록 들기/);
+ assert.match(activityAction(1,{checked:true}),/다음 기록을 눌러요/);
  // 2026-12-22: the side-by-side check (한파 한 번 / 여러 해) comes first; tests/period-contrast.test.mjs covers its steps.
  assert.match(activityAction(1,{round:4,contrast:{ok:true,done:true}}),/맞는 기록을 눌러요/);
  assert.match(activityAction(1,{round:4,contrast:{ok:true,done:true},plus:{ok:true}}),/제출/);
@@ -75,17 +72,11 @@ test('next-action lines name the new steps',()=>{
 });
 
 // 2026-12-01: an observation note is kept only after the learner says how the later bars stand against the earlier ones.
-test('each observation record has one readable change, a sentence that says it back and hints that never name the answer',async()=>{
- const {recordChange,recordSentence,recordHints,seeWords}=await import('../src/activity-rules.js');
- const {evidenceSites}=await import('../src/activity-data.js');
+test('each observation record has one readable change',()=>{
  const byId=Object.fromEntries(evidenceSites.map(site=>[site.id,recordChange(site)]));
  assert.deepEqual(byId,{summer:'up',rain:'up',snow:'few',flower:'down',sea:'up',cold:'few',warm:'up',storm:'few'});
  // Day or week weather records are exactly the ones where only one or two bars move.
  for(const site of evidenceSites)assert.equal(recordChange(site)==='few',!site.climate,site.id);
- assert.match(recordSentence(evidenceSites[2]),/달라진 때는 밤뿐이에요\. 어제와 오늘/);
- assert.match(recordSentence(evidenceSites[5]),/화·수뿐/);
- assert.match(recordSentence(evidenceSites[3]),/2021~2024년 막대 네 개가 모두 더 낮아요\. .*일찍 피었다/);
- for(const site of evidenceSites){const hints=recordHints(site);assert.equal(hints.length,3);for(const hint of hints)assert.ok(!hint.includes(seeWords[recordChange(site)]),site.id+' hint names the answer');}
 });
 
 // 2026-12-02: stages 1, 2, 4 and 5 open with one prediction; the recap reads the game's own data and accepts any guess.

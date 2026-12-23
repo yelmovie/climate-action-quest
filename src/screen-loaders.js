@@ -17,8 +17,10 @@ export function loadStyle(name, anchor) {
   return promise;
 }
 
+// Each illustrated stage brings its own style; the pictures load with the screen that shows them.
+const STAGE_STYLES = ['stage-01-tools', 'stage-02-records', 'stage-03-drone', 'stage-04-bridge', 'stage-05-tank', 'stage-06-theater', 'stage-07-day', 'stage-08-scale', 'stage-09-island', 'stage-10-storm'];
+
 export async function loadActivity(index) {
-  const visualStyle = index < 4 ? './observation-visuals.css' : index < 8 ? './impact-visuals.css' : './city-visuals.css';
   const [module] = await Promise.all([
     import('./activities.js'),
     // These are the activity's dependencies. Request them together on entry
@@ -26,12 +28,13 @@ export async function loadActivity(index) {
     import('./activity-data.js'),
     import('./activity-guide.js'),
     import('./activity-playback.js'),
-    import('./manipulation.js'),
-    import('./observation-visuals.js'),
-    import('./impact-visuals.js'),
-    import('./city-visuals.js'),
-    loadStyle(visualStyle, 'responsive-style'),
+    import('./stage-kit.js'),
+    import('./stage-sheets.js'),
+    import('./record-pictures.js'),
+    import('./island-board.js'),
     loadStyle('./activity-screen.css', 'glass-style'),
+    loadStyle('./stage-kit.css', 'glass-style'),
+    loadStyle(`./${STAGE_STYLES[index]}.css`, 'glass-style'),
   ]);
   return module;
 }
