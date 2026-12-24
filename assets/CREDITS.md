@@ -299,3 +299,9 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 ## 안내 말을 맞춘 목소리 11개 · 2026-12-24
 
 - `audio/voices/{el-hint-0-v2,el-hint-1,el-hint-3,el-hint-7-v2,el-hint-8,el-retry-7-v3,el-retry-8-v2}.mp3`(잎새 · ElevenLabs Bee), `audio/voices/{el-hint-4b,el-hint-5-v2,el-retry-5-v4,el-learn-detail-5-v2}.mp3`(물방울 · ElevenLabs SK): 활동 화면이 새 놀이로 바뀌어 화면 글과 말을 맞추려고 같은 목소리·`eleven_v4`·공식 API로 다시 만들었다. 줄별 요청 ID와 받아쓰기 결과는 `docs/VOICE-FILL-20261118.json`. 요금제·권리는 다른 ElevenLabs 대사와 같다.
+
+## 마을 조사소 배경 · 2026-12-25 (`assets/village-office.webp`)
+
+- 시설 1 「마을 조사소」와 활동 3·4의 뒤 배경이다. 전에는 언덕 관측소와 같은 `city.webp`를 썼다. `city.webp`는 언덕 관측소(시설 0)와 활동 1·2에 그대로 남아 있다.
+- 원본: `references/generated/village-office-20261225/village-office-1.png`(1672×941). GPT 이미지(Codex 기본 이미지 도구, ChatGPT 로그인, `gpt-imagegen` 스킬)로 2026-12-25에 1회 생성했다. 이 프로젝트의 `city.webp`(화풍)와 `village.webp`의 마을 조사소 건물 부분(건물 모양)을 참고 그림으로 붙였다. 프롬프트 전문은 같은 폴더 `PROMPT.txt`. 글자·로고·수치·사람은 없다.
+- 가공: 같은 폴더 `make.py`(Pillow)가 WebP quality 88로 바꾼다. 학교 종탑 꼭대기 장식의 가로대가 십자가로 보일 수 있어 그 몇 픽셀만 언덕 색으로 채웠고, 나머지 그림은 그대로다.

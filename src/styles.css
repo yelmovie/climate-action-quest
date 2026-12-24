@@ -83,6 +83,8 @@ img { max-width: 100%; }
 
 .screen { position: relative; isolation: isolate; width: 100%; height: 100dvh; overflow: hidden; }
 .scene-bg, .home-art, .facility-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 좁은 화면에서도 조사소 건물이 보이게 왼쪽을, 낮은 화면에서는 풍향계와 다람쥐가 남게 살짝 아래를 보인다. */
+.facility-art[src*="village-office"] { object-position: 9% 75%; }
 .scene-bg { background-size: cover; background-position: center; }
 .scene-bg::after { content: ""; position: absolute; inset: 0; background: #eff6e925; }
 .screen-hud { position: absolute; z-index: 20; inset: var(--edge) var(--edge) auto; display: flex; justify-content: space-between; pointer-events: none; }

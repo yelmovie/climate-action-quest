@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {SHEETS} from '../src/stage-sheets.js';
 import {sprite,cellAt,boardOf,stage,nearest,inside,keepDots,answersShown,tooSoon} from '../src/stage-kit.js';
+import {stages} from '../src/state.js';
 
 const root=new URL('../',import.meta.url);
 
@@ -23,6 +24,12 @@ test('every sheet, board and backdrop named in scripts/stage-art.json ships as a
  for(const f of files)assert.ok(existsSync(new URL(`assets/stages/${f}.webp`,root)),f);
  assert.deepEqual(readdirSync(new URL('assets/stages/',root)).filter(f=>!f.startsWith('._')&&f.endsWith('.webp')).map(f=>f.replace('.webp','')).filter(f=>!files.includes(f)),[],'no picture without a source');
  assert.match(credits,/assets\/stages/);
+});
+
+test('each of the five facilities opens on its own backdrop, and that picture ships and is credited',()=>{
+ const names=stages.map(s=>s.background),credits=readFileSync(new URL('assets/CREDITS.md',root),'utf8');
+ assert.equal(new Set(names).size,stages.length,names.join(' '));
+ for(const n of names){assert.ok(existsSync(new URL(`assets/${n}.webp`,root)),n);assert.ok(credits.includes(`${n}.webp`),n);}
 });
 
 test('the stage puts the question on its own board and keeps scene pieces inside the picture box',()=>{

@@ -177,3 +177,11 @@
 | **VOX-08** 안내 말을 맞춘 새 녹음 11개: `el-hint-0-v2`, `el-hint-1`, `el-hint-3`, `el-hint-7-v2`, `el-hint-8`, `el-retry-7-v3`, `el-retry-8-v2`(잎새 Bee), `el-hint-4b`, `el-hint-5-v2`, `el-retry-5-v4`, `el-learn-detail-5-v2`(물방울 SK) | ElevenLabs 공식 API `eleven_v4`, VOX-01과 같은 목소리·계정 | 2026-12-24. 줄별 요청 ID·받아쓰기·SHA-256: `docs/VOICE-FILL-20261118.json` | ElevenLabs Creator 유료 요금제(`elevenlabs-plan-creator-20261206-masked`) | `docs/VOICE-FILL-20261118.json`, `assets/CREDITS.md`, `src/voice-lines.js` | 확인됨 |
 
 - 줄 수(12-24): 전체 36줄 · 확인됨 32 · 근거 약함 4 · 출처 미확인 0. 새 녹음으로 바뀐 옛 파일(`hint-1-lv`, `hint-3-lv`, `hint-4b-lv`, `el-hint-0`, `el-hint-5`, `el-hint-7`, `hint-8`, `el-retry-5-v3`, `el-retry-7-v2`, `el-retry-8`, `el-learn-detail-5`)은 `_unused/audio-superseded-20261224/voices/`로 옮겨 배포본에서 뺐다.
+
+## 2026-12-25 추가한 그림
+
+| 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
+|---|---|---|---|---|---|
+| **IMG-18** 마을 조사소 배경 `assets/village-office.webp` | Codex 기본 이미지 도구(GPT 이미지, ChatGPT 로그인). 이 게임의 `city.webp`와 `village.webp`(조사소 건물 부분)를 화풍·모양 참고로 붙였다. WebP 변환은 Pillow | 2026-12-25. 원본 `references/generated/village-office-20261225/village-office-1.png`, 프롬프트 `PROMPT.txt`, 가공 `make.py`(같은 폴더) | IMG-17과 같은 도구·계정(`chatgpt-plan-pro`, `openai-terms-output-ownership`) | 위 파일, `assets/CREDITS.md` 「마을 조사소 배경」, `docs/rights-evidence/` | 확인됨 · 요금제 캡처는 2026-12-06 시점 |
+
+- 줄 수(12-25): 전체 37줄 · 확인됨 33 · 근거 약함 4 · 출처 미확인 0.
