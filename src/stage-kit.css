@@ -80,14 +80,19 @@
 .st-kept-note .done-key { padding: .3em .9em; border-radius: 16px; background: #fff3c4cc; font-size: var(--st-big); font-weight: 700; line-height: 1.3; }
 .st-kept-note .done-key strong { color: #1f6b46; white-space: nowrap; }
 .st-kept-note .done-record { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--st-small); }
-#app .st-kept-note .button { min-height: 52px; padding: .3em 1.3em; border-radius: 16px; color: #1d5439; font-size: var(--st-text); font-weight: 700; box-shadow: 0 4px 0 #b99654; }
+/* The way on is the big button of the page; doing the stage again is a quiet one beside it. */
+.st-kept-go { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: center; gap: clamp(6px, 1.4cqh, 12px) clamp(10px, 2cqw, 28px); margin-top: clamp(0px, .8cqh, 10px); }
+#app .st-kept-go .button { min-height: 48px; border-radius: 16px; font-weight: 700; }
+#app .st-kept-go .replay { padding: .3em .9em; border: 0; background: #fff8; color: #5b4a2b; font-size: var(--st-small); box-shadow: none; }
+#app .st-kept-go .activity-next { max-width: none; }
+#app .st-kept-go .activity-next .button { min-height: clamp(52px, 11cqh, 76px); padding: .3em 1.5em; font-size: var(--st-big); box-shadow: 0 5px 0 #123f2b; }
 @media (max-aspect-ratio: 1 / 1) {
   .stage.st-kept { display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; justify-items: center; gap: 10px; padding: 8px 0; box-sizing: border-box; }
   .st-kept > :is(.st-board, .st-kept-friend) { position: relative; inset: auto; translate: none; }
   .st-kept > .st-kept-note { grid-row: 2; width: 92cqw; }
   .st-kept > .st-kept-friend { grid-row: 3; align-self: end; width: auto; height: 100%; max-height: 38cqh; }
 }
-@container stage (max-height: 330px) { .st-kept-note { top: 57%; gap: 3px; padding: 0 6px; } #app .st-kept-note .button { min-height: 48px; padding: 0 1em; } .st-kept-note .done-key { padding: 0 .8em; } .st-kept-note .done-record img { width: 28px; height: 28px; } }
+@container stage (max-height: 330px) { .st-kept-note { top: 57%; gap: 3px; padding: 0 6px; } #app .st-kept-go .activity-next .button { min-height: 48px; padding: 0 1em; } .st-kept-note .done-key { padding: 0 .8em; } .st-kept-note .done-record img { width: 28px; height: 28px; } }
 
 /* Picture chart: one picture is one step (0-8). The earlier and the later period stand side by side. */
 .pc { position: relative; container: pc / inline-size; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 3%; row-gap: 2px; width: 100%; height: 100%; min-height: 0; color: #3b2a14; }

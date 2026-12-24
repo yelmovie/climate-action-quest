@@ -34,7 +34,7 @@ test('a villain line never cuts another character: it waits for the line to end 
  assert.equal(playVillainVoice('villain-1-1'),false);
  assert.deepEqual([guide.paused,players.length,isVillainSpeaking()],[false,count,false]);
  guide.onended();await turn();
- assert.match(players.at(-1).src,/el-villain-1-1\.mp3$/);assert.deepEqual([players.at(-1).paused,isVillainSpeaking()],[false,true]);
+ assert.match(players.at(-1).src,/el-villain-1-1-v2\.mp3$/);assert.deepEqual([players.at(-1).paused,isVillainSpeaking()],[false,true]);
  const first=players.at(-1);assert.equal(playVillainVoice('villain-1-2'),true);
  assert.deepEqual([first.paused,players.filter(p=>!p.paused).length,isVillainSpeaking()],[true,1,true]);
  players.at(-1).onended();assert.equal(isVillainSpeaking(),false);

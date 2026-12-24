@@ -38,7 +38,7 @@ export function recordLine(state,index){
  if(!state.completed?.includes(index)||!r?.done)return '';
  // Activities 5 and 7 have no wrong answer to count (predictions, open choices), so their clean record says what was done instead.
  if(!r.tries)return {4:'내 기록: 세 번 모두 먼저 예상하고, 실험 결과와 견줘 봤어요.',6:'내 기록: 다섯 장면 모두 건강과 안전을 지키는 선택을 골랐어요.'}[index]||'내 기록: 한 번도 틀리지 않고 혼자 해냈어요.';
- return `내 기록: 다시 보기 ${r.tries}번, 도움 ${r.hints}단계까지${r.hints>2?' 받아 해냈어요. 새로 탐구해 도움 2단계 안에 해내 보세요.':' 쓰고 혼자 해냈어요. 새로 탐구해 한 번에 맞혀 보세요.'}`;
+ return `내 기록: 다시 보기 ${r.tries}번, 도움 ${r.hints}단계까지${r.hints>2?' 받아 해냈어요. 다시 해서 도움 2단계 안에 해내 보세요.':' 쓰고 혼자 해냈어요. 다시 해서 한 번에 맞혀 보세요.'}`;
 }
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badge=(level,cls='ach-badge')=>`<img class="${cls}" src="/assets/achievement/${ICONS[level]}.webp" alt="" width="160" height="160">`;
@@ -49,5 +49,5 @@ export function achievementHtml(state,titles){
   const acts=s.activities.map(i=>{const a=activityLevel(state,i),r=state.achievement?.[i];return `<li class="ach-act is-${a}">${badge(a,'ach-mini')}<span class="ach-act-name">${i+1}. ${esc(titles[i])}</span><span class="ach-act-state">${LEVELS[a]}${r?.done?` · 다시 보기 ${r.tries}번 · 도움 ${r.hints}단계`:''}</span></li>`;}).join('');
   return `<section class="ach-standard is-${level}" aria-label="${s.code} ${LEVELS[level]}">${badge(level)}<div class="ach-copy"><p class="ach-code">[${s.code}]</p><h3>${LEVELS[level]}</h3><p class="ach-words">${esc(s.words)}</p><ul class="ach-acts">${acts}</ul></div></section>`;
  }).join('');
- return `<div class="ach-sheet"><header class="ach-head">${badge('alone','ach-head-badge')}<div><h2>나의 성취 기록</h2><p>도움 단계: 1 다시 볼 곳 · 2 비교할 단서 · 3 함께 풀기. 3단계까지 쓰면 ‘도움받아 해냈어요’예요.</p></div></header>${rows}<p class="ach-note">이 기록은 이 기기에만 저장되고 이름은 적지 않아요. 선생님은 인쇄해서 한 장으로 볼 수 있어요.</p></div><div class="ach-actions"><button type="button" class="button secondary ach-print" data-print-achievement><img src="/assets/achievement/ach-print.webp" alt="" width="40" height="40">선생님용 한 장 인쇄</button></div>`;
+ return `<div class="ach-sheet"><header class="ach-head">${badge('alone','ach-head-badge')}<div><h2>나의 성취 기록</h2><p>도움 단계: 1 다시 볼 곳 · 2 비교할 단서 · 3 함께 풀기. 3단계까지 쓰면 ‘도움받아 해냈어요’예요.</p></div></header>${rows}<p class="ach-note">이 기록은 이 기기에만 저장되고 이름은 적지 않아요. 선생님은 인쇄해서 한 장으로 볼 수 있어요.</p></div><div class="ach-actions"><button type="button" class="button primary ach-print" data-print-achievement><img src="/assets/achievement/ach-print.webp" alt="" width="40" height="40">인쇄하기</button></div>`;
 }

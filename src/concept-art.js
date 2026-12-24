@@ -42,6 +42,8 @@ export const humanArt=['scene-classroom','scene-commute','scene-cooling','scene-
 // A place illustration is context, not a generated prediction of flooding or drought.
 export const effectArt=['road','wetland','scene-heat','scene-drought'];
 export const chapterArt=['scene-observe','scene-classroom','scene-coast-landscape','scene-home','trees'];
+// The card of each activity on its facility screen. All ten differ, so a finished activity never looks like the next one.
+export const activityArt=['scene-observe','scene-snow-day','scene-commute','scene-meal','scene-coast-landscape','scene-drought','scene-home','scene-repair','trees','scene-rain-safety'];
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function artImage(id,className='',decorative=false){
   const art=conceptArt[id];if(!art)return '';

@@ -14,8 +14,7 @@
 .rc-layer .rc-record + .rc-album-close { margin-left: 0; }
 .achievement-dialog { width: min(980px, calc(100vw - 36px)); }
 .achievement-dialog .dialog-body { padding: 20px 24px 18px; }
-.achievement-dialog .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 1; }
-.ach-head { display: flex; align-items: center; gap: 14px; padding-right: 56px; margin-bottom: 12px; }
+.ach-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .ach-head h2 { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; }
 .ach-head p { font-size: 17px; color: var(--ink-soft); }
 .ach-head-badge { width: 64px; height: 64px; flex: 0 0 auto; }
@@ -33,11 +32,15 @@
 .ach-act-name { font-weight: 800; }
 .ach-act-state { color: var(--ink-soft); }
 .ach-note { font-size: 16px; color: var(--ink-soft); margin-top: 10px; }
-.ach-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* 2026-12-24: the two buttons stay on screen while the record scrolls behind them. */
+.ach-actions { position: sticky; bottom: -18px; z-index: 1; display: flex; justify-content: center; gap: 12px; margin: 12px -24px -18px; padding: 10px 24px 12px; border-top: 1px solid #d9e1d3; background: var(--paper); }
+.ach-actions .button { min-height: 56px; margin: 0; }
 .ach-print { display: inline-flex; align-items: center; gap: 8px; }
 .ach-print img { width: 36px; height: 36px; }
 @media (max-height: 460px) {
   .achievement-dialog .dialog-body { padding: 12px 14px; }
+  .ach-actions { bottom: -12px; margin: 8px -14px -12px; padding: 6px 14px; }
+  .ach-actions .button { min-height: 46px; padding-block: 2px; }
   .ach-head-badge, .ach-head p { display: none; }
   .ach-standard > .ach-badge { width: 52px; height: 52px; }
   .ach-acts { grid-template-columns: 1fr; }

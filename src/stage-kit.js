@@ -48,7 +48,8 @@ export async function fly(root,html,from,to,{duration=600,delay=0,arc=60,scale=.
 // stages because every redraw builds the screen again.
 let answersAt=-1e9;
 export const answersShown=()=>{answersAt=performance.now();};
-export const tooSoon=(ms=600)=>performance.now()-answersAt<ms;
+// A tap counts by the moment it was made: on a slow tablet the queued extra taps are handled only after the redraw.
+export const tooSoon=(ms=600)=>Math.min(globalThis.event?.timeStamp??Infinity,performance.now())-answersAt<ms;
 
 export const inside=(r,p,margin=0)=>p.x>=r.x-margin&&p.x<=r.x+r.w+margin&&p.y>=r.y-margin&&p.y<=r.y+r.h+margin;
 export function nearest(rects,p,margin=14){

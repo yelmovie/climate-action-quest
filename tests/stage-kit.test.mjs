@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {SHEETS} from '../src/stage-sheets.js';
-import {sprite,cellAt,boardOf,stage,nearest,inside,keepDots} from '../src/stage-kit.js';
+import {sprite,cellAt,boardOf,stage,nearest,inside,keepDots,answersShown,tooSoon} from '../src/stage-kit.js';
 
 const root=new URL('../',import.meta.url);
 
@@ -40,4 +40,13 @@ test('a dropped piece goes to the nearest place that is really under it, or nowh
 
 test('words joined by a middle dot are kept on one line and nothing else is touched',()=>{
  assert.equal(keepDots('할 전기·연료·물건·숲을 찾아요.'),'할 <span class="st-keep">전기·연료·물건·숲을</span> 찾아요.');assert.equal(keepDots('점이 없는 글'),'점이 없는 글');
+});
+
+// 2026-12-24: under load a redraw took over 0.4 s, the queued second and third taps were handled after it and skipped two observation tools.
+test('extra taps are told by the moment they were made, not by when a slow tablet gets round to them',()=>{
+ const drawn=ms=>{const end=performance.now()+ms;while(performance.now()<end);},at=made=>{globalThis.event={timeStamp:made};try{return tooSoon(200);}finally{delete globalThis.event;}};
+ answersShown();const shown=performance.now();drawn(260);
+ assert.equal(at(shown+120),true,'a tap made 0.12 s after the change is still an extra tap');assert.equal(at(shown+240),false,'a tap made after the pause counts');
+ assert.equal(tooSoon(200),false,'without an event the clock decides');
+ answersShown();assert.equal(at(Date.now()),true,'browsers that stamp events with the wall clock keep the guard');
 });

@@ -527,83 +527,83 @@ export const voiceLines = {
   },
   "villain-1-1": {
     "speaker": "villain",
-    "text": "오늘 눈이랑 여러 해 기후 기록을 구분했어? 내 눈송이 카드 실패야!",
-    "target": "assets/audio/voices/el-villain-1-1.mp3"
+    "text": "눈 내린 날만 보여 주고 지구가 식었다고 속이려 했는데!",
+    "target": "assets/audio/voices/el-villain-1-1-v2.mp3"
   },
   "villain-1-2": {
     "speaker": "villain",
-    "text": "내일도 눈이 오면 같은 카드 또 써먹어야지!",
-    "target": "assets/audio/voices/el-villain-1-2.mp3"
+    "text": "다음에 눈이 오면 또 속여 봐야지!",
+    "target": "assets/audio/voices/el-villain-1-2-v2.mp3"
   },
   "villain-1-3": {
     "speaker": "villain",
-    "text": "팝! 눈송이 카드가 들렸어!",
-    "target": "assets/audio/voices/el-villain-1-3.mp3"
+    "text": "앗, 여러 해 기록을 보면 다 들키는데!",
+    "target": "assets/audio/voices/el-villain-1-3-v2.mp3"
   },
   "villain-1-4": {
     "speaker": "villain",
-    "text": "가려 둔 여러 해 관측선이 보이잖아!",
-    "target": "assets/audio/voices/el-villain-1-4.mp3"
+    "text": "같은 곳에서 잰 기록끼리 비교하다니, 똑똑하잖아!",
+    "target": "assets/audio/voices/el-villain-1-4-v2.mp3"
   },
   "villain-1-5": {
     "speaker": "villain",
-    "text": "쳇, 관측판은 돌려줄게. 눈송이는 가져갈래!",
-    "target": "assets/audio/voices/el-villain-1-5.mp3"
+    "text": "내가 졌어! 가려 둔 여러 해 기록을 돌려줄게.",
+    "target": "assets/audio/voices/el-villain-1-5-v2.mp3"
   },
   "villain-2-1": {
     "speaker": "villain",
-    "text": "여러 해의 변화를 지도에서 찾아냈어? 스티커가 부족했나 봐!",
-    "target": "assets/audio/voices/el-villain-2-1.mp3"
+    "text": "빈 교실 불은 내가 몰래 켜 뒀는데, 네가 찾아냈구나!",
+    "target": "assets/audio/voices/el-villain-2-1-v2.mp3"
   },
   "villain-2-2": {
     "speaker": "villain",
-    "text": "다음엔 지도만 한 스티커를 주문해야겠군!",
-    "target": "assets/audio/voices/el-villain-2-2.mp3"
+    "text": "다음엔 학교 불을 전부 켜 둘 테다!",
+    "target": "assets/audio/voices/el-villain-2-2-v2.mp3"
   },
   "villain-2-3": {
     "speaker": "villain",
-    "text": "앗, 내 스티커 끝이 들렸어!",
-    "target": "assets/audio/voices/el-villain-2-3.mp3"
+    "text": "앗, 전기를 펑펑 쓰는 걸 들켰다!",
+    "target": "assets/audio/voices/el-villain-2-3-v2.mp3"
   },
   "villain-2-4": {
     "speaker": "villain",
-    "text": "숨긴 변화 지도가 다 펼쳐졌잖아!",
-    "target": "assets/audio/voices/el-villain-2-4.mp3"
+    "text": "물건을 만들 때도 에너지가 드는 걸 알다니!",
+    "target": "assets/audio/voices/el-villain-2-4-v2.mp3"
   },
   "villain-2-5": {
     "speaker": "villain",
-    "text": "흥, 지도를 돌려줄게. 스티커 주문은 취소!",
-    "target": "assets/audio/voices/el-villain-2-5.mp3"
+    "text": "내가 졌어! 이제 안 쓰는 불은 꼭 끌게.",
+    "target": "assets/audio/voices/el-villain-2-5-v2.mp3"
   },
   "villain-3-1": {
     "speaker": "villain",
-    "text": "수위가 바뀌면 어디가 잠기는지 봤어? 확성기 뒤에 눈금을 가렸는데!",
-    "target": "assets/audio/voices/el-villain-3-1.mp3"
+    "text": "육지 얼음이 녹아도 바다는 그대로라고 속이려 했는데!",
+    "target": "assets/audio/voices/el-villain-3-1-v2.mp3"
   },
   "villain-3-2": {
     "speaker": "villain",
-    "text": "다음엔 확성기 볼륨부터 엄청 키우겠어!",
-    "target": "assets/audio/voices/el-villain-3-2.mp3"
+    "text": "내 비밀 기지도 바닷가에 있는데… 괜찮겠지?",
+    "target": "assets/audio/voices/el-villain-3-2-v2.mp3"
   },
   "villain-3-3": {
     "speaker": "villain",
-    "text": "앗, 확성기가 옆으로 돌아갔어!",
-    "target": "assets/audio/voices/el-villain-3-3.mp3"
+    "text": "앗, 낮은 땅부터 잠기는 걸 알고 있네!",
+    "target": "assets/audio/voices/el-villain-3-3-v2.mp3"
   },
   "villain-3-4": {
     "speaker": "villain",
-    "text": "숨겨 둔 수위 눈금이 드러났잖아!",
-    "target": "assets/audio/voices/el-villain-3-4.mp3"
+    "text": "수위가 물 높이라는 것도 알고 있잖아!",
+    "target": "assets/audio/voices/el-villain-3-4-v2.mp3"
   },
   "villain-3-5": {
     "speaker": "villain",
-    "text": "쳇, 물높이 표지는 원래대로 세울게!",
-    "target": "assets/audio/voices/el-villain-3-5.mp3"
+    "text": "내가 졌어! 내 기지는 높은 곳으로 옮길래.",
+    "target": "assets/audio/voices/el-villain-3-5-v2.mp3"
   },
   "villain-4-1": {
     "speaker": "villain",
-    "text": "기후 변화에 맞는 실천을 골랐어? 계획판을 거꾸로 매달았는데!",
-    "target": "assets/audio/voices/el-villain-4-1.mp3"
+    "text": "아무리 더워도 무조건 참으라고 속이려 했는데!",
+    "target": "assets/audio/voices/el-villain-4-1-v2.mp3"
   },
   "villain-4-2": {
     "speaker": "villain",
@@ -612,23 +612,23 @@ export const voiceLines = {
   },
   "villain-4-3": {
     "speaker": "villain",
-    "text": "앗, 실천 표지가 돌아갔어!",
-    "target": "assets/audio/voices/el-villain-4-3.mp3"
+    "text": "앗, 몸도 지키고 전기도 아끼다니!",
+    "target": "assets/audio/voices/el-villain-4-3-v2.mp3"
   },
   "villain-4-4": {
     "speaker": "villain",
-    "text": "내가 가린 행동 카드가 다 보여!",
-    "target": "assets/audio/voices/el-villain-4-4.mp3"
+    "text": "하나만 바꿔서 비교할 줄도 알잖아!",
+    "target": "assets/audio/voices/el-villain-4-4-v2.mp3"
   },
   "villain-4-5": {
     "speaker": "villain",
-    "text": "흥, 실천 계획판은 네가 맡아!",
-    "target": "assets/audio/voices/el-villain-4-5.mp3"
+    "text": "내가 졌어! 나도 약속 하나 지켜 볼게.",
+    "target": "assets/audio/voices/el-villain-4-5-v2.mp3"
   },
   "villain-5-1": {
     "speaker": "villain",
-    "text": "안전한 미래 도시를 설계했어? 내가 날씨 카드로 지도 전체를 덮었는데!",
-    "target": "assets/audio/voices/el-villain-5-1.mp3"
+    "text": "내가 큰비를 몰고 왔는데, 벌써 준비해 뒀잖아!",
+    "target": "assets/audio/voices/el-villain-5-1-v2.mp3"
   },
   "villain-5-2": {
     "speaker": "villain",
@@ -637,17 +637,17 @@ export const voiceLines = {
   },
   "villain-5-3": {
     "speaker": "villain",
-    "text": "팝! 도시 구역을 가린 카드가 떨어졌어!",
-    "target": "assets/audio/voices/el-villain-5-3.mp3"
+    "text": "앗, 빗물을 모아 둘 곳까지 알고 있었어!",
+    "target": "assets/audio/voices/el-villain-5-3-v2.mp3"
   },
   "villain-5-4": {
     "speaker": "villain",
-    "text": "살펴본 도시 설계가 다시 보이잖아!",
-    "target": "assets/audio/voices/el-villain-5-4.mp3"
+    "text": "더운 곳에 그늘이 필요한 것도 알잖아!",
+    "target": "assets/audio/voices/el-villain-5-4-v2.mp3"
   },
   "villain-5-5": {
     "speaker": "villain",
-    "text": "쳇, 미래 지도는 돌려줄게. 내 기지는 더 안전하게 지어야지!",
-    "target": "assets/audio/voices/el-villain-5-5.mp3"
+    "text": "내가 졌어! 나도 이런 도시에서 살고 싶다.",
+    "target": "assets/audio/voices/el-villain-5-5-v2.mp3"
   }
 };

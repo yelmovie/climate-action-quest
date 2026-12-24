@@ -36,6 +36,13 @@ async function drag(source,target,touch=false,cancel=false){
  else{await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:12});await page.mouse.up();}
  assert.equal(await page.locator('.drag-ghost').count(),0,'drag ghost cleaned up');await page.waitForTimeout(150);
 }
+// 2026-12-24: 「새로 탐구하기」 stood alone in the middle of a finished stage and started the same stage again, while the way on
+// waited in the corner. The way on is now the big button in the middle, and the other one says what it does.
+async function wayOn(index){
+ const end=await page.evaluate(()=>{const box=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {text:e.textContent.trim(),area:r.width*r.height,middle:!!e.closest('.st-kept-note')};};return {kept:!!document.querySelector('.st-kept'),on:box('.continue-activity'),again:box('.replay'),count:document.querySelectorAll('.continue-activity').length};});
+ assert.equal(end.count,1,'activity '+index+': one way on');if(end.again)assert.equal(end.again.text,'이 활동 다시 하기','activity '+index);
+ if(end.kept){assert.ok(end.on.middle,'activity '+index+': the way on stands in the middle');assert.ok(end.on.area>end.again.area,'activity '+index+': the way on is the bigger button');}
+}
 async function video(index,preview=false){
  await page.locator('.concept-dialog video').waitFor();await page.waitForFunction(()=>document.querySelector('.concept-dialog video')?.readyState>=2);
  const metadata=await (await page.waitForFunction(()=>{const v=document.querySelector('.concept-dialog video');return v?.readyState>=2&&Number.isFinite(v.duration)&&v.videoWidth>0?{duration:v.duration,w:v.videoWidth,h:v.videoHeight}:false;})).jsonValue();assert.deepEqual({...metadata,duration:Math.round(metadata.duration)},{duration:CONCEPT_DURATION,w:1280,h:720});
@@ -43,7 +50,19 @@ async function video(index,preview=false){
  await page.locator('.concept-dialog video').evaluate((v,d)=>{v.currentTime=d/3+.2;},CONCEPT_DURATION);await page.waitForFunction(cue=>document.querySelector('.concept-caption').textContent===cue,concepts[index].cues[1]);
  if(index===0){await page.locator('.concept-pause').click();assert.ok(await page.locator('video').evaluate(v=>v.paused));await page.screenshot({path:out+'/concept-observe.png'});await page.locator('.concept-pause').click();await page.locator('video').evaluate((v,d)=>{v.currentTime=d-.15;},CONCEPT_DURATION);await page.locator('.concept-play').waitFor();assert.equal(await page.locator('.concept-end').isVisible(),true);}
  if(index===8){await page.screenshot({path:out+'/concept-design.png'});}
- await page.locator('.dialog-close').click();await page.locator('video').waitFor({state:'detached'});await page.locator('.continue-activity').waitFor();checks.push('activity '+index+': completion + '+CONCEPT_DURATION+'s video + caption + cleanup + continue');
+ await page.locator('.dialog-close').click();await page.locator('video').waitFor({state:'detached'});await page.locator('.continue-activity').waitFor();await wayOn(index);checks.push('activity '+index+': completion + '+CONCEPT_DURATION+'s video + caption + cleanup + continue');
+}
+// 2026-12-24 (teacher: 「인증서 뜨고 나서 인쇄하기, 닫기 버튼이 없어」): in every window size the two buttons of a sheet to print are named
+// that way, stand on screen without scrolling, and nothing lies over them.
+async function sheetButtons(sheet){
+ for(const [width,height] of [[1880,860],[1280,800],[1024,600],[800,1280],[844,390],[390,844],[480,440],[360,300]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  for(const name of ['인쇄하기','닫기']){
+   const button=page.locator(sheet).getByRole('button',{name,exact:true});assert.equal(await button.count(),1,`${sheet}: one 「${name}」`);
+   assert.ok(await button.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),`${sheet}: 「${name}」 in view at ${width}x${height}`);
+  }
+ }
+ await page.setViewportSize({width:1280,height:800});
 }
 // +1 check of the judging room: the supporting card is found from the saved card order, never from its place.
 // A teacher preview is not saved, so there the two cards are simply tried in turn.
@@ -150,7 +169,8 @@ try{
  assert.equal((await record(9)).phase,5);assert.equal(!!(await record(9)).verified,false);assert.equal((await record(9)).note.district,0,'the district the plan eased most (ties: the first)');assert.equal(await page.locator('[data-pick^="district:"]').count(),0);
  await page.locator('[data-pick="relief:heat"]').focus();await page.keyboard.press('Enter');await page.locator('[data-pick="limit:heat"]').focus();await page.keyboard.press('Enter');
  assert.equal((await record(9)).note.firstTry,true);assert.equal(await page.locator('.submit').evaluate(e=>e===document.activeElement),true,'keyboard focus reaches the submit button');await page.locator('.submit').click();await video(9);assert.equal((await record(9)).verified,true);assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);checks.push('combined test actions preserve both hazards, failed design retry and saved retest');
- await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','the last chapter also returns to the map first (e83c991)');await page.evaluate(()=>{location.hash='#ending';});await page.locator('.ending-screen').waitFor();assert.equal(new URL(page.url()).hash,'#ending','earned records open the final report');assert.equal(await page.locator('.report-record.connected').count(),5);assert.equal(await page.locator('#finalize').isEnabled(),true);await page.locator('#finalize').click();await page.locator('.story-film,.certificate-dialog').first().waitFor();for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').click();await page.locator('.cert-paper').waitFor();await page.screenshot({path:out+'/certificate.png'});assert.equal(await page.locator('.certificate-dialog').count(),1);await page.locator('[data-certificate-close]').click();checks.push('earned records connect without five extra clicks and issue certificate');
+ await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','the last chapter also returns to the map first (e83c991)');await page.evaluate(()=>{location.hash='#ending';});await page.locator('.ending-screen').waitFor();assert.equal(new URL(page.url()).hash,'#ending','earned records open the final report');assert.equal(await page.locator('.report-record.connected').count(),5);assert.equal(await page.locator('#finalize').isEnabled(),true);await page.locator('#finalize').click();await page.locator('.story-film,.certificate-dialog').first().waitFor();for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').click();await page.locator('.cert-paper').waitFor();await page.screenshot({path:out+'/certificate.png'});assert.equal(await page.locator('.certificate-dialog').count(),1);await sheetButtons('.certificate-dialog');await page.locator('[data-certificate-close]').click();
+ await page.evaluate(()=>{location.hash='#map';});await page.locator('[data-reward-album]').first().click();await page.locator('[data-achievement]').click();await page.locator('.achievement-dialog').waitFor();await sheetButtons('.achievement-dialog');await page.locator('.achievement-dialog').getByRole('button',{name:'닫기',exact:true}).click();await page.locator('.achievement-dialog').waitFor({state:'detached'});checks.push('earned records connect without five extra clicks and issue certificate');
  });await part('preview',async()=>{
  await load(1,{round:observedSites.length-1,answers:[]},{},true);await page.locator(`[data-find="${findAnswers(evidenceSites[observedSites.at(-1)])[0]}"]`).click();await page.locator('[data-answer="0"]').waitFor();await page.waitForTimeout(650);await page.locator('[data-answer="0"]').click();await page.locator('.check').click();await plusEvidence();await video(1,true);assert.notEqual((await record(1))?.done,true,'teacher preview is never saved');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).completed),[]);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#facility/0');await page.goto(base+'/#ending');await page.waitForURL('**/#map');checks.push('preview completion returns to facility and never earns a certificate');
  });await part('media',async()=>{

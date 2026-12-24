@@ -36,3 +36,18 @@ test('every villain asks three concept questions with one answer and a hint that
     }
   }
 });
+
+// 2026-12-24 (teacher: 「스티커 주문은 취소, 무슨 뜻인지 모르겠어」): a visit usually brings one greeting and the three hits, so a line that
+// answers another line, or speaks of a prop nobody can see on the map, means nothing to the child.
+test('every villain line makes sense by itself and is spoken as it is written',async()=>{
+  const {encounterStage}=await import('../src/map-encounter-theme.js'),{voiceLines}=await import('../src/voice-lines.js');
+  for(let i=0;i<5;i++){
+    const s=encounterStage(i,i,'x',{x:0,y:0}),all=[...s.lines,...s.hit,s.finish];assert.equal(all.length,5);
+    all.forEach((line,n)=>{
+      assert.equal(voiceLines[`villain-${i+1}-${n+1}`].text,line);
+      assert.ok(line.length<=32,`too long to read on the way: ${line}`);
+      assert.doesNotMatch(line,/스티커|주문|확성기|관측[선판]|계획판|표지|눈금|날씨 카드|들렸어/,`nothing on the map shows this: ${line}`);
+    });
+    assert.match(s.finish,/^내가 졌어! /,'the last line says at once that the fight is over');
+  }
+});

@@ -9,7 +9,7 @@ import {loadActivity,loadMapArt,loadStyle,waitForScreen} from './screen-loaders.
 import {registerOffline,prepareOffline} from './offline.js';
 import {createAudio} from './audio.js';
 import {bindAchievement,bindRewardSound,bindRewardVoice,rewardSlotsHtml,awardRewardCards,rewardCardPending,rewardCardDue} from './map-reward-cards.js';
-import {artImage,chapterArt} from './concept-art.js';
+import {activityArt,artImage,chapterArt} from './concept-art.js';
 import {dialog,story} from './story-dialog.js';
 import {openCertificate} from './certificate.js';
 import {achievementHtml,betterEvidence,runEvidence} from './achievement.js';
@@ -24,7 +24,7 @@ const audio=createAudio(storage),asset=name=>`/assets/${name}.webp`,esc=s=>Strin
 configureNarration(audio);
 // 성취 카드(map-reward-cards.js)의 소리도 효과음 경로를 탄다: 소리 버튼·효과음 스위치·효과음 크기를 그대로 따른다.
 bindRewardSound(name=>audio.effect(name));
-bindAchievement(()=>{const d=dialog(achievementHtml(state,stages.flatMap(s=>s.activities)),'achievement-dialog');d.querySelector('[data-print-achievement]').onclick=()=>window.print();});
+bindAchievement(()=>{const d=dialog(achievementHtml(state,stages.flatMap(s=>s.activities)),'achievement-dialog'),close=d.querySelector('.dialog-close');close.className='button secondary';close.textContent='닫기';d.querySelector('.ach-actions').append(close);d.querySelector('[data-print-achievement]').onclick=()=>window.print();});
 // 카드는 악당의 퇴장 대사가 끝난 뒤에 뜬다.
 bindRewardVoice(isVillainSpeaking);
 function announce(message){live.textContent='';requestAnimationFrame(()=>live.textContent=message);toast.textContent=message;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,5500);}
@@ -159,7 +159,7 @@ async function map(){
 }
 function facility(id){
  const s=stages[id],next=s.activities.findIndex((_,j)=>!state.completed.includes(id*2+j)&&activityOpen(state,id*2+j)),finished=chapterDone(state,id);
- app.innerHTML=`<section class="screen facility-screen"><img class="facility-art" src="${asset(s.background)}" alt="${s.name}의 2D 연구 장면"><header class="facility-copy"><h1>${s.name}</h1><p>${s.subtitle}</p></header><div class="facility-activities" aria-label="${s.name}의 두 탐구">${s.activities.map((name,j)=>{const i=id*2+j,done=state.completed.includes(i),open=activityOpen(state,i);return `<button class="activity-card ${done?'done':''} ${open?'':'locked'} ${j===next?'next-research':''}" data-activity="${i}" aria-label="${name}${done?', 완료한 탐구 다시 열기':!open?', 앞 탐구 뒤에 열려요':''}" ${!open?'disabled':''}><span class="activity-card-visual">${artImage(chapterArt[id],'chapter-art',true)}<span class="activity-card-state">${icon(done?'check':open?j===0?s.icon:'book':'lock')}</span></span><span class="activity-order" aria-label="탐구 ${j+1}">${j+1}</span><h2>${name}</h2><span class="card-go">${done?'다시 탐구':open?'탐구 시작':'앞 탐구 뒤에 열려요'} ${icon(open?'arrow':'lock')}</span></button>`;}).join('')}${finished?`<button class="button gold facility-return" data-nav="map">${icon('map')} 지도에서 이어가기 ${icon('arrow')}</button>`:''}</div><button class="guide-character" aria-label="${id===2||id===4?'물방울':'잎새'}의 도움말" aria-haspopup="dialog"><img src="${id===2||id===4?asset('otter'):ipsaeArt}" alt=""><span>도움</span></button>${hud()}</section>`;
+ app.innerHTML=`<section class="screen facility-screen"><img class="facility-art" src="${asset(s.background)}" alt="${s.name}의 2D 연구 장면"><header class="facility-copy"><h1>${s.name}</h1><p>${s.subtitle}</p></header><div class="facility-activities" aria-label="${s.name}의 두 탐구">${s.activities.map((name,j)=>{const i=id*2+j,done=state.completed.includes(i),open=activityOpen(state,i);return `<button class="activity-card ${done?'done':''} ${open?'':'locked'} ${j===next?'next-research':''}" data-activity="${i}" aria-label="${name}${done?', 완료한 탐구 다시 열기':!open?', 앞 탐구 뒤에 열려요':''}" ${!open?'disabled':''}><span class="activity-card-visual">${artImage(activityArt[i],'chapter-art',true)}<span class="activity-card-state">${icon(done?'check':open?j===0?s.icon:'book':'lock')}</span></span><span class="activity-order" aria-label="탐구 ${j+1}">${j+1}</span><h2>${name}</h2><span class="card-go">${done?'다시 탐구':open?'탐구 시작':'앞 탐구 뒤에 열려요'} ${icon(open?'arrow':'lock')}</span></button>`;}).join('')}${finished?`<button class="button gold facility-return" data-nav="map">${icon('map')} 지도에서 이어가기 ${icon('arrow')}</button>`:''}</div><button class="guide-character" aria-label="${id===2||id===4?'물방울':'잎새'}의 도움말" aria-haspopup="dialog"><img src="${id===2||id===4?asset('otter'):ipsaeArt}" alt=""><span>도움</span></button>${hud()}</section>`;
  app.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>go('activity/'+b.dataset.activity));
  const clips=s.activities.map((name,j)=>({name,index:id*2+j})).filter(c=>state.completed.includes(c.index));
  if(clips.length){app.querySelector('.facility-activities').insertAdjacentHTML('beforeend',`<nav class="facility-clips" aria-label="완료한 탐구의 개념 영상">${clips.map(c=>`<button class="button secondary" data-clip="${c.index}" aria-label="${esc(c.name)} 개념 영상">${icon('play')} ${c.index%2+1}번 개념 영상</button>`).join('')}</nav>`);app.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>openConcept({index:+b.dataset.clip,dialog,audio,icon,next:()=>{},label:'시설로 돌아가기'}));}

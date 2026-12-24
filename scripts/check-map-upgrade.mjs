@@ -17,6 +17,9 @@ const saves={
  mid:{version:1,introSeen:true,route:'map',completed:[0,1,2,3],records:done(4),mapHits:{1:2},position:{x:500,y:603}},
  finished:{version:1,introSeen:true,route:'map',completed:[0,1,2,3,4,5,6,7,8,9],records:done(10),finalized:true,finalizedAt:1,mapHits:{0:3,1:3,2:3,3:3,4:3},position:{x:500,y:603}},
 };
+// Beside the stage-0 villain (same anchor rule as map.js).
+const villainSpot=()=>{const b=world.buildings[0],anchor=nodePoint(b.node),n=world.edges.find(e=>e.includes(b.node)).find(i=>i!==b.node),q=nodePoint(n),d=Math.hypot(q.x-anchor.x,q.y-anchor.y);
+ return {x:anchor.x+(q.x-anchor.x)*Math.min(1,72/d)+12,y:anchor.y+(q.y-anchor.y)*Math.min(1,72/d)};};
 async function open(save,{width=1280,height=800,reduced=false,shot}={}){
  const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:reduced?'reduce':'no-preference'});
  const page=await context.newPage();
@@ -28,6 +31,16 @@ async function open(save,{width=1280,height=800,reduced=false,shot}={}){
  if(shot)await page.screenshot({path:`${out}/${shot}.png`});
  return {page,context};
 }
+// 2026-12-24: the beaten villain says goodbye in view, head down, for as long as the line is on screen, and the card comes after it.
+// It used to vanish after 0.66 s (the line then hung over the child's head), and with the sound off the card covered the line after 0.76 s.
+const watchGoodbye=page=>page.evaluate(()=>{const from=performance.now(),seen=window.goodbye=[];(function look(){
+ const say=[...document.querySelectorAll('.map-encounter-foe:not([hidden]) .map-encounter-say:not([hidden])')].find(e=>e.textContent.startsWith('내가 졌어!')),body=say?.parentElement.querySelector('.map-encounter-body');
+ if(body){const s=getComputedStyle(body);seen.push({at:performance.now()-from,text:say.textContent,body:s.visibility!=='hidden'&&Number(s.opacity)>.6&&body.getBoundingClientRect().height>25});}
+ if(!document.querySelector('.rc-take')&&performance.now()-from<20000)requestAnimationFrame(look);
+})();});
+const goodbye=async(page,label)=>{const seen=await page.evaluate(()=>window.goodbye);assert.ok(seen.length,label+': the villain left without a goodbye');
+ assert.deepEqual(seen.filter(s=>!s.body).length,0,label+': the goodbye goes on without the villain');
+ const time=seen.at(-1).at-seen[0].at;assert.ok(time>=seen[0].text.length*100,`${label}: ${seen[0].text.length} letters shown for ${Math.round(time)} ms`);};
 const states=page=>page.locator('.map-node').evaluateAll(d=>d.map(e=>e.dataset.state));
 // The board stays on screen and nothing visible sits on top of anything else (HUD, signs, speech, tools).
 async function layout(page,label){
@@ -63,10 +76,8 @@ async function layout(page,label){
  assert.deepEqual(await states(page),['done','done','open','locked','locked','locked']);
  assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/눈송이 카드가 2곳/);
  assert.equal(await page.locator('.trend-seg[data-kind=covered]').count(),2);await layout(page,'mid');
- // Stand by the stage-0 villain (same anchor rule as map.js) and attack three times.
- const b=world.buildings[0],anchor=nodePoint(b.node),n=world.edges.find(e=>e.includes(b.node)).find(i=>i!==b.node),q=nodePoint(n),d=Math.hypot(q.x-anchor.x,q.y-anchor.y);
- const spot={x:anchor.x+(q.x-anchor.x)*Math.min(1,72/d)+12,y:anchor.y+(q.y-anchor.y)*Math.min(1,72/d)};
- await page.evaluate(p=>{const s=JSON.parse(localStorage.getItem('climate-future:v1'));s.position=p;localStorage.setItem('climate-future:v1',JSON.stringify(s));},spot);
+ // Stand by the stage-0 villain and attack three times.
+ await page.evaluate(p=>{const s=JSON.parse(localStorage.getItem('climate-future:v1'));s.position=p;localStorage.setItem('climate-future:v1',JSON.stringify(s));},villainSpot());
  await page.reload();await page.locator('.map-node').first().waitFor();await page.mouse.click(5,400);
  await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
  await page.waitForTimeout(900);await layout(page,'mid with villain speech');await page.screenshot({path:`${out}/mid-villain-speech.png`});
@@ -79,11 +90,11 @@ async function layout(page,label){
  await pick(encounterQuiz[0][0].options[0]);assert.equal(await hits(),1);
  await ask();await pick(encounterQuiz[0][1].options[2]);assert.equal(await hits(),0,'a wrong answer takes a mark back');
  await page.locator('.map-encounter-quiz-later').click();await page.waitForTimeout(450);
- for(let i=0;i<3;i++){await ask();await pick(encounterQuiz[0][i].options[0]);}
+ for(let i=0;i<3;i++){await ask();if(i===2)await watchGoodbye(page);await pick(encounterQuiz[0][i].options[0]);}
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits['0']===3,null,{timeout:5000});
  assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/눈송이 카드가 1곳/);
  // Tap the card button where it stands (a locator click scrolls the 1px-taller page and lands on the scrim).
- await page.locator('.rc-take.is-ready').waitFor({timeout:40000});await page.waitForTimeout(600);
+ await page.locator('.rc-take.is-ready').waitFor({timeout:40000});await goodbye(page,'sound on');await page.waitForTimeout(600);
  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.climate-board,.map-node,.map-repair')].every(e=>getComputedStyle(e).opacity==='0')),true,'map signs and HUD pieces show through the card');
  {const r=await page.locator('.rc-take').boundingBox();assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('.rc-take')!==null,[r.x+r.width/2,r.y+r.height/2]),true,'card button covered');await page.mouse.click(r.x+r.width/2,r.y+r.height/2);}
  await page.locator('.rc-take').waitFor({state:'detached',timeout:10000});await page.waitForTimeout(1200);
@@ -94,6 +105,15 @@ async function layout(page,label){
  await page.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('climate-future:v1')).mapRepairLayouts?.['1']||{}).length===3);
  await page.locator('.map-repair summary').click();await page.locator('[data-map-overview]').click();await page.waitForTimeout(1300);
  await page.screenshot({path:`${out}/mid-workbench-overview.png`});
+ await context.close();
+}
+// The same goodbye in a quiet classroom: sound off, one mark left.
+{
+ const {page,context}=await open({...saves.mid,mapHits:{0:2,1:2},position:villainSpot()});
+ await page.evaluate(()=>localStorage.setItem('climate-future:sound:v1','{"bgm":false,"sfx":false,"voice":false}'));await page.reload();
+ await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});await page.locator('[data-map-attack-dock]').click();await page.locator('.map-encounter-quiz[open]').waitFor();
+ await watchGoodbye(page);await page.locator('.map-encounter-quiz-options button').evaluateAll((els,text)=>els.find(e=>e.textContent===text).click(),encounterQuiz[0][2].options[0]);
+ await page.locator('.rc-take').waitFor({timeout:20000});await goodbye(page,'sound off');
  await context.close();
 }
 // Finished: everything done and clear, the central dot opens the report.

@@ -50,7 +50,7 @@ export function bridgeStage(ctx){
  const done=rec.checked,fresh=arrived.get(host)!==rec.round;arrived.set(host,rec.round);
  const planks=activityChoiceOrder(rec.round).map((i,n)=>{const id=item.choices[i];return `<button type="button" class="st-pick s4-plank ${rec.selectedId===id?'s4-tried':''}" data-link="${i}" data-reason-id="${id}" style="--wait:${n*.16}s"><span class="s4-ride">${RIDE[look.ride]}${wood(relationReasons[id])}</span></button>`;}).join('');
  frame('까닭 널빤지로 다리를 놓아요',look.ask,stage({art:'canyon',cls:`s4 s4-${look.sky} s4-by-${look.ride}${done?' s4-done':''}${fresh?' s4-fresh':''}`,
-  board:boardOf('station',`<h2>${done?'다리가 이어졌어요!':look.ask}</h2><span class="s4-bell">${sprite('bridge','bell')}</span>`),
+  board:boardOf('station',`<h2>${done?'다리가 이어졌어요!':look.ask}</h2>${rec.round||done?'':'<p>앞에서 찾은 장면이에요. 이번에는 <b>까닭</b>을 찾아요.</p>'}<span class="s4-bell">${sprite('bridge','bell')}</span>`),
   scene:`${LIGHT}${ORB[look.sky]}<span class="s4-earth">${sprite('bridge',done?story.earth.at(-1):'earth-calm')}<i class="s4-haze">${sprite('bridge',story.puff)+sprite('bridge',story.puff)+sprite('bridge',story.puff)}</i></span>
    <div class="s4-gap">${done?wood(story.reason,'까닭'):wood('까닭?')}</div><span class="s4-train">${sprite('train',done?'joy':'stop')}<i class="s4-stack"></i></span>`,
   front:`<figure class="s4-sign s4-from">${tag('활동')}${photo(story.photo)}<figcaption><b>${story.name}</b> ${story.scene}</figcaption></figure><div class="s4-sign s4-to">${tag('결과')}<p>${story.end}</p><p class="s4-so">${story.so}</p></div>`,
@@ -93,7 +93,7 @@ function finale(ctx){
  frame('네 활동을 모두 이었어요','내 기록을 다시 확인하거나 새로운 탐구를 시작해 보세요.',stage({art:'canyon',cls:'s4 s4-day s4-done s4-end',
   board:boardOf('station',`<h2>네 활동이 모두 지구와 이어졌어요!</h2><p>${words.lead}<b>${words.key}</b>${words.tail}</p>`),
   scene:`${LIGHT}${ORB.day}<span class="s4-earth">${sprite('bridge','earth-relief')}</span><div class="s4-gap">${wood('')}</div><span class="s4-train">${sprite('train','joy')}</span>`,
-  front:`${mine?`<p class="s4-sign s4-mine">${mine.replace(/\. (.+)/,'.<span> $1</span>')}</p>`:''}<div class="s4-album">${relationCases.map(item=>{const s=bridgeStory(item);return `<figure class="s4-sign">${sprite('bridge','hook')}${photo(s.photo)}<figcaption>${s.reason}</figcaption></figure>`;}).join('')}</div><button type="button" class="s4-again replay">${wood('새로 탐구하기')}</button>`}),
+  front:`${mine?`<p class="s4-sign s4-mine">${mine.replace(/\. (.+)/,'.<span> $1</span>')}</p>`:''}<div class="s4-album">${relationCases.map(item=>{const s=bridgeStory(item);return `<figure class="s4-sign">${sprite('bridge','hook')}${photo(s.photo)}<figcaption>${s.reason}</figcaption></figure>`;}).join('')}</div><button type="button" class="s4-again replay">${wood('이 활동 다시 하기')}</button>`}),
   '기록 완성',b('연구 기록 제출하기','primary finish'),NOTE);
  on('.finish','click',()=>finish(SUMMARY));on('.replay','click',reset);
 }

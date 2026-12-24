@@ -1,7 +1,8 @@
 /* A4 가로 한 장. 글자는 화면·인쇄·PNG가 같은 위치를 쓴다. */
-html body dialog.game-dialog.certificate-dialog{width:max-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 16px);padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;overflow:visible;backdrop-filter:none}
+/* 2026-12-24: 단추 줄(--cert-bar)은 어떤 창에서도 종이 아래 한 줄로 화면 안에 남고, 종이가 남은 자리에 맞춰 줄어든다. */
+html body dialog.game-dialog.certificate-dialog{--cert-bar:clamp(44px,7.4dvh,62px);width:max-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 16px);padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;overflow:visible;backdrop-filter:none}
 html body .certificate-dialog .dialog-body{display:flex;align-items:center;gap:8px;flex-direction:column;max-height:none;padding:0;overflow:visible;background:transparent;backdrop-filter:none}
-html body .certificate-dialog .cert-paper{--cert-ink:#174f47;position:relative;width:min(calc(100vw - 40px),calc((100dvh - 116px)*297/210));aspect-ratio:297/210;flex:none;container-type:inline-size;margin:0;padding:0;background:#fffbea;border:0;border-radius:3px;color:var(--cert-ink);box-shadow:0 8px 35px #0c302b44;overflow:hidden;animation:cert-paper-arrive .8s ease-out both}
+html body .certificate-dialog .cert-paper{--cert-ink:#174f47;position:relative;width:min(calc(100vw - 40px),calc((100dvh - 82px - var(--cert-bar))*297/210));aspect-ratio:297/210;flex:none;container-type:inline-size;margin:0;padding:0;background:#fffbea;border:0;border-radius:3px;color:var(--cert-ink);box-shadow:0 8px 35px #0c302b44;overflow:hidden;animation:cert-paper-arrive .8s ease-out both}
 .cert-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .cert-content{position:absolute;inset:9% 11% 11%;display:grid;grid-template-rows:6% 12% 24% 17% 16% 20% 5%;justify-items:center;align-items:center;text-align:center;color:#174f47}
 .cert-content p,.cert-content h2{padding:0;margin:0;color:inherit;line-height:1.45;letter-spacing:0;max-width:none;font-family:inherit}
@@ -28,8 +29,10 @@ html body .certificate-dialog .cert-paper{--cert-ink:#174f47;position:relative;w
 .cert-stamp b{font-size:1.3cqw;line-height:1.15}
 .cert-content .cert-credit{font-size:1.05cqw;color:#4b6a5f;white-space:nowrap}
 html body .certificate-dialog .cert-note{font-size:14px;font-weight:700;line-height:1.4;margin:0;padding:5px 14px;background:#fffdf2f2;border-radius:7px;color:#24564a}
-.cert-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
-.cert-actions .button{min-height:48px;padding:9px 20px;font-size:18px;margin:0;white-space:nowrap}
+.cert-actions{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;border-radius:22px;background:#fffdf2;box-shadow:0 6px 22px #0c302b66}
+.cert-actions .button{min-height:var(--cert-bar);padding:4px clamp(10px,1.6vw,28px);font-size:clamp(18px,2.6dvh,24px);margin:0;white-space:nowrap}
+.cert-actions img{width:36px;height:36px}
+@media(max-width:480px){.cert-actions{gap:6px}.cert-actions .button{padding:4px 10px;font-size:18px}.cert-actions :is(img,.icon){display:none}}
 @keyframes cert-paper-arrive{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cert-seal-arrive{from{opacity:0;scale:1.3}to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.cert-paper,.cert-stamp{animation:none!important}}

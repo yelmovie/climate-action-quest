@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {mkdir,readFile,readdir,stat,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {freshState,SAVE_KEY} from '../src/state.js';
-import {conceptArt,humanArt} from '../src/concept-art.js';
+import {activityArt,conceptArt,humanArt} from '../src/concept-art.js';
 import {scannedScenes} from '../src/activity-data.js';
 import {SHEETS} from '../src/stage-sheets.js';
 import {SCENES} from '../src/stage-07-day.js';
@@ -68,9 +68,10 @@ async function rendered(id,scope=page){
 try{
  await page.goto(base+'/#home');await page.locator('#start').waitFor();await page.evaluate(()=>document.fonts.ready);
  assert.deepEqual(requests,[],'home does not request the activity illustration library');
- await page.goto(base+'/#facility/0');await page.locator('[data-activity="0"]').waitFor();await rendered('scene-observe');
- assert.deepEqual([...new Set(requests)],[conceptArt['scene-observe'].src],'facility loads only its own illustration');
- checks.push('home requests no new activity art; first facility requests only its own concept image');
+ await page.goto(base+'/#facility/0');await page.locator('[data-activity="0"]').waitFor();for(const id of activityArt.slice(0,2))await rendered(id);
+ assert.deepEqual([...new Set(requests)].sort(),activityArt.slice(0,2).map(id=>conceptArt[id].src).sort(),'facility loads only the pictures of its own two activities');
+ assert.equal(new Set(activityArt).size,10,'no two activity cards show the same picture');
+ checks.push('home requests no new activity art; first facility requests only the two pictures of its own activities');
 
  // Every stage has a place, a board and characters of its own.
  const places=[];

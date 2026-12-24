@@ -19,7 +19,8 @@ export const newRewardCards=(before,after)=>REWARD_CARDS.flatMap(({id},index)=>b
 // main.js hands over its effect call, so the cards follow the sound button, the effects switch and the effect size.
 let cue=()=>{};
 export function bindRewardSound(play){cue=play;}
-// main.js also says whether the villain's exit line is still being spoken: the card waits for it (PATIENCE at most).
+// main.js also says whether the villain's exit line is still being spoken: the card waits for it, and with the sound off
+// for as long as the line stands on screen (PATIENCE at most).
 let speaking=()=>false;
 export function bindRewardVoice(isSpeaking){speaking=isSpeaking;}
 const PATIENCE=7000;
@@ -84,7 +85,8 @@ export function awardRewardCards(before,after,hits,open){
   flying.add(index);
   const settle=()=>{if(counted)due--;flying.delete(index);rewards().syncSlots(settled(hits()));};
   const show=()=>{
-   if(open()&&speaking()&&Date.now()-earned<PATIENCE){setTimeout(show,100);return;}
+   const said=document.querySelector(`.map-encounter-foe[data-encounter="${REWARD_CARDS[index].id}"]:not([hidden]) .map-encounter-say:not([hidden])`);
+   if(open()&&(speaking()||said)&&Date.now()-earned<PATIENCE){setTimeout(show,100);return;}
    if(!counted){counted=true;due++;}
    // Left the map, or the record was reset meanwhile: no reveal, the slots simply show what is saved.
    if(!open()||!ownedRewardCards(hits())[index]){settle();return;}

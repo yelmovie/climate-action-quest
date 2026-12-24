@@ -158,7 +158,9 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   // The page a finished stage opens on: its own place and friend, what was found out, and the way back in.
   function replay(summary){
     const [art,board,sheet,pose]=KEPT[index],learned=activityLearning[index],mine=recordLine(state,index);
-    frame('탐구 기록을 잘 모았어요!','내 기록을 다시 확인하거나 새로운 탐구를 시작해 보세요.',stage({art,src:conceptArt[art]?.src,cls:'st-kept',board:boardOf(board,`<h2>탐구 기록을 잘 모았어요!</h2>`),front:`${sprite(sheet,pose,'st-guest st-kept-friend')}${boardOf('paper',`<p>${keepDots(escapeText(summary))}</p><p class="done-key">${escapeText(learned.lead)}<strong>${escapeText(learned.key)}</strong>${escapeText(learned.tail)}</p>${mine?`<p class="done-record"><img src="/assets/achievement/ach-${state.achievement[index].hints>2?'helped':'alone'}.webp" alt="" width="40" height="40">${escapeText(mine)}</p>`:''}${b('새로 탐구하기','secondary replay')}`,'st-kept-note')}`}),'기록 완성',b('연구 기록 제출하기','primary finish'));
+    frame('탐구 기록을 잘 모았어요!','내 기록을 다시 확인하거나 새로운 탐구를 시작해 보세요.',stage({art,src:conceptArt[art]?.src,cls:'st-kept',board:boardOf(board,`<h2>탐구 기록을 잘 모았어요!</h2>`),front:`${sprite(sheet,pose,'st-guest st-kept-friend')}${boardOf('paper',`<p>${keepDots(escapeText(summary))}</p><p class="done-key">${escapeText(learned.lead)}<strong>${escapeText(learned.key)}</strong>${escapeText(learned.tail)}</p>${mine?`<p class="done-record"><img src="/assets/achievement/ach-${state.achievement[index].hints>2?'helped':'alone'}.webp" alt="" width="40" height="40">${escapeText(mine)}</p>`:''}<div class="st-kept-go">${b('이 활동 다시 하기','secondary replay')}</div>`,'st-kept-note')}`}),'기록 완성',b('연구 기록 제출하기','primary finish'));
+    // The way on stands in the middle, where the child is reading; the way back in is the quieter one beside it.
+    host.querySelector('.st-kept-go').append(host.querySelector('.activity-next'));
     on('.finish','click',()=>finish(summary));on('.replay','click',reset);
   }
 
