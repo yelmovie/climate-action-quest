@@ -5,7 +5,7 @@ import {arr,escapeText} from './activity-core.js';
 import {sprite,setPose,boardOf,stage,guessScreen,bindDrag,loop,play,wait,still,answersShown,tooSoon} from './stage-kit.js';
 
 /** Activity 3: a small drone looks into five places of the town. Every place lies under a cover of its own that gives way
- *  where the drone shines. Held still over a thing the light scans it; then one capsule tells what is to be saved or kept there. */
+ *  where the drone shines. Held still over a thing the light scans it; then the drone is led to the capsule of what is to be saved or kept there. */
 const SUMMARY='다섯 가지 도시 장면에서 아끼거나 지켜야 할 전기, 연료, 물건, 숲을 찾아 기록했어요.';
 const NOTE='활동의 겉모습만 보고 좋고 나쁨을 단정하지 않아요. 사용한 에너지와 자원을 살펴봐요.';
 const HOLD=.65,HOVER=['hover1','hover2'],W=1280,H=720;
@@ -118,9 +118,17 @@ function flyer({root,signal,reach,start,seat,step=()=>{},fit=()=>{}}){
  return me;
 }
 
+/** The prediction: light up every place that seems to use one of the four. How many are lit is the answer. */
+export const guessOf=n=>n?n<2?0:n<4?1:2:undefined;
+function predict(ctx){
+ guessScreen(ctx,stageGuesses[2],{src:ctx.asset('village-office'),board:'scanner',cls:'s3-guess',front:`<span class="st-guest s3-bot">${sprite('drone',HOVER)}</span>`,
+  tray:scannedScenes.map(i=>`<button type="button" class="st-pick s3-lamp" data-mark="${i}" aria-pressed="false"><img src="${photo(i)}" alt="" draggable="false"><b class="st-label">${humanSites[i].name}</b></button>`).join(''),
+  mark:set=>ctx.on('[data-mark]','click',e=>{const el=e.currentTarget;el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));set(guessOf(ctx.host.querySelectorAll('[data-mark][aria-pressed=true]').length));})});
+}
+
 export function droneStage(ctx,guessing){
  const {host,commit,tier,josa,say,effect,announce,on,frame,draw,finish,replay,b,signal}=ctx,rec=ctx.rec,just=fresh;fresh='';
- if(guessing){guessScreen(ctx,stageGuesses[2],{src:photo(1),board:'scanner',friends:[sprite('drone',HOVER),sprite('drone','scan'),sprite('drone','joy')],cls:'s3-guess'});return;}
+ if(guessing){predict(ctx);return;}
  const total=scannedScenes.length;rec.collected=arr(rec.collected).filter(n=>scannedScenes.includes(n));rec.spotted=arr(rec.spotted).filter(n=>scannedScenes.includes(n));if(!scannedScenes.includes(rec.open))rec.open=scannedScenes[0];
  const step=scanStep(rec);if(step==='done'){replay(SUMMARY);return;}
  const site=humanSites[rec.open],scan=SCANS[rec.open],all=rec.collected.length===total,$=selector=>host.querySelector(selector);let root;
@@ -188,18 +196,23 @@ export function droneStage(ctx,guessing){
  }
 
  function ask(){
-  const n=just==='spotted'?keep.place:0,p=scan.places[n],how='알맞은 캡슐을 드론에게 끌거나 눌러요.';
+  const n=just==='spotted'?keep.place:0,p=scan.places[n],how='드론을 알맞은 캡슐로 끌고 가요. 캡슐을 눌러도 날아가요.';
   show('알맞은 캡슐 고르기','s3-ask',`<h2><span class="s3-here">여기서 </span>아끼거나 지켜야 할 것은?</h2><p>${escapeText(site.scene)}</p>`,{how,front:bot(HOVER),scene:halo(p),mark:p,
    tray:scan.caps.map((i,seat)=>{const c=resourceCategories[i];return `<button type="button" class="st-pick st-ready s3-capsule" data-resource="${i}" data-resource-id="${c.id}" style="--wait:${seat*.2}s">${sprite('capsules',c.id)}<span class="st-label">${c.name}</span></button>`;}).join('')});
   const seat={x:p.x+(p.x>.8&&scan.bot[0]>0?-1:1)*scan.bot[0],y:p.y+scan.bot[1]};flyer({root,signal,reach:.07,seat,start:just==='spotted'?keep:{at:seat}}).pace=5;
-  const answer=(button,from)=>{
-   if(tooSoon()||rec.collected.includes(rec.open))return;const id=button.dataset.resourceId;
-   if(!gradeResource(site,id).accepted){pose('puzzled');say(tier('topic:'+rec.open,capsuleHints(resourceCategories.find(c=>c.id===id).name)));return;}
-   keep={from:from.getBoundingClientRect(),drone:$('.s3-drone').getBoundingClientRect(),place:n};rec.collected.push(rec.open);
-   rec.feedback=rec.collected.length===total&&Number.isInteger(rec.guess)?guessRecap(2,rec.guess):`이 장면에서 ${josa(site.resource,'을','를')} 찾았어요.`;commit();effect('collect');fresh='caught';draw();announce(`${site.mechanism} ${rec.feedback}`);
+  // The answer is kept first; the way to the capsule is only a show. led: the drone was brought there by hand.
+  let busy=false;const answer=async(button,led)=>{
+   if(busy||tooSoon()||rec.collected.includes(rec.open))return;
+   const id=button.dataset.resourceId,drone=$('.s3-drone'),a=drone.getBoundingClientRect(),z=button.querySelector('.sp').getBoundingClientRect(),there={left:z.left+z.width/2-a.width/2,top:z.top-a.height*.55,width:a.width,height:a.height},over={translate:`${there.left-a.left}px ${there.top-a.top}px`},home={translate:'0 0'};
+   if(!gradeResource(site,id).accepted){pose('puzzled');play(drone,led?[over,{...over,offset:.4},home]:[home,{...over,offset:.4},{...over,offset:.65},home],{duration:led?700:950,fill:'none'},signal);say(tier('topic:'+rec.open,capsuleHints(resourceCategories.find(c=>c.id===id).name)));return;}
+   busy=true;rec.collected.push(rec.open);
+   rec.feedback=rec.collected.length===total&&Number.isInteger(rec.guess)?guessRecap(2,rec.guess):`이 장면에서 ${josa(site.resource,'을','를')} 찾았어요.`;commit();
+   pose('grab');if(!led)await play(drone,[home,over],{duration:420,easing:'cubic-bezier(.3,0,.3,1)'},signal);if(signal.aborted)return;
+   keep={from:z,drone:there,place:n};effect('collect');fresh='caught';draw();announce(`${site.mechanism} ${rec.feedback}`);
   };
-  on('[data-resource]','click',e=>answer(e.currentTarget,e.currentTarget.querySelector('.sp')));
-  bindDrag(root,{signal,items:'[data-resource]',zones:'.s3-drone',lift:()=>pose('grab'),home:()=>pose(HOVER),drop:(item,zone)=>answer(item,zone)});
+  on('[data-resource]','click',e=>answer(e.currentTarget));
+  // A capsule that is carried to the drone counts just the same.
+  bindDrag(root,{signal,items:'.s3-drone,[data-resource]',zones:el=>el.dataset.resource?'.s3-drone':'[data-resource]',lift:()=>pose('grab'),home:()=>pose(HOVER),drop:(item,zone)=>answer(item.dataset.resource?item:zone,true)});
   if(just==='spotted')play($('.st-tray'),[{opacity:0,translate:'0 60%'},{opacity:1,translate:'0 0'}],{duration:420,delay:160,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'both'},signal).then(()=>{if(!signal.aborted&&keep.byKey)$('[data-resource]')?.focus({preventScroll:true});});
  }
 

@@ -1,8 +1,7 @@
-import {dailyCases,dailyRounds,dailyMetrics,stageGuesses} from './activity-data.js';
-import {guessRecap} from './activity-rules.js';
+import {dailyCases,dailyRounds,dailyMetrics} from './activity-data.js';
 import {arr,bounded} from './activity-core.js';
 import {voiceLines} from './voice-lines.js';
-import {sprite,setPose,boardOf,stage,bindDrag,play,wait,still,picture,guessScreen} from './stage-kit.js';
+import {sprite,setPose,boardOf,stage,bindDrag,play,wait,still,picture} from './stage-kit.js';
 
 /** Activity 7: one day in five painted places. The three spots of a picture are its three choices: the squirrel is carried
  *  there (or walks there by itself after a tap), the place answers, and smoke, hearts and crates pile up as high as the bars stood.
@@ -40,12 +39,11 @@ const middle=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r
 // Outlive a redraw: the spots already tried in this scene (their piles stay up to be compared), a landing to celebrate, the scene last shown.
 let tried={round:-1,at:[]},landed=false,shown=-1;
 
-export function dayStage(ctx,guessing){
+export function dayStage(ctx){
  const {host,on,b,frame,draw,commit,effect,tier,announce,replay,recordRound,signal}=ctx,rec=ctx.rec;
- if(guessing){shown=-1;return guessScreen(ctx,stageGuesses[6],{art:'day-morning',board:'story',cls:'s7-guess',friends:[sprite('bear','think'),sprite('squirrel','point'),sprite('owl','magpie-puzzled')]});}
  const total=dailyRounds.length,summary='건강과 안전을 지키며 다섯 가지 생활 장면에서 선택하고 결과를 비교했어요.';
  rec.round=bounded(rec.round,total);rec.choices=arr(rec.choices);
- if(rec.round>=total){replay(summary+(Number.isInteger(rec.guess)?' '+guessRecap(6,rec.guess,rec.choices):''));return;}
+ if(rec.round>=total){replay(summary);return;}
  const caseIndex=dailyRounds[rec.round],item=dailyCases[caseIndex],scene=SCENES[rec.round],picked=rec.picked===undefined?null:bounded(rec.picked,2),option=picked===null?null:item.options[picked],unsafe=!!option?.[2];
  if(tried.round!==rec.round||picked===null)tried={round:rec.round,at:[]};
  if(picked!==null&&!tried.at.includes(picked))tried.at.push(picked);

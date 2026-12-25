@@ -405,6 +405,28 @@
    "sheet": "tools",
    "pose": "thermo",
    "width": 200
+  },
+  "land-hot": {
+   "source": "../upgrade-20261225/land-hot",
+   "width": 600,
+   "flat": true
+  },
+  "land-flood": {
+   "source": "../upgrade-20261225/land-flood",
+   "width": 600,
+   "flat": true
+  },
+  "one-pencil": {
+   "source": "../upgrade-20261225/piece-pencil",
+   "width": 420
+  },
+  "one-ring": {
+   "source": "../upgrade-20261225/piece-ring",
+   "width": 360
+  },
+  "one-news": {
+   "source": "../upgrade-20261225/piece-newspaper",
+   "width": 1400
   }
  },
  "backgrounds": {
@@ -425,6 +447,7 @@
   "promise": "bg-promise",
   "island": "bg-island",
   "island-storm": "bg-island-storm",
-  "frost": "bg-frost-path"
+  "frost": "bg-frost-path",
+  "press": "../upgrade-20261225/bg-press"
  }
 }

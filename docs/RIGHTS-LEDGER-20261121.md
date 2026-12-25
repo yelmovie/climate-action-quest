@@ -183,5 +183,6 @@
 | 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
 |---|---|---|---|---|---|
 | **IMG-18** 마을 조사소 배경 `assets/village-office.webp` | Codex 기본 이미지 도구(GPT 이미지, ChatGPT 로그인). 이 게임의 `city.webp`와 `village.webp`(조사소 건물 부분)를 화풍·모양 참고로 붙였다. WebP 변환은 Pillow | 2026-12-25. 원본 `references/generated/village-office-20261225/village-office-1.png`, 프롬프트 `PROMPT.txt`, 가공 `make.py`(같은 폴더) | IMG-17과 같은 도구·계정(`chatgpt-plan-pro`, `openai-terms-output-ownership`) | 위 파일, `assets/CREDITS.md` 「마을 조사소 배경」, `docs/rights-evidence/` | 확인됨 · 요금제 캡처는 2026-12-06 시점 |
+| **IMG-19** 위험한 땅·색연필·신문사 그림 6장: `assets/stages/{land-hot,land-flood,one-pencil,one-ring,one-news,bg-press}.webp` | Codex 기본 이미지 도구(GPT 이미지, ChatGPT 로그인). 이 게임의 2026-12-24 놀이 그림을 화풍 참고로 붙였다. 크기 맞춤은 `scripts/build-stage-art.py`(Pillow) | 2026-12-25. 원본 `references/generated/upgrade-20261225/*.png`, 프롬프트 전부 같은 폴더 `prompts.json`, 어느 원본인지 `scripts/stage-art.json` | IMG-17과 같은 도구·계정(`chatgpt-plan-pro`, `openai-terms-output-ownership`) | 위 파일, `assets/CREDITS.md` 「위험한 땅·색연필·까치 신문사 그림」, `docs/rights-evidence/` | 확인됨 · 요금제 캡처는 2026-12-06 시점 |
 
-- 줄 수(12-25): 전체 37줄 · 확인됨 33 · 근거 약함 4 · 출처 미확인 0.
+- 줄 수(12-25): 전체 38줄 · 확인됨 34 · 근거 약함 4 · 출처 미확인 0.

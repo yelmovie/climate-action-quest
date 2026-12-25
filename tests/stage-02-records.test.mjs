@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RECORDS,findAnswers,findHints,foundLine,stampHints,plusHints,stepOf,recordStage} from '../src/stage-02-records.js';
-import {evidenceSites,observedSites,evidenceTransfer} from '../src/activity-data.js';
+import {RECORDS,findAnswers,findHints,foundLine,stampHints,stepOf,circled,recordStage} from '../src/stage-02-records.js';
+import {evidenceSites,observedSites} from '../src/activity-data.js';
 import {spoken} from '../src/record-pictures.js';
 
 const sites=observedSites.map(i=>evidenceSites[i]),site=id=>sites.find(s=>s.id===id);
@@ -33,9 +33,6 @@ test('how long the record runs is on the paper; its kind and the stamp are never
   for(const text of [RECORDS[s.id].span,RECORDS[s.id].ask,...hints]){assert.ok(!HARD.test(text),text);assert.ok(!/기후 자료|날씨 자료|써도 돼요|쓸 수 없/.test(text),text);}
   assert.ok(hints.every(h=>h.trim().endsWith('?')),'every hint leaves the last step to the child');
  }
- const plus=plusHints();assert.equal(plus.length,3);
- for(const text of plus){assert.ok(!HARD.test(text),text);assert.ok(!/첫째|둘째|왼쪽|오른쪽/.test(text),'the last check never points at a card: '+text);}
- assert.deepEqual(evidenceTransfer.cards.map(c=>c.now.every((v,i)=>v>c.past[i])),[true,false]);
 });
 
 test('no two records come to the desk the same way',()=>{
@@ -46,7 +43,16 @@ test('no two records come to the desk the same way',()=>{
 test('a save opens at the right step, also one from before the search existed',()=>{
  assert.equal(stepOf({round:0}),'find');assert.equal(stepOf({round:1,found:true}),'say');
  assert.equal(stepOf({round:2,selected:1,checked:true}),'why','an old answered record stays answered');
- assert.equal(stepOf({round:4}),'contrast');assert.equal(stepOf({round:4,contrast:{ok:true}}),'contrast');assert.equal(stepOf({round:4,contrast:{ok:true,done:true}}),'plus');
+ assert.equal(stepOf({round:4}),'contrast');assert.equal(stepOf({round:4,contrast:{ok:true}}),'contrast');assert.equal(stepOf({round:4,contrast:{ok:true,done:true},plus:{order:0,tries:1}}),'contrast','a save that stood at the old last check hands its record in');
  assert.equal(stepOf({round:4,workComplete:true}),'done','a save that finished before the side-by-side check stays finished');
  assert.equal(typeof recordStage,'function');
+});
+
+test('a drawn loop means the places it goes round, or the one it was drawn in',()=>{
+ const boxes=[0,1,2].map(i=>({x:i*100,y:0,w:90,h:200})),loop=(cx,cy,rx,ry)=>Array.from({length:24},(_,i)=>({x:cx+Math.cos(i/24*2*Math.PI)*rx,y:cy+Math.sin(i/24*2*Math.PI)*ry}));
+ assert.deepEqual(circled(loop(145,100,60,110),boxes),[1],'round the whole column');
+ assert.deepEqual(circled(loop(145,180,30,15),boxes),[1],'a small loop round the year only');
+ assert.deepEqual(circled(loop(95,100,90,60),boxes),[0,1],'two columns in one loop');
+ assert.deepEqual(circled(loop(500,100,30,30),boxes),[],'beside the record');
+ assert.deepEqual(circled(loop(145,100,60,110).slice(0,20),boxes),[1],'the ends need not meet');
 });

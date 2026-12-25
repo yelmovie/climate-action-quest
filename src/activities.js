@@ -60,8 +60,8 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function finish(summary){if(finishing)return;finishing=true;playback?.stop();host.querySelector('.activity-help')?.close();rec.workComplete=true;commit();presenting=true;Promise.resolve(complete(summary)).finally(()=>{presenting=false;});draw();}
   function recordRound(total,summary){commit();if(rec.round>=total)finish(summary);else draw();}
   // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
-  function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:index===2?arr(rec.collected).length:index===6?rec.round>0||rec.picked!==undefined:arr(rec.plan).some(Boolean));}
-  function instruction(){return predicting()?'내 생각과 가장 가까운 예상 하나를 눌러요. 맞고 틀림은 없어요.':activityAction(index,rec);}
+  function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:arr(rec.collected).length);}
+  function instruction(){return predicting()?'내 생각대로 표시해요. 맞고 틀림은 없어요.':activityAction(index,rec);}
   function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==observedSites.length)||(index===4&&!(rec.ran&&rec.round===experimentLevels.length-1))||(index===9&&![2,4,5].includes(rec.phase)));}
   function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
@@ -74,7 +74,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   function draw(){
     if(disposed)return;
     const active=host.contains(document.activeElement)?document.activeElement:null;
-    const key=active&&Object.keys(active.dataset).find(k=>['site','find','answer','resource','link','predict','part','remove','choice','load','practice','compare','tool','district','weather','pick','guess','period','reason'].includes(k));
+    const key=active&&Object.keys(active.dataset).find(k=>['site','find','answer','resource','link','predict','part','remove','choice','load','practice','compare','tool','district','weather','pick','period','reason'].includes(k));
     const action=active&&['check','next','run','submit','retest','redesign','finish','replay','next-site'].find(c=>active.classList.contains(c));
     const focusSelector=active?.matches('[data-playback]')?'[data-playback]':active?.matches('.playback-speed select')?'.playback-speed select':key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
     controller?.abort();controller=new AbortController();

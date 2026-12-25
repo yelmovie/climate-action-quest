@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SCANS,LOOKS,placeAt,scanStep,capsuleHints} from '../src/stage-03-drone.js';
+import {SCANS,LOOKS,placeAt,scanStep,capsuleHints,guessOf} from '../src/stage-03-drone.js';
 import {humanSites,scannedScenes,resourceCategories} from '../src/activity-data.js';
 import {gradeResource} from '../src/activity-rules.js';
 import {conceptArt,humanArt} from '../src/concept-art.js';
@@ -60,4 +60,8 @@ test('a save opens where it was left; one from before the search existed stays c
  assert.equal(scanStep({open:1,collected:[0],spotted:[0]}),'find');
  assert.equal(scanStep({open:0,collected:[0],spotted:[]}),'got');
  assert.equal(scanStep({open:8,collected:[...scannedScenes],spotted:[],workComplete:true}),'done');
+});
+
+test('a prediction made of lit pictures means a few, about half or almost all; nothing lit is no answer yet',()=>{
+ assert.deepEqual(Array.from({length:scannedScenes.length+1},(_,n)=>guessOf(n)),[undefined,0,1,1,2,2]);
 });

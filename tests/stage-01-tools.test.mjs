@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shownAt,sunsAt,progressOf,skyAt,highestMark,colderDays} from '../src/stage-01-tools.js';
+import {shownAt,sunsAt,progressOf,skyAt,highestMark,colderDays,guessOf} from '../src/stage-01-tools.js';
 import {evidenceSites,observedSites,observationTools,stageGuesses} from '../src/activity-data.js';
 import {recordChange} from '../src/activity-rules.js';
 import {pictureHints} from '../src/record-pictures.js';
@@ -45,4 +45,9 @@ test('dragging the sun runs through two days; snow lies only at the hour the rec
 test('the scarf and the ribbon have right places that come from the record itself',()=>{
  assert.deepEqual(colderDays(),[1,2]);assert.equal(highestMark(),3);
  assert.ok(site('sea').now.every(v=>v>highestMark()),'the ribbon is under water in every later year');
+});
+
+test('a prediction drawn with suns means more, fewer or as many hot days as the known year',()=>{
+ assert.equal(evidenceSites[0].past[0],2);
+ assert.deepEqual([0,1,2,3,8].map(guessOf),[1,1,2,0,0]);
 });

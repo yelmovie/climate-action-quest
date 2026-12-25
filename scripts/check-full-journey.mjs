@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {STORIES,NEWS_ASK,storyOf} from '../src/finale-news.js';
 import {evidenceSites,observedSites,humanSites,scannedScenes,relationCases,relationReasons,effectChains,dailyRounds,compareCaseIndices,experimentLevels} from '../src/activity-data.js';
 import {voiceLines} from '../src/voice-lines.js';
 import {recordChange} from '../src/activity-rules.js';
@@ -41,8 +42,8 @@ async function done(index){
   await page.locator('.map-action').waitFor({timeout:30000});
   await page.locator('.map-action').tap();
   await page.locator(`[data-activity="${index+1}"]`).tap({timeout:90000});
-  // 2026-12-02: stages 2, 4 and 5 open with one prediction (any choice), said back after the evidence.
-  if([2,6,8].includes(index+1)){await page.locator('[data-guess="1"]').waitFor();assert.equal(await page.locator('[data-guess]').count(),3);await page.locator('[data-guess="1"]').tap();assert.equal((await saved()).records[index+1].guess,1);}
+  // 2026-12-02: stage 2 opens with one prediction (any choice), said back after the evidence.
+if(index+1===2){await page.locator('[data-mark]').first().waitFor();assert.equal(await page.locator('.guess-done').isDisabled(),true);for(const n of scannedScenes.slice(0,2))await page.locator(`[data-mark="${n}"]`).tap();await page.locator('.guess-done').tap();assert.equal((await saved()).records[2].guess,1);}
  }
  checks.push(`activity ${index+1}: actual cumulative completion, ${units} units`);
  console.log(checks.at(-1));
@@ -71,17 +72,18 @@ async function touchDrag(p,from,to){
 async function setPlan(p,plan,index){
  for(let i=0;i<6;i++){
   if((await saved(p)).records[index].plan?.[i]===plan[i])continue;
-  await p.locator(`[data-tool="${plan[i]}"]`).press('Enter');
-  await p.locator(`[data-district="${i}"]`).press('Enter');
+  // Activity 9 takes a facility to a plot; activity 10 sends the beaver to the plot first (2026-12-25).
+  const steps=[`[data-tool="${plan[i]}"]`,`[data-district="${i}"]`];for(const place of index===9?steps.reverse():steps)await p.locator(place).press('Enter');
  }
 }
 async function boundaryCopies(checkpoint){
  // These focused forks copy a checkpoint earned above through real UI actions. They never unlock stages
  // or supply synthetic completion records, and do not replace the empty-storage main journey.
  const cases=[
-  {sum:16,heat:7,rain:9,plan:['pond','trees','trees','trees','trees','trees'],pass:true},
-  {sum:17,heat:7,rain:10,plan:['pond','shade','trees','trees','trees','trees'],pass:true},
-  {sum:18,heat:9,rain:9,plan:['pond','shade','pond','trees','trees','trees'],pass:false}
+  // 2026-12-25: the sums alone are not enough. Three edges: a plot still in danger, one sum over by 1, everything just kept.
+  {sum:16,heat:7,rain:9,plan:['pond','trees','trees','trees','trees','trees'],pass:false,gap:/뜨거운 땅 1곳과 물에 잠긴 땅 2곳이 남았어요/,harm:[1,2]},
+  {sum:16,heat:5,rain:11,plan:['shade','ground','shade','ground','shade','shade'],pass:false,gap:/빗물을 1 더 줄여 봐요/,harm:[0,0]},
+  {sum:16,heat:6,rain:10,plan:['shade','ground','shade','ground','trees','shade'],pass:true,gap:/약속을 모두 지켰어요/,harm:[0,0]}
  ];
  for(const item of cases){
   const c=await browser.newContext({storageState:checkpoint,viewport:{width:1280,height:800},hasTouch:true});
@@ -95,19 +97,19 @@ async function boundaryCopies(checkpoint){
    assert.deepEqual((await saved(p)).records[9].before,before);
    assert.equal(await p.locator('[data-current-total]').textContent(),String(item.sum));
    assert.equal(await p.locator('[data-total-limit]').textContent(),'17');
-   assert.match(await p.locator('.criteria-gap').innerText(),item.pass?/세 가지를 모두 지켰/:/더한 값을 1/);
+   assert.match(await p.locator('.criteria-gap').innerText(),item.gap);assert.deepEqual([await p.locator('.isl-plot.s10-hot').count(),await p.locator('.isl-plot.s10-flood').count()],item.harm);
    for(const [w,h] of [[1024,768],[844,390]]){
     await p.setViewportSize({width:w,height:h});await p.waitForTimeout(200);
     await inViewport(p,'.stress-criteria');
     if(w===844){
      for(const tool of ['trees','shade','pond','refuge','ground'])await inViewport(p,`[data-tool="${tool}"]`);
-     await p.locator('[data-tool="shade"]').tap();await p.locator('[data-district="0"]').tap();
+     await p.locator('[data-district="0"]').tap();await p.locator('[data-tool="ground"]').tap();
      assert.notEqual(await p.locator('[data-current-total]').textContent(),String(item.sum));
-     await p.locator(`[data-tool="${item.plan[0]}"]`).tap();await p.locator('[data-district="0"]').tap();
+     await p.locator(`[data-tool="${item.plan[0]}"]`).tap();
      assert.deepEqual((await saved(p)).records[9].plan,item.plan);
      assert.equal(await p.locator('[data-current-total]').textContent(),String(item.sum));
     }
-    await capture(p,`boundary-${item.sum}-editing-${w}x${h}`);
+    await capture(p,`boundary-${cases.indexOf(item)+1}-editing-${w}x${h}`);
    }
    await p.setViewportSize({width:1280,height:800});
    await p.locator('.retest').tap();
@@ -115,12 +117,12 @@ async function boundaryCopies(checkpoint){
    assert.equal(record.after.heat.total,item.heat);assert.equal(record.after.rain.total,item.rain);
    assert.equal(await p.locator('.run').textContent(),item.pass?'내 도시 설명하기 →':'설계를 다시 고치기');
    if(!item.pass){
-    await p.locator('.run:not(:disabled)').waitFor();/* the weather passes first */assert.match(await p.locator('.activity-feedback').innerText(),/더한 값을 1 더 줄여/);
+    await p.locator('.run:not(:disabled)').waitFor();/* the weather passes first */assert.match(await p.locator('.activity-feedback').innerText(),item.gap);
     await p.locator('.run').tap();assert.deepEqual((await saved(p)).records[9].plan,item.plan);
    }
-   await capture(p,`boundary-${item.sum}-result`);
-   boundaries.push({firstTotal:17,...item});
-   console.log('PASS boundary: total '+item.sum+' vs first 17, accepted '+item.pass);
+   await capture(p,`boundary-${cases.indexOf(item)+1}-result`);
+   boundaries.push({firstTotal:17,...item,gap:String(item.gap)});
+   console.log('PASS boundary: '+item.plan.join(' ')+', accepted '+item.pass);
   }finally{await c.close();}
  }
 }
@@ -134,7 +136,8 @@ try{
  for(let i=0;i<3;i++)await page.locator('dialog[open] .story-next').tap();
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();
  await page.locator('[data-activity="0"]').tap({timeout:90000});
- await page.locator('[data-guess="2"]').tap();assert.equal((await saved()).records[0].guess,2);
+ // 2026-12-25: the guess is drawn with suns. As many as in 1991 means "about the same".
+ await page.locator('.s1-fill').waitFor();assert.equal(await page.locator('.guess-done').isDisabled(),true);await page.locator('.s1-fill').fill('2');assert.equal(await page.locator('.s1-lit').count(),4);await page.locator('.guess-done').tap();assert.equal((await saved()).records[0].guess,2);
  for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
   // 2026-12-24: four tools, four games. Suns by the slider key, snow by the 나중 기간 보기 tab, scarves and a ribbon by touch.
   // Every note is kept only after the learner says what changed.
@@ -171,7 +174,7 @@ try{
  }
  await page.locator('.submit').tap();await done(0);
  for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
-  // 2026-12-24: the lens finds one place on the record, then one stamp says whether the sentence may stand on it. A miss and a refresh keep the step.
+  // 2026-12-25: a red pencil loop (or a tap) marks one place on the record, then one stamp says whether the sentence may stand on it. A miss and a refresh keep the step.
   const place=findAnswers(site)[0],feedback=page.locator('.activity-feedback');
   if(site.id==='cold'){assert.equal(await page.locator('[data-find="7"]').isVisible(),false,'the second page comes with the bell');await page.locator('[data-bell]').tap();await page.locator('[data-bell]').waitFor({state:'detached'});}
   if(i===0){await page.locator('[data-find="0"]').tap();assert.match(await feedback.innerText(),/1991년은 해 2개예요/);assert.equal((await saved()).records[1].found,undefined);
@@ -194,15 +197,7 @@ try{
   for(const [w,h] of [[800,1280],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="side:${i}"]`);await capture(page,`side-by-side-${w}x${h}`);}
   await page.locator(`[data-pick="side:${right}"]`).tap();const side=(await saved()).records[1].contrast;assert.equal(side.ok,true);assert.equal(side.firstTry,false);assert.equal(side.tries,2);
   assert.match(await page.locator('.activity-feedback').innerText(),/며칠 동안의 날씨/);
-  await page.locator('.check').tap();assert.equal((await saved()).records[1].contrast.done,true);await page.locator('.plus-grid:not(.contrast-grid)').waitFor();}
- // +1 check: two multi-year records, only one supports the claim. Wrong card first, reload, then the right one.
- {const order=(await saved()).records[1].plus.order,right=order?1:0;
-  assert.equal(await page.locator('.plus-grid .pc-badge').count(),2);assert.match(await page.locator('.plus-grid .pc-badge').first().innerText(),/가상 자료 · 상대 단계 0~8/);
-  await page.locator(`[data-pick="card:${1-right}"]`).tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간은 같아요/);
-  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.plus-grid').waitFor();assert.equal((await saved()).records[1].plus.order,order,'card order survives a refresh');
-  for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="card:${i}"]`);await capture(page,`plus-evidence-${w}x${h}`);}
-  await page.locator(`[data-pick="card:${right}"]`).tap();const plus=(await saved()).records[1].plus;assert.equal(plus.ok,true);assert.equal(plus.firstTry,false);assert.equal(plus.tries,2);
-  await page.locator('.submit').tap();}
+  await page.locator('.submit').tap();assert.equal((await saved()).records[1].contrast.done,true);}
  await done(1);
  for(const [i,scene] of scannedScenes.entries()){
   // 2026-12-24: the drone uncovers the picture and finds what the question asks for; then one capsule says what it is.
@@ -313,6 +308,18 @@ try{
  await done(9);
  assert.equal(units,41);
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();await page.waitForURL(/#ending$/,{timeout:90000});
+ // 2026-12-25: three wrong headlines are put right with the pictures of this learner's own records. A wrong picture and a refresh keep the headline.
+ for(const [i,story] of STORIES.entries()){
+  const board=page.locator('.news .st-board'),wrong=story.cards.find(c=>c.hint);await page.locator('.news-card').first().waitFor();assert.equal(await board.innerText(),NEWS_ASK);assert.equal(await page.locator('.news-card').count(),3);
+  await page.waitForTimeout(650);await page.locator(`[data-photo="${wrong.id}"]`).tap();assert.equal((await board.innerText()).replace(/\s+/g,' '),wrong.hint);assert.equal((await saved()).news||0,i,'a picture that does not fit keeps the headline');
+  if(i===0)await page.reload({waitUntil:'domcontentloaded'});
+  for(const [w,h] of [[1024,768],[1180,820],[915,412],[800,1280],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const c of story.cards)await inViewport(page,`[data-photo="${c.id}"]`);await capture(page,`news-${i+1}-${w}x${h}`);}
+  const right=page.locator(`[data-photo="${story.right}"]`);if(i===1)await touchDrag(page,right,page.locator('.news-frame'));else await right.tap();
+  await page.locator('.news-next').waitFor();assert.equal((await saved()).news,i+1);assert.equal(await page.locator('.news-title').innerText(),story.title);assert.equal(await page.locator('.news-line').innerText(),storyOf(i,await saved()).line);
+  await page.waitForTimeout(650);await capture(page,`news-${i+1}-fixed`);await page.locator('.news-next').tap();
+ }
+ await page.locator('.news-done').waitFor();assert.deepEqual(await page.locator('.news-article h3').allInnerTexts(),STORIES.map(s=>s.title));await page.waitForTimeout(1300);await capture(page,'news-front');
+ await page.reload({waitUntil:'domcontentloaded'});await page.locator('.ending-screen').waitFor();assert.equal((await saved()).finalized,false,'the certificate still waits for its own button');
  await page.locator('#finalize').tap();await page.locator('.story-film,.certificate-dialog').first().waitFor();
  for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').tap();
  await page.locator('.cert-paper').waitFor();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1000);

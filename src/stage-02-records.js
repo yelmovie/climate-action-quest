@@ -1,15 +1,15 @@
-import {evidenceSites,observedSites,evidenceContrast,evidenceTransfer} from './activity-data.js';
+import {evidenceSites,observedSites,evidenceContrast} from './activity-data.js';
 import {contrastHints} from './activity-rules.js';
 import {arr,bounded,escapeText} from './activity-core.js';
 import {pictureChart,pictureKind,kindWords,spoken,groupNames} from './record-pictures.js';
-import {sprite,setPose,boardOf,stage,bindDrag,loop,play,fly,wait,still,answersShown,tooSoon} from './stage-kit.js';
+import {sprite,setPose,picture,boardOf,stage,bindDrag,loop,play,fly,wait,still,inside,answersShown,tooSoon} from './stage-kit.js';
 
-/** Activity 2: the owl detective's desk at night. A magpie brings a record and a sentence about it. First the lens finds one
- *  place on the record, then the sentence gets a stamp: may it be written from this record alone? */
+/** Activity 2: the owl detective's desk at night. A magpie brings a record and a sentence about it. First one place on the
+ *  record gets a red pencil loop, then the sentence gets a stamp: may it be written from this record alone? */
 const TOTAL=observedSites.length,SUMMARY='오랜 기록과 하루 날씨를 구별하며 네 가지 말을 살펴봤어요.';
 const NOTE='기록은 모두 이 게임을 위해 만든 가상 자료예요. 그림 하나나 눈금 하나가 1단계예요.';
 // Every record comes to the desk its own way: from = where the paper flies in, card = what the sentence is written on,
-// trick = what is special while searching (suns are counted, frost hides the snow, a bell calls the second page, a line marks the water).
+// trick = what is special while searching (suns are counted, frost melts under the pencil, a bell calls the second page, a line marks the water).
 export const RECORDS={
  summer:{ask:'더운 날이 가장 많은 해는 언제예요?',span:'8년 치',trick:'count',card:'slip',from:'120% -50%',more:'해가 더 높이 쌓인 칸을 찾아봐요.',half:'어느 쪽에 해가 더 높이 쌓였나요?',last:'해가 가장 높이 쌓인 칸은 어디인가요?',found:n=>`${n}에 더운 날이 가장 많았어요.`},
  snow:{ask:'눈이 쌓인 때는 언제예요?',span:'이틀 치',trick:'frost',card:'post',from:'-125% 10%',more:'하얀 눈이 쌓인 칸을 찾아봐요.',half:'눈이 쌓인 칸은 어느 쪽에 있나요?',last:'눈이 쌓인 칸은 어디인가요?',found:n=>`눈은 ${n}에만 쌓였어요.`},
@@ -25,42 +25,51 @@ export function findHints(site,i){
  return [`${place(site,i)}은 ${kindWords[pictureKind(site)](values(site)[i])}예요. ${r.more}`,`${past} 네 칸과 ${now} 네 칸을 견줘요. ${r.half}`,`${now} 네 칸만 봐요. ${r.last}`];
 }
 export const stampHints=site=>['그림 아래에 적힌 글자를 봐요. 몇 년인지가 적혀 있나요, 하루의 때나 요일이 적혀 있나요?',`이 기록은 ${RECORDS[site.id].span} 기록이에요. 쪽지의 말은 하루나 며칠의 이야기인가요, 아주 긴 시간의 이야기인가요?`,'하루나 며칠의 기록으로는 그때의 날씨만 말할 수 있어요. 오랫동안 달라진 일을 말하려면 여러 해의 기록이 있어야 해요. 이 기록은 어느 쪽인가요?'];
-export const plusHints=()=>['두 기록 모두 여러 해의 기록이라 기간은 같아요. 이번에는 더운 날이 늘었는지 줄었는지 해 그림을 봐요.','한 기록은 늘기도 하고 줄기도 했어요. 다른 기록은 네 해가 모두 같은 쪽으로 달라졌어요.','1991년과 2021년처럼 두 해씩 짝지어 봐요. 요즘에 해가 더 많아진 짝이 몇 개인지 기록마다 세어 봐요.'];
 /** Where a save opens. rec.found is newer than the rest: a record answered before it existed stays answered. */
-export const stepOf=rec=>rec.round>=TOTAL?(rec.workComplete?'done':rec.contrast?.done?'plus':'contrast'):rec.checked?'why':rec.found?'say':'find';
+export const stepOf=rec=>rec.round>=TOTAL?(rec.workComplete?'done':'contrast'):rec.checked?'why':rec.found?'say':'find';
 
 const owl=pose=>`<span class="st-guest s2-owl">${sprite('owl',pose)}</span>`,magpie=pose=>`<span class="st-guest s2-magpie">${sprite('owl',pose)}</span>`;
 const mark=(i,cls='')=>sprite('desk',i?'mark-more':'mark-yes','s2-mark '+cls),stampOf=i=>sprite('desk',i?'stamp-more':'stamp-yes');
-const lensOf=html=>`<span class="s2-lens" aria-hidden="true"><span class="s2-glass"><span class="s2-copy">${html}</span></span>${sprite('desk','lens')}<b class="st-label"></b></span>`;
+const PENCIL=`<svg class="s2-ink" aria-hidden="true"><path/></svg><i class="s2-pencil" style="background-image:url(${picture('one-pencil')})" aria-hidden="true"></i>`,RING=`<i class="s2-ring" style="background-image:url(${picture('one-ring')})" aria-hidden="true"></i>`;
 const shake=el=>{el.classList.remove('try-again');void el.offsetWidth;el.classList.add('try-again');};
 const spring='cubic-bezier(.2,1.2,.4,1)';
 // What was answered a moment ago and where it lay: the answer is saved and drawn at once, and the new drawing starts its show there.
 let fresh='',before=null;
 
-/** The lens shows a larger copy of what lies under it. It follows the mouse, a moving finger and the focused place;
- *  pick(el) runs for a tap, Enter, or the place under the glass when a moving finger lets go. */
-function lensOn({root,signal,area,targets,pick,rest,over=()=>{}}){
- const lens=root.querySelector('.s2-lens'),copy=lens.querySelector('.s2-copy');let at=null,goal=null,press=null,dragged=-1e9,near=null,clock=0;
- const under=(x,y)=>{const el=document.elementFromPoint(x,y)?.closest(targets);return el&&area.contains(el)?el:null;},cells=[...area.querySelectorAll(targets)];
- // The finger holds the lens below the glass, so it never covers what it looks at.
- const aim=e=>{goal={x:e.clientX,y:e.clientY-(e.pointerType==='touch'?lens.offsetHeight*.3:0)};};
- const spot=(el,y)=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*y};};
- root.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;press={x:e.clientX,y:e.clientY};if(area.contains(e.target))aim(e);},{signal});
- root.addEventListener('pointermove',e=>{if(!e.isPrimary)return;if(!e.buttons)press=null;if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12)press.far=true;if(e.pointerType==='mouse'||press)aim(e);},{signal});
- root.addEventListener('pointerup',e=>{const far=press?.far&&lens.offsetWidth;press=null;if(!far)return;dragged=performance.now();const el=under(goal.x,goal.y)||near;if(el)pick(el);},{signal});
- root.addEventListener('pointercancel',()=>{press=null;},{signal});
- area.addEventListener('click',e=>{const el=e.target.closest(targets);if(el&&!(e.detail&&performance.now()-dragged<350))pick(el);},{signal});
- area.addEventListener('focusin',e=>{const el=e.target.closest(targets);if(el?.matches(':focus-visible'))goal=spot(el,rest.y);},{signal});
+/** The places a drawn loop means: those whose middle it goes round, else the one it was drawn in. */
+export function circled(points,boxes){
+ const round=p=>points.reduce((odd,a,i)=>{const b=points[(i+1)%points.length];return (a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x?!odd:odd;},false);
+ const held=boxes.flatMap((b,i)=>round({x:b.x+b.w/2,y:b.y+b.h/2})?[i]:[]);if(held.length)return held;
+ const middle=k=>{const all=points.map(p=>p[k]);return (Math.min(...all)+Math.max(...all))/2;},i=boxes.findIndex(b=>inside(b,{x:middle('x'),y:middle('y')}));
+ return i<0?[]:[i];
+}
+/** The red pencil follows the mouse, a finger and the focused place, and draws while it is down. pick(elements) gets what the
+ *  loop goes round; a tap or Enter means the place itself. over(el) tells which place the pencil is on. */
+function pencilOn({root,signal,area,targets,pick,over=()=>{}}){
+ const pencil=root.querySelector('.s2-pencil'),line=root.querySelector('.s2-ink > path'),cells=[...area.querySelectorAll(targets)];let points=null,goal=null,at=null,drawn=-1e9,near=null,clock=0;
+ const box=el=>{const r=el.getBoundingClientRect(),o=root.getBoundingClientRect();return {x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height};},here=e=>{const o=root.getBoundingClientRect();return {x:e.clientX-o.left,y:e.clientY-o.top};};
+ const ink=()=>line.setAttribute('d',points?'M'+points.map(p=>`${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L'):'');
+ root.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button||!area.contains(e.target))return;goal=here(e);points=[goal];line.getAnimations().forEach(a=>a.cancel());ink();},{signal});
+ root.addEventListener('pointermove',e=>{
+  if(!e.isPrimary||e.pointerType!=='mouse'&&!points)return;goal=here(e);if(!e.buttons){points=null;return;}
+  if(points&&Math.hypot(goal.x-points.at(-1).x,goal.y-points.at(-1).y)>4){points.push(goal);ink();}
+ },{signal});
+ const lift=e=>{
+  if(!points)return;const loop=points,long=loop.reduce((n,p,i)=>i?n+Math.hypot(p.x-loop[i-1].x,p.y-loop[i-1].y):0,0);points=null;
+  if(e.type!=='pointerup'||long<40){ink();return;} // a tap: the click below answers
+  drawn=performance.now();play(line,[{opacity:1},{opacity:1,offset:.4},{opacity:0}],700,signal).then(()=>{if(!points)ink();});
+  const found=circled(loop,cells.map(box));if(found.length)pick(found.map(i=>cells[i]));
+ };
+ for(const type of ['pointerup','pointercancel'])root.addEventListener(type,lift,{signal});
+ area.addEventListener('click',e=>{const el=e.target.closest(targets);if(el&&!(e.detail&&performance.now()-drawn<350))pick([el]);},{signal});
+ area.addEventListener('focusin',e=>{const el=e.target.closest(targets);if(el?.matches(':focus-visible')){const b=box(el);goal={x:b.x+b.w/2,y:b.y+b.h*.56};}},{signal});
  area.addEventListener('keydown',e=>{const step={ArrowLeft:-1,ArrowRight:1}[e.key],i=step?cells.indexOf(document.activeElement):-1;if(i<0)return;e.preventDefault();cells[(i+step+cells.length)%cells.length].focus();},{signal});
  loop(signal,dt=>{
-  const r=root.getBoundingClientRect(),a=area.getBoundingClientRect(),half=lens.offsetWidth*.26;clock+=dt;
-  // Untouched, it wanders between the first place and rest.to: that shows what a lens does, not where the answer is.
-  let g=goal;if(!g){const from=spot(cells[0],rest.y),to=spot(cells[rest.to],rest.y),k=still()?0:rest.path(clock);g={x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k};}
-  const x=Math.max(a.left+half*.4,Math.min(a.right-half*.4,g.x)),y=Math.max(a.top+half*.9,Math.min(a.bottom-half*.7,g.y)),k=at&&!still()?1-Math.exp(-dt*13):1;
-  at=at?{x:at.x+(x-at.x)*k,y:at.y+(y-at.y)*k}:{x,y};
-  copy.style.width=a.width+'px';copy.style.height=a.height+'px';
-  for(const [name,v] of [['--x',at.x-r.left],['--y',at.y-r.top],['--ox',a.left-r.left],['--oy',a.top-r.top]])lens.style.setProperty(name,v.toFixed(1));
-  const el=under(at.x,at.y);if(el!==near){near?.classList.remove('s2-near');near=el;el?.classList.add('s2-near');over(el,lens.lastElementChild);}
+  clock+=dt;const a=box(area);
+  // Untouched, it draws loops in the air beside the paper (upright: below it): that shows the hand what to do and hides no record.
+  const n=pencil.offsetWidth,w=root.clientWidth,beside=w-a.x-a.w>n*.6,g=goal||{x:(beside?Math.min(a.x+a.w+n*.1,w-n*.92):a.x+a.w*.42)+Math.cos(clock*2.6)*n*.08,y:(beside?a.y+a.h*.56:Math.min(a.y+a.h+n*1.05,root.clientHeight-n*.2))+Math.sin(clock*2.6)*n*.16},k=at&&!points&&!still()?1-Math.exp(-dt*16):1;
+  at=at?{x:at.x+(g.x-at.x)*k,y:at.y+(g.y-at.y)*k}:{...g};pencil.style.translate=`${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
+  const el=goal?cells.find(c=>inside(box(c),goal)):null;if(el!==near){near?.classList.remove('s2-near');near=el;el?.classList.add('s2-near');over(el);}
  });
 }
 
@@ -85,26 +94,26 @@ export function recordStage(ctx){
  const arrive=(el,from,options)=>play(el,[{translate:from,rotate:side?'-10deg':'10deg'},{translate:'0 0',rotate:'0deg'}],{duration:700,easing:spring,fill:'both',...options},signal);
  const glide=(el,delay)=>{const a=before,z=el.getBoundingClientRect();return play(el,[{translate:`${a.left-z.left}px ${a.top-z.top}px`,scale:`${a.width/z.width} ${a.height/z.height}`},{translate:'0 0',scale:'1 1'}],{duration:520,delay,fill:'both'},signal);};
  const filed=()=>{if(just==='filed')fly($('.stage'),sprite('desk','postcard'),{getBoundingClientRect:()=>before},$('.s2-files'),{duration:620,arc:90},signal);};
- ({find,say:judge,why:judge,contrast,plus})[step]();
+ ({find,say:judge,why:judge,contrast})[step]();
 
  function find(){
-  const right=findAnswers(site),words=`<h2>${r.ask}</h2>`,how='돋보기를 움직여 찾고, 그 칸을 눌러요.';let open=r.trick!=='bell';
+  const right=findAnswers(site),words=`<h2>${r.ask}</h2>`,how='찾은 칸에 빨간 색연필로 동그라미를 쳐요. 눌러도 돼요.';let open=r.trick!=='bell';
   show(r.ask,`s2-find s2-by-${r.trick} ${side} ${open?'':'s2-waiting'}`,open?words:'<h2>종을 울려 이번&nbsp;주 기록을 받아요</h2>',{how:open?how:'종을 누르면 까치가 이번\u00a0주 기록을 가져와요.',progress,action:b('다음 기록 →','primary check',true),
-   front:owl('owl-peer')+magpie('magpie')+`<section class="s2-sheet" aria-label="까치가 가져온 기록">${pictureChart(site,{find:true})}${r.trick==='bell'?`<button type="button" class="s2-bell st-ready" data-bell data-quiet aria-label="종 울리기">${sprite('desk','bell')}</button>`:r.trick==='level'?'<i class="s2-line" aria-hidden="true"></i>':''}</section>`+lensOf(`<div class="s2-sheet">${pictureChart(site)}</div>`)});
+   front:owl('owl-peer')+magpie('magpie')+`<section class="s2-sheet" aria-label="까치가 가져온 기록">${pictureChart(site,{find:true})}${r.trick==='bell'?`<button type="button" class="s2-bell st-ready" data-bell data-quiet aria-label="종 울리기">${sprite('desk','bell')}</button>`:r.trick==='level'?'<i class="s2-line" aria-hidden="true"></i>':''}</section>`+PENCIL});
   const root=$('.stage'),sheet=$('.s2-sheet'),bird=$('.s2-magpie');
-  const look=el=>{
-   if(!open){ring();return;}const i=+el.dataset.find;
-   if(!right.includes(i)){shake(el);pose('owl','owl-think');say(tier('find:'+rec.round,findHints(site,i)));return;}
+  const look=els=>{
+   if(!open){ring();return;}const places=els.map(el=>+el.dataset.find),wrong=places.find(i=>!right.includes(i));
+   if(wrong!==undefined&&places.length>1){say('한 칸에만 동그라미를 쳐요.');return;}
+   if(wrong!==undefined){shake(els[0]);pose('owl','owl-think');say(tier('find:'+rec.round,findHints(site,wrong)));return;}
    before=sheet.getBoundingClientRect();fresh='found';rec.found=true;rec.feedback=`찾았어요! ${foundLine(site)} 이제 쪽지에 도장을 찍어요.`;commit();effect('collect');draw();announce(rec.feedback);
   };
-  lensOn({root,signal,area:sheet,targets:'[data-find]',pick:look,rest:{y:.56,to:2,path:t=>Math.min(1,t/2.6)},over(el,label){
+  pencilOn({root,signal,area:sheet,targets:'[data-find]',pick:look,over(el){
    if(el)pose('owl','owl-peer');
-   // Suns have no number on them and the snow lies under frost: the lens reads them out. The water line runs across, so one height can be held against all the others.
-   const v=el?+el.style.getPropertyValue('--v'):-1;
-   if(r.trick==='count'||r.trick==='frost')label.textContent=v<0?'':v?kindWords[pictureKind(site)](v):'눈이 없어요';
+   // The frost of a place melts under the pencil. The water line runs across, so one height can be held against all the others.
+   if(r.trick==='frost')el?.classList.add('s2-melted');
    if(r.trick==='level'){const line=$('.s2-line');line.classList.toggle('s2-on',!!el);if(el)line.style.translate=`0 ${el.querySelector('.pc-fill').getBoundingClientRect().top-sheet.getBoundingClientRect().top}px`;}
   }});
-  filed();arrive(sheet,r.from,{delay:just==='filed'?260:0});play($('.s2-lens'),[{opacity:0},{opacity:1}],{duration:220,delay:760,fill:'both'},signal);
+  filed();arrive(sheet,r.from,{delay:just==='filed'?260:0});play($('.s2-pencil'),[{opacity:0},{opacity:1}],{duration:220,delay:760,fill:'both'},signal);
   if(r.trick==='level')sheet.querySelectorAll('.pc-fill').forEach((el,i)=>play(el,[{scale:'1 0'},{scale:'1 1'}],{duration:520,delay:700+i*120,easing:'ease-out',fill:'both'},signal));
   if(open)play(bird,[{translate:side?'-70% 0':'70% 0'},{translate:'0 -14%',offset:.6},{translate:'0 0'}],{duration:620,delay:180,fill:'both'},signal);
   else{on('[data-bell]','click',ring);Promise.resolve().then(()=>{if(!signal.aborted)$('[data-bell]')?.focus({preventScroll:true});});wait(6000,signal).then(()=>{if(!signal.aborted)ring();});}
@@ -124,7 +133,7 @@ export function recordStage(ctx){
    front:owl(solved?'owl-joy':'owl')+magpie(solved?'magpie-nod':'magpie-note')+`<section class="s2-sheet" aria-label="까치가 가져온 기록">${pictureChart(site)}<b class="s2-span st-label">${r.span} 기록</b></section><div class="s2-note s2-${r.card}">${r.card==='post'?sprite('desk','postcard'):''}<p>“${escapeText(site.judgment)}”</p>${solved?mark(right):''}</div>`,
    tray:solved?'':['네, 써도 돼요','아직 쓸 수 없어요'].map((text,i)=>`<button type="button" class="st-pick s2-stamp" data-answer="${i}">${stampOf(i)}<span class="st-label">${text}</span></button>`).join('')});
   const root=$('.stage'),sheet=$('.s2-sheet'),note=$('.s2-note'),cols=[...sheet.querySelectorAll('.pc-col')];
-  findAnswers(site).forEach(i=>{cols[i].classList.add('s2-hit');cols[i].insertAdjacentHTML('beforeend',sprite('gauges','star','s2-star'));});
+  findAnswers(site).forEach(i=>{cols[i].classList.add('s2-hit');cols[i].insertAdjacentHTML('beforeend',RING+sprite('gauges','star','s2-star'));});
   const stamp=i=>{
    if(solved||tooSoon())return;rec.selected=i;rec.checked=i===right;
    if(!rec.checked){pose('owl','owl-think');pose('magpie','magpie-puzzled');say(tier('judge:'+rec.round,stampHints(site)));slam(note,i);return;}
@@ -147,39 +156,23 @@ export function recordStage(ctx){
   }
  }
 
- // Two papers side by side. Each is one big button; the one that fits gets the green mark.
- function pair({save,key,cards,names,hints,good,step,ask,done,claim,cls,how,action,tray='',lens=false}){
-  const papers=live=>cards.map((card,i)=>`<section class="s2-sheet s2-card ${save.ok?(save.picked===i?'s2-right':'s2-rest'):''}" aria-label="${names[i]}"><b class="s2-name">${names[i]}</b><div class="s2-chart">${pictureChart(card.site||card)}</div>${live?`<button type="button" class="s2-over" data-pick="${key}:${i}" aria-label="${names[i]} 고르기" ${save.ok?'disabled':''}></button>${save.ok&&save.picked===i?mark(0):''}`:''}</section>`).join('');
-  show(ask,`s2-two ${cls} ${save.ok?'s2-solved':''}`,`<h2>${save.ok?done:ask}</h2><p class="plus-claim">“${escapeText(claim)}”</p>`,{how,progress:step,action,tray:save.ok?'':tray,note:'두 기록 모두 이 게임을 위해 만든 가상 자료예요. 그림의 높이는 진짜 온도나 날 수가 아니라 0부터 8까지의 상대 단계예요.',
-   front:owl(save.ok?'owl-joy':'owl')+magpie(save.ok?'magpie-nod':'magpie')+`<div class="plus-grid s2-pair ${key==='side'?'contrast-grid':''}">${papers(true)}</div>`+(lens&&!save.ok?lensOf(`<div class="s2-pair">${papers(false)}</div>`):'')});
-  const root=$('.stage'),grid=$('.s2-pair'),sheets=[...grid.children];
-  const choose=i=>{
-   if(save.ok)return;save.picked=i;save.tries++;save.ok=cards[i]?.supports===true;
-   if(!save.ok){shake(sheets[i].querySelector('.s2-over'));pose('owl','owl-think');pose('magpie','magpie-puzzled');say(tier(key==='side'?'side':'plus',hints));if(!lens)slam(sheets[i],0);return;}
-   save.firstTry=save.tries===1;rec.feedback=good;commit();effect('success');fresh='paired';draw();announce(good);
-  };
-  if(!save.ok){
-   if(lens){lensOn({root,signal,area:grid,targets:'[data-pick]',rest:{y:.6,to:1,path:t=>.5-.5*Math.cos(t*.8)},pick:el=>choose(+el.dataset.pick.split(':')[1])});play($('.s2-lens'),[{opacity:0},{opacity:1}],{duration:220,delay:760,fill:'both'},signal);}
-   else{
-    on('[data-pick]','click',e=>choose(+e.currentTarget.dataset.pick.split(':')[1]));on('[data-stamp]','click',()=>{$('.activity-feedback').textContent='도장을 찍을 기록을 눌러요.';});
-    bindDrag(root,{signal,items:'[data-stamp]',zones:'.s2-card',drop:(_,paper)=>choose(sheets.indexOf(paper))});
-   }
-   filed();if(!rec.feedback)sheets.forEach((el,i)=>play(el,[{translate:i?'70% 90%':'-70% 90%',rotate:i?'12deg':'-12deg'},{translate:'0 0',rotate:'0deg'}],{duration:640,delay:i*140+(just?160:0),easing:spring,fill:'both'},signal));
-  }
-  if(just==='paired')slam(sheets[save.picked],0,true);
- }
+ // Two papers side by side, each one big button: the one that has to be looked at gets the red loop.
  function contrast(){
   if(!rec.contrast||typeof rec.contrast!=='object'){rec.contrast={order:Math.random()<.5?0:1,tries:0};commit();}
-  const save=rec.contrast,cards=(save.order?[...evidenceContrast.cards].reverse():evidenceContrast.cards).map(card=>({...card,site:evidenceSites.find(s=>s.id===card.id)}));
-  pair({save,key:'side',cards,names:cards.map(c=>c.label),hints:contrastHints(),good:'맞아요. 심한 추위 한 번은 며칠 동안의 날씨예요.',step:'나란히 보기',ask:'어느 기록을 봐야 이 말을 할 수 있나요?',done:'옛날과 견주려면 여러 해를 봐요',claim:evidenceContrast.claim,cls:'s2-side',how:'두 기록을 살펴보고, 봐야 할 기록을 눌러요.',action:b('마지막 확인으로 →','primary check',!save.ok),lens:true});
-  on('.check','click',()=>{if(!save.ok||save.done)return;save.done=true;rec.feedback='';commit();draw();});
- }
- function plus(){
-  // Which card stands first is drawn once and saved, so a refresh shows the same two cards in the same places.
-  if(!rec.plus||typeof rec.plus!=='object'){rec.plus={order:Math.random()<.5?0:1,tries:0};commit();}
-  const save=rec.plus,cards=save.order?[...evidenceTransfer.cards].reverse():evidenceTransfer.cards;
-  pair({save,key:'card',cards,names:['첫째 기록','둘째 기록'],hints:plusHints(),good:'맞아요. 다른 기록은 늘기도 하고 줄기도 해서 많아졌다고 말하기 어려워요.',step:'마지막 확인',ask:'이 말에 맞는 기록은 어느 것인가요?',done:'네 해가 모두 같은 쪽으로 달라졌어요',claim:evidenceTransfer.claim,cls:'s2-last',how:'맞는 기록을 눌러 초록 도장을 찍어요.',action:b('판독 기록 제출','primary submit',!save.ok),
-   tray:`<button type="button" class="st-pick st-ready s2-stamp" data-stamp aria-label="초록 도장">${stampOf(0)}</button>`});
-  on('.submit','click',()=>{if(save.ok)finish(SUMMARY);});
+  const save=rec.contrast,cards=save.order?[...evidenceContrast.cards].reverse():evidenceContrast.cards,ask='어느 기록을 봐야 이 말을 할 수 있나요?',how='봐야 할 기록에 동그라미를 쳐요. 눌러도 돼요.',good='맞아요. 심한 추위 한 번은 며칠 동안의 날씨예요.';
+  const papers=cards.map((card,i)=>`<section class="s2-sheet s2-card ${save.ok?(save.picked===i?'s2-right':'s2-rest'):''}" aria-label="${card.label}"><b class="s2-name">${card.label}</b><div class="s2-chart">${pictureChart(evidenceSites.find(s=>s.id===card.id))}</div><button type="button" class="s2-over" data-pick="side:${i}" aria-label="${card.label} 고르기" ${save.ok?'disabled':''}></button>${save.ok&&save.picked===i?RING:''}</section>`).join('');
+  show(ask,`s2-two ${save.ok?'s2-solved':''}`,`<h2>${save.ok?'옛날과 견주려면 여러 해를 봐요':ask}</h2><p class="s2-claim">“${escapeText(evidenceContrast.claim)}”</p>`,{how,progress:'나란히 보기',action:b('판독 기록 제출','primary submit',!save.ok),note:'두 기록 모두 이 게임을 위해 만든 가상 자료예요. 그림의 높이는 진짜 온도나 날 수가 아니라 0부터 8까지의 상대 단계예요.',
+   front:owl(save.ok?'owl-joy':'owl')+magpie(save.ok?'magpie-nod':'magpie')+`<div class="s2-pair contrast-grid">${papers}</div>`+(save.ok?'':PENCIL)});
+  on('.submit','click',()=>{if(!save.ok)return;save.done=true;finish(SUMMARY);});
+  if(save.ok)return;
+  const root=$('.stage'),grid=$('.s2-pair'),sheets=[...grid.children];
+  pencilOn({root,signal,area:grid,targets:'[data-pick]',pick(els){
+   if(els.length>1)return say('한 장에만 동그라미를 쳐요.');const i=+els[0].dataset.pick.split(':')[1];
+   save.picked=i;save.tries++;save.ok=cards[i].supports;
+   if(!save.ok){shake(els[0]);pose('owl','owl-think');pose('magpie','magpie-puzzled');say(tier('side',contrastHints()));return;}
+   save.firstTry=save.tries===1;rec.feedback=good;commit();effect('success');draw();announce(good);
+  }});
+  play($('.s2-pencil'),[{opacity:0},{opacity:1}],{duration:220,delay:760,fill:'both'},signal);
+  filed();if(!rec.feedback)sheets.forEach((el,i)=>play(el,[{translate:i?'70% 90%':'-70% 90%',rotate:i?'12deg':'-12deg'},{translate:'0 0',rotate:'0deg'}],{duration:640,delay:i*140+(just?160:0),easing:spring,fill:'both'},signal));
  }
 }

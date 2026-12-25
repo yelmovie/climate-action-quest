@@ -39,6 +39,11 @@ export async function loadActivity(index) {
   return module;
 }
 
+export async function loadNews() {
+  const [module] = await Promise.all([import('./finale-news.js'), loadStyle('./stage-kit.css', 'glass-style'), loadStyle('./finale-news.css', 'glass-style')]);
+  return module;
+}
+
 export function waitForScreen(pending, signal, deadline = 10000) {
   return new Promise((resolve, reject) => {
     const finish = settle => value => {

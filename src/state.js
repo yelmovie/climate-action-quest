@@ -26,9 +26,15 @@ export function normalizeState(raw){
  if(raw.summaries&&typeof raw.summaries==='object')base.summaries=Object.fromEntries(Object.entries(raw.summaries).filter(([k,v])=>/^\d$/.test(k)&&typeof v==='string').map(([k,v])=>[k,v.slice(0,1000)]));
  // Added 2026-12-01: per finished activity, wrong tries and help steps (older saves simply have none).
  if(raw.achievement)base.achievement=normalizeAchievement(raw.achievement);
+ // Added 2026-12-25: how many of the three headlines at the end are put right (finale-news.js).
+ if(newsStep(raw))base.news=raw.news;
  base.mapHits=normalizeMapHits(raw.mapHits,stages.filter(s=>chapterDone(base,s.id)).map(s=>String(s.id)));
  return base;
 }
+const HEADLINES=3;
+export const newsStep=state=>Number.isInteger(state.news)&&state.news>0&&state.news<=HEADLINES?state.news:0;
+/** A finished study is not asked again; a save that only waits for its certificate still gets the newspaper. */
+export const newsDue=state=>!state.finalized&&newsStep(state)<HEADLINES;
 export function stageOpen(state,id){return id===0||state.adminUnlocked||chapterDone(state,id-1);}
 export function chapterDone(state,id){return state.completed.includes(id*2)&&state.completed.includes(id*2+1);}
 export function activityOpen(state,id){return state.adminUnlocked||(stageOpen(state,Math.floor(id/2))&&(id%2===0||state.completed.includes(id-1)));}

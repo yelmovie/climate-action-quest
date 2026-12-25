@@ -41,7 +41,7 @@ async function fixture(index,record={},previous={},finished=false){
  const state=freshState();state.adminUnlocked=true;state.introSeen=true;
  for(let i=0;i<10;i++){state.records[i]={done:true,workComplete:true};state.completed.push(i);}
  state.records[8].plan=[...fiveTypes];Object.assign(state.records,previous);
- state.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record,done:finished,workComplete:finished};if(!finished)state.completed=state.completed.filter(i=>i!==index);
+ state.records[index]={...([0,2].includes(index)&&!('guess' in record)?{guess:0}:{}),...record,done:finished,workComplete:finished};if(!finished)state.completed=state.completed.filter(i=>i!==index);
  await page.evaluate(({state,index,key})=>{localStorage.setItem(key,JSON.stringify(state));history.replaceState(null,'','#activity/'+index);},{state,index,key:SAVE_KEY});
  await page.reload();await page.locator('.activity-page').waitFor();
 }

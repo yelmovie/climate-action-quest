@@ -33,11 +33,11 @@ const brick=()=>sprite('gauges','bricks','isl-brick'),many=(kind,n)=>Array.from(
 /** One flame is one step of heat, one drop is one step of rain. beside: next to a facility, otherwise in two rows on the bare plot. */
 const risksHtml=(left,beside)=>`<span class="isl-risks ${beside?'isl-beside':''}">${HAZARDS.map(h=>`<span class="isl-row">${many(h,left[h])}</span>`).join('')}</span>`;
 export const houseHtml=id=>{const [size,foot]=LOOK[id];return `<span class="isl-house" style="--size:${size};--foot:${foot}%">${artImage(id,'',true)}</span>`;};
-/** as: 'button' to build on, 'span' to look at. shown(i): the flames and drops on a plot. mark(i): extra classes. */
-export function plotsHtml(plan,{as='button',shown=i=>leftOn(plan[i],i),mark=()=>''}={}){
+/** as: 'button' to build on, 'span' to look at. shown(i): the flames and drops on a plot. mark(i): extra classes. note(i): what those classes show, for the spoken label. */
+export function plotsHtml(plan,{as='button',shown=i=>leftOn(plan[i],i),mark=()=>'',note=()=>''}={}){
  return cityDistricts.map((d,i)=>{
   const b=boxOf(i),left=shown(i),f=facilityOf(plan[i]),press=as==='button';
-  return `<${as} ${press?`type="button" data-district="${i}" aria-label="${d.name}. ${f?f.name:'빈 땅'}. 남은 더위 ${left.heat}, 남은 빗물 ${left.rain}. ${d.clue}"`:`data-plot="${i}"`} data-facility="${f?.id||''}" class="isl-plot ${f?'isl-built':'isl-bare'} ${mark(i)}" style="--x:${b.x}%;--y1:${b.y}%;--w:${b.w.toFixed(2)}%;--h:${b.h.toFixed(2)}%;--land:${landOf(i)}">${f?houseHtml(f.id):''}${risksHtml(left,!!f)}<b class="isl-name">${d.name}</b></${as}>`;
+  return `<${as} ${press?`type="button" data-district="${i}" aria-label="${d.name}. ${f?f.name:'빈 땅'}. ${note(i)}남은 더위 ${left.heat}, 남은 빗물 ${left.rain}. ${d.clue}"`:`data-plot="${i}"`} data-facility="${f?.id||''}" class="isl-plot ${f?'isl-built':'isl-bare'} ${mark(i)}" style="--x:${b.x}%;--y1:${b.y}%;--w:${b.w.toFixed(2)}%;--h:${b.h.toFixed(2)}%;--land:${landOf(i)}">${f?houseHtml(f.id):''}${risksHtml(left,!!f)}<b class="isl-name">${d.name}</b></${as}>`;
  }).join('');
 }
 export const toolsHtml=tool=>facilities.map((f,i)=>{
@@ -50,27 +50,38 @@ export function pileHtml(plan){
 }
 export const keyHtml=`<p class="isl-key" style="--board:url(${picture('board-paper')})"><span>${sprite('gauges','heat')}더위</span><span>${sprite('gauges','rain')}빗물</span><small>그림 하나가 1단계예요</small></p>`;
 // The guide line says what to do (it is also a recorded voice line); the beaver only says how many bricks this one takes.
-const SHORT='벽돌이 모자라요. 벽돌이 적게 드는 시설로 바꾸거나, 지은 시설을 빼 봐요.';
+export const SHORT='벽돌이 모자라요. 벽돌이 적게 드는 시설로 바꾸거나, 지은 시설을 빼 봐요.';
 export const builderHtml=(rec,pose='hello')=>{const short=rec.feedback===SHORT;return `<span class="st-guest isl-beaver ${short?'isl-no':''}">${short?`<b class="isl-say" role="img" aria-label="벽돌 ${facilityOf(rec.tool).cost}장이 들어요">${brick().repeat(facilityOf(rec.tool).cost)}<span>들어요!</span></b>`:''}${sprite('beaver',short?'hello':pose)}</span>`;};
 
-/** Tap a facility and then the plots, or drag it there. save(plan) puts the new plan into the record; said() may replace the sentence. */
-export function bindIsland(ctx,save,said=text=>text){
+/** The beaver on its way: it stands at the near corner of the plot it was sent to. */
+export const beaverAt=i=>{const b=boxOf(i);return `<span class="isl-beaver isl-at" style="--x:${b.x}%;--y1:${(b.y+b.h).toFixed(2)}%">${sprite('beaver','hello')}</span>`;};
+
+/** Activity 9: tap a facility and then the plots, or drag it there. Activity 10 (sent): the beaver goes to a plot first, then a facility is picked for it.
+ *  save(plan) puts the new plan into the record. */
+export function bindIsland(ctx,save,sent=false){
  const {host,on,commit,draw,effect,josa,signal}=ctx,rec=ctx.rec,root=host.querySelector('.stage');
  function build(i,dropped){
   const was=rec.plan,d=cityDistricts[i],{plan,kind}=dropped&&was[i]===rec.tool?{plan:was,kind:'same'}:place(was,i,rec.tool);
   rec.selected=i;if(plan!==was)lastTap={plot:i,tool:rec.tool,at:performance.now()};
   if(kind==='choose')rec.feedback='시설부터 골라요. '+d.clue;
   if(kind==='short'){rec.feedback=SHORT;effect('retry');}
-  if(kind==='built'||kind==='emptied'){save(plan);rec.feedback=said(kind==='built'?`${d.name}에 ${josa(facilityOf(plan[i]).name,'을','를')} 놓았어요.`:`${d.name}의 시설을 비웠어요.`);effect('place');}
+  if(kind==='built'||kind==='emptied'){save(plan);rec.feedback=kind==='built'?`${d.name}에 ${josa(facilityOf(plan[i]).name,'을','를')} 놓았어요.`:`${d.name}의 시설을 비웠어요.`;effect('place');}
   commit();draw();if(plan!==was)show(ctx,i,was[i]);
  }
- on('[data-tool]','click',e=>{rec.tool=e.currentTarget.dataset.tool;rec.feedback=facilityOf(rec.tool).reason;commit();draw();});
- on('[data-district]','click',e=>{const i=+e.currentTarget.dataset.district,again=stillTapping(lastTap,i,rec.tool,e.timeStamp);if(again)lastTap=again;else build(i);});
+ const send=i=>{delete rec.tool;rec.selected=i;rec.feedback=cityDistricts[i].clue;effect('place');commit();draw();};
+ const once=(i,tool,time)=>{const again=stillTapping(lastTap,i,tool,time);if(again)lastTap=again;return !again;};
+ on('[data-tool]','click',e=>{
+  const tool=e.currentTarget.dataset.tool;
+  if(!sent){rec.tool=tool;rec.feedback=facilityOf(tool).reason;commit();draw();return;}
+  if(!cityDistricts[rec.selected]){rec.feedback='비버를 고칠 땅으로 먼저 보내요.';effect('retry');commit();draw();return;}
+  if(once(rec.selected,tool,e.timeStamp)){rec.tool=tool;build(rec.selected);}
+ });
+ on('[data-district]','click',e=>{const i=+e.currentTarget.dataset.district;if(sent)send(i);else if(once(i,rec.tool,e.timeStamp))build(i);});
  // Only the picture is carried, and its middle comes under the finger wherever the plan was gripped.
- let grip=null;root.addEventListener('pointerdown',e=>{grip=e;},{signal,capture:true});
- bindDrag(root,{signal,items:'[data-tool]',zones:'[data-district]',
-  lift(el){const r=el.querySelector('.isl-pic').getBoundingClientRect();el.style.setProperty('--gx',grip.clientX-r.x-r.width/2+'px');el.style.setProperty('--gy',grip.clientY-r.y-r.height*.7+'px');},
-  drop(el,zone){rec.tool=el.dataset.tool;build(+zone.dataset.district,true);}});
+ const plans='[data-tool]';let grip=null;root.addEventListener('pointerdown',e=>{grip=e;},{signal,capture:true});
+ bindDrag(root,{signal,items:sent?plans+',.isl-beaver':plans,zones:'[data-district]',
+  lift(el){if(!el.matches(plans))return;const r=el.querySelector('.isl-pic').getBoundingClientRect();el.style.setProperty('--gx',grip.clientX-r.x-r.width/2+'px');el.style.setProperty('--gy',grip.clientY-r.y-r.height*.7+'px');},
+  drop(el,zone){const i=+zone.dataset.district;if(!el.matches(plans)){send(i);return;}rec.tool=el.dataset.tool;build(i,true);}});
 }
 /** After the redraw: bricks travel, the beaver hammers, and exactly the flames and drops the facility takes away pop. Nothing waits for it. */
 async function show(ctx,i,was){

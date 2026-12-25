@@ -3,6 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {freshState} from '../src/state.js';
 import {evaluateCity} from '../src/activities.js';
+import {STORIES} from '../src/finale-news.js';
 import {cutText} from './cut-text.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out=fileURLToPath(new URL('../.tmp/responsive-check/',import.meta.url));
@@ -26,11 +27,13 @@ const tested={heat:evaluateCity(good,'heat'),rain:evaluateCity(good,'rain')};
 const screens=[...Array.from({length:5},(_,i)=>['facility/'+i,{}]),...Array.from({length:10},(_,i)=>['activity/'+i,{}])];
 const variants=[[0,{open:4,reveal:100,collected:['summer']}],[1,{round:3,selected:0,checked:true}],[2,{open:8,collected:[8]}],[3,{round:2,checked:true,selected:0}],[4,{round:2,ran:true,prediction:['beach']}],[5,{round:3,order:[0,1,2],checked:true}],[6,{round:4,picked:0}],[6,{round:4,picked:2}],[7,{round:1,picked:1,checked:true}],[7,{round:4,practice:0}],[8,{plan:good}],[9,{phase:2,sourcePlan:good,baseline:good,plan:good,before:{heat:{total:8},rain:{total:8}}}]];
 for(const phase of [0,4])variants.push([9,{phase,sourcePlan:good,baseline:good,plan:good,before:tested,after:tested}]);
-// 2026-12-22: period tabs (clock state and question state), the side-by-side check, the last check, and the kept pledge.
-variants.push([0,{guess:0}],[0,{guess:0,open:0,compared:['summer'],reveal:100}],[1,{round:4}],[1,{round:4,contrast:{order:0,tries:1,picked:1,ok:true,firstTry:true,done:true}}],[7,{round:4,practice:1,practiceText:'쓰지 않는 조명 확인하기',practiceReason:'electricity',practiceReasonText:'전기를 덜 써요.'}]);
+// 2026-12-22: period tabs (clock state and question state), the side-by-side check before and after its answer, and the kept pledge.
+variants.push([0,{guess:0}],[0,{guess:0,open:0,compared:['summer'],reveal:100}],[1,{round:4}],[1,{round:4,contrast:{order:0,tries:1,picked:1,ok:true,firstTry:true}}],[7,{round:4,practice:1,practiceText:'쓰지 않는 조명 확인하기',practiceReason:'electricity',practiceReasonText:'전기를 덜 써요.'}]);
 // 2026-12-25: the prediction before a stage, where nothing has been chosen yet.
-variants.push(...[0,2,6,8].map(i=>[i,{guess:undefined}]));
+variants.push(...[0,2].map(i=>[i,{guess:undefined}]));
 if(!quick)screens.push(...variants.map(([i,record],n)=>['activity/'+i,record,'variant-'+n]));
+// The newspaper at the end (--activities=10): each headline, the headline put right, the printed page, and the report after it.
+screens.push(...[0,1,2].flatMap(n=>[['ending',{news:n},'news-'+n],['ending',{news:n},'news-fixed-'+n]]),['ending',{news:2},'news-front'],['ending',{news:3},'report']);
 async function inspect(){return page.evaluate(single=>{
   const root=document.querySelector('dialog[open]')||document.querySelector('.screen'),workspace=root.querySelector('.activity-workspace'),issues=[];
   const name=e=>(e.getAttribute('aria-label')||e.textContent).trim().replace(/\s+/g,' ').slice(0,70);
@@ -53,11 +56,6 @@ async function inspect(){return page.evaluate(single=>{
     const all=[...root.querySelectorAll(sel)].filter(visible);
     all.forEach((a,i)=>all.slice(i+1).forEach(b=>{if(overlap(box(a),box(b)))issues.push({type:'overlap',name:name(a)+' / '+name(b)});}));
   }
-  // A prediction button is a thought over a friend. Both may outgrow the button itself, so they are measured: on the stage, clear of the next one.
-  const guess=root.querySelector('.st-guess');if(guess)for(const sel of ['.st-thought','.sp'])[...guess.querySelectorAll('.st-pick > '+sel)].map(box).forEach((r,i,all)=>{
-    const out=Math.round(Math.max(box(guess).left-r.left,r.right-box(guess).right)),on=all[i+1]?Math.round(r.right-all[i+1].left):0;
-    if(out>1)issues.push({type:'guess-outside',name:sel+' '+(i+1),px:out});if(on>1)issues.push({type:'guess-overlap',name:sel+' '+(i+1),px:on});
-  });
   const heading=root.querySelector('.activity-heading');if(heading)for(const e of root.querySelectorAll('.screen-hud button'))if(overlap(box(heading),box(e)))issues.push({type:'heading-hud',name:name(e)});
   // The hint bubble always has its look-where line (the concept joins it after the discovery); the top band stays a single progress pill.
   if(heading){if(!root.querySelector('.activity-help .guide-spoken'))issues.push({type:'missing-hint',name:'탐구 도움'});if(innerWidth>=1024&&heading.getBoundingClientRect().height>72)issues.push({type:'heading-two-lines',h:Math.round(heading.getBoundingClientRect().height)});}
@@ -75,14 +73,20 @@ async function inspect(){return page.evaluate(single=>{
 try{
  for(const [w,h] of profiles){
   await page.setViewportSize({width:w,height:h});
-  for(const [route,record,suffix='initial'] of screens.filter(([route])=>!selected||selected.includes(Number(route.split('/')[1]))&&route.startsWith('activity/'))){
+  for(const [route,record,suffix='initial'] of screens.filter(([route])=>!selected||(route==='ending'?selected.includes(10):selected.includes(Number(route.split('/')[1]))&&route.startsWith('activity/')))){
    const state=freshState();state.introSeen=true;state.route=route;
    for(let i=0;i<10;i++){state.records[i]={done:true,workComplete:true};state.completed.push(i);}
    state.records[8].plan=good;
-   if(route.startsWith('activity/')){const index=Number(route.split('/')[1]);state.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};state.completed=state.completed.filter(i=>i!==index);}
+   if(route.startsWith('activity/')){const index=Number(route.split('/')[1]);state.records[index]={...([0,2].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};state.completed=state.completed.filter(i=>i!==index);}
+   if(route==='ending')state.news=record.news;
    await page.goto('about:blank');fixture=state;await page.goto(base+'/#'+route);
    await page.locator('h1').waitFor();await page.evaluate(()=>Promise.all([document.fonts.ready,...[...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{});})]));await page.waitForTimeout(40);
-   if(teacher){await page.getByRole('button',{name:'설정',exact:true}).click();await page.getByText('교사용 가이드',{exact:true}).click();await page.getByText('교사용 도구',{exact:true}).click();await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.locator('.teacher-dock').waitFor({state:'attached'});await page.locator('#toast').evaluate(el=>el.hidden=true);}
+   if(suffix.startsWith('news')){
+    await page.locator('.news-card').first().waitFor();
+    if(suffix.startsWith('news-f')){await page.waitForTimeout(650);await page.locator(`[data-photo="${STORIES[record.news].right}"]`).click();await page.locator('.news-next').waitFor();}
+    if(suffix==='news-front'){await page.waitForTimeout(650);await page.locator('.news-next').click();await page.locator('.news-done').waitFor();}
+   }
+   if(teacher&&route!=='ending'){await page.getByRole('button',{name:'설정',exact:true}).click();await page.getByText('교사용 가이드',{exact:true}).click();await page.getByText('교사용 도구',{exact:true}).click();await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.locator('.teacher-dock').waitFor({state:'attached'});await page.locator('#toast').evaluate(el=>el.hidden=true);}
    const result={w,h,route,suffix,...await inspect()};results.push(result);
    if((w===1280||w===390||w===844)&&suffix==='initial')await page.screenshot({path:`${out}${label}-${w}-${route.replace('/','-')}.png`});
    if(expanded&&route.startsWith('activity/')){

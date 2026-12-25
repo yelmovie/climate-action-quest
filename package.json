@@ -15,7 +15,7 @@
     "check:art": "node scripts/check-concept-art.mjs",
     "check:flow": "node scripts/check-flow-resume.mjs",
     "check:journey": "node scripts/check-full-journey.mjs",
-    "check:screen": "node scripts/check-responsive.mjs --single-screen --activities=0,1,2,3,4,5,6,7,8,9",
+    "check:screen": "node scripts/check-responsive.mjs --single-screen --activities=0,1,2,3,4,5,6,7,8,9,10",
     "check:playback": "node scripts/check-activity-playback.mjs",
     "check:tablet": "node scripts/check-android-tablet.mjs",
     "check:mission": "node scripts/check-play-mission.mjs",

@@ -305,3 +305,14 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 - 시설 1 「마을 조사소」와 활동 3·4의 뒤 배경이다. 전에는 언덕 관측소와 같은 `city.webp`를 썼다. `city.webp`는 언덕 관측소(시설 0)와 활동 1·2에 그대로 남아 있다.
 - 원본: `references/generated/village-office-20261225/village-office-1.png`(1672×941). GPT 이미지(Codex 기본 이미지 도구, ChatGPT 로그인, `gpt-imagegen` 스킬)로 2026-12-25에 1회 생성했다. 이 프로젝트의 `city.webp`(화풍)와 `village.webp`의 마을 조사소 건물 부분(건물 모양)을 참고 그림으로 붙였다. 프롬프트 전문은 같은 폴더 `PROMPT.txt`. 글자·로고·수치·사람은 없다.
 - 가공: 같은 폴더 `make.py`(Pillow)가 WebP quality 88로 바꾼다. 학교 종탑 꼭대기 장식의 가로대가 십자가로 보일 수 있어 그 몇 픽셀만 언덕 색으로 채웠고, 나머지 그림은 그대로다.
+
+## 위험한 땅·색연필·까치 신문사 그림 · 2026-12-25 (`assets/stages/*.webp`)
+
+- 원본: `references/generated/upgrade-20261225/*.png` 6장. GPT 이미지(Codex 기본 이미지 도구, ChatGPT 로그인, `gpt-imagegen` 스킬)로 2026-12-25에 한 장씩 만들었다. 이 게임의 놀이 그림(2026-12-24)을 화풍 참고로 붙였고 글자·숫자·로고·사람은 없다. 프롬프트 전부와 참고 그림 이름은 같은 폴더 `prompts.json`.
+- 가공: `scripts/build-stage-art.py` + `scripts/stage-art.json`. 크기를 줄이고 WebP로 바꾸기만 했다.
+
+| 파일 | 쓰는 곳 |
+| --- | --- |
+| `land-hot`, `land-flood` | 활동 10. 위험이 남은 땅이 갈라진 뜨거운 땅, 물에 잠긴 땅으로 바뀐다 |
+| `one-pencil`, `one-ring` | 활동 2. 기록에 동그라미를 치는 빨간 색연필과 남는 동그라미 |
+| `bg-press`, `one-news` | 마지막 「까치 신문사」의 배경과 신문 |

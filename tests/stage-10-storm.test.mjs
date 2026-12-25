@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {facilities,cityDistricts} from '../src/activity-data.js';
 import {evaluateCity,canCompleteStress} from '../src/activity-core.js';
 import {responseFacts,cityTestCriteria} from '../src/activity-rules.js';
-import {SAMPLE,openStorm,sendWeather,mostLeft,easedMost,noteHints,tally} from '../src/stage-10-storm.js';
+import {SAMPLE,openStorm,sendWeather,mostLeft,lookAgain,easedMost,noteHints,tally} from '../src/stage-10-storm.js';
 
 const good=['shade','pond','shade','pond','shade','shade'],shades=Array(6).fill('shade');
 const both=plan=>({heat:evaluateCity(plan,'heat'),rain:evaluateCity(plan,'rain')});
@@ -27,6 +27,13 @@ test('saves of the two-test flow and half-finished saves open at a screen that c
  assert.equal(at(2,{},{}),0,'nothing tested yet');assert.equal(at(4,{heat:{}},{}),2,'not tested again yet');assert.equal(at(5,{heat:{}},{heat:{}},shades),4,'the promise is not kept yet');assert.equal(at(5,{heat:{}},{heat:{}}),5);assert.equal(at(99,{heat:{}},{heat:{}}),5);assert.equal(at('x',{},{}),0);
 });
 
+test('a city that passed before 2026-12-25 stays at its explanation, a new test asks for every plot',()=>{
+ const old=['pond','trees','trees','trees','trees','trees'],save=(phase,more={})=>openStorm({sourcePlan:shades,baseline:shades,plan:old,phase,before:{heat:{}},after:{heat:{}},...more},{plan:shades},false).rec;
+ assert.equal(canCompleteStress(both(shades),both(old)),false,'two plots are still under water');
+ assert.equal(save(5).phase,5);assert.equal(save(5,{done:true,workComplete:true,verified:true,testedPlan:old}).phase,5);
+ assert.equal(save(4).phase,4);
+});
+
 test('result numbers always come from the plans, never from the save',()=>{
  const {rec}=openStorm({sourcePlan:shades,baseline:shades,plan:good,phase:4,before:{heat:{total:0}},after:{heat:{total:99},rain:{total:99}}},{plan:shades},false);
  assert.deepEqual(rec.before,both(shades));assert.deepEqual(rec.after,both(good));
@@ -45,6 +52,8 @@ test('the plots with the most left shake until they are changed',()=>{
  const rec=openStorm({sourcePlan:shades,baseline:shades,plan:shades,phase:2,before:{heat:{}}},{plan:shades},false).rec;
  const sums=cityDistricts.map((_,i)=>rec.before.heat.districts[i].risk+rec.before.rain.districts[i].risk),most=Math.max(...sums);
  assert.deepEqual(mostLeft(rec),sums.flatMap((n,i)=>n===most?[i]:[]));
+ assert.deepEqual(lookAgain(rec),[1,3],'the two plots under water, not the biggest sums');
+ assert.deepEqual(lookAgain({...rec,plan:good}),[]);
  const first=mostLeft(rec)[0];rec.plan=rec.plan.map((id,i)=>i===first?'pond':id);assert.ok(!mostLeft(rec).includes(first));
 });
 

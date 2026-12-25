@@ -1,0 +1,48 @@
+{
+ "note": "2026-12-25 고도화에 새로 그린 그림. 만든 도구: Codex 내장 GPT 이미지(gpt-image.sh). refs 는 references/generated/play-20261224 안의 그림.",
+ "images": [
+  {
+   "id": "land-hot",
+   "refs": [
+    "bg-island-storm.png"
+   ],
+   "prompt": "One of the bare sandy building plots of the reference island, seen from exactly the same high angle and painted with the same brush, filling the whole landscape picture edge to edge: no grass, no border, no plants, no buildings, no objects. The sandy ground has been baked by a heat wave: dry and split into large plates by wide dark cracks, the ground flushed orange-red with heat, brightest in the middle, thin wavy shimmer of hot air and tiny dust wisps above it. It must read at small size as burning hot cracked ground, but it is earth, not lava and not fire. No text, no letters, no numbers."
+  },
+  {
+   "id": "land-flood",
+   "refs": [
+    "bg-island-storm.png"
+   ],
+   "prompt": "One of the bare sandy building plots of the reference island, seen from exactly the same high angle and painted with the same brush, filling the whole landscape picture edge to edge: no grass border, no plants growing, no buildings, no objects. After heavy rain the whole plot is under shallow flood water: blue-green rain water with a little brown silt, clear ripple rings from falling drops, small soft waves, bright reflections, a few drowned leaves and twigs drifting, a hint of sand showing through where it is shallow. It must read at small size as flooded ground. No text, no letters, no numbers."
+  },
+  {
+   "id": "piece-pencil",
+   "refs": [
+    "sheet-desk.png"
+   ],
+   "prompt": "One single game prop: a thick, short, friendly red coloured pencil (crayon pencil) lying diagonally, its sharpened red tip pointing to the lower left corner and its end to the upper right corner, a small brass ring near the end, a little worn. Soft painterly children's storybook game prop, warm light from the upper left, clean crisp silhouette, gentle texture, same rendering as the reference props. Centered with an even empty margin. Fully transparent background (real alpha), no ground shadow, no scenery, no text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "bg-press",
+   "refs": [
+    "bg-theater.png",
+    "bg-desk.png"
+   ],
+   "prompt": "Inside a cosy little newspaper printing house in an old brick attic at early morning, straight front view. On the left edge a big old printing press of dark green iron and brass with rollers, on the right edge tall wooden shelves with ink pots, rolls of blank paper and drawers of type. Across the top a few cords with blank white sheets hanging from clothes pegs, a round window high in the middle with a pink sunrise sky, two warm hanging lamps. The whole middle is a plain, softly lit wall above a wide empty wooden work table that fills the lower quarter, so that a big paper can be laid over it later. Rich painterly children's storybook game background, detailed and luminous like the reference, wide 16:9 landscape, crisp edges, no text, no letters, no numbers, no signs with writing, no user interface, no people and no animals."
+  },
+  {
+   "id": "piece-newspaper",
+   "refs": [
+    "sheet-boards.png"
+   ],
+   "prompt": "One single game prop: a big blank newspaper front page, straight front view, wide landscape shape about 2 to 1, warm off-white slightly yellowed paper with a soft fold line in the middle and gently ragged edges, at the very top only one thin decorative double line with a tiny leaf ornament at each end, everything below it completely empty paper. No text, no letters, no numbers, no pictures, no frames, no columns. Soft painterly children's storybook game prop, same rendering as the reference boards. The page fills almost the whole picture. Fully transparent background (real alpha) around the page, no ground shadow, no scenery."
+  },
+  {
+   "id": "piece-ring",
+   "refs": [
+    "sheet-desk.png"
+   ],
+   "prompt": "One single hand-drawn loop made with a thick red colour pencil on nothing: a slightly uneven upright oval, a little taller than wide, drawn in one quick happy stroke whose end crosses over its start at the upper right, waxy grainy pencil texture, strong warm red. Only the drawn line, the inside of the loop is empty and fully transparent. Fully transparent background (real alpha), no paper, no pencil, no shadow, no text, no letters, no numbers."
+  }
+ ]
+}

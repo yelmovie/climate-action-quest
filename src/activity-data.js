@@ -31,12 +31,6 @@ export const observationTools={
  sea:{name:'물 높이 자',label:'바닷물',wonder:'벽에 세운 긴 자로 무엇을 잴까요?',meet:'긴 자를 눌러 봐요.',does:'물 높이 자로 바닷물의 높이를 재요',goal:'30년 전 가장 높았던 물 자국에 리본을 묶어요!',how:'리본을 물 자국으로 끌어요. 자국을 눌러도 돼요.',ask:'바닷물 높이는 30년 사이에 어떻게 달라졌나요?',says:{up:'더 높아졌어요',down:'더 낮아졌어요',few:'거의 그대로예요'},found:'요즘 네 해 모두 바닷물이 리본보다 높았어요!'}
 };
 
-// +1 check after the judgments: two invented records of the same (multi-year) period, only one moves the way the claim says.
-export const evidenceTransfer={claim:'매우 더운 날이 옛날보다 많아졌어요.',cards:[
-  {id:'rise',unit:'한 해 여름의 매우 더운 날',past:[2,3,3,4],now:[5,6,7,8],supports:true},
-  {id:'mixed',unit:'한 해 여름의 매우 더운 날',past:[4,5,4,5],now:[5,4,5,4],supports:false},
-]};
-
 // 2026-12-22 side-by-side check: one cold snap (a few days) next to a multi-year record of the same quantity.
 // Both cards are records from evidenceSites, so no new numbers; the claim is the sentence the long record already supports.
 export const evidenceContrast={claim:evidenceSites.find(site=>site.id==='warm').judgment,cards:[
@@ -157,10 +151,8 @@ export const CITY_BUDGET=18;
 // One prediction opens each stage that had none (stage 3 already predicts in the coast model). Any choice is accepted;
 // the activity says the guess back once the learner has seen the evidence (activity-rules.js guessRecap).
 export const stageGuesses={
- 0:{question:'30년 전과 요즘, ‘매우 더운 날’은 어떻게 달라졌을까요?',note:`${exampleYears.past[0]}~${exampleYears.past.at(-1)}년과 ${exampleYears.now[0]}~${exampleYears.now.at(-1)}년의 가상 자료로 확인해요.`,options:['더 많아졌을 것 같아요','더 적어졌을 것 같아요','거의 그대로일 것 같아요']},
- 2:{question:'도시의 여러 생활 모습 가운데 전기·연료·물건·숲과 이어진 것은 얼마나 될까요?',options:['몇 곳뿐일 것 같아요','절반쯤일 것 같아요','거의 모두일 것 같아요']},
- 6:{question:'하루 동안, 건강과 안전을 지키면서 기후 부담도 줄이는 선택은 얼마나 있을까요?',options:['거의 없을 것 같아요','몇 번 있을 것 같아요','대부분 있을 것 같아요']},
- 8:{question:'시설 하나가 더위와 많은 비를 모두 막아 줄까요?',options:['하나로 둘 다 막아 줘요','시설마다 덜어 주는 것이 달라요','시설은 아무것도 못 막아요']},
+ 0:{question:'요즘은 매우 더운 날이 얼마나 될까요?',how:`해를 옆으로 끌어 ${exampleYears.now[0]}년 줄을 채워요. 해가 많을수록 더운 날이 많아요.`,options:['더 많아졌다고','더 적어졌다고','거의 그대로라고']},
+ 2:{question:'전기·연료·물건·숲과 이어진 곳은 어디일까요?',how:'이어졌을 것 같은 사진을 모두 눌러 불을 켜요.',options:['몇 곳만 이어졌다고','절반쯤 이어졌다고','거의 모두 이어졌다고']},
 };
 
 // Learning design as data (PRD 표와 같은 매핑). words: plain definitions and model limits shown before the concept is found (never the conclusion). Content review stays open until a teacher signs off.

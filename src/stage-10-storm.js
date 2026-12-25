@@ -1,11 +1,11 @@
 import {cityDistricts,CITY_BUDGET} from './activity-data.js';
-import {arr,bounded,normalizePlan,planCost,evaluateCity,canCompleteStress,freshActivityRecord} from './activity-core.js';
-import {cityTestCriteria,cityTestGaps,cityTestFeedback,responseFacts,responseWords,responseSentence} from './activity-rules.js';
+import {arr,bounded,normalizePlan,planCost,evaluateCity,freshActivityRecord} from './activity-core.js';
+import {PLOT_LIMIT,cityTestCriteria,cityTestGaps,cityTestFeedback,responseFacts,responseWords,responseSentence} from './activity-rules.js';
 import {sourceActivityRecord} from './activity-record.js';
 import {sprite,setPose,picture,boardOf,stage,bindDrag,play,fly,still,answersShown,tooSoon} from './stage-kit.js';
-import {HAZARDS,boxOf,facilityOf,leftOn,easedOn,plotsHtml,houseHtml,toolsHtml,pileHtml,builderHtml,bindIsland} from './island-board.js';
+import {HAZARDS,SHORT,boxOf,facilityOf,leftOn,easedOn,plotsHtml,houseHtml,toolsHtml,pileHtml,builderHtml,beaverAt,bindIsland} from './island-board.js';
 
-/** Activity 10: the learner's own island meets the hot sun and the storm cloud, is repaired, and meets the very same weather again. */
+/** Activity 10: the learner's own island meets the hot sun and the storm cloud, is repaired by the beaver plot by plot, and meets the very same weather again. */
 export const SAMPLE=['shade','pond','shade','pond','trees','trees'];
 const NAME={heat:'더위',rain:'빗물'},GUEST={heat:['sun-hot','sun','폭염'],rain:['storm','cloud','많은 비']};
 const both=plan=>({heat:evaluateCity(plan,'heat'),rain:evaluateCity(plan,'rain')});
@@ -22,7 +22,8 @@ export function openStorm(rec,source,example){
  rec.before=rec.before?.heat||rec.before?.rain?both(rec.baseline):{};rec.after=rec.after?.heat||rec.after?.rain?both(rec.plan):{};
  if(rec.phase>=2&&!rec.before.heat)rec.phase=0;
  if(rec.phase===4&&!rec.after.heat)rec.phase=2;
- if(rec.phase===5&&!canCompleteStress(rec.before,rec.after))rec.phase=4;
+ // Cities that passed before the plots counted (2026-12-25) keep what they earned.
+ if(rec.phase===5&&!cityTestCriteria(rec.before,rec.after).sums)rec.phase=4;
  const sent=HAZARDS.filter(h=>arr(rec.sent).includes(h));if(sent.length===1&&!rec.before.heat)rec.sent=sent;else delete rec.sent;
  return {rec,save};
 }
@@ -37,6 +38,11 @@ export function mostLeft(rec){
  const sum=cityDistricts.map((_,i)=>rec.before.heat.districts[i].risk+rec.before.rain.districts[i].risk),most=Math.max(...sum);
  return sum.flatMap((n,i)=>n===most&&rec.plan[i]===rec.baseline[i]?[i]:[]);
 }
+/** What shakes while repairing: the plots in danger, or, when only the sums are over, those where the first test left the most. */
+export function lookAgain(rec){const c=cityTestCriteria(rec.before,both(rec.plan));return c.passed?[]:c.danger.length?[...new Set(c.danger.map(d=>d.plot))]:mostLeft(rec);}
+/** The ground shows the danger: baked by the heat or under water. */
+const HARM={heat:['s10-hot','뜨거운 땅이에요. '],rain:['s10-flood','물에 잠긴 땅이에요. ']};
+const harmOf=(plan,i,kinds=HAZARDS)=>HARM[kinds.find(h=>leftOn(plan[i],i)[h]>PLOT_LIMIT)]||['',''];
 export const tally=n=>({full:Math.min(n,10),free:Math.max(0,10-n),over:Math.max(0,n-10)});
 const easedSum=(plan,i)=>{const e=easedOn(plan[i],i);return e.heat+e.rain;};
 export const easedMost=plan=>cityDistricts.reduce((best,_,i)=>easedSum(plan,i)>easedSum(plan,best)?i:best,0);
@@ -53,7 +59,7 @@ function promiseHtml(c,{sum=false,gap=true,name=false,cls=''}={}){
   const n=c[h]??'',{full,free,over}=tally(n||0);
   return rule(sprite('gauges',h)+NAME[h],10,n,over,`<span class="s10-box">${sprite('gauges',h,'s10-in').repeat(full)}${sprite('gauges',h,'s10-free').repeat(free)}</span>${over?`<span class="s10-spill">${row(h,over)}</span>`:''}`,`data-rule="${h}"`);
  };
- return `<section class="s10-promise stress-criteria ${cls}" role="status" aria-label="우리 도시의 약속" style="--board:url(${picture('board-paper')})">${name?'<h3>우리 도시의 약속</h3>':''}${HAZARDS.map(box).join('')}${sum?rule('더한 값',c.limit,c.total,c.totalExcess,gap?`<p class="criteria-gap">${c.passed?'세 가지를 모두 지켰어요!':cityTestGaps(c)+' 더 줄여요.'}</p>`:'','','s10-sum'):''}</section>`;
+ return `<section class="s10-promise stress-criteria ${cls}" role="status" aria-label="우리 도시의 약속" style="--board:url(${picture('board-paper')})">${name?'<h3>우리 도시의 약속</h3>':''}${HAZARDS.map(box).join('')}${sum?rule('더한 값',c.limit,c.total,c.totalExcess,gap?`<p class="criteria-gap">${c.passed?'약속을 모두 지켰어요!':cityTestGaps(c)}</p>`:'','','s10-sum'):''}</section>`;
 }
 // The rain sky of the painting stays, the friends in it calm down once the promise is kept.
 const inSky=(h,calm)=>`<span class="st-guest s10-sky s10-${h}" data-pose="${GUEST[h][calm?1:0]}">${guest(h,calm)}</span>`;
@@ -68,36 +74,38 @@ function firstTest(ctx){
  const {host,frame,on,b,commit,draw,effect,signal}=ctx,rec=ctx.rec,tested=!!rec.before.heat,sent=tested?HAZARDS:rec.sent||[],c=Object.fromEntries(sent.map(h=>[h,evaluateCity(rec.baseline,h).total]));
  const sky=HAZARDS.map(h=>sent.includes(h)?inSky(h,c[h]<=10):`<button type="button" class="st-pick st-ready s10-sky s10-${h}" data-weather="${h}" data-quiet aria-label="${GUEST[h][2]} 보내기">${guest(h)}<b class="st-label">${GUEST[h][2]}</b></button>`).join('');
  frame('내가 만든 도시를 시험해요','폭염과 많은 비가 오면 어느 구역에 영향이 남는지 한 번에 확인해요.',stage({art:'island-storm',cls:`isl s10 s10-test ${tested?'':'s10-wait'}`,board:boardOf('blueprint',`<h2>${tested?'무엇이 남았나요?':'우리 도시는 폭풍을 견딜까요?'}</h2>`),
-  scene:plotsHtml(rec.baseline,{as:'span',shown:i=>{const left=leftOn(rec.baseline[i],i);return {heat:sent.includes('heat')?left.heat:0,rain:sent.includes('rain')?left.rain:0};}})+'<div class="s10-target"></div>',front:sky+promiseHtml(c,{name:!tested})}),
+  scene:plotsHtml(rec.baseline,{as:'span',shown:i=>{const left=leftOn(rec.baseline[i],i);return {heat:sent.includes('heat')?left.heat:0,rain:sent.includes('rain')?left.rain:0};},mark:i=>harmOf(rec.baseline,i,sent)[0]})+'<div class="s10-target"></div>',front:sky+promiseHtml(c,{name:!tested})}),
   '첫 설계 시험',b(tested?'설계 고치기 →':'폭염·많은 비 시험','primary run'),'교육용 시험 모형이에요. 실제 재난의 발생 확률이나 피해 규모를 예측하지 않아요.');
  const send=list=>{
   const now=sendWeather(rec,list);if(!now.length)return;
-  if(rec.before.heat){const r=cityTestCriteria(rec.before,rec.before);rec.feedback=r.passed?'둘 다 약속을 지켰어요! 더 줄여 볼까요?':`${cityTestGaps(r)} 더 줄여야 해요.`;}
+  if(rec.before.heat){const r=cityTestCriteria(rec.before,rec.before);rec.feedback=r.passed?'약속을 모두 지켰어요! 더 줄여 볼까요?':cityTestGaps(r);}
   else rec.feedback=now[0]==='heat'?'이제 많은 비도 보내 봐요.':'이제 폭염도 보내 봐요.';
   commit();draw();weather(ctx,now);
  };
- on('.run','click',()=>{if(tested){rec.phase=2;rec.feedback='';commit();draw();}else send(HAZARDS);});
+ on('.run','click',()=>{if(tested){toRepair(rec);commit();draw();}else send(HAZARDS);});
  on('[data-weather]','click',e=>{effect('test');send([e.currentTarget.dataset.weather]);});
  if(!tested)bindDrag(host.querySelector('.stage'),{signal,items:'[data-weather]',zones:'.s10-target',drop:item=>{effect('test');send([item.dataset.weather]);}});
 }
 
+// Activity 9 brought facilities to plots; here the beaver is sent to the plot in danger, and then its facility is changed.
+const toRepair=rec=>{rec.phase=2;rec.feedback='';delete rec.selected;delete rec.tool;};
 function repair(ctx){
- const {frame,on,b,commit,draw,effect}=ctx,rec=ctx.rec;if(!facilityOf(rec.tool))delete rec.tool;
- const ready=()=>rec.plan.every(Boolean)&&planCost(rec.plan)<=CITY_BUDGET,c=cityTestCriteria(rec.before,both(rec.plan)),most=rec.tool?[]:mostLeft(rec);
- frame('첫 결과를 보고 설계를 고쳐요','위험이 남은 곳을 바꾸거나, 충분하다면 같은 설계를 다시 시험해요.',stage({art:'island-storm',cls:`isl s10 s10-fix ${rec.tool?'isl-aim':''}`,board:boardOf('blueprint','<h2>어디를 고칠까요?</h2>'),
-  scene:plotsHtml(rec.plan,{mark:i=>`${rec.selected===i?'selected':''} ${most.includes(i)?'s10-worst':''}`}),tray:toolsHtml(rec.tool),front:promiseHtml(c,{sum:true,cls:'s10-tall'})+builderHtml(rec,c.passed?'joy':'hello')+pileHtml(rec.plan)}),
+ const {frame,on,b,commit,draw,effect}=ctx,rec=ctx.rec,at=cityDistricts[rec.selected]?rec.selected:null;
+ const ready=()=>rec.plan.every(Boolean)&&planCost(rec.plan)<=CITY_BUDGET,c=cityTestCriteria(rec.before,both(rec.plan)),again=lookAgain(rec),there=at!==null&&rec.feedback!==SHORT;
+ frame('첫 결과를 보고 설계를 고쳐요','위험이 남은 곳을 바꾸거나, 충분하다면 같은 설계를 다시 시험해요.',stage({art:'island-storm',cls:`isl s10 s10-fix ${at===null?'':'s10-sent'}`,board:boardOf('blueprint',`<h2>${at===null?'비버를 어느 땅으로 보낼까요?':cityDistricts[at].name+'에는 무엇이 좋을까요?'}</h2>`),
+  scene:plotsHtml(rec.plan,{mark:i=>`${at===i?'selected':''} ${at===null&&again.includes(i)?'s10-worst':''} ${harmOf(rec.plan,i)[0]}`,note:i=>harmOf(rec.plan,i)[1]})+(there?beaverAt(at):''),tray:toolsHtml(at===null?'':rec.plan[at]),front:promiseHtml(c,{sum:true,cls:'s10-tall'})+(there?'':builderHtml(rec,c.passed?'joy':'hello'))+pileHtml(rec.plan)}),
   '설계 고치기',b('다시 시험하기','primary retest',!ready()),'좋은 설계라면 억지로 바꾸지 않아도 돼요. 같은 조건으로 다시 시험해 두 위험에 모두 대비했는지 확인해요.');
- bindIsland(ctx,next=>{rec.plan=next;rec.after={};});
- on('.retest','click',()=>{if(!ready())return;rec.phase=4;rec.after=both(rec.plan);const r=cityTestCriteria(rec.before,rec.after);rec.feedback=r.passed?'':cityTestGaps(r)+' 더 줄여 봐요.';effect(r.passed?'success':'retry');commit();draw();ctx.announce(cityTestFeedback(rec.before,rec.after));weather(ctx,HAZARDS);});
+ bindIsland(ctx,next=>{rec.plan=next;rec.after={};},true);
+ on('.retest','click',()=>{if(!ready())return;rec.phase=4;rec.after=both(rec.plan);const r=cityTestCriteria(rec.before,rec.after);rec.feedback=r.passed?'':cityTestGaps(r);effect(r.passed?'success':'retry');commit();draw();ctx.announce(cityTestFeedback(rec.before,rec.after));weather(ctx,HAZARDS);});
 }
 
 function secondTest(ctx){
  const {frame,on,b,commit,draw}=ctx,rec=ctx.rec,c=cityTestCriteria(rec.before,rec.after),valid=c.passed;
- const small=(plan,results,name,cls='')=>`<figure class="s10-small ${cls}"><div class="s10-crop"><div class="s10-land" style="--art:url(${picture('bg-island-storm')})">${plotsHtml(plan,{as:'span'})}</div></div><figcaption class="st-label"><b>${name}</b><span>${sprite('gauges','heat')}${results.heat.total}</span><span>${sprite('gauges','rain')}${results.rain.total}</span></figcaption></figure>`;
- frame('처음과 같은 조건에서 다시 확인해요','폭염과 많은 비 조건은 그대로예요. 바꾼 것은 도시의 설계뿐이에요.',stage({art:'island-storm',cls:'isl s10 s10-again',board:boardOf('blueprint',`<h2>${valid?'고친 도시가 약속을 지켰어요!':'어느 땅에 많이 남았나요?'}</h2>`),
+ const small=(plan,results,name,cls='')=>`<figure class="s10-small ${cls}"><div class="s10-crop"><div class="s10-land" style="--art:url(${picture('bg-island-storm')})">${plotsHtml(plan,{as:'span',mark:i=>harmOf(plan,i)[0]})}</div></div><figcaption class="st-label"><b>${name}</b><span>${sprite('gauges','heat')}${results.heat.total}</span><span>${sprite('gauges','rain')}${results.rain.total}</span></figcaption></figure>`;
+ frame('처음과 같은 조건에서 다시 확인해요','폭염과 많은 비 조건은 그대로예요. 바꾼 것은 도시의 설계뿐이에요.',stage({art:'island-storm',cls:'isl s10 s10-again',board:boardOf('blueprint',`<h2>${valid?'고친 도시가 약속을 지켰어요!':'어느 땅을 더 고쳐야 할까요?'}</h2>`),
   front:`<div class="s10-pair">${small(rec.baseline,rec.before,'첫 설계')}${small(rec.plan,rec.after,'고친 설계','s10-second')}</div>${HAZARDS.map(h=>inSky(h,c[h]<=10)).join('')}${promiseHtml(c,{sum:true,gap:false})}`}),
   '다시 시험',b(valid?'내 도시 설명하기 →':'설계를 다시 고치기','primary run'),'숫자는 남아 있는 영향을 합친 가상 단계예요. 낮을수록 이 모형에서 영향이 적어요.');
- on('.run','click',()=>{rec.phase=valid?5:2;rec.feedback='';commit();draw();});
+ on('.run','click',()=>{if(valid){rec.phase=5;rec.feedback='';}else toRepair(rec);commit();draw();});
 }
 
 /** One facility in one plot of the learner's own invented city: what it takes away, and what still stays. */

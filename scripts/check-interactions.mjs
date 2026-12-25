@@ -7,6 +7,7 @@ import {evidenceSites,observedSites,humanSites,scannedScenes,experimentLevels} f
 import {recordChange} from '../src/activity-rules.js';
 import {findAnswers} from '../src/stage-02-records.js';
 import {SCANS} from '../src/stage-03-drone.js';
+import {STORIES} from '../src/finale-news.js';
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
 const out='.tmp/experience-check';await mkdir(out,{recursive:true});
@@ -20,13 +21,14 @@ async function load(index,record={},extra={},preview=false){
  console.log('Checking activity '+index);
  const s=freshState();s.adminUnlocked=true;s.introSeen=true;
  if(!preview)for(let i=0;i<index;i++){s.records[i]={done:true,workComplete:true};s.completed.push(i);}
- s.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};Object.assign(s.records,extra);
+ s.records[index]={...([0,2].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};Object.assign(s.records,extra);
  await page.goto('about:blank');fixture=s;await page.goto(base+'/#activity/'+index);
  // Saved admin flags are ignored on load (5e780e5), so teacher preview is opened through settings like a teacher would.
  if(preview){await page.locator('[data-settings]').click();await page.locator('#admin-unlock').waitFor({state:'attached'});await page.locator('.settings-dialog details').evaluateAll(items=>items.forEach(e=>e.open=true));await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.evaluate(i=>{location.hash='#activity/'+i;},index);}
  await page.locator('.guide-avatar').waitFor();await page.evaluate(()=>document.fonts.ready);
 }
 const record=async i=>page.evaluate(i=>JSON.parse(localStorage.getItem('climate-future:v1')).records[i],i);
+const news=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).news||0);
 // The show of a step is over: nothing moves any more except the endless little motions.
 const settle=()=>page.waitForFunction(()=>document.getAnimations().every(a=>a.playState!=='running'||a.effect.getComputedTiming().iterations===Infinity),null,{timeout:12000});
 async function drag(source,target,touch=false,cancel=false){
@@ -64,26 +66,34 @@ async function sheetButtons(sheet){
  }
  await page.setViewportSize({width:1280,height:800});
 }
-// +1 check of the judging room: the supporting card is found from the saved card order, never from its place.
+// The last check of the judging room, 한파 한 번 beside 여러 해의 기록: the supporting card is found from the saved card order, never from its place.
 // A teacher preview is not saved, so there the two cards are simply tried in turn.
-async function plusEvidence(){
- // 2026-12-22: the side-by-side check (한파 한 번 / 여러 해의 기록) comes before the last check.
+async function sideBySide(){
  await page.locator('.contrast-grid').waitFor();const side=(await record(1))?.contrast?.order;
- if(side===undefined){for(const i of [0,1]){if(await page.locator('.check').isEnabled())break;await page.locator(`[data-pick="side:${i}"]`).click();}}
+ if(side===undefined){for(const i of [0,1]){if(await page.locator('.submit').isEnabled())break;await page.locator(`[data-pick="side:${i}"]`).click();}}
  else{await page.locator(`[data-pick="side:${side?0:1}"]`).click();assert.equal((await record(1)).contrast.firstTry,true);}
- await page.locator('.check').click();await page.locator('.plus-grid:not(.contrast-grid)').waitFor();
- await page.locator('.plus-grid').waitFor();const order=(await record(1))?.plus?.order;
- if(order===undefined){for(const i of [0,1]){if(await page.locator('.submit').isEnabled())break;await page.locator(`[data-pick="card:${i}"]`).click();}}
- else{await page.locator(`[data-pick="card:${order?1:0}"]`).click();assert.equal((await record(1)).plus.firstTry,true);}
  await page.locator('.submit').click();
+}
+// 2026-12-25: the newspaper before the report. The first picture is dragged onto it, the second is tapped, the third is chosen with the keyboard.
+async function newspaper(){
+ for(const [i,story] of STORIES.entries()){
+  const right=page.locator(`[data-photo="${story.right}"]`);await right.waitFor();await page.waitForTimeout(650);
+  if(i===0){await drag('[data-photo="cold"]','.news-frame');assert.equal(await news(),0);assert.match(await page.locator('.news .st-board').innerText(),/얼마나 오래 봐야/);await drag(`[data-photo="${story.right}"]`,'.news-frame');}
+  else if(i===1)await right.click();else{await right.focus();await page.keyboard.press('Enter');}
+  await page.locator('.news-next').waitFor();assert.equal(await news(),i+1);assert.equal(await page.locator('.news-next').evaluate(e=>e===document.activeElement),true,'keyboard focus goes on to the next button');await page.waitForTimeout(650);await page.locator('.news-next').click();
+ }
+ await page.locator('.news-done').waitFor();await page.waitForTimeout(650);await page.locator('.news-done').click();await page.locator('.ending-screen').waitFor();
 }
 // ONLY=0,1,media runs just those parts. Every part loads its own save, so several runs can share the work side by side.
 const only=process.argv.includes('--media-only')?['media']:process.env.ONLY?.split(','),part=async(name,run)=>{if(!only||only.includes(String(name)))await run();};
 try{
  await part(0,async()=>{
  // 2026-12-02: a fresh stage opens with its prediction; older progress is never asked.
- await load(0,{guess:undefined});assert.equal(await page.locator('[data-guess]').count(),3);assert.equal(await page.locator('[data-meet]').count(),0);await page.locator('[data-guess="0"]').click();assert.equal((await record(0)).guess,0);await page.locator('[data-meet]').waitFor();
- await load(0,{guess:undefined,compared:['summer'],reveal:100});assert.equal(await page.locator('[data-guess]').count(),0,'older progress is not asked to predict');
+ await load(0,{guess:undefined});assert.equal(await page.locator('.guess-done').isDisabled(),true);assert.equal(await page.locator('[data-meet]').count(),0);
+ {const row=await page.locator('.s1-suns:has(.s1-fill)').boundingBox(),y=row.y+row.height/2,at=n=>row.x+(n-.5)*row.width/8;await page.mouse.click(at(1),y);assert.equal(await page.locator('.s1-fill').inputValue(),'1','a tap on the first sun means one');await page.mouse.move(at(1),y);await page.mouse.down();await page.mouse.move(at(5),y,{steps:6});await page.mouse.up();assert.equal(await page.locator('.s1-fill').inputValue(),'5','a drag to the fifth sun means five');}
+ await page.locator('.s1-fill').press('ArrowRight');assert.equal(await page.locator('.s1-suns:has(.s1-fill) > .s1-lit').count(),6);await page.locator('.guess-done').click();assert.equal((await record(0)).guess,0);await page.locator('[data-meet]').waitFor();
+ await load(2,{guess:undefined});for(const i of [0,1,2,0])await page.locator('[data-mark]').nth(i).click();assert.equal(await page.locator('[data-mark][aria-pressed=true]').count(),2,'a second press turns the light off');await page.locator('.guess-done').click();assert.equal((await record(2)).guess,1);await page.locator('[data-spot]').first().waitFor();
+ await load(0,{guess:undefined,compared:['summer'],reveal:100});assert.equal(await page.locator('.guess-done').count(),0,'older progress is not asked to predict');
  await load(0);
  for(const [i,site] of observedSites.map(n=>evidenceSites[n]).entries()){
   assert.equal((await record(0)).open??0,observedSites[i]);
@@ -104,7 +114,7 @@ try{
  assert.equal(await page.locator('.collect').count(),0);await page.locator('.submit').click();await video(0);
  await page.reload();assert.equal((await record(0)).collected.length,observedSites.length);assert.equal(await page.locator('.concept-dialog').count(),0);checks.push('observation answer with three-step hints, duplicate input, next site and refresh');
  });await part(1,async()=>{
- // 2026-12-24: the lens finds one place on the record first, then one stamp says whether the sentence may stand on it.
+ // 2026-12-25: a red pencil loop marks one place on the record first, then one stamp says whether the sentence may stand on it.
  await load(1);const feedback=page.locator('.activity-feedback');
  for(let i=0;i<observedSites.length;i++){
   const site=evidenceSites[observedSites[i]],place=`[data-find="${findAnswers(site)[0]}"]`,stamp=`[data-answer="${site.climate?0:1}"]`;
@@ -119,7 +129,7 @@ try{
   if(i===1)assert.equal(await page.locator('.check').evaluate(e=>e===document.activeElement),true,'keyboard focus follows the completed answer');
   await page.locator('.check').click();
  }
- await plusEvidence();
+ await sideBySide();
  await video(1);assert.equal((await record(1)).answers.length,observedSites.length);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','a finished chapter returns to the map to show the restored building (e83c991)');checks.push('instant judgment, wrong answer, keyboard/touch and chapter end back to the map');
  });await part(2,async()=>{
  await load(2);
@@ -132,7 +142,7 @@ try{
   else if(i===2){await page.locator('[data-spot="0"]').focus();await page.keyboard.press('Enter');}
   else await page.locator('[data-spot="0"]').click();
   await page.locator('[data-resource]').first().waitFor();assert.deepEqual((await record(2)).spotted,scannedScenes.slice(0,i+1));await page.waitForTimeout(650);
-  if(i===0){await page.reload();await page.locator('[data-resource="1"]').click();assert.equal((await record(2)).collected.length,0);await drag('[data-resource="0"]','.s3-drone');}
+  if(i===0){await page.reload();await page.locator('[data-resource="1"]').click();assert.equal((await record(2)).collected.length,0);await page.waitForTimeout(1100);/* the drone flies back from the wrong capsule */await drag('.s3-drone','[data-resource="0"]');}
   else await page.locator(`[data-resource="${humanSites[scene].answer}"]`).click();
   assert.equal((await record(2)).collected.length,i+1);if(i<scannedScenes.length-1)await page.locator('.next-site').click();
  }
@@ -163,16 +173,20 @@ try{
  });await part(9,async()=>{
  await load(9,{}, {8:{done:true,workComplete:true,plan:Array(6).fill('shade')}});await page.locator('.run').click();assert.deepEqual(Object.keys((await record(9)).before).sort(),['heat','rain'],'one test runs both hazards');assert.equal((await record(9)).phase,0);await page.locator('.run').click();assert.equal((await record(9)).phase,2);
  await page.waitForTimeout(550);/* two quick taps on the same place count as one */await page.locator('.retest').click();assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);assert.equal((await record(9)).phase,4);await page.locator('.run').click();assert.equal((await record(9)).phase,2,'unsuitable plan returns to editing');assert.equal(!!(await record(9)).verified,false);
- for(let i=0;i<6;i++)await drag(`[data-tool="${good[i]}"]`,`[data-district="${i}"]`);
+ // 2026-12-25: a plan without a plot only asks for one; the beaver is dragged or sent by a tap, then the plan is built where it stands.
+ await page.locator('[data-tool="pond"]').click();assert.deepEqual((await record(9)).plan,Array(6).fill('shade'));assert.match(await page.locator('.activity-feedback').innerText(),/비버를 고칠 땅으로 먼저 보내요/);
+ await drag('.isl-beaver','[data-district="1"]');assert.equal((await record(9)).selected,1);assert.equal(await page.locator('.isl-at').count(),1);await page.locator('[data-tool="pond"]').click();assert.equal((await record(9)).plan[1],'pond');
+ await page.locator('[data-district="3"]').focus();await page.keyboard.press('Enter');await page.locator('[data-tool="pond"]').focus();await page.keyboard.press('Enter');assert.equal((await record(9)).plan[3],'pond');
+ for(const i of [4,5])await drag(`[data-tool="${good[i]}"]`,`[data-district="${i}"]`);assert.deepEqual((await record(9)).plan,good);
  await page.locator('.retest').click();assert.ok((await record(9)).after.rain);await page.reload();assert.equal((await record(9)).phase,4);await page.locator('.run').click();
  // 2026-11-30 +1: school front + shade shelter eases heat; heat still remains. Pointer for the district, keyboard for the rest.
  assert.equal((await record(9)).phase,5);assert.equal(!!(await record(9)).verified,false);assert.equal((await record(9)).note.district,0,'the district the plan eased most (ties: the first)');assert.equal(await page.locator('[data-pick^="district:"]').count(),0);
  await page.locator('[data-pick="relief:heat"]').focus();await page.keyboard.press('Enter');await page.locator('[data-pick="limit:heat"]').focus();await page.keyboard.press('Enter');
  assert.equal((await record(9)).note.firstTry,true);assert.equal(await page.locator('.submit').evaluate(e=>e===document.activeElement),true,'keyboard focus reaches the submit button');await page.locator('.submit').click();await video(9);assert.equal((await record(9)).verified,true);assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);checks.push('combined test actions preserve both hazards, failed design retry and saved retest');
- await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','the last chapter also returns to the map first (e83c991)');await page.evaluate(()=>{location.hash='#ending';});await page.locator('.ending-screen').waitFor();assert.equal(new URL(page.url()).hash,'#ending','earned records open the final report');assert.equal(await page.locator('.report-record.connected').count(),5);assert.equal(await page.locator('#finalize').isEnabled(),true);await page.locator('#finalize').click();await page.locator('.story-film,.certificate-dialog').first().waitFor();for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').click();await page.locator('.cert-paper').waitFor();await page.screenshot({path:out+'/certificate.png'});assert.equal(await page.locator('.certificate-dialog').count(),1);await sheetButtons('.certificate-dialog');await page.locator('[data-certificate-close]').click();
+ await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#map','the last chapter also returns to the map first (e83c991)');await page.evaluate(()=>{location.hash='#ending';});await newspaper();assert.equal(new URL(page.url()).hash,'#ending','earned records open the final report');assert.equal(await page.locator('.report-record.connected').count(),5);assert.equal(await page.locator('#finalize').isEnabled(),true);await page.locator('#finalize').click();await page.locator('.story-film,.certificate-dialog').first().waitFor();for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').click();await page.locator('.cert-paper').waitFor();await page.screenshot({path:out+'/certificate.png'});assert.equal(await page.locator('.certificate-dialog').count(),1);await sheetButtons('.certificate-dialog');await page.locator('[data-certificate-close]').click();
  await page.evaluate(()=>{location.hash='#map';});await page.locator('[data-reward-album]').first().click();await page.locator('[data-achievement]').click();await page.locator('.achievement-dialog').waitFor();await sheetButtons('.achievement-dialog');await page.locator('.achievement-dialog').getByRole('button',{name:'닫기',exact:true}).click();await page.locator('.achievement-dialog').waitFor({state:'detached'});checks.push('earned records connect without five extra clicks and issue certificate');
  });await part('preview',async()=>{
- await load(1,{round:observedSites.length-1,answers:[]},{},true);await page.locator(`[data-find="${findAnswers(evidenceSites[observedSites.at(-1)])[0]}"]`).click();await page.locator('[data-answer="0"]').waitFor();await page.waitForTimeout(650);await page.locator('[data-answer="0"]').click();await page.locator('.check').click();await plusEvidence();await video(1,true);assert.notEqual((await record(1))?.done,true,'teacher preview is never saved');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).completed),[]);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#facility/0');await page.goto(base+'/#ending');await page.waitForURL('**/#map');checks.push('preview completion returns to facility and never earns a certificate');
+ await load(1,{round:observedSites.length-1,answers:[]},{},true);await page.locator(`[data-find="${findAnswers(evidenceSites[observedSites.at(-1)])[0]}"]`).click();await page.locator('[data-answer="0"]').waitFor();await page.waitForTimeout(650);await page.locator('[data-answer="0"]').click();await page.locator('.check').click();await sideBySide();await video(1,true);assert.notEqual((await record(1))?.done,true,'teacher preview is never saved');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).completed),[]);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#facility/0');await page.goto(base+'/#ending');await page.waitForURL('**/#map');checks.push('preview completion returns to facility and never earns a certificate');
  });await part('media',async()=>{
  // Failure and reduced-motion paths are tested in isolated contexts.
  await load(0,{done:true,workComplete:true,collected:observedSites.map(n=>evidenceSites[n].id)});await page.route('**/assets/concepts/*.{webm,mp4}',r=>r.abort());await page.locator('.guide-avatar').click();await page.locator('.concept-revisit').click();await page.locator('.concept-fallback').waitFor();await page.screenshot({path:out+'/concept-fallback.png'});assert.equal(await page.locator('.concept-next').isEnabled(),true);await page.locator('.dialog-close').click();await page.unroute('**/assets/concepts/*.{webm,mp4}');checks.push('media failure poster + all captions + continue');

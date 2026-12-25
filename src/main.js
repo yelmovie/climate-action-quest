@@ -2,10 +2,10 @@ import {ipsaeArt,ipsaeWalkArt} from './characters.js';
 import {configureNarration,voiceControl,stopNarration,yieldNarration,isVillainSpeaking} from './narration.js';
 import {voiceLines} from './voice-lines.js';
 import {npcName,npcPortrait} from './npc-conversation.js';
-import {VERSION,SAVE_KEY,stages,createSaveSession,freshState,stageOpen,activityOpen,chapterDone,certificateEligible} from './state.js';
+import {VERSION,SAVE_KEY,stages,createSaveSession,freshState,stageOpen,activityOpen,chapterDone,certificateEligible,newsDue} from './state.js';
 import {icon} from './icons.js';
 import {sourceActivityRecord} from './activity-record.js';
-import {loadActivity,loadMapArt,loadStyle,waitForScreen} from './screen-loaders.js';
+import {loadActivity,loadMapArt,loadNews,loadStyle,waitForScreen} from './screen-loaders.js';
 import {registerOffline,prepareOffline} from './offline.js';
 import {createAudio} from './audio.js';
 import {bindAchievement,bindRewardSound,bindRewardVoice,rewardSlotsHtml,awardRewardCards,rewardCardPending,rewardCardDue} from './map-reward-cards.js';
@@ -245,7 +245,15 @@ function confirmReset(){const d=dialog('<h2>탐구 기록을 초기화할까요?
 // Shared by 「탐험 기록 초기화」 and the title's 「새로 시작」: keep one backup, then start from a fresh record.
 function wipeProgress(){if(studentState){announce('교사 미리보기를 종료한 뒤 초기화해 주세요.');return false;}if(!loaded.reset().ok){storageNotice('기존 기록 보관 또는 저장을 완료하지 못해 초기화를 취소했어요. 기록을 내려받아 주세요.');return false;}cleanup();cleanup=()=>{};state=freshState();pendingRestoration.clear();resumeActivity=null;return true;}
 function confirmNewStart(begin){const d=dialog('<h2>기존 탐구 기록을 지우고 새로 시작할까요?</h2><p>연구 기록과 복구한 시설이 이 기기에서 지워져요. 지우기 직전 기록 한 개는 이 기기에 보관해요. 소리 설정과 도시 운영 미션 기록은 그대로예요.</p><div class="dialog-footer"><button class="button secondary cancel-reset">취소</button><button class="button danger confirm-reset">기록 지우고 시작</button></div>');d.querySelector('.cancel-reset').onclick=()=>d.close();d.querySelector('.cancel-reset').focus();d.querySelector('.confirm-reset').onclick=()=>{if(!wipeProgress())return;d.close();go('home');begin();};}
-function ending(){
+// Before the last report three wrong headlines are put right with the learner's own records. If the newsroom cannot open, the report does.
+async function newsroom(){
+ app.innerHTML=`<section class="screen news-screen"><h1 class="sr-only">까치 신문 바로잡기</h1><div class="news-host"></div>${hud()}</section>`;
+ const {signal}=screenRequest,host=app.querySelector('.news-host');screenLoading(host,'신문사 문을 열고 있어요.');
+ try{const {mountNews}=await waitForScreen(loadNews(),signal);mountNews(host,{state,save,effect:kind=>audio.effect(kind),signal,onDone:()=>go('ending')});}
+ catch{if(!signal.aborted){report();wireHud();}}
+}
+function ending(){if(newsDue(state))newsroom();else report();}
+function report(){
  app.innerHTML=`<section class="screen ending-screen"><img class="scene-bg" src="${asset('home')}" alt="다시 연결된 기후 미래 작전실"><div class="ending-copy"><header class="ending-summary"><h1>${state.finalized?'우리의 탐구는 계속돼요':'다섯 연구 기록이 모두 연결됐어요'}</h1><p>${state.finalized?'모형 속 답을 찾았다면, 이제 생활 속 작은 실천을 이어가요.':'모은 발견으로 작전실을 켜고 탐구를 마무리해요.'}</p></header><div class="report-records" role="list" aria-label="연결한 다섯 연구 기록">${stages.map(s=>`<div class="report-record connected" data-record="${s.id}" role="listitem">${artImage(chapterArt[s.id],'report-art',true)}<span>${s.reward}</span><span class="report-record-check" aria-label="완료">${icon('check')}</span></div>`).join('')}</div><div class="final-actions"><button class="button primary" id="finalize">${state.finalized?'탐구 인증서 받기':'작전실 켜고 인증서 받기'} ${icon('trophy')}</button><button class="button secondary" id="back-map">연구기지 돌아보기</button>${state.finalized?'<button class="button secondary" id="replay-finale">마무리 영상 다시 보기</button>':''}</div><div class="ending-voice"></div></div>${hud()}</section>`;
 
  voiceControl(app.querySelector('.ending-voice'),state.finalized?'ending-2':'ending-1');

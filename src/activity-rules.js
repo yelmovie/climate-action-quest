@@ -1,4 +1,4 @@
-import {resourceCategories,relationReasons,stageGuesses,evidenceSites,evidenceContrast,practices,practiceReasons,dailyCases,dailyRounds,scannedScenes,facilities,exampleYears} from './activity-data.js';
+import {resourceCategories,relationReasons,stageGuesses,evidenceSites,evidenceContrast,practices,practiceReasons,scannedScenes,exampleYears} from './activity-data.js';
 
 export function gradeResource(site,categoryId){
  const category=resourceCategories.find(item=>item.id===categoryId);
@@ -40,22 +40,11 @@ export function gradePractice(index,reasonId){
 export const practiceHints=(index,reasonId)=>['고른 행동을 다시 읽어요. 그 행동을 하면 무엇을 덜 쓰거나 덜 버리게 되나요?',`‘${practices[index]?.text}’를 하면 전기, 물건, 음식 가운데 무엇이 달라질까요?`,`‘${practiceReasons[reasonId]?.text}’는 다른 행동의 까닭이에요. 남은 까닭 가운데 골라요.`];
 
 // The stage's prediction said back after the evidence. Every count comes from the game's own data, never from outside.
-export function guessRecap(index,guess,choices=[]){
+export function guessRecap(index,guess){
  const g=stageGuesses[index],said=g?.options[guess];if(!said)return '';
- const lead=`예상은 ‘${said}’였어요. `;
+ const lead=said+' 예상했어요. ';
  if(index===0){const actual=['up','down','few'].indexOf(recordChange(evidenceSites[0]));return lead+(guess===actual?'기록도 그렇게 말해 줘요.':'기록은 예상과 달랐어요. 이렇게 기록을 보면 새로 알게 돼요.');}
  if(index===2)return lead+`조사해 보니 ${count(scannedScenes.length)} 곳 모두 전기·연료·물건과 음식·숲 가운데 하나와 이어졌어요.`+(guess===2?' 예상대로예요.':' 예상보다 많았어요.');
- if(index===6){
-  // Only the scenes the day actually plays; choices keep each answer at its scene's original index.
-  const safe=c=>c.options.filter(o=>!o[2]),low=c=>Math.min(...safe(c).map(o=>o[1][0])),played=dailyRounds.map(i=>[dailyCases[i],i]);
-  const chances=played.filter(([c])=>low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
-  const mine=played.filter(([c,i])=>Number.isInteger(choices[i])&&c.options[choices[i]]?.[1][0]===low(c)&&low(c)<Math.max(...safe(c).map(o=>o[1][0]))).length;
-  return lead+`${count(played.length)} 장면 가운데 ${chances}장면에 건강을 지키면서 부담을 줄이는 선택이 있었고, 나는 ${mine}장면에서 그 선택을 골랐어요.`;
- }
- if(index===8){
-  const only=(a,b)=>facilities.filter(f=>f[a]&&!f[b]).map(f=>f.name).join('·');
-  return lead+`놓아 보니 ${only('heat','rain')}는 더위만, ${only('rain','heat')}은 빗물만 덜어 줘요. 시설마다 덜어 주는 것이 달라요.`;
- }
  return '';
 }
 
@@ -79,21 +68,29 @@ export function savedRelationId(item,record){
  return record.checked===true?item.middleId:null;
 }
 
+/** A plot with more than this much heat or rain left is still in danger, however good the sums look (2026-12-25). */
+export const PLOT_LIMIT=2;
+/** sums: the three totals are kept. passed: and no plot is left in danger. */
 export function cityTestCriteria(before,after){
  const ready=['heat','rain'].every(h=>Number.isFinite(before?.[h]?.total)&&Number.isFinite(after?.[h]?.total));
- if(!ready)return {ready:false,passed:false};
+ if(!ready)return {ready:false,sums:false,passed:false};
  const heat=after.heat.total,rain=after.rain.total,total=heat+rain,limit=before.heat.total+before.rain.total;
- const heatExcess=Math.max(0,heat-10),rainExcess=Math.max(0,rain-10),totalExcess=Math.max(0,total-limit);
- return {ready:true,heat,rain,total,limit,heatExcess,rainExcess,totalExcess,passed:heatExcess===0&&rainExcess===0&&totalExcess===0};
+ const heatExcess=Math.max(0,heat-10),rainExcess=Math.max(0,rain-10),totalExcess=Math.max(0,total-limit),sums=!heatExcess&&!rainExcess&&!totalExcess;
+ const danger=['heat','rain'].flatMap(hazard=>(after[hazard].districts||[]).flatMap((d,plot)=>d.risk>PLOT_LIMIT?[{plot,hazard}]:[]));
+ return {ready:true,heat,rain,total,limit,heatExcess,rainExcess,totalExcess,danger,sums,passed:sums&&!danger.length};
 }
 
-// What is still over, in words the panel and the result line share.
-export const cityTestGaps=c=>[c.heatExcess?`더위를 ${c.heatExcess}`:'',c.rainExcess?`빗물을 ${c.rainExcess}`:'',c.totalExcess?`둘을 더한 값을 ${c.totalExcess}`:''].filter(Boolean).join(', ');
+// What is still to be done, in words the panel and the result line share: the plots in danger first (they can be seen on the island), then the sums.
+export function cityTestGaps(c){
+ const plots=[['heat','뜨거운 땅'],['rain','물에 잠긴 땅']].flatMap(([h,name])=>{const n=c.danger.filter(d=>d.hazard===h).length;return n?[`${name} ${n}곳`]:[];});
+ if(plots.length)return plots.join('과 ')+'이 남았어요.';
+ return [c.heatExcess?`더위를 ${c.heatExcess}`:'',c.rainExcess?`빗물을 ${c.rainExcess}`:'',c.totalExcess?`둘을 더한 값을 ${c.totalExcess}`:''].filter(Boolean).join(', ')+' 더 줄여 봐요.';
+}
 
 export function cityTestFeedback(before,after){
  const c=cityTestCriteria(before,after);
  if(!c.ready)return '같은 조건에서 더위와 많은 비를 모두 시험해요.';
  const values=`남은 더위 ${c.heat}, 남은 빗물 ${c.rain}, 둘을 더하면 ${c.total}(가상 점수).`;
- if(c.passed)return values+' 세 가지 약속을 모두 지켰어요.';
- return values+' '+cityTestGaps(c)+` 더 줄여 봐요. 더위와 빗물은 각각 10까지, 더한 값은 첫 설계의 ${c.limit}까지예요.`;
+ if(c.passed)return values+' 약속을 모두 지켰어요.';
+ return values+' '+cityTestGaps(c)+(c.sums?'':` 더위와 빗물은 각각 10까지, 더한 값은 첫 설계의 ${c.limit}까지예요.`);
 }

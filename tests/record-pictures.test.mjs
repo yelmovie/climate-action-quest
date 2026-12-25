@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pictureChart,pictureKind,groupNames,kindRule} from '../src/record-pictures.js';
-import {evidenceSites,observedSites,evidenceTransfer,evidenceContrast} from '../src/activity-data.js';
+import {evidenceSites,observedSites,evidenceContrast} from '../src/activity-data.js';
 
-const shownSites=[...observedSites.map(i=>evidenceSites[i]),...evidenceTransfer.cards,evidenceSites.find(s=>s.id==='warm')];
+const shownSites=[...observedSites.map(i=>evidenceSites[i]),evidenceSites.find(s=>s.id==='warm')];
 
 test('every picture chart keeps the 가상 자료 badge and the one shared axis, 상대 단계 0~8',()=>{
  for(const site of shownSites){const html=pictureChart(site);

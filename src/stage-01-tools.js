@@ -1,4 +1,4 @@
-import {evidenceSites,observedSites,observationTools,stageGuesses} from './activity-data.js';
+import {evidenceSites,observedSites,observationTools,stageGuesses,exampleYears} from './activity-data.js';
 import {recordChange,guessRecap,count} from './activity-rules.js';
 import {arr,bounded} from './activity-core.js';
 import {pictureChart,pictureHints,groupNames,columnName} from './record-pictures.js';
@@ -36,9 +36,18 @@ function waterAt(p){
 const RAIL={summer:'shelter',snow:'snow-ruler',cold:'thermo',sea:'tide-pole'},ART={summer:'hill',snow:'yard-day',cold:'frost',sea:'quay'},FRIENDS=['rabbit','hedgehog','duck','kitten'];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
+/** The prediction: the known year shows its own suns, the learner fills the other year. More, fewer or as many is the answer. */
+export const guessOf=n=>{const known=site('summer').past[0];return n>known?0:n<known?1:2;};
+function predict(ctx){
+ const {host,on}=ctx,row=(year,when,n,more='')=>`<div class="s1-row"><b>${year}년<small>${when}</small></b><span class="s1-suns">${Array.from({length:8},(_,i)=>`<i class="${i<n?'s1-lit':''}"></i>`).join('')}${more}</span></div>`;
+ guessScreen(ctx,stageGuesses[0],{art:'hill',board:'wood',cls:'s1-guess',
+  tray:`<div class="s1-sheet" style="--sun:url(${picture('one-sun')})"><span class="s1-peek" aria-hidden="true">${sprite('squirrel','point')}</span>${row(exampleYears.past[0],'30년 전',site('summer').past[0])}${row(exampleYears.now[0],'요즘',0,`<input type="range" class="s1-fill" min="0" max="8" value="0" aria-label="${exampleYears.now[0]}년의 더운 날 예상" aria-valuetext="해 0개">`)}<p class="pc-badge"><b>가상 자료 · 상대 단계 0~8</b></p></div>`,
+  mark:set=>on('.s1-fill','input',e=>{const n=+e.currentTarget.value;e.currentTarget.setAttribute('aria-valuetext',`해 ${n}개`);host.querySelectorAll('.s1-row:last-of-type i').forEach((el,i)=>el.classList.toggle('s1-lit',i<n));set(guessOf(n));})});
+}
+
 export function toolStage(ctx,guessing){
  const {host,commit,tier,say,effect,announce,on,frame,draw,finish,b,signal}=ctx,rec=ctx.rec;
- if(guessing)return guessScreen(ctx,stageGuesses[0],{art:'hill',board:'wood',cls:'s1-guess',friends:['rabbit','hedgehog','duck'].map(n=>sprite('friends',n+'-ok'))});
+ if(guessing)return predict(ctx);
  const sites=observedSites.map(i=>evidenceSites[i]),total=sites.length,own=list=>arr(list).filter((id,i,all)=>sites.some(s=>s.id===id)&&all.indexOf(id)===i);
  rec.collected=own(rec.collected);rec.compared=own(rec.compared);if(!observedSites.includes(rec.open))rec.open=observedSites[0];
  const s=evidenceSites[rec.open],t=observationTools[s.id],got=rec.collected.includes(s.id),asking=!got&&rec.compared.includes(s.id),done=rec.collected.length===total;

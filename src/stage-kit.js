@@ -88,8 +88,11 @@ export function bindSteer(area,{signal,at,leave=()=>{},skip='button,a,input,sele
 }
 /** Words joined by a middle dot (전기·연료·물건·숲을) stay on one line. */
 export const keepDots=html=>html.replace(/\S+·\S+/g,'<span class="st-keep">$&</span>');
-/** The prediction before a stage: each answer is a friend's thought. Any answer is fine and is said back after the evidence. */
-export function guessScreen({frame,on,rec,commit,effect,draw,announce},g,{art,src,board,friends,cls=''}){
- frame('먼저 예상해요',g.question,stage({art,src,cls:'st-guess '+cls,board:boardOf(board,`<h2>${keepDots(g.question)}</h2>${g.note?`<p>${g.note}</p>`:''}`),tray:g.options.map((text,i)=>`<button type="button" class="st-pick st-ready" data-guess="${i}" style="--wait:${i*.25}s"><span class="st-thought">${text}</span>${friends[i]}</button>`).join('')}),'먼저 예상');
- on('[data-guess]','click',e=>{rec.guess=+e.currentTarget.dataset.guess;rec.feedback='';commit();effect('connect');draw();announce('예상을 골랐어요. 이제 직접 확인해 봐요.');});
+/** The prediction before a stage is marked on a picture. mark(set) wires that picture and calls set(0..2) for the answer the
+ *  mark stands for, set() while it stands for none. Any answer is fine and is said back after the evidence. */
+export function guessScreen({host,frame,on,b,rec,commit,effect,draw,announce},g,{board,cls,mark,...look}){
+ let guess;
+ frame('먼저 예상해요',g.question,stage({...look,cls,board:boardOf(board,`<h2>${keepDots(g.question)}</h2><p>${g.how}</p>`)}),'먼저 예상',b('이렇게 예상해요 →','primary guess-done',true));
+ mark(n=>{guess=n;host.querySelector('.guess-done').disabled=n===undefined;});
+ on('.guess-done','click',()=>{answersShown();rec.guess=guess;rec.feedback='';commit();effect('connect');draw();announce('예상을 표시했어요. 이제 직접 확인해 봐요.');});
 }

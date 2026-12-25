@@ -135,6 +135,7 @@ def one_film(name):
 
 def one_single(name):
     s = cfg['single'][name]; p = source(s['source'])
+    if p and s.get('flat'): im = Image.open(p).convert('RGB'); return save(im.resize((s['width'], round(s['width'] * im.height / im.width)), Image.LANCZOS), name, quality=82)  # 네모난 바탕 그림
     if p and 'sheet' in s: sheet = cfg['sheets'][s['sheet']]; im = cut(p, *sheet['grid'])[sheet['poses'].index(s['pose'])]
     elif p: im = Image.fromarray(clean(np.array(Image.open(p).convert('RGBA')), p.name))
     if p: im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 90)).getbbox()); t = round(im.width * s.get('trim', 0)); im = im.crop((t, 0, im.width - t, im.height)); im = im.resize((s['width'], round(s['width'] * im.height / im.width)), Image.LANCZOS)
