@@ -20,7 +20,7 @@ const selected=process.argv.find(arg=>arg.startsWith('--activities='))?.split('=
 const label=single?(teacher?'single-teacher':selected&&selected.length<10?'single-selected':'single'):expanded?'expanded':teacher?'teacher':selected?'after-selected':process.argv.includes('--before')?'before':'after';
 const quick=process.argv.includes('--quick');
 const custom=process.argv.find(arg=>arg.startsWith('--profiles='))?.split('=')[1].split(',').map(v=>v.split('x').map(Number));
-const profiles=custom?custom:quick?[[1280,800],[390,844],[844,390]]:[[1920,1080],[1366,768],[1280,800],[1024,768],[873,580],[844,390],[390,844],[768,1024]];
+const profiles=custom?custom:quick?[[1280,800],[390,844],[844,390]]:[[1920,1080],[1366,768],[1280,800],[1024,768],[873,580],[844,390],[390,844],[768,1024],[800,1280]];
 const good=['shade','pond','shade','pond','trees','trees'];
 const tested={heat:evaluateCity(good,'heat'),rain:evaluateCity(good,'rain')};
 const screens=[...Array.from({length:5},(_,i)=>['facility/'+i,{}]),...Array.from({length:10},(_,i)=>['activity/'+i,{}])];
@@ -28,6 +28,8 @@ const variants=[[0,{open:4,reveal:100,collected:['summer']}],[1,{round:3,selecte
 for(const phase of [0,4])variants.push([9,{phase,sourcePlan:good,baseline:good,plan:good,before:tested,after:tested}]);
 // 2026-12-22: period tabs (clock state and question state), the side-by-side check, the last check, and the kept pledge.
 variants.push([0,{guess:0}],[0,{guess:0,open:0,compared:['summer'],reveal:100}],[1,{round:4}],[1,{round:4,contrast:{order:0,tries:1,picked:1,ok:true,firstTry:true,done:true}}],[7,{round:4,practice:1,practiceText:'쓰지 않는 조명 확인하기',practiceReason:'electricity',practiceReasonText:'전기를 덜 써요.'}]);
+// 2026-12-25: the prediction before a stage, where nothing has been chosen yet.
+variants.push(...[0,2,6,8].map(i=>[i,{guess:undefined}]));
 if(!quick)screens.push(...variants.map(([i,record],n)=>['activity/'+i,record,'variant-'+n]));
 async function inspect(){return page.evaluate(single=>{
   const root=document.querySelector('dialog[open]')||document.querySelector('.screen'),workspace=root.querySelector('.activity-workspace'),issues=[];
@@ -51,6 +53,11 @@ async function inspect(){return page.evaluate(single=>{
     const all=[...root.querySelectorAll(sel)].filter(visible);
     all.forEach((a,i)=>all.slice(i+1).forEach(b=>{if(overlap(box(a),box(b)))issues.push({type:'overlap',name:name(a)+' / '+name(b)});}));
   }
+  // A prediction button is a thought over a friend. Both may outgrow the button itself, so they are measured: on the stage, clear of the next one.
+  const guess=root.querySelector('.st-guess');if(guess)for(const sel of ['.st-thought','.sp'])[...guess.querySelectorAll('.st-pick > '+sel)].map(box).forEach((r,i,all)=>{
+    const out=Math.round(Math.max(box(guess).left-r.left,r.right-box(guess).right)),on=all[i+1]?Math.round(r.right-all[i+1].left):0;
+    if(out>1)issues.push({type:'guess-outside',name:sel+' '+(i+1),px:out});if(on>1)issues.push({type:'guess-overlap',name:sel+' '+(i+1),px:on});
+  });
   const heading=root.querySelector('.activity-heading');if(heading)for(const e of root.querySelectorAll('.screen-hud button'))if(overlap(box(heading),box(e)))issues.push({type:'heading-hud',name:name(e)});
   // The hint bubble always has its look-where line (the concept joins it after the discovery); the top band stays a single progress pill.
   if(heading){if(!root.querySelector('.activity-help .guide-spoken'))issues.push({type:'missing-hint',name:'탐구 도움'});if(innerWidth>=1024&&heading.getBoundingClientRect().height>72)issues.push({type:'heading-two-lines',h:Math.round(heading.getBoundingClientRect().height)});}

@@ -131,7 +131,7 @@
 - 정답을 고르면: 규칙 확인 → `rec` 저장·`commit()` → 입력 잠금 → 연출(`await`) → `if(signal.aborted)return;` → `draw()`. 연출은 1~3초, 다시 보기는 만들지 않는다. 답이 방금 누른 자리 위에 새로 나타나면 `answersShown()` 을 부르고 답 손잡이에서 `if(tooSoon())return;`.
 - 틀리면 `say(tier(key,[어디를 볼지, 무엇을 견줄지, 범위 줄이기]))`. `say` 가 'retry' 소리와 안내 줄 흔들림을 맡는다. `data-answer|resource|link|compare|pick|choice|reason-id` 버튼은 틀렸을 때 `.try-again` 흔들림이 저절로 붙는다. 그 밖의 버튼은 직접 붙인다.
 - 소리: `effect('connect'|'place'|'collect'|'success'|'retry'|'experiment'|'test'|'tap'|'hint')`. 버튼을 누르면 'tap' 이 저절로 나므로, 스스로 소리를 내는 버튼에는 `data-quiet` 를 단다(답 손잡이와 `data-guess` 는 이미 조용하다). 한 순간에 소리 하나만.
-- 예상 화면(활동 1·3·7·9)은 `guessing` 이 참일 때 `return guessScreen(ctx,stageGuesses[index],{art 또는 src,board,friends:[세 그림],cls})` 한 줄이다.
+- 예상 화면(활동 1·3·7·9)은 `guessing` 이 참일 때 `return guessScreen(ctx,stageGuesses[index],{art 또는 src,board,friends:[세 그림],cls})` 한 줄이다. 그림 크기는 `--tall`(높이)로만 정한다. 너비는 제 버튼을 넘지 않게 틀이 줄인다(`stage-kit.css`의 `.st-guess .st-pick > .sp`).
 
 ### 6-2. 무대 틀(`src/stage-kit.js`·`.css`)
 - `stage({art|src,board,scene,tray,front,cls})`: `scene` 은 16:9 그림 상자 안(%, `cqi`), `board` 는 `boardOf('paper|wood|scanner|station|lab|marquee|story|chalk|blueprint', '<h2>질문</h2><p>한 줄</p>')`, `tray` 는 아래 가운데 답, `front` 는 무대 기준 덧그림.

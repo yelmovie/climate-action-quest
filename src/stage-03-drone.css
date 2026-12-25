@@ -60,7 +60,7 @@
   .s3-carry { left: clamp(33%, var(--carry), 67%); } .s3-pile { --p: 60px; width: var(--p); height: calc(var(--p) * 4); } .s3-pile > .sp:nth-child(n) { right: 0; bottom: calc(var(--i) * var(--p) * .98); }
 }
 @container stage (max-width: 480px) {
-  .s3-guess .st-pick > .sp { height: 16.5cqh; }
+  .s3-guess .st-pick > .sp { --tall: 16.5cqh; }
   .s3-ask > .st-tray { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; padding: 0 4px; } .s3-here { display: none; }
   .s3-capsule { grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 3px; } .s3-capsule > .sp { width: 78px; } .s3-capsule > .st-label { padding: .3em .35em; font-size: 18px; }
   .s3-pile { --p: 36px; }

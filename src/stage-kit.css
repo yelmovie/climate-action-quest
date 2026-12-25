@@ -68,10 +68,11 @@
 .st-thought::after { width: 12px; height: 10px; left: 49%; bottom: -30px; }
 .st-guess .st-tray { gap: clamp(8px, 2.4cqw, 48px); bottom: 2cqh; }
 .st-guess .st-pick { flex: 0 1 clamp(100px, 27cqw, 430px); min-width: 0; }
-.st-guess .st-pick > .sp { width: auto; height: clamp(90px, 42cqh, 330px); }
-@container stage (max-aspect-ratio: 6 / 5) { .st-guess .st-pick > .sp { height: clamp(90px, 24cqh, 300px); } .st-guess .st-tray { bottom: 12cqh; gap: 10px; padding: 0 6px; } .st-guess .st-pick { flex-basis: 31%; } }
-@container stage (max-width: 480px) { .st-guess .st-tray { gap: 6px; } .st-guess .st-pick > .sp { height: 19cqh; } .st-thought { padding: .5em .4em; border-radius: 20px; font-size: 18px; } }
-@container stage (max-height: 330px) { .st-guess .st-pick > .sp { height: 40cqh; } .st-thought { min-height: 2.5em; padding: .2em .8em; margin-bottom: 20px; } .st-thought::before { width: 16px; height: 12px; bottom: -12px; } .st-thought::after { bottom: -21px; } }
+/* As tall as the stage allows, never wider than its own button: a wider friend pushed the thought above it off the stage. */
+.st-guess .st-pick > .sp { --tall: clamp(90px, 42cqh, 330px); width: min(100%, var(--tall) * var(--ratio)); }
+@container stage (max-aspect-ratio: 6 / 5) { .st-guess .st-pick > .sp { --tall: clamp(90px, 24cqh, 300px); } .st-guess .st-tray { bottom: 12cqh; gap: 10px; padding: 0 6px; } .st-guess .st-pick { flex: 1 1 0; } }
+@container stage (max-width: 480px) { .st-guess .st-tray { gap: 6px; } .st-guess .st-pick > .sp { --tall: 19cqh; } .st-thought { padding: .5em .4em; border-radius: 20px; font-size: 18px; } }
+@container stage (max-height: 330px) { .st-guess .st-pick > .sp { --tall: 40cqh; } .st-thought { min-height: 2.5em; padding: .2em .8em; margin-bottom: 20px; } .st-thought::before { width: 16px; height: 12px; bottom: -12px; } .st-thought::after { bottom: -21px; } }
 
 /* A finished stage: the friend of that place cheers beside the kept note. */
 .st-kept-friend { left: 5cqw; bottom: 2cqh; width: min(31cqw, 62cqh); filter: drop-shadow(0 10px 10px #1a2a2e55); animation: st-cheer 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
