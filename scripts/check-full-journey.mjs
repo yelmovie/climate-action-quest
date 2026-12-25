@@ -116,6 +116,7 @@ async function boundaryCopies(checkpoint){
    const record=(await saved(p)).records[9];
    assert.equal(record.after.heat.total,item.heat);assert.equal(record.after.rain.total,item.rain);
    assert.equal(await p.locator('.run').textContent(),item.pass?'내 도시 설명하기 →':'설계를 다시 고치기');
+   const harm=item.harm[0]+item.harm[1];assert.equal(await p.locator('.s10-lands .s10-value').textContent(),String(harm));assert.deepEqual([await p.locator('.s10-lands .s10-ground').count(),await p.locator('.s10-lands .s10-check').count()],[harm,harm?0:1],'only no plot in danger gets the green leaf');
    if(!item.pass){
     await p.locator('.run:not(:disabled)').waitFor();/* the weather passes first */assert.match(await p.locator('.activity-feedback').innerText(),item.gap);
     await p.locator('.run').tap();assert.deepEqual((await saved(p)).records[9].plan,item.plan);
@@ -281,6 +282,7 @@ try{
  await page.locator('.submit').tap();await done(7);
  await page.locator('[data-tool="refuge"]').tap();for(let i=0;i<5;i++)await page.locator(`[data-district="${i}"]`).tap();
  assert.equal((await saved()).records[8].plan.filter(Boolean).length,4);assert.match(await page.locator('.activity-feedback').innerText(),/벽돌이 모자라요/);
+ assert.equal(await page.locator('.isl-out').count(),4,'every facility on the island says that a tap takes it out');await page.locator('[data-district="3"]').tap();assert.equal((await saved()).records[8].plan.filter(Boolean).length,3);assert.equal(await page.locator('.isl-out').count(),0);
  await setPlan(page,Array(6).fill('shade'),8);units+=6;await page.locator('.submit').tap();await done(8);
  // 2026-12-18: one test shows heat and rain together, then the same button opens the design to fix.
  await page.locator('.run').tap();units++;
@@ -310,8 +312,8 @@ try{
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();await page.waitForURL(/#ending$/,{timeout:90000});
  // 2026-12-25: three wrong headlines are put right with the pictures of this learner's own records. A wrong picture and a refresh keep the headline.
  for(const [i,story] of STORIES.entries()){
-  const board=page.locator('.news .st-board'),wrong=story.cards.find(c=>c.hint);await page.locator('.news-card').first().waitFor();assert.equal(await board.innerText(),NEWS_ASK);assert.equal(await page.locator('.news-card').count(),3);
-  await page.waitForTimeout(650);await page.locator(`[data-photo="${wrong.id}"]`).tap();assert.equal((await board.innerText()).replace(/\s+/g,' '),wrong.hint);assert.equal((await saved()).news||0,i,'a picture that does not fit keeps the headline');
+  const board=page.locator('.news .st-board'),flat=s=>s.trim().replace(/\s+/g,' '),wrong=story.cards.find(c=>c.hint);await page.locator('.news-card').first().waitFor();assert.equal(flat(await board.innerText()),flat(NEWS_ASK));assert.equal(await page.locator('.news-card').count(),3);
+  await page.waitForTimeout(650);await page.locator(`[data-photo="${wrong.id}"]`).tap();assert.equal(flat(await board.innerText()),flat(NEWS_ASK+' '+wrong.hint),'the question stays above the hint');assert.equal((await saved()).news||0,i,'a picture that does not fit keeps the headline');
   if(i===0){await page.reload({waitUntil:'domcontentloaded'});await page.locator('.news-card').first().waitFor();}
   await page.waitForTimeout(700);/* the last card is up after 0.66 s */
   for(const [w,h] of [[1024,768],[1180,820],[915,412],[800,1280],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const c of story.cards)await inViewport(page,`[data-photo="${c.id}"]`);await capture(page,`news-${i+1}-${w}x${h}`);}

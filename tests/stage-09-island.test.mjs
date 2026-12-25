@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {facilities,cityDistricts,CITY_BUDGET} from '../src/activity-data.js';
 import {evaluateCity,planCost} from '../src/activity-core.js';
-import {PLOTS,boxOf,leftOn,easedOn,place,stillTapping,brickRows} from '../src/island-board.js';
+import {PLOTS,boxOf,leftOn,easedOn,place,stillTapping,brickRows,plotsHtml} from '../src/island-board.js';
 
 const good=['shade','pond','shade','pond','trees','trees'];
 
@@ -54,6 +54,12 @@ test('bricks: never more than 18, and a city that is too dear stays as it was',(
  const all=['refuge',...good.slice(1)];assert.equal(planCost(all),CITY_BUDGET);
  assert.deepEqual(place(all,1,'refuge'),{plan:all,kind:'short'},'the facility that stood there stays');
  const dear=Array(6).fill('refuge');assert.equal(place(dear,0,'refuge').kind,'emptied','taking out always works, also in a save that is too dear');
+});
+
+test('too few bricks: every facility on the island, and no bare plot, says that a tap takes it out',()=>{
+ const plan=['shade','refuge',null,'refuge',null,null],plots=out=>plotsHtml(plan,{out}).split('</button>').slice(0,6);
+ plots(true).forEach((html,i)=>{assert.equal(html.includes('>빼기</b>'),!!plan[i]);assert.equal(/aria-label="[^"]*누르면 빠져요/.test(html),!!plan[i]);});
+ for(const html of plots(false))assert.doesNotMatch(html,/빼기|빠져요/);
 });
 
 test('the pile is one picture per brick and shrinks from the top',()=>{

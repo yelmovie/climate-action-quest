@@ -99,7 +99,7 @@ try{
    const right=(await rec()).contrast.order?0:1;
    await mash(`[data-pick="side:${right}"]`);{const side=(await rec()).contrast;assert.equal(side.ok,true);assert.equal(side.tries,1,`${tag}: three taps on the right record count once`);}
    await back('side-by-side','.contrast-grid');
-   await mash('.submit');{const r=await rec();assert.equal(r.contrast.done,true);assert.equal(r.workComplete,true);}assert.equal(await page.locator('.concept-dialog[open]').count(),1,`${tag}: the concept film is still up`);
+   await mash('.submit');await page.waitForTimeout(600);{const r=await rec();assert.equal(r.contrast.done,true);assert.equal(r.workComplete,true);}assert.equal(await page.locator('.concept-dialog[open]').count(),1,`${tag}: the concept film is still up`);
    checks.push(`${tag}: side-by-side check survives rapid taps and back, and hands the record in once`);await context.close();});
 
   // 3. The drone: a tap sends it to a thing; another thing is only talked about; a capsule is tapped instead of dragged.
@@ -181,7 +181,7 @@ try{
    await settle();await reach('[data-weather],.run,.playback-toggle','storm');
    await mash('.run');{const r=await rec();assert.ok(r.before.heat&&r.before.rain);assert.equal(r.phase,0);}
    await page.locator('.run:not(:disabled)').waitFor({timeout:15000});await settle();await reach('.run,.playback-toggle','storm-result');await mash('.run');assert.equal((await rec()).phase,2,`${tag}: three taps open the repair and do not test again`);
-   await settle();await reach('[data-tool],[data-district],.retest','storm-repair');await back('storm repair','.retest');await mash('.retest');assert.equal((await rec()).phase,4);
+   await settle();await reach('[data-tool],[data-district],.retest,.isl-beaver','storm-repair');/* 2026-12-25: upright, the paper lay over the beaver that is to be sent */await back('storm repair','.retest');await mash('.retest');assert.equal((await rec()).phase,4);
    await page.locator('.run:not(:disabled)').waitFor({timeout:15000});await settle();await reach('.run','storm-again');
    checks.push(`${tag}: weather, repair and second test each take one tap; back keeps the step`);await context.close();});
 

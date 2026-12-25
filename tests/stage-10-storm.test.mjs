@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {facilities,cityDistricts} from '../src/activity-data.js';
 import {evaluateCity,canCompleteStress} from '../src/activity-core.js';
 import {responseFacts,cityTestCriteria} from '../src/activity-rules.js';
-import {SAMPLE,openStorm,sendWeather,mostLeft,lookAgain,easedMost,noteHints,tally} from '../src/stage-10-storm.js';
+import {SAMPLE,openStorm,sendWeather,mostLeft,lookAgain,easedMost,noteHints,tally,promiseHtml} from '../src/stage-10-storm.js';
 
 const good=['shade','pond','shade','pond','shade','shade'],shades=Array(6).fill('shade');
 const both=plan=>({heat:evaluateCity(plan,'heat'),rain:evaluateCity(plan,'rain')});
@@ -60,6 +60,15 @@ test('the plots with the most left shake until they are changed',()=>{
 test('ten places for each promise: what is over is counted apart',()=>{
  assert.deepEqual(tally(7),{full:7,free:3,over:0});assert.deepEqual(tally(10),{full:10,free:0,over:0});assert.deepEqual(tally(15),{full:10,free:0,over:5});
  const c=cityTestCriteria(both(shades),both(good));assert.equal(tally(c.heat).over>0||tally(c.rain).over>0,!canCompleteStress(both(shades),{...both(good),heat:{total:c.heat},rain:{total:c.rain}}));
+});
+
+test('the paper counts the plots in danger; only none at all gets the green leaf',()=>{
+ const row=plan=>promiseHtml(cityTestCriteria(both(shades),both(plan)),{sum:true,gap:false}).match(/<div class="s10-rule s10-lands.*?<\/div>/)?.[0]||'';
+ const three=row(['pond','trees','trees','trees','trees','trees']);
+ assert.match(three,/위험한 땅/);assert.match(three,/s10-value">3</,'one plot is baked and two are flooded, though every sum fits');assert.doesNotMatch(three,/leaf-check|s10-check/);
+ assert.equal(three.match(/s10-ground s10-hot/g).length,1);assert.equal(three.match(/s10-ground s10-flood/g).length,2);
+ const none=row(good);assert.match(none,/s10-value">0</);assert.match(none,/s10-check/);assert.doesNotMatch(none,/s10-ground/);
+ assert.equal(promiseHtml({}).includes('s10-lands'),false,'nothing to count before the test');
 });
 
 test('the last question is about the district the plan eased most (ties: the first)',()=>{

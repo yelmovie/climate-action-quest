@@ -1,6 +1,7 @@
-import {coastDistricts,dailyCases,evidenceSites,experimentLevels} from './activity-data.js';
+import {dailyCases,evidenceSites,experimentLevels} from './activity-data.js';
 import {arr,bounded,waterAffected} from './activity-core.js';
 import {count} from './activity-rules.js';
+import {sourceActivityRecord} from './activity-record.js';
 import {conceptArt,humanArt,artImage} from './concept-art.js';
 import {pictureChart} from './record-pictures.js';
 import {newsStep} from './state.js';
@@ -8,35 +9,36 @@ import {sprite,setPose,picture,boardOf,stage,bindDrag,play,answersShown,tooSoon}
 
 /** The end of the study: the magpie's newspaper is about to print three wrong headlines, and pictures of the learner's own
  *  records put them right. from = the activity that kept the record, hint = what a picture that does not fit shows instead. */
-export const NEWS_ASK='어느 사진이 이 제목을 바로잡을까요?';
+export const NEWS_ASK='이 제목이 틀린 걸 보여\u00a0주는 사진은 어느 걸까요?';
 const LONG='기후는 얼마나 오래 봐야 알까요?',HEAT='제목은 더우면 어떻게 하라고 했나요?';
 export const STORIES=[
- {standard:'4과16-01',wrong:'하루 몹시 추웠으니 기후가 바뀌었어!',right:'summer',title:'기후는 여러 해 기록으로 알아요',cards:[
+ {standard:'4과16-01',wrong:'이번 주에 추웠으니 지구는 더워지지 않아!',right:'summer',title:'기후는 여러 해 기록으로 알아요',cards:[
   {id:'cold',name:'이번 주 추위',from:0,hint:'지난주와 이번 주의 추위예요. '+LONG},{id:'summer',name:'30년 사이 더운 날',from:0},{id:'snow',name:'오늘의 눈',from:0,hint:'어제와 오늘 내린 눈이에요. '+LONG}]},
  {standard:'4과16-02',wrong:'바닷물이 올라가도 사는 곳은 그대로야!',right:'coast',title:'바닷물이 오르면 사는 곳도 달라져요',cards:[
   {id:'coast',name:'얼음 녹인 실험',from:4},{id:'sea',name:'바닷물 높이',from:0,hint:'물 높이만 나와 있어요. 제목은 무엇이 그대로라고 했나요?'},{id:'road',name:'등굣길 자동차',from:2,hint:'바닷물이 없는 사진이에요. 제목을 다시 읽어 봐요.'}]},
- {standard:'4과16-03',wrong:'더워도 참아야 기후를 지켜!',right:'rest',title:'더운 날에는 몸을 먼저 지켜요',cards:[
-  {id:'hot',name:'30년 사이 더운 날',from:0,hint:'더운 날이 많아진 기록이에요. '+HEAT},{id:'pledge',name:'내 실천 약속',from:7,hint:'기후를 지키는 약속이에요. '+HEAT},{id:'rest',name:'더운 쉬는 시간',from:6}]},
+ {standard:'4과16-03',wrong:'더워도 꾹 참고 계속 놀자!',right:'rest',title:'더운 날에는 몸을 먼저 지켜요',cards:[
+  {id:'drought',name:'숲의 가뭄',from:5,hint:'비가 적게 와서 마른 숲이에요. '+HEAT},{id:'pledge',name:'내 실천 약속',from:7,hint:'기후를 지키는 약속이에요. '+HEAT},{id:'rest',name:'더운 쉬는 시간',from:6}]},
 ];
 
-// Older saves miss some keys: the picture then shows what every finished activity ends with.
+// Older saves miss some keys: the picture then shows what every finished activity ends with. While an activity is played again, its finished record counts.
 const REST=4,PLEDGES=['scene-bottle','scene-classroom','scene-meal','scene-repair'];
-const site=id=>evidenceSites.find(s=>s.id===id),kept=(state,i)=>state.records?.[i]||{};
+const site=id=>evidenceSites.find(s=>s.id===id),kept=(state,i)=>sourceActivityRecord(state.records?.[i]);
 const rested=state=>arr(kept(state,6).choices)[REST]===1?1:0;
 const chart=id=>()=>pictureChart(site(id),{badge:false})+'<small class="news-tag">가상 자료</small>',photo=id=>artImage(id,'news-fill',true);
 // Before on the left, after on the right.
 const pair=(a,b)=>`<span class="news-half ${a[0]}">${a[1]}</span><span class="news-half ${b[0]}">${b[1]}</span>`;
 const shore=(cls,extra='')=>[`news-shore ${cls}`,`<img src="${conceptArt.homes.src}" alt="" draggable="false"><i class="news-land"></i><i class="news-sea"></i>${extra}`];
 const PICTURES={
- cold:chart('cold'),summer:chart('summer'),hot:chart('summer'),snow:chart('snow'),sea:chart('sea'),
+ cold:chart('cold'),summer:chart('summer'),snow:chart('snow'),sea:chart('sea'),
  coast:()=>pair(shore('news-dry'),shore('news-wet',sprite('lab','otter-wow'))),
  road:()=>photo(humanArt[1]),
+ drought:()=>sprite('film-drought','1','news-film'),
  pledge:state=>photo(PLEDGES[bounded(kept(state,7).practice,PLEDGES.length-1)]),
  rest:state=>pair(['news-hot',sprite('squirrel','hot')],[rested(state)?'news-room':'news-shade',sprite('squirrel','basket-joy')]),
 };
 const LINES=[
  ()=>site('summer').why.split('. ')[0]+'.',
- ()=>`얼음이 많이 녹자 ${coastDistricts.find(d=>d.id==='homes').name}까지 ${count(waterAffected(experimentLevels.at(-1)).length)} 곳에 물이 닿았어요.`,
+ ()=>`얼음이 많이 녹자 모두 ${count(waterAffected(experimentLevels.at(-1)).length)} 곳에 물이 닿았어요.`,
  state=>`내 선택: ${dailyCases[REST].options[rested(state)][0]}`,
 ];
 export function storyOf(i,state){const s=STORIES[i];return {...s,line:LINES[i](state),cards:s.cards.map(c=>({...c,html:PICTURES[c.id](state)}))};}
@@ -50,7 +52,7 @@ export function mountNews(host,{state,save,effect,signal,onDone}){
  // Every drawing puts its button where the last tap was, so the quick taps after it are not counted.
  const show=({cls,board,paper,tray,front=''})=>{
   controller?.abort();controller=new AbortController();answersShown();
-  host.innerHTML=stage({art:'press',cls:'news '+cls,board:board&&boardOf('wood',`<h2 role="status">${board}</h2>`),tray,front:`<section class="news-paper" style="background-image:url(${picture('one-news')})">${paper}</section>${front}`});
+  host.innerHTML=stage({art:'press',cls:'news '+cls,board:board&&boardOf('wood',board),tray,front:`<section class="news-paper" style="background-image:url(${picture('one-news')})">${paper}</section>${front}`});
  };
  const reporter=pose=>`<span class="st-guest news-magpie">${sprite('owl',pose)}</span>`;
  draw();
@@ -59,7 +61,7 @@ export function mountNews(host,{state,save,effect,signal,onDone}){
   if(signal.aborted)return;const step=newsStep(state);
   if(fixed===null&&step===STORIES.length)return printed();
   const at=fixed??step,story=storyOf(at,state),done=fixed!==null,right=story.cards.find(c=>c.id===story.right);
-  show({cls:done?'news-fixed':'news-ask',board:done?'제목을 바로잡았어요!':NEWS_ASK,
+  show({cls:done?'news-fixed':'news-ask',board:done?'<h2 role="status">제목을 바로잡았어요!</h2>':`<h2>${NEWS_ASK}</h2><p class="news-hint" role="status"></p>`,
    paper:`<div class="news-page"><p class="news-wrong"><span>${story.wrong}</span></p>${done?`<h3 class="news-title">${story.title}</h3><p class="news-line">${story.line}</p>`:''}</div><div class="news-frame ${done?'':'st-ready'}" ${done?`data-from="${right.from}"`:''}><span class="news-photo" aria-hidden="true">${done?right.html:''}</span></div>`,
    tray:done?go(at===STORIES.length-1?'신문 찍어 내기':'다음 제목 →','news-next'):story.cards.map((c,i)=>`<button type="button" class="st-pick news-card" data-photo="${c.id}" data-from="${c.from}" style="--i:${i}"><span class="news-photo" aria-hidden="true">${c.html}</span><b class="st-label">${c.name}</b></button>`).join(''),
    front:reporter(done?'magpie-nod':'magpie-note')});
@@ -73,7 +75,7 @@ export function mountNews(host,{state,save,effect,signal,onDone}){
   }
   const choose=card=>{
    if(tooSoon())return;const picked=story.cards.find(c=>c.id===card.dataset.photo);
-   if(picked!==right){effect('retry');card.classList.remove('try-again');void card.offsetWidth;card.classList.add('try-again');setPose($('.news-magpie > .sp'),'magpie-puzzled');$('.st-board h2').textContent=picked.hint;return;}
+   if(picked!==right){effect('retry');card.classList.remove('try-again');void card.offsetWidth;card.classList.add('try-again');setPose($('.news-magpie > .sp'),'magpie-puzzled');$('.news-hint').textContent=picked.hint;return;}
    from=card.querySelector('.news-photo').getBoundingClientRect();fixed=at;state.news=at+1;save();effect('success');draw();
   };
   on('.news-card',e=>choose(e.currentTarget));

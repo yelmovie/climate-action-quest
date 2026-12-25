@@ -18,7 +18,7 @@
 .news-photo:has(> .pc) { flex-direction: column; } .news-photo > .pc { flex: 1 1 0; height: auto; padding: 2% 2% 0; } .news-photo .pc-group > h3 small, .news-photo .pc-value, .news-photo .pc-col > b :is(i, small) { display: none; } .news-photo .pc-group > h3 { margin: 0; font-size: 18px; white-space: nowrap; } .news-photo .pc-col > b { font-size: 18px; }
 @container pc (max-width: 246px) { .news-photo .pc-col > b { display: none; } }
 .news-tag { flex: none; color: #8a3d12; font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; }
-.news-fill { width: 100%; height: 100%; object-fit: cover; }
+.news-fill { width: 100%; height: 100%; object-fit: cover; } .news-film { flex: none; align-self: center; width: 100%; }
 .news-card { display: grid; justify-items: center; gap: 4px; padding: 0; } .news-card > .news-photo { width: var(--photo); } .news-card > .st-label { padding: .2em .8em; }
 .news > .st-tray { gap: 2.2cqw; } .news-magpie { z-index: 3; left: calc(50cqw - min(39cqw, 54cqh) - 5cqw); top: calc(13cqh + min(39cqw, 54cqh) - 17cqh); } .news-magpie > .sp { width: min(24cqh, 15cqw); filter: drop-shadow(0 6px 6px #2008); }
 #app .news .st-tray > .button { min-height: clamp(52px, 9cqh, 76px); padding: .3em 1.6em; border-radius: 16px; background: #1f6b46; color: #fff; font-size: var(--st-big); font-weight: 700; box-shadow: 0 5px 0 #123f2b; } .news:is(.news-fixed, .news-front) > .st-tray { bottom: 9cqh; }
@@ -40,7 +40,7 @@
 
 /* Phones lying down: the photographs stand in a column beside the paper. */
 @container stage (max-height: 430px) {
-  .news > .st-board { top: 0; --edge-y: 14px; border-width: 8px 18px; } .news > .st-board h2 { font-size: 20px; }
+  .news > .st-board { top: 0; --edge-y: 14px; border-width: 8px 18px; } .news > .st-board h2 { font-size: 20px; } .news-ask > .st-board { left: 44.5cqw; min-width: 0; max-width: 50cqw; --pad: 6px; border-width: 8px 12px; } .news-ask > .st-board h2 { font-size: 19px; } .news-ask .news-frame { align-content: end; } /* between the buttons and the photographs */
   .news-paper { left: 36cqw; top: 15cqh; width: min(66cqw, 150cqh); } .news-ask > .st-tray { inset: 15cqh 1cqw 1cqh auto; width: 29cqw; } .news-card > .news-photo { height: 26cqh; }
   .news-front > .news-paper { left: 50%; top: 13cqh; width: min(94cqw, 142cqh); } .news:is(.news-fixed, .news-front) > .st-tray { bottom: 1.4cqh; } .news-fixed > .news-paper { left: 50%; width: min(80cqw, 136cqh); }
 }
@@ -57,4 +57,4 @@
 @container stage (max-height: 430px) or (max-width: 480px) {
   .news-ask > .st-tray { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.4cqh; padding: 0; } .news-card { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; min-height: 0; } .news-card > .news-photo { width: auto; border-width: 3px; } .news-card > .st-label { padding: .15em .5em; font-size: 18px; } .news-magpie { display: none; }
 }
-@container stage (max-width: 480px) { .news-ask > .news-paper { height: 43cqh; } .news-ask > .st-tray { inset: 65cqh 4cqw 1cqh; } .news-card > .news-photo { height: 10.6cqh; } }
+@container stage (max-width: 480px) { .news > .st-board { max-width: 97cqw; --pad: 4px; border-width: 10px 12px; } .news-ask > .news-paper { height: 43cqh; } .news-ask > .st-tray { inset: 65cqh 4cqw 1cqh; } .news-card > .news-photo { height: 10.6cqh; } }

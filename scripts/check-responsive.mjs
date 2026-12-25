@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {freshState} from '../src/state.js';
 import {evaluateCity} from '../src/activities.js';
 import {STORIES} from '../src/finale-news.js';
+import {SHORT} from '../src/island-board.js';
 import {cutText} from './cut-text.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out=fileURLToPath(new URL('../.tmp/responsive-check/',import.meta.url));
@@ -31,9 +32,12 @@ for(const phase of [0,4])variants.push([9,{phase,sourcePlan:good,baseline:good,p
 variants.push([0,{guess:0}],[0,{guess:0,open:0,compared:['summer'],reveal:100}],[1,{round:4}],[1,{round:4,contrast:{order:0,tries:1,picked:1,ok:true,firstTry:true}}],[7,{round:4,practice:1,practiceText:'쓰지 않는 조명 확인하기',practiceReason:'electricity',practiceReasonText:'전기를 덜 써요.'}]);
 // 2026-12-25: the prediction before a stage, where nothing has been chosen yet.
 variants.push(...[0,2].map(i=>[i,{guess:undefined}]));
+// 2026-12-25: too few bricks (each facility can be taken out), and a second test that leaves plots in danger.
+const dear=['refuge','refuge','refuge','shade','shade','shade'];
+variants.push([8,{plan:['refuge','refuge','refuge','refuge',null,null],selected:4,tool:'refuge',feedback:SHORT}],[9,{phase:2,sourcePlan:good,baseline:good,plan:dear,before:tested,selected:3,tool:'refuge',feedback:SHORT}],[9,{phase:4,sourcePlan:good,baseline:good,plan:['pond','trees','trees','trees','trees','trees'],before:tested,after:tested}]);
 if(!quick)screens.push(...variants.map(([i,record],n)=>['activity/'+i,record,'variant-'+n]));
-// The newspaper at the end (--activities=10): each headline, the headline put right, the printed page.
-screens.push(...[0,1,2].flatMap(n=>[['ending',{news:n},'news-'+n],['ending',{news:n},'news-fixed-'+n]]),['ending',{news:2},'news-front']);
+// The newspaper at the end (--activities=10): each headline, the hint under the question, the headline put right, the printed page.
+screens.push(...[0,1,2].flatMap(n=>[['ending',{news:n},'news-'+n],['ending',{news:n},'news-hint-'+n],['ending',{news:n},'news-fixed-'+n]]),['ending',{news:2},'news-front']);
 async function inspect(){return page.evaluate(single=>{
   const root=document.querySelector('dialog[open]')||document.querySelector('.screen'),workspace=root.querySelector('.activity-workspace'),issues=[];
   const name=e=>(e.getAttribute('aria-label')||e.textContent).trim().replace(/\s+/g,' ').slice(0,70);
@@ -83,6 +87,7 @@ try{
    await page.locator('h1').waitFor();await page.evaluate(()=>Promise.all([document.fonts.ready,...[...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{});})]));await page.waitForTimeout(40);
    if(suffix.startsWith('news')){
     await page.locator('.news-card').first().waitFor();
+    if(suffix.startsWith('news-hint')){await page.waitForTimeout(650);await page.locator(`[data-photo="${STORIES[record.news].cards.find(c=>c.hint).id}"]`).click();await page.waitForTimeout(450);}
     if(suffix.startsWith('news-f')){await page.waitForTimeout(650);await page.locator(`[data-photo="${STORIES[record.news].right}"]`).click();await page.locator('.news-next').waitFor();}
     if(suffix==='news-front'){await page.waitForTimeout(650);await page.locator('.news-next').click();await page.locator('.news-done').waitFor();}
    }

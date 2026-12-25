@@ -13,7 +13,7 @@ export function activityAction(index,r){
   case 6:return r.picked===undefined?'다람쥐를 끌어 한 곳에 데려가요. 그곳을 눌러도 돼요.':dailyCases[dailyRounds[r.round||0]]?.options[r.picked]?.[2]?'몸을 지키는 다른 곳으로 데려가요.':'다른 곳과 견주어 보거나, 다음을 눌러요.';
   case 7:return r.round>=4?(r.practice===undefined?'직접 실천할 행동 하나를 눌러요.':!r.practiceReason?'그 행동을 하는 까닭 한 가지를 눌러요.':'실천 약속을 수첩에 담기를 눌러요.'):r.checked?'까닭을 읽고 다음 버튼을 눌러요.':'덜 쓴 쪽에 별을 붙여요. 접시를 눌러도 돼요.';
   case 8:return r.plan?.filter(Boolean).length===6?'섬을 다시 살펴보고 설계 저장을 눌러요.':r.tool?'지을 땅을 눌러요. 지은 시설을 다시 누르면 빠져요.':'땅의 불꽃과 물방울을 보고, 줄여 줄 시설을 골라요.';
-  case 9:return r.phase===5?(r.note?.limitOk?'시험 기록 제출을 눌러요.':r.note?.reliefOk?'아직 남아 있는 걱정을 눌러요.':Number.isInteger(r.note?.district)?'이 시설로 줄어든 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(Number.isInteger(r.selected)?'이 땅에 지을 시설을 골라요. 다 고쳤으면 다시 시험하기를 눌러요.':'비버를 고칠 땅으로 끌고 가요. 땅을 눌러도 가요.'):r.phase===4?'두 결과를 비교하고 오른쪽 버튼을 눌러요.':r.before?.heat?'남은 더위와 빗물을 보고 설계 고치기를 눌러요.':'해와 먹구름을 섬으로 끌거나 눌러요. 버튼을 누르면 함께 가요.';
+  case 9:return r.phase===5?(r.note?.limitOk?'시험 기록 제출을 눌러요.':r.note?.reliefOk?'아직 남아 있는 걱정을 눌러요.':Number.isInteger(r.note?.district)?'이 시설로 줄어든 것을 눌러요.':'설명할 구역 하나를 눌러요.'):r.phase===2?(Number.isInteger(r.selected)?'이 땅에 지을 시설을 골라요. 다 고쳤으면 다시 시험하기를 눌러요.':'비버를 고칠 땅으로 끌고 가요. 땅을 눌러도 가요.'):r.phase===4?'두 섬을 비교하고 버튼을 눌러요.':r.before?.heat?'남은 더위와 빗물을 보고 설계 고치기를 눌러요.':'해와 먹구름을 섬으로 끌거나 눌러요. 버튼을 누르면 함께 가요.';
   default:return '';
  }
 }
