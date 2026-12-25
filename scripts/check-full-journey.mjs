@@ -103,7 +103,7 @@ async function boundaryCopies(checkpoint){
     await inViewport(p,'.stress-criteria');
     if(w===844){
      for(const tool of ['trees','shade','pond','refuge','ground'])await inViewport(p,`[data-tool="${tool}"]`);
-     await p.locator('[data-district="0"]').tap();await p.locator('[data-tool="ground"]').tap();
+     await p.locator('[data-district="0"]').tap();await p.locator(`[data-tool="${item.plan[0]==='shade'?'ground':'shade'}"]`).tap();/* one that changes the sum */
      assert.notEqual(await p.locator('[data-current-total]').textContent(),String(item.sum));
      await p.locator(`[data-tool="${item.plan[0]}"]`).tap();
      assert.deepEqual((await saved(p)).records[9].plan,item.plan);
@@ -192,7 +192,7 @@ try{
  // 2026-12-22 side-by-side check: one cold snap beside a multi-year record. Wrong card first, reload, then the right one.
  {const order=(await saved()).records[1].contrast.order,right=order?0:1;
   await page.locator('.contrast-grid').waitFor();assert.equal(await page.locator('.contrast-grid .pc-badge').count(),2,'both papers say they are made-up data on one scale');assert.match(await page.locator('.contrast-grid').innerText(),/한파[\s\S]*여러 해의 기록|여러 해의 기록[\s\S]*한파/);
-  await page.locator(`[data-pick="side:${1-right}"]`).tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간을 읽어요/);
+  await page.locator(`[data-pick="side:${1-right}"]`).tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간을 읽어요/);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.contrast-grid').waitFor();assert.equal((await saved()).records[1].contrast.order,order,'card order survives a refresh');
   for(const [w,h] of [[800,1280],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="side:${i}"]`);await capture(page,`side-by-side-${w}x${h}`);}
   await page.locator(`[data-pick="side:${right}"]`).tap();const side=(await saved()).records[1].contrast;assert.equal(side.ok,true);assert.equal(side.firstTry,false);assert.equal(side.tries,2);
@@ -312,13 +312,14 @@ try{
  for(const [i,story] of STORIES.entries()){
   const board=page.locator('.news .st-board'),wrong=story.cards.find(c=>c.hint);await page.locator('.news-card').first().waitFor();assert.equal(await board.innerText(),NEWS_ASK);assert.equal(await page.locator('.news-card').count(),3);
   await page.waitForTimeout(650);await page.locator(`[data-photo="${wrong.id}"]`).tap();assert.equal((await board.innerText()).replace(/\s+/g,' '),wrong.hint);assert.equal((await saved()).news||0,i,'a picture that does not fit keeps the headline');
-  if(i===0)await page.reload({waitUntil:'domcontentloaded'});
+  if(i===0){await page.reload({waitUntil:'domcontentloaded'});await page.locator('.news-card').first().waitFor();}
+  await page.waitForTimeout(700);/* the last card is up after 0.66 s */
   for(const [w,h] of [[1024,768],[1180,820],[915,412],[800,1280],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const c of story.cards)await inViewport(page,`[data-photo="${c.id}"]`);await capture(page,`news-${i+1}-${w}x${h}`);}
   const right=page.locator(`[data-photo="${story.right}"]`);if(i===1)await touchDrag(page,right,page.locator('.news-frame'));else await right.tap();
   await page.locator('.news-next').waitFor();assert.equal((await saved()).news,i+1);assert.equal(await page.locator('.news-title').innerText(),story.title);assert.equal(await page.locator('.news-line').innerText(),storyOf(i,await saved()).line);
   await page.waitForTimeout(650);await capture(page,`news-${i+1}-fixed`);await page.locator('.news-next').tap();
  }
- await page.locator('.news-done').waitFor();assert.deepEqual(await page.locator('.news-article h3').allInnerTexts(),STORIES.map(s=>s.title));await page.waitForTimeout(1300);await capture(page,'news-front');
+ await page.locator('.news-done').waitFor();assert.deepEqual(await page.locator('.news-article > h3').allInnerTexts(),STORIES.map(s=>s.title));await page.waitForTimeout(1300);await capture(page,'news-front');
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('.ending-screen').waitFor();assert.equal((await saved()).finalized,false,'the certificate still waits for its own button');
  await page.locator('#finalize').tap();await page.locator('.story-film,.certificate-dialog').first().waitFor();
  for(let i=0;i<4&&!(await page.locator('.certificate-dialog').count());i++)await page.locator('.story-film .story-next').tap();

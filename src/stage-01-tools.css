@@ -130,7 +130,7 @@
   .stage.s1-got { grid-template-rows: auto minmax(0, 1fr) 17% var(--rail-h, 11.5%); } .stage.s1-got > .s1-guest { position: relative; inset: auto; grid-row: 3; justify-self: end; }
 }
 @container stage (max-aspect-ratio: 6 / 5) {
-  .s1-guess > * { --cell: min(10.4cqw, 11cqh); } .s1-guess > .st-tray { bottom: 14cqh; } .s1-peek > .sp { width: min(32cqw, 22cqh); } .s1-row { grid-template-columns: 100%; justify-items: center; } .s1-row small { display: inline; margin-left: .4em; }
+  /* Nine places fit the width: eight suns and the empty one before them. */ .s1-guess > * { --cell: min(9.9cqw, 11cqh); } .s1-guess > .st-tray { bottom: 14cqh; } .s1-peek > .sp { width: min(32cqw, 22cqh); } .s1-row { grid-template-columns: 100%; justify-items: center; } .s1-row small { display: inline; margin-left: .4em; }
   .s1 > .st-art { --py: 33%; --zoom: 1.36; } .s1:not(.s1-met):not(.s1-asking) > .st-art { --py: 46%; --zoom: 2.05; }
   .s1-rail { grid-template-columns: repeat(4, 1fr); align-content: stretch; gap: 2cqw; --tile: 100%; } .stage .s1-tool { min-height: 0; } .s1-pic { height: 7.2cqh; }
   .s1-friends { left: 1%; } .s1-cold .s1-when { left: 30%; } .s1-field .s1-scarf { left: 48%; top: calc(-3 * var(--u)); }

@@ -32,8 +32,8 @@ variants.push([0,{guess:0}],[0,{guess:0,open:0,compared:['summer'],reveal:100}],
 // 2026-12-25: the prediction before a stage, where nothing has been chosen yet.
 variants.push(...[0,2].map(i=>[i,{guess:undefined}]));
 if(!quick)screens.push(...variants.map(([i,record],n)=>['activity/'+i,record,'variant-'+n]));
-// The newspaper at the end (--activities=10): each headline, the headline put right, the printed page, and the report after it.
-screens.push(...[0,1,2].flatMap(n=>[['ending',{news:n},'news-'+n],['ending',{news:n},'news-fixed-'+n]]),['ending',{news:2},'news-front'],['ending',{news:3},'report']);
+// The newspaper at the end (--activities=10): each headline, the headline put right, the printed page.
+screens.push(...[0,1,2].flatMap(n=>[['ending',{news:n},'news-'+n],['ending',{news:n},'news-fixed-'+n]]),['ending',{news:2},'news-front']);
 async function inspect(){return page.evaluate(single=>{
   const root=document.querySelector('dialog[open]')||document.querySelector('.screen'),workspace=root.querySelector('.activity-workspace'),issues=[];
   const name=e=>(e.getAttribute('aria-label')||e.textContent).trim().replace(/\s+/g,' ').slice(0,70);

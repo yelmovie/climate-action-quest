@@ -27,9 +27,9 @@
 .news-half { position: relative; flex: 1; min-width: 0; overflow: hidden; background: url(/assets/stages/bg-day-heat.webp) no-repeat; background-size: auto 150%; } .news-half + .news-half { border-left: 4px solid #fffdf6; } .news-half > * { position: absolute; }
 .news-half > .sp { left: 50%; bottom: 1%; width: 74%; translate: -50%; }
 .news-hot { background-position: 66% 0; } .news-shade { background-position: 2% 84%; } .news-room { background-position: 99% 84%; }
-.news-shore { background: linear-gradient(#cfeaf4, #f6ecd2); } .news-shore > img { left: 4%; width: 92%; bottom: 40%; height: auto; } .news-shore > .sp { left: 78%; bottom: 46%; width: 40%; }
+.news-shore { background: url(/assets/stages/bg-hill.webp) 12% 0 / auto 130% no-repeat; } .news-shore > img { left: 4%; width: 92%; bottom: 33%; height: auto; } .news-shore > .sp { left: 78%; bottom: 39%; width: 40%; }
 .news-land { inset: auto 0 0; height: 47%; background: url(/assets/stages/land.webp) top / cover no-repeat; } .news-shore > img { z-index: 1; }
-.news-sea { z-index: 2; inset: auto -4% -4%; height: 16%; background: url(/assets/stages/water.webp) top / auto 260px; opacity: .84; } .news-wet > .news-sea { height: 66%; } .news-wet > .sp { z-index: 3; }
+.news-sea { z-index: 2; inset: auto -4% -4%; height: 16%; background: url(/assets/stages/water.webp) top / auto 260px; opacity: .84; } .news-wet > .news-sea { height: 59%; } .news-wet > .sp { z-index: 3; }
 
 /* The printed front page. */
 .news-front > .news-paper { top: 9cqh; width: min(94cqw, 146cqh); }
