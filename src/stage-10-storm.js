@@ -3,7 +3,7 @@ import {arr,bounded,normalizePlan,planCost,evaluateCity,freshActivityRecord} fro
 import {PLOT_LIMIT,cityTestCriteria,cityTestGaps,cityTestFeedback,responseFacts,responseWords,responseSentence} from './activity-rules.js';
 import {sourceActivityRecord} from './activity-record.js';
 import {sprite,setPose,picture,boardOf,stage,bindDrag,play,fly,still,answersShown,tooSoon} from './stage-kit.js';
-import {HAZARDS,SHORT,boxOf,facilityOf,leftOn,easedOn,plotsHtml,houseHtml,toolsHtml,pileHtml,builderHtml,beaverAt,bindIsland} from './island-board.js';
+import {HAZARDS,SHORT,HERE,boxOf,facilityOf,leftOn,easedOn,plotsHtml,houseHtml,toolsHtml,pileHtml,builderHtml,beaverAt,bindIsland} from './island-board.js';
 
 /** Activity 10: the learner's own island meets the hot sun and the storm cloud, is repaired by the beaver plot by plot, and meets the very same weather again. */
 export const SAMPLE=['shade','pond','shade','pond','trees','trees'];
@@ -93,8 +93,8 @@ const toRepair=rec=>{rec.phase=2;rec.feedback='';delete rec.selected;delete rec.
 function repair(ctx){
  const {frame,on,b,commit,draw,effect}=ctx,rec=ctx.rec,at=cityDistricts[rec.selected]?rec.selected:null;
  const ready=()=>rec.plan.every(Boolean)&&planCost(rec.plan)<=CITY_BUDGET,c=cityTestCriteria(rec.before,both(rec.plan)),again=lookAgain(rec),there=at!==null&&rec.feedback!==SHORT;
- frame('첫 결과를 보고 설계를 고쳐요','위험이 남은 곳을 바꾸거나, 충분하다면 같은 설계를 다시 시험해요.',stage({art:'island-storm',cls:`isl s10 s10-fix ${at===null?'':'s10-sent'}`,board:boardOf('blueprint',`<h2>${rec.feedback===SHORT?'무엇을 뺄까요?':at===null?'비버를 어느 땅으로 보낼까요?':cityDistricts[at].name+'에는 무엇이 좋을까요?'}</h2>`),
-  scene:plotsHtml(rec.plan,{mark:i=>`${at===i?'selected':''} ${at===null&&again.includes(i)?'s10-worst':''} ${harmOf(rec.plan,i)[0]}`,note:i=>harmOf(rec.plan,i)[1],out:rec.feedback===SHORT})+(there?beaverAt(at):''),tray:toolsHtml(at===null?'':rec.plan[at]),front:promiseHtml(c,{sum:true,cls:'s10-tall'})+(there?'':builderHtml(rec,c.passed?'joy':'hello'))+pileHtml(rec.plan)}),
+ frame('첫 결과를 보고 설계를 고쳐요','위험이 남은 곳을 바꾸거나, 충분하다면 같은 설계를 다시 시험해요.',stage({art:'island-storm',cls:`isl s10 s10-fix ${at===null?'':'s10-sent'}`,board:boardOf('blueprint',`<h2>${rec.feedback===SHORT?'무엇을 뺄까요?':rec.feedback===HERE?'다른 땅은 비버를 옮겨요':at===null?'비버를 어느 땅으로 보낼까요?':cityDistricts[at].name+'에는 무엇이 좋을까요?'}</h2>`),
+  scene:plotsHtml(rec.plan,{mark:i=>`${at===i?'selected':''} ${at===null&&again.includes(i)?'s10-worst':''} ${harmOf(rec.plan,i)[0]}`,note:i=>harmOf(rec.plan,i)[1],out:rec.feedback===SHORT})+(there?beaverAt(at,rec.feedback===HERE):''),tray:toolsHtml(at===null?'':rec.plan[at]),front:promiseHtml(c,{sum:true,cls:'s10-tall'})+(there?'':builderHtml(rec,c.passed?'joy':'hello'))+pileHtml(rec.plan)}),
   '설계 고치기',b('다시 시험하기','primary retest',!ready()),'좋은 설계라면 억지로 바꾸지 않아도 돼요. 같은 조건으로 다시 시험해 두 위험에 모두 대비했는지 확인해요.');
  bindIsland(ctx,next=>{rec.plan=next;rec.after={};},true);
  on('.retest','click',()=>{if(!ready())return;rec.phase=4;rec.after=both(rec.plan);const r=cityTestCriteria(rec.before,rec.after);rec.feedback=r.passed?'':cityTestGaps(r);effect(r.passed?'success':'retry');commit();draw();ctx.announce(cityTestFeedback(rec.before,rec.after));weather(ctx,HAZARDS);});

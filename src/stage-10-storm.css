@@ -42,7 +42,10 @@
 /* First the beaver is sent to a plot, then the plans wake up. At the plot it stands on the near corner. (bindDrag owns translate.) */
 .s10-fix:not(.s10-sent) > .isl-beaver > .sp { animation: st-ready 1.5s ease-in-out infinite; }
 .s10-fix:not(.s10-sent) > .st-tray { filter: saturate(.55) brightness(.86); } .s10-fix:not(.s10-sent) .isl-pic { animation: none; }
-.s10-fix .isl-plot.selected::before { opacity: .72; } .s10-fix .isl-plot.selected:is(.s10-hot, .s10-flood)::before { opacity: .34; }
+.s10-fix .isl-plot.selected:not(.st-open)::before { opacity: .72; } .s10-fix .isl-plot.selected:not(.st-open):is(.s10-hot, .s10-flood)::before { opacity: .34; }
+/* A plan in the hand: the island goes dark and only the plots that take it stay lit, the beaver's or, while bricks are short, all of them. */
+.s10-fix:has(.isl-tool.st-held) > .st-art::after { content: ""; position: absolute; z-index: 2; inset: 0; background: #06122499; animation: s10-dusk .2s; } @keyframes s10-dusk { from { opacity: 0; } }
+.stage.s10-fix:has(.isl-tool.st-held) .isl-plot.st-open { z-index: 3; filter: drop-shadow(0 0 9px #ffe45c) !important; }
 .stage .isl-at { position: absolute; z-index: 4; display: block; left: var(--x); top: var(--y1); bottom: auto; transform: translate(-46%, -78%); cursor: grab; touch-action: none; } .isl-at > .sp { width: min(17cqh, 9cqw); filter: drop-shadow(0 6px 6px #1a2a2e66); }
 @media (min-aspect-ratio: 1 / 1) {
   .stage.s10 > .s10-tall { --wide: max(18.4cqw, 206px); left: .8cqw; top: 1.6cqh; bottom: auto; translate: none; display: block; width: var(--wide); padding: .5em 0 0; --slot: calc((var(--wide) - 40px) / 10); }

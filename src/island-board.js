@@ -53,8 +53,10 @@ export const keyHtml=`<p class="isl-key" style="--board:url(${picture('board-pap
 export const SHORT='벽돌이 모자라요. 벽돌이 적게 드는 시설로 바꾸거나, 지은 시설을 빼 봐요.';
 export const builderHtml=(rec,pose='hello')=>{const short=rec.feedback===SHORT;return `<span class="st-guest isl-beaver ${short?'isl-no':''}">${short?`<b class="isl-say" role="img" aria-label="벽돌 ${facilityOf(rec.tool).cost}장이 들어요">${brick().repeat(facilityOf(rec.tool).cost)}<span>들어요!</span></b>`:''}${sprite('beaver',short?'hello':pose)}</span>`;};
 
-/** The beaver on its way: it stands at the near corner of the plot it was sent to. */
-export const beaverAt=i=>{const b=boxOf(i);return `<span class="isl-beaver isl-at" style="--x:${b.x}%;--y1:${(b.y+b.h).toFixed(2)}%">${sprite('beaver','hello')}</span>`;};
+/** Activity 10: a plan carried past the beaver comes home, and this says where it goes. */
+export const HERE='비버가 있는 땅에 놓아요.';
+/** The beaver on its way: it stands at the near corner of the plot it was sent to. no: it shakes its head. */
+export const beaverAt=(i,no=false)=>{const b=boxOf(i);return `<span class="isl-beaver isl-at ${no?'isl-no':''}" style="--x:${b.x}%;--y1:${(b.y+b.h).toFixed(2)}%">${sprite('beaver','hello')}</span>`;};
 
 /** Activity 9: tap a facility and then the plots, or drag it there. Activity 10 (sent): the beaver goes to a plot first, then a facility is picked for it.
  *  save(plan) puts the new plan into the record. */
@@ -68,23 +70,23 @@ export function bindIsland(ctx,save,sent=false){
   if(kind==='built'||kind==='emptied'){save(plan);rec.feedback=kind==='built'?`${d.name}에 ${josa(facilityOf(plan[i]).name,'을','를')} 놓았어요.`:`${d.name}의 시설을 비웠어요.`;effect('place');}
   commit();draw();if(plan!==was)show(ctx,i,was[i]);
  }
- const first=()=>{rec.feedback='비버를 고칠 땅으로 먼저 보내요.';effect('retry');commit();draw();};
+ const notThere=()=>{rec.feedback=cityDistricts[rec.selected]?HERE:'비버를 고칠 땅으로 먼저 보내요.';effect('retry');commit();draw();};
  const send=i=>{delete rec.tool;rec.selected=i;rec.feedback=cityDistricts[i].clue;effect('place');commit();draw();};
  const once=(i,tool,time)=>{const again=stillTapping(lastTap,i,tool,time);if(again)lastTap=again;return !again;};
  on('[data-tool]','click',e=>{
   const tool=e.currentTarget.dataset.tool;
   if(!sent){rec.tool=tool;rec.feedback=facilityOf(tool).reason;commit();draw();return;}
-  if(!cityDistricts[rec.selected])return first();
+  if(!cityDistricts[rec.selected])return notThere();
   if(once(rec.selected,tool,e.timeStamp)){rec.tool=tool;build(rec.selected);}
  });
  on('[data-district]','click',e=>{
   const i=+e.currentTarget.dataset.district;if(!once(i,rec.tool,e.timeStamp))return;
   if(rec.feedback===SHORT&&rec.plan[i])build(i,rec.plan[i]);else if(sent)send(i);else build(i);
  });
- // Only the picture is carried, and its middle comes under the finger wherever the plan was gripped. In activity 10 it is brought to the beaver: every other plot sends it home.
- const plans='[data-tool]';let grip=null;root.addEventListener('pointerdown',e=>{grip=e;},{signal,capture:true});
- bindDrag(root,{signal,items:sent?plans+',.isl-beaver':plans,zones:el=>sent&&el.matches(plans)?'[data-district].selected':'[data-district]',
-  home(el){if(sent&&el.matches(plans)&&!cityDistricts[rec.selected])first();},
+ // Only the picture is carried, and its middle comes under the finger wherever the plan was gripped. In activity 10 it is brought to the beaver: every other plot sends it home. While bricks are short the beaver stands on no plot, and all of them take a cheaper plan.
+ const plans='[data-tool]',toBeaver=el=>sent&&el.matches(plans)&&rec.feedback!==SHORT;let grip=null;root.addEventListener('pointerdown',e=>{grip=e;},{signal,capture:true});
+ bindDrag(root,{signal,items:sent?plans+',.isl-beaver':plans,zones:el=>toBeaver(el)?'[data-district].selected':'[data-district]',
+  home(el){if(toBeaver(el))notThere();},
   lift(el){if(!el.matches(plans))return;const r=el.querySelector('.isl-pic').getBoundingClientRect();el.style.setProperty('--gx',grip.clientX-r.x-r.width/2+'px');el.style.setProperty('--gy',grip.clientY-r.y-r.height*.7+'px');},
   drop(el,zone){const i=+zone.dataset.district;if(!el.matches(plans)){send(i);return;}rec.tool=el.dataset.tool;build(i,rec.tool,true);}});
 }

@@ -61,7 +61,7 @@ export function mountNews(host,{state,save,effect,signal,onDone}){
   if(signal.aborted)return;const step=newsStep(state);
   if(fixed===null&&step===STORIES.length)return printed();
   const at=fixed??step,story=storyOf(at,state),done=fixed!==null,right=story.cards.find(c=>c.id===story.right);
-  show({cls:done?'news-fixed':'news-ask',board:done?'<h2 role="status">제목을 바로잡았어요!</h2>':`<h2>${NEWS_ASK}</h2><p class="news-hint" role="status"></p>`,
+  show({cls:done?'news-fixed':'news-ask',board:done?'<h2 role="status">제목을 바로잡았어요!</h2>':`<h2 tabindex="-1">${NEWS_ASK}</h2><p class="news-hint" role="status"></p>`,
    paper:`<div class="news-page"><p class="news-wrong"><span>${story.wrong}</span></p>${done?`<h3 class="news-title">${story.title}</h3><p class="news-line">${story.line}</p>`:''}</div><div class="news-frame ${done?'':'st-ready'}" ${done?`data-from="${right.from}"`:''}><span class="news-photo" aria-hidden="true">${done?right.html:''}</span></div>`,
    tray:done?go(at===STORIES.length-1?'신문 찍어 내기':'다음 제목 →','news-next'):story.cards.map((c,i)=>`<button type="button" class="st-pick news-card" data-photo="${c.id}" data-from="${c.from}" style="--i:${i}"><span class="news-photo" aria-hidden="true">${c.html}</span><b class="st-label">${c.name}</b></button>`).join(''),
    front:reporter(done?'magpie-nod':'magpie-note')});
@@ -81,7 +81,7 @@ export function mountNews(host,{state,save,effect,signal,onDone}){
   on('.news-card',e=>choose(e.currentTarget));
   bindDrag(root,{signal:s,items:'.news-card',zones:'.news-frame',drop:choose});
   root.querySelectorAll('.news-card').forEach((el,i)=>play(el,[{opacity:0,translate:'0 40%'},{opacity:1,translate:'0 0'}],{duration:320,delay:120+i*110,fill:'backwards'},s));
-  $('.news-card').focus({preventScroll:true});
+  $('.st-board h2').focus({preventScroll:true}); // not a picture: its ring would point at an answer
  }
  // The front page comes out of the press on the left.
  function printed(){
