@@ -2,7 +2,7 @@ import {evidenceSites,observedSites,observationTools,stageGuesses,exampleYears} 
 import {recordChange,guessRecap,count} from './activity-rules.js';
 import {arr,bounded} from './activity-core.js';
 import {pictureChart,pictureHints,groupNames,columnName} from './record-pictures.js';
-import {sprite,setPose,boardOf,stage,bindDrag,bindSteer,loop,play,wait,still,picture,guessScreen,answersShown,tooSoon} from './stage-kit.js';
+import {sprite,setPose,boardOf,stage,bindDrag,bindSteer,leadingFinger,loop,play,wait,still,picture,guessScreen,answersShown,tooSoon} from './stage-kit.js';
 
 /** Activity 1: four observation tools, four places, four different hands-on games.
  *  One progress value (rec.reveal, 0-100) runs from the earlier period to the later one. The game, the two period tabs,
@@ -154,9 +154,9 @@ const TOOLS={
    const put=p=>{const {day,time,slot,height}=skyAt(p);orb.style.left=(a+(b-a)*time)*100+'%';orb.style.top=(62-Math.sin(Math.PI*time)*34)+'%';const key=day+':'+slot;if(key!==shown){shown=key;setPose(face,slot===3?'moon':'sun');when.textContent=`${s.periods[day]} ${s.groups[slot]}`;}
     root.style.setProperty('--dark',String(clamp((time-.55)/.3)));root.style.setProperty('--deep',String(height/8));root.classList.toggle('s1-snowing',height>0);};
    const steer=e=>{const r=field.getBoundingClientRect();goal=clamp(((e.clientX-r.left)/r.width-a)/(b-a));};
-   orb.addEventListener('pointerdown',e=>{if(!live||e.button||!e.isPrimary)return;held=true;orb.setPointerCapture(e.pointerId);orb.classList.add('st-held');steer(e);},{signal});
-   orb.addEventListener('pointermove',e=>{if(held)steer(e);},{signal});
-   for(const type of ['pointerup','pointercancel','lostpointercapture'])orb.addEventListener(type,()=>{held=false;orb.classList.remove('st-held');},{signal});
+   const leads=leadingFinger(orb,signal,()=>{held=false;orb.classList.remove('st-held');});
+   orb.addEventListener('pointerdown',e=>{if(!live||e.button)return;orb.setPointerCapture(e.pointerId);if(leads(e)){held=true;orb.classList.add('st-held');steer(e);}},{signal});
+   orb.addEventListener('pointermove',e=>{if(leads(e)&&held)steer(e);},{signal});
    document.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'||!live||e.target.closest?.('input,select,dialog'))return;e.preventDefault();goal=clamp(skyAt(rec.reveal).time+.12);held='key';},{signal});
    loop(signal,dt=>{
     if(!live||(pause-=dt)>0||!held)return;const {day,time}=skyAt(rec.reveal),t=Math.min(goal,time+dt*.52);if(t<=time)return;

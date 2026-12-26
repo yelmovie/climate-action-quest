@@ -84,10 +84,10 @@ export function bindIsland(ctx,save,sent=false){
   if(rec.feedback===SHORT&&rec.plan[i])build(i,rec.plan[i]);else if(sent)send(i);else build(i);
  });
  // Only the picture is carried, and its middle comes under the finger wherever the plan was gripped. In activity 10 it is brought to the beaver: every other plot sends it home. While bricks are short the beaver stands on no plot, and all of them take a cheaper plan.
- const plans='[data-tool]',toBeaver=el=>sent&&el.matches(plans)&&rec.feedback!==SHORT;let grip=null;root.addEventListener('pointerdown',e=>{grip=e;},{signal,capture:true});
+ const plans='[data-tool]',toBeaver=el=>sent&&el.matches(plans)&&rec.feedback!==SHORT;
  bindDrag(root,{signal,items:sent?plans+',.isl-beaver':plans,zones:el=>toBeaver(el)?'[data-district].selected':'[data-district]',
   home(el){if(toBeaver(el))notThere();},
-  lift(el){if(!el.matches(plans))return;const r=el.querySelector('.isl-pic').getBoundingClientRect();el.style.setProperty('--gx',grip.clientX-r.x-r.width/2+'px');el.style.setProperty('--gy',grip.clientY-r.y-r.height*.7+'px');},
+  lift(el,press){if(!el.matches(plans))return;const r=el.querySelector('.isl-pic').getBoundingClientRect();el.style.setProperty('--gx',press.x-r.x-r.width/2+'px');el.style.setProperty('--gy',press.y-r.y-r.height*.7+'px');},
   drop(el,zone){const i=+zone.dataset.district;if(!el.matches(plans)){send(i);return;}rec.tool=el.dataset.tool;build(i,rec.tool,true);}});
 }
 /** After the redraw: bricks travel, the beaver hammers, and exactly the flames and drops the facility takes away pop. Nothing waits for it. */

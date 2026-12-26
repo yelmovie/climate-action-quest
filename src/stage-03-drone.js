@@ -2,7 +2,7 @@ import {humanSites,scannedScenes,resourceCategories,stageGuesses} from './activi
 import {gradeResource,guessRecap} from './activity-rules.js';
 import {conceptArt,humanArt} from './concept-art.js';
 import {arr,escapeText} from './activity-core.js';
-import {sprite,setPose,boardOf,stage,guessScreen,bindDrag,loop,play,wait,still,answersShown,tooSoon} from './stage-kit.js';
+import {sprite,setPose,boardOf,stage,guessScreen,bindDrag,leadingFinger,loop,play,wait,still,answersShown,tooSoon} from './stage-kit.js';
 
 /** Activity 3: a small drone looks into five places of the town. Every place lies under a cover of its own that gives way
  *  where the drone shines. Held still over a thing the light scans it; then the drone is led to the capsule of what is to be saved or kept there. */
@@ -193,8 +193,8 @@ export function droneStage(ctx,guessing){
    keep={at:{...fly.at},body:{...fly.body},place:n,byKey};fresh='spotted';answersShown();draw();announce(`${josa(p.name,'을','를')} 찾았어요. 여기서 아끼거나 지켜야 할 것을 골라요.`);
   }
   const point=e=>{const r=root.getBoundingClientRect(),{box}=fly;touched=true;waits=byKey=false;fly.pace=8;fly.aim((e.clientX-r.left-box.x)/box.w,(e.clientY-r.top-box.y-(e.pointerType==='touch'?Math.min(70,LOOKS[look]*box.w*.7):0))/box.h);};
-  // The mouse leads the drone as it moves, a finger while it is down.
-  for(const type of ['pointerdown','pointermove'])root.addEventListener(type,e=>{if(!locked&&e.isPrimary&&(e.pointerType==='mouse'||e.buttons))point(e);},{signal});
+  // The mouse leads the drone as it moves, a finger while it is down: with a palm on the glass too, the finger that moves.
+  const leads=leadingFinger(root,signal);for(const type of ['pointerdown','pointermove'])root.addEventListener(type,e=>{if(!locked&&(e.pointerType==='mouse'||leads(e)))point(e);},{signal});
   on('[data-spot]','click',e=>{if(locked)return;const n=+e.currentTarget.dataset.spot,p=places[n];touched=true;waits=false;byKey=!e.detail;fly.pace=8;fly.aim(p.x,p.y);rush=n;told=false;if(p.ok)found(n);});
   // Tab only flies there; Enter looks. The arrow keys fly freely.
   on('[data-spot]','focus',e=>{if(!settled||locked||!e.currentTarget.matches(':focus-visible'))return;const p=places[+e.currentTarget.dataset.spot];touched=waits=true;fly.pace=6;fly.aim(p.x,p.y);});

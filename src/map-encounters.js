@@ -185,7 +185,8 @@ export function mountMapEncounters({
   let tap=null;
   attack.addEventListener('pointerdown',event=>{
     event.stopPropagation();
-    if(!event.isPrimary||event.pointerType==='mouse'||event.button!==0)return;
+    // Not only the first touch: a palm may already lie on the map, and then the browser sends no click for this finger.
+    if(event.pointerType==='mouse'||event.button!==0)return;
     tap={id:event.pointerId,x:event.clientX,y:event.clientY};
     attack.setPointerCapture?.(event.pointerId);
   },{signal});
@@ -365,7 +366,8 @@ const STYLES=`
 .map-encounter-layer .map-encounter-attack{position:absolute;z-index:2;transform:translate(-50%,-50%)}
 .map-encounter-attack:focus-visible{outline:3px solid #fbe271;outline-offset:3px}
 .map-encounter-attack:active{background:#5a3873}
-.map-encounter-quiz{pointer-events:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;margin:auto;padding:16px 18px 14px;border:3px solid var(--encounter-color);border-radius:18px;background:#fffaf2;color:#292137;box-shadow:0 10px 30px #120c1f66;font:500 18px/1.4 NanumSquareNeo,system-ui;word-break:keep-all}
+/* Nothing scrolls in it but on a very low screen: a palm that slides, or a finger, starts no scroll that takes every finger off the page. */
+.map-encounter-quiz{pointer-events:auto;touch-action:pinch-zoom;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;margin:auto;padding:16px 18px 14px;border:3px solid var(--encounter-color);border-radius:18px;background:#fffaf2;color:#292137;box-shadow:0 10px 30px #120c1f66;font:500 18px/1.4 NanumSquareNeo,system-ui;word-break:keep-all}
 .map-encounter-quiz::backdrop{background:#170f2499}
 .map-encounter-quiz-tag{margin:0 0 4px;color:#7a4a12;font-size:15px;font-weight:800}
 .map-encounter-quiz h2{margin:0 0 12px;font-size:21px;font-weight:800;line-height:1.35}
@@ -377,7 +379,7 @@ const STYLES=`
 .map-encounter-quiz-hint{margin:10px 0 0;color:#6b3a07;font-weight:700}
 .map-encounter-quiz-hint:empty{display:none}
 .map-encounter-quiz-later{display:block;margin:10px 0 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:transparent;color:#5a4d6b;font:inherit;font-size:16px;font-weight:700;text-decoration:underline;cursor:pointer}
-@media(max-height:430px){.map-encounter-quiz{padding:10px 14px 8px}.map-encounter-quiz h2{font-size:19px;margin-bottom:8px}.map-encounter-quiz-options{gap:6px}.map-encounter-quiz-options button{min-height:44px;padding:6px 12px}.map-encounter-quiz-later{margin-top:4px}}
+@media(max-height:430px){.map-encounter-quiz{touch-action:auto;padding:10px 14px 8px}.map-encounter-quiz h2{font-size:19px;margin-bottom:8px}.map-encounter-quiz-options{gap:6px}.map-encounter-quiz-options button{min-height:44px;padding:6px 12px}.map-encounter-quiz-later{margin-top:4px}}
 @keyframes map-encounter-prop{35%{transform:translateY(-7px) rotate(17deg)}75%{transform:rotate(-12deg)}}
 @keyframes map-encounter-flinch{28%{transform:scaleX(var(--encounter-face,1)) scale(.84,1.1)}56%{transform:scaleX(var(--encounter-face,1)) scale(1.06,.93)}}
 @keyframes map-encounter-ring{0%{opacity:.95;transform:scale(.55)}100%{opacity:0;transform:scale(1.75)}}

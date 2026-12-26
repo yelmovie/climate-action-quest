@@ -122,7 +122,8 @@ img { max-width: 100%; }
 .hero-seal .icon { color: #738b28; width: 40px; height: 40px; }
 .home-logo { width: min(500px, 90%); margin: 0 0 12px; }
 
-.map-screen { background: #98bca0; }
+/* A palm that slides over the buttons below the map does not start a scroll, which would take every other finger off the page. */
+.map-screen { background: #98bca0; touch-action: pinch-zoom; }
 #map-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .map-world { position: absolute; top: 0; left: 0; transform-origin: top left; will-change: transform; }
 .map-art { display: block; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }

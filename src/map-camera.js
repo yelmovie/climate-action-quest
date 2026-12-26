@@ -1,3 +1,4 @@
+import {SLIDE,dropClick,isTap} from './tap.js';
 // Offsets are in viewport pixels; hand and overview bookmarks are in world units.
 export function createMapCamera({width,height,baseZoom=1.35,focusY=.54,reduced=()=>false}){
  let w=0,h=0,scale=1,x=0,y=0,mode='follow',zoom=null,point=null,bookmark=null,ready=false;
@@ -63,38 +64,43 @@ export function createMapCamera({width,height,baseZoom=1.35,focusY=.54,reduced=(
 
 // Keep gestures on the map. A pinch or drag never produces a walk/marker click.
 export function bindMapCameraPointer(surface,{camera,player,blocked,control=()=>false,onStart,onMove,onTap,signal}){
- const pointers=new Map();let drag=null,pinch=null,moved=false,ignoreClick=false;
+ const pointers=new Map();let drag=null,pinch=null,moved=false;
  const on=(target,type,fn,extra)=>target.addEventListener(type,fn,{signal,...extra});
  const local=(x,y)=>{const r=surface.getBoundingClientRect();return{x:x-r.left,y:y-r.top};};
  const split=()=>{const [a,b]=pointers.values();return {mid:local((a.x+b.x)/2,(a.y+b.y)/2),gap:Math.hypot(a.x-b.x,a.y-b.y)};};
  const grab=id=>{try{surface.setPointerCapture?.(id);}catch{/* A pointer can already have been cancelled. */}};
- const mark=()=>{if(!moved)onStart();moved=true;ignoreClick=true;surface.classList.add('grabbing');};
+ const mark=how=>{if(!moved)onStart();moved=how;surface.classList.add('grabbing');};
  function clear(){drag=null;pinch=null;pointers.clear();moved=false;surface.classList.remove('grabbing');}
  on(surface,'pointerdown',e=>{
-  if(e.button>0||blocked()||control(e.target)||pointers.size>=2)return;
-  if(!pointers.size){ignoreClick=false;moved=false;drag={x:e.clientX,y:e.clientY,from:{x:camera.x,y:camera.y}};}
+  if(e.button>0||blocked()||control(e.target))return;
+  if(!pointers.size){moved=false;drag={x:e.clientX,y:e.clientY,from:{x:camera.x,y:camera.y},mode:camera.mode,far:0};}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2){const {mid,gap}=split();pinch={world:camera.world(mid),gap:Math.max(1,gap),scale:camera.scale};mark();for(const id of pointers.keys())grab(id);}
+  if(pointers.size===2){const {mid,gap}=split();pinch={ids:[...pointers.keys()],mid,world:camera.world(mid),gap:Math.max(1,gap),scale:camera.scale};}
  });
  on(surface,'pointermove',e=>{
   if(!pointers.has(e.pointerId)||blocked())return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinch&&pointers.size===2){const {mid,gap}=split();camera.zoomAt(pinch.scale*gap/pinch.gap,pinch.world,mid,player());onMove();return;}
-  if(!drag||camera.mode==='overview')return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!moved&&Math.hypot(dx,dy)<8)return;
-  if(!moved){mark();grab(e.pointerId);}
+  if(pinch){const {mid,gap}=split();
+   if(!pinch.on){if(Math.hypot(mid.x-pinch.mid.x,mid.y-pinch.mid.y)<=SLIDE&&Math.abs(gap-pinch.gap)<=SLIDE)return;pinch.on=true;mark('zoom');for(const id of pointers.keys())grab(id);} // a palm at rest and a finger that taps are no pinch
+   camera.zoomAt(pinch.scale*gap/pinch.gap,pinch.world,mid,player());onMove();return;}
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.far=Math.max(drag.far,Math.hypot(dx,dy));
+  if(camera.mode==='overview'||!moved&&drag.far<=SLIDE)return;
+  if(!moved){mark('pan');grab(e.pointerId);}
   camera.pan(drag.from,dx,dy,player());onMove();
  });
  function release(e){
-  if(!pointers.delete(e.pointerId))return;
-  if(pinch){pinch=null;drag=null;}
-  if(pointers.size)return;
-  const tap=!moved&&e.type==='pointerup'&&e.target instanceof Node&&surface.contains(e.target);clear();
-  if(tap&&!blocked())onTap?.(e);
+  if(e.type==='lostpointercapture'&&e.target!==surface||!pointers.delete(e.pointerId))return; // a touch that the map takes is first lost by what it met
+  const tap=moved!=='zoom'&&e.type==='pointerup'&&e.target instanceof Node&&surface.contains(e.target)&&(drag&&!pinch&&!moved||isTap(e)),back=drag?.mode==='follow';
+  if(pinch?.ids.includes(e.pointerId)){pinch=null;drag=null;}
+  if(!pointers.size){if(moved)dropClick(e);clear();}
+  if(!tap||blocked())return;
+  if(back){camera.follow(player());onMove();} // only the palm of the finger that tapped has moved the map
+  onTap?.(e);
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])on(window,type,release);
- on(surface,'click',e=>{if(ignoreClick&&e.detail&&!control(e.target)){ignoreClick=false;e.preventDefault();e.stopPropagation();}},{capture:true});
+ // The game presses what a finger tapped: not while two of them are moving the map.
+ on(surface,'click',e=>{if(moved==='zoom'&&e.detail&&!blocked()&&!control(e.target)){e.preventDefault();e.stopPropagation();}},{capture:true});
  on(surface,'wheel',e=>{
   if(blocked()||control(e.target))return;
   e.preventDefault();const at=local(e.clientX,e.clientY),point=camera.world(at),step=e.deltaMode===1?16:e.deltaMode===2?surface.clientHeight:1;

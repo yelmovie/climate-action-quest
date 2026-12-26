@@ -82,7 +82,7 @@ export function tankStage(ctx){
  bindDrag(root,{signal,items:'.s5-lamp,.s5-spare',zones:el=>el.matches('.s5-lamp')?'.s5-ice':'[data-predict]:not(.selected)',drop:(el,zone)=>el.matches('.s5-lamp')?light(true):toggle(zone.dataset.predict)});
  // Autoplay presses the button in code; a hand waits until the water is still and the result can be read.
  on('.next','click',e=>{
-  if(!rec.ran||rests()||(e.isTrusted&&(show||tooSoon())))return;
+  if(!rec.ran||rests()||((e.isTrusted||e.detail)&&(show||tooSoon())))return;
   rec.trials.push({level,prediction:[...flags],affected:[...affected]});rec.round++;rec.level=0;rec.prediction=[];rec.ran=false;delete rec.reflection;rec.feedback='';recordRound(total,summaryOf(rec.trials));
  });
  const told=()=>{if(document.activeElement===document.body)host.querySelector('.next')?.focus({preventScroll:true});announce(`${words.title} ${words.line} ${rec.feedback}`);};

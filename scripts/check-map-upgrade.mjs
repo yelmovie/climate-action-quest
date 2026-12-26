@@ -111,7 +111,13 @@ async function layout(page,label){
 {
  const {page,context}=await open({...saves.mid,mapHits:{0:2,1:2},position:villainSpot()});
  await page.evaluate(()=>localStorage.setItem('climate-future:sound:v1','{"bgm":false,"sfx":false,"voice":false}'));await page.reload();
- await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});await page.locator('[data-map-attack-dock]').click();await page.locator('.map-encounter-quiz[open]').waitFor();
+ await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
+ // Pressed by a finger while a palm lies on the map: the browser makes no click of the second touch.
+ {const cdp=await context.newCDPSession(page),r=await page.locator('[data-map-attack-dock]').boundingBox(),finger={id:2,x:r.x+r.width/2,y:r.y+r.height/2},touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const palm={id:1,...await page.evaluate(()=>{for(let y=innerHeight*.5;y<innerHeight;y+=20)for(let x=innerWidth*.3;x<innerWidth*.7;x+=20)if(document.elementFromPoint(x,y)?.closest('#map-viewport')&&!document.elementFromPoint(x,y).closest('button,a'))return {x,y};})};
+  await touch('touchStart',palm);await touch('touchStart',palm,finger);await touch('touchEnd',finger);await page.locator('.map-encounter-quiz[open]').waitFor();await touch('touchEnd');
+  // The palm slides on the open question too. If the browser took that for a scroll, it would take every other finger off the page.
+  await page.evaluate(()=>{globalThis.lost=0;addEventListener('pointercancel',()=>globalThis.lost++,true);});await touch('touchStart',palm);for(let i=0;i<10;i++){palm.x+=3;palm.y-=3;await touch('touchMove',palm);}await touch('touchEnd');assert.equal(await page.evaluate(()=>globalThis.lost),0);}
  await watchGoodbye(page);await page.locator('.map-encounter-quiz-options button').evaluateAll((els,text)=>els.find(e=>e.textContent===text).click(),encounterQuiz[0][2].options[0]);
  await page.locator('.rc-take').waitFor({timeout:20000});await goodbye(page,'sound off');
  await context.close();

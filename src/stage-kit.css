@@ -1,6 +1,8 @@
 /* Ten illustrated stages (2026-12-24). Pictures come from sprite sheets; CSS places, moves and lights them.
    .st-art is the 16:9 picture box: anything that has to line up with the painting sits inside it in %. */
 #app .activity-page .activity-workspace:has(> .stage) { display: flex; padding: 0; }
+/* Nothing scrolls here. A palm that slid a little used to start a scroll, and then the browser takes every other finger off the page too. */
+.activity-screen, .news-screen, .activity-page, .stage { touch-action: pinch-zoom; }
 /* The three text sizes are measured on the stage once and inherited as they are, also inside smaller boxes with their own ruler. */
 @property --st-big { syntax: '<length>'; inherits: true; initial-value: 24px; }
 @property --st-text { syntax: '<length>'; inherits: true; initial-value: 20px; }

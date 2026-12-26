@@ -3,8 +3,9 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
 import {concepts,CONCEPT_DURATION} from '../src/concept-data.js';
-import {evidenceSites,observedSites,humanSites,scannedScenes,experimentLevels} from '../src/activity-data.js';
-import {recordChange} from '../src/activity-rules.js';
+import {evidenceSites,observedSites,humanSites,scannedScenes,experimentLevels,relationCases} from '../src/activity-data.js';
+import {recordChange,gradeRelation} from '../src/activity-rules.js';
+import {waterAffected} from '../src/activity-core.js';
 import {findAnswers} from '../src/stage-02-records.js';
 import {SCANS} from '../src/stage-03-drone.js';
 import {STORIES} from '../src/finale-news.js';
@@ -198,6 +199,28 @@ try{
  await page.evaluate(()=>{location.hash='#map';});await page.locator('[data-reward-album]').first().click();await page.locator('[data-achievement]').click();await page.locator('.achievement-dialog').waitFor();await sheetButtons('.achievement-dialog');await page.locator('.achievement-dialog').getByRole('button',{name:'닫기',exact:true}).click();await page.locator('.achievement-dialog').waitFor({state:'detached'});checks.push('earned records connect without five extra clicks and issue certificate');
  });await part('preview',async()=>{
  await load(1,{round:observedSites.length-1,answers:[]},{},true);await page.locator(`[data-find="${findAnswers(evidenceSites[observedSites.at(-1)])[0]}"]`).click();await page.locator('[data-answer="0"]').waitFor();await page.waitForTimeout(650);await page.locator('[data-answer="0"]').click();await page.locator('.check').click();await sideBySide();await video(1,true);assert.notEqual((await record(1))?.done,true,'teacher preview is never saved');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).completed),[]);await page.locator('.continue-activity').click();assert.equal(new URL(page.url()).hash,'#facility/0');await page.goto(base+'/#ending');await page.waitForURL('**/#map');checks.push('preview completion returns to facility and never earns a certificate');
+ });await part('palm',async()=>{
+ // 2026-12-26: a palm lies under the stage, slips a little and stays there. It used to be the only touch that counted, and no other finger could do anything.
+ const mid=async s=>{const r=await page.locator(s).first().boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2};},way=(a,b)=>Array.from({length:13},(_,i)=>({x:a.x+(b.x-a.x)*i/12,y:a.y+(b.y-a.y)*i/12})),touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+ const underPalm=async(path,rest=0,look)=>{
+  const r=await page.locator('.activity-feedback').boundingBox(),palm={id:1,x:r.x+r.width*.8,y:r.y+r.height/2},finger={id:2,...path[0]};
+  await touch('touchStart',palm);for(let i=0;i<10;i++){palm.x+=3;palm.y--;await touch('touchMove',palm);await page.waitForTimeout(16);}
+  await touch('touchStart',palm,finger);for(const p of path){Object.assign(finger,p);await touch('touchMove',palm,finger);await page.waitForTimeout(16);}
+  await page.waitForTimeout(rest);await look?.();await touch('touchEnd',finger);await touch('touchEnd');await page.waitForTimeout(300);
+ };
+ await load(0,{open:evidenceSites.findIndex(s=>s.id==='snow'),reveal:1});await page.locator('.s1-orb.s1-live').waitFor();await settle();const sun=await mid('.s1-orb');await underPalm(way(sun,{x:sun.x+300,y:sun.y}),1200);assert.ok((await record(0)).reveal>9,'the sun is pushed');
+ await load(1);await settle();const r=await page.locator(`[data-find="${findAnswers(evidenceSites[observedSites[0]])[0]}"]`).boundingBox();await underPalm(Array.from({length:21},(_,i)=>({x:r.x+r.width/2+Math.cos(i/10*Math.PI)*r.width*.55,y:r.y+r.height/2+Math.sin(i/10*Math.PI)*r.height*.55})));assert.equal((await record(1)).found,true,'the pencil draws its loop');
+ await load(2);await settle();const s=await page.locator('.stage').boundingBox(),end={x:s.x+s.width*.4,y:s.y+s.height*.55};await underPalm(way({x:s.x+s.width*.7,y:end.y},end),900,async()=>{const x=await page.locator('.s3-light').evaluate(e=>e.getBoundingClientRect().x);assert.ok(Math.abs(x-end.x)<45,`the drone follows the finger, not the palm: ${x} for ${end.x}`);});
+ await load(3);await settle();const plank=`[data-reason-id="${relationCases[0].choices.find(id=>gradeRelation(relationCases[0],id).accepted)}"]`;await underPalm(way(await mid(plank),await mid('.s4-gap')));assert.equal((await record(3)).checked,true,'the plank is carried to its gap');
+ // A tablet sends no click once a tap has slid about 8px, nor for a second touch: the game presses the button itself, once. The wrong plank rests the answers, and the light opens them again.
+ const taps=async(p,palm)=>{const finger={id:2,...p};await page.evaluate(()=>{globalThis.clicks=0;document.querySelector('.stage').addEventListener('click',()=>globalThis.clicks++);});if(palm)await touch('touchStart',palm);await touch('touchStart',...palm?[palm]:[],finger);finger.x+=palm?0:10;await touch('touchMove',...palm?[palm]:[],finger);if(palm)await touch('touchEnd',finger);await touch('touchEnd');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>globalThis.clicks),1,'pressed once');};
+ await load(3);await settle();await taps(await mid(plank));await page.waitForTimeout(300);assert.equal((await record(3)).checked,true,'a tap that slides 10px still counts');
+ await load(3);await settle();const [wrong]=(await Promise.all(relationCases[0].choices.filter(id=>!gradeRelation(relationCases[0],id).accepted).map(id=>mid(`[data-reason-id="${id}"]`)))).sort((a,b)=>a.y-b.y);await taps(wrong,{id:1,x:wrong.x+90,y:Math.min(page.viewportSize().height-4,wrong.y+200)});await page.locator('.look-here').waitFor();await page.waitForTimeout(900);assert.equal(await page.locator('.stage.st-shut').count(),1);
+ await taps(await mid('.look-here'));await page.locator('.stage:not(.st-shut)').waitFor({timeout:4000});
+ // Such a press is a hand's: like any other it waits until the result can be read.
+ await load(4,{prediction:waterAffected(experimentLevels[0])});await page.locator('.run').click();const early=()=>page.evaluate(()=>new Promise(ok=>{const look=()=>{const next=document.querySelector('.next:not(:disabled)');if(!next){requestAnimationFrame(look);return;}next.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));ok();};look();}));
+ await early();assert.equal((await record(4)).round||0,0);await page.waitForTimeout(700);await early();assert.equal((await record(4)).round,1);
+ checks.push('with a palm on the glass one finger still pushes, draws, leads and carries; a tap counts under a palm and when it slides a little');
  });await part('media',async()=>{
  // Failure and reduced-motion paths are tested in isolated contexts.
  await load(0,{done:true,workComplete:true,collected:observedSites.map(n=>evidenceSites[n].id)});await page.route('**/assets/concepts/*.{webm,mp4}',r=>r.abort());await page.locator('.guide-avatar').click();await page.locator('.concept-revisit').click();await page.locator('.concept-fallback').waitFor();await page.screenshot({path:out+'/concept-fallback.png'});assert.equal(await page.locator('.concept-next').isEnabled(),true);await page.locator('.dialog-close').click();await page.unroute('**/assets/concepts/*.{webm,mp4}');checks.push('media failure poster + all captions + continue');

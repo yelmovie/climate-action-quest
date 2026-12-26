@@ -187,6 +187,8 @@
 - 그림: `sprite(시트,칸|[칸,칸],cls)` · `setPose(el,칸|[칸,칸])` · `picture(이름)`(낱장·배경 주소). 시트와 칸 이름은 `scripts/stage-art.json`. 시설·장면 그림은 `src/concept-art.js`(투명 시설 `trees shade pond refuge ground`, 1280×720 장면 `scene-*`).
 - 움직임: `loop(signal,(dt,t)=>…)` · `play(el,frames,ms,signal)` · `fly(root,html,fromEl,toEl,{duration,arc,scale},signal)` · `wait(ms,signal)` · `still()`(움직임 줄이기면 연출 없이 결과).
 - 끌기: `bindDrag(root,{signal,items,zones,drop(item,zone)})` 는 그림 자체가 손가락을 따라오고, 누르기는 그 버튼의 `click` 으로 따로 받는다. 끌 물건·놓을 자리에 `touch-action:none`(`.st-pick` 은 이미 있음). 조종: `bindSteer(area,{signal,at({x,y}),leave})`.
+- 손가락이 여럿일 때: 손바닥이 먼저 닿으면 뒤에 닿은 손가락은 `isPrimary`가 아니고 `click`도 나오지 않는다. 그래서 `isPrimary`로 거르지 않는다. 끄는 것(`bindDrag`)도, 손가락을 따라오는 것(드론·바구니·해·연필)도 `leadingFinger(area,signal,leave)`에 어느 손가락인지 묻는다. 들리는 것은 한 번에 하나다.
+- 누르기: 태블릿은 8px 넘게 밀린 탭과, 손바닥을 댄 채 누른 탭에 `click`을 보내지 않는다. `src/tap.js`의 `bindTaps`가 문서 전체에서 한 번 듣고 단추를 직접 누르므로, 단추는 지금처럼 `click`만 들으면 된다. 14px(`SLIDE`)까지가 탭이고 그 뒤가 끌기다. 게임이 만든 이 `click`은 `isTrusted`가 거짓이고 `detail`이 1이다(자동재생이 부르는 `click()`은 0). 사람 손인지 가릴 때는 `e.isTrusted||e.detail`로 본다.
 - 단위는 `cqw`·`cqh`(무대), 그림 안은 `%`·`cqi`. `vw`·`vh`·`px` 고정 자리 금지. 글자 변수 `--st-big`(질문) `--st-text`(답·본문) `--st-small`(표식, 18px 이상).
 - `st-pick`(답 버튼) `st-label`(이름표) `st-guest`(손님) `st-ready`(누를 곳 반짝임) `st-hidden`(화면 읽기 전용) `st-open/st-over/st-held`(끌기 상태)를 재사용한다.
 - 활동마다 클래스 머리말을 둔다: `s2-`, `s3-` … `s10-`. 무대에는 `cls:'s2'`. **무대 상태 클래스와 안쪽 물건 클래스 이름이 겹치지 않게** 한다.

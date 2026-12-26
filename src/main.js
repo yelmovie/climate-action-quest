@@ -13,6 +13,8 @@ import {activityArt,artImage,chapterArt} from './concept-art.js';
 import {dialog,story} from './story-dialog.js';
 import {openCertificate} from './certificate.js';
 import {achievementHtml,betterEvidence,runEvidence} from './achievement.js';
+import {bindTaps} from './tap.js';
+bindTaps(document);
 const app=document.querySelector('#app'),live=document.querySelector('#announcer'),toast=document.querySelector('#toast');
 let storage;try{storage=window.localStorage;}catch{storage={getItem:()=>null,setItem:()=>{throw Error('unavailable');},removeItem:()=>{}};}
 const loaded=createSaveSession(storage);let studentState=null;let state=loaded.state,cleanup=()=>{},activeRoute='',toastTimer,saveWarning=false;

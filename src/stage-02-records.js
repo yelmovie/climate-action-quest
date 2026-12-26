@@ -2,7 +2,7 @@ import {evidenceSites,observedSites,evidenceContrast} from './activity-data.js';
 import {contrastHints} from './activity-rules.js';
 import {arr,bounded,escapeText} from './activity-core.js';
 import {pictureChart,pictureKind,kindWords,spoken,groupNames} from './record-pictures.js';
-import {sprite,setPose,picture,boardOf,stage,bindDrag,loop,play,fly,wait,still,inside,answersShown,tooSoon} from './stage-kit.js';
+import {sprite,setPose,picture,boardOf,stage,bindDrag,leadingFinger,loop,play,fly,wait,still,inside,answersShown,tooSoon} from './stage-kit.js';
 
 /** Activity 2: the owl detective's desk at night. A magpie brings a record and a sentence about it. First one place on the
  *  record gets a red pencil loop, then the sentence gets a stamp: may it be written from this record alone? */
@@ -44,18 +44,20 @@ export function circled(points,boxes){
  return i<0?[]:[i];
 }
 /** The red pencil follows the mouse, a finger and the focused place, and draws while it is down. pick(elements) gets what the
- *  loop goes round; a tap or Enter means the place itself. over(el) tells which place the pencil is on. */
+ *  loop goes round; a tap or Enter means the place itself. over(el) tells which place the pencil is on.
+ *  Every finger draws its own line and the pencil goes with the one that moves, so a palm on the paper neither stops nor cuts a loop. */
 function pencilOn({root,signal,area,targets,pick,over=()=>{}}){
- const pencil=root.querySelector('.s2-pencil'),line=root.querySelector('.s2-ink > path'),cells=[...area.querySelectorAll(targets)];let points=null,goal=null,at=null,drawn=-1e9,near=null,clock=0;
+ const pencil=root.querySelector('.s2-pencil'),line=root.querySelector('.s2-ink > path'),cells=[...area.querySelectorAll(targets)],lines=new Map(),leads=leadingFinger(root,signal);let points=null,goal=null,at=null,drawn=-1e9,near=null,clock=0;
  const box=el=>{const r=el.getBoundingClientRect(),o=root.getBoundingClientRect();return {x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height};},here=e=>{const o=root.getBoundingClientRect();return {x:e.clientX-o.left,y:e.clientY-o.top};};
  const ink=()=>line.setAttribute('d',points?'M'+points.map(p=>`${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L'):'');
- root.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button||!area.contains(e.target))return;goal=here(e);points=[goal];line.getAnimations().forEach(a=>a.cancel());ink();},{signal});
+ root.addEventListener('pointerdown',e=>{if(e.button||!area.contains(e.target))return;const own=[here(e)];lines.set(e.pointerId,own);if(!leads(e))return;goal=own[0];points=own;line.getAnimations().forEach(a=>a.cancel());ink();},{signal});
  root.addEventListener('pointermove',e=>{
-  if(!e.isPrimary||e.pointerType!=='mouse'&&!points)return;goal=here(e);if(!e.buttons){points=null;return;}
-  if(points&&Math.hypot(goal.x-points.at(-1).x,goal.y-points.at(-1).y)>4){points.push(goal);ink();}
+  const own=lines.get(e.pointerId),now=here(e);if(e.pointerType==='mouse'){goal=now;if(!e.buttons){points=null;return;}}
+  if(!own)return;const far=Math.hypot(now.x-own.at(-1).x,now.y-own.at(-1).y)>4;if(far)own.push(now);
+  if(leads(e)){goal=now;if(far||points!==own){points=own;ink();}}
  },{signal});
  const lift=e=>{
-  if(!points)return;const loop=points,long=loop.reduce((n,p,i)=>i?n+Math.hypot(p.x-loop[i-1].x,p.y-loop[i-1].y):0,0);points=null;
+  const own=lines.get(e.pointerId);lines.delete(e.pointerId);if(!points||own!==points)return;const loop=points,long=loop.reduce((n,p,i)=>i?n+Math.hypot(p.x-loop[i-1].x,p.y-loop[i-1].y):0,0);points=null;
   if(e.type!=='pointerup'||long<40){ink();return;} // a tap: the click below answers
   drawn=performance.now();play(line,[{opacity:1},{opacity:1,offset:.4},{opacity:0}],700,signal).then(()=>{if(!points)ink();});
   const found=circled(loop,cells.map(box));if(found.length)pick(found.map(i=>cells[i]));
