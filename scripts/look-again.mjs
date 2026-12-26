@@ -11,8 +11,10 @@ export async function lookAgain(page,press='click',hint){
  if(await line.count())assert.doesNotMatch(await line.innerText(),/골라|찾아|끼워/);
  if(hint)assert.equal(await line.innerText(),LOOK_FIRST);
  // Pressing an answer must never count as looking, so no light or tag lies over one. Asked by place: click() on the answer itself does not show it.
+ // The box of the drone is empty at its corners: near the edge of a box a light counts only where the answer itself can be met as well. While it flies it lets presses through.
+ await page.locator('.s3-away').waitFor({state:'detached'});
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.stage [aria-disabled=true]:not(.look-here)')].filter(el=>{const r=el.getBoundingClientRect(),at=[.1,.3,.5,.7,.9];
-  return at.some(x=>at.some(y=>document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)?.closest('.look-here')));}).map(el=>el.getAttribute('aria-label')||el.textContent.trim()||el.className)),[],'a light lies over an answer');
+  return at.some(x=>at.some(y=>{const here=document.elementsFromPoint(r.left+r.width*x,r.top+r.height*y);return here[0]?.closest('.look-here')&&(Math.max(Math.abs(x-.5),Math.abs(y-.5))<.3||here.some(q=>el.contains(q)));}));}).map(el=>el.getAttribute('aria-label')||el.textContent.trim()||el.className)),[],'a light lies over an answer');
  while(await lit.count())await lit.first()[press]();
  await page.locator('.st-shut').waitFor({state:'detached'});
  if(hint)assert.match(await line.innerText(),hint);

@@ -4,6 +4,7 @@ import {play,wait} from './stage-kit.js';
 /** After a miss the answers of a question rest until its evidence has been pressed once more (2026-12-26). Nothing of it is saved or
  *  counted as a try, and where no evidence is on the screen nothing closes, so nobody is ever locked out. */
 export const LOOK_FIRST='먼저 빛나는 곳을 눌러 봐요.';
+const LOOK_HERE='누른 곳을 잘 살펴봐요.'; // once it has been pressed: the light is out, the answers are not open yet
 const LOOK_MS=1300; // time to look before the answers open
 const nod=(el,by,duration,signal)=>play(el,[{scale:1},{scale:by,offset:.2},{scale:by,offset:.8},{scale:1}],{duration,fill:'none'},signal);
 const kept=new WeakMap(); // the locks of each record: a trip to the map does not open them, and a record that starts afresh has none
@@ -27,9 +28,9 @@ export function createLookAgain(host,{effect,announce=()=>{},changed=()=>{},reco
  function tuck(){
   const stage=host.querySelector('.stage');if(!now)return;
   host.querySelectorAll('.look-tag').forEach(tag=>{
-   tag.classList.remove('look-in');const t=tag.getBoundingClientRect(),s=stage.getBoundingClientRect(),shown=(x,y)=>tag.contains(document.elementFromPoint(x,y));
-   // Shares more than a hair of its place with the board, or lies on top of an answer.
-   const meets=el=>{const r=el.getBoundingClientRect(),l=Math.max(t.left,r.left),e=Math.min(t.right,r.right),u=Math.max(t.top,r.top),d=Math.min(t.bottom,r.bottom);return l<e&&u+4<d&&(el.matches('.st-board')||shown((l+e)/2,(u+d)/2));};
+   tag.classList.remove('look-in');const t=tag.getBoundingClientRect(),s=stage.getBoundingClientRect(),at=(x,y)=>document.elementsFromPoint(x,y),shown=(x,y)=>tag.contains(at(x,y)[0]);
+   // Shares more than a hair of its place with the board, or lies on top of an answer. The box of a drone is larger than what is there to press.
+   const meets=el=>{const r=el.getBoundingClientRect(),l=Math.max(t.left,r.left),e=Math.min(t.right,r.right),u=Math.max(t.top,r.top),d=Math.min(t.bottom,r.bottom),x=(l+e)/2,y=(u+d)/2;return l<e&&u+4<d&&(el.matches('.st-board')||shown(x,y)&&at(x,y).some(q=>el.contains(q)));};
    tag.classList.toggle('look-in',t.left<s.left||t.right>s.right||t.top<s.top||t.bottom>s.bottom||[...host.querySelectorAll('.st-board,'+now.pick)].some(meets)||[.1,.5,.9].some(k=>!shown(t.left+t.width*k,t.top+t.height/2)));
   });
  }
@@ -67,11 +68,11 @@ export function createLookAgain(host,{effect,announce=()=>{},changed=()=>{},reco
   leave(){now=null;},
   /** A wrong answer; it counts only for the question on the screen. The guide line follows with the stage's own say() or draw(), after its
    *  show: while a plank falls or a scale tips nothing is lit yet. The tag is placed once more when a drone has flown home. */
-  miss(key){if(!now||!key.startsWith(now.key))return;now.entry.lock.press('pick',{missed:true});paint();setTimeout(tuck,1000);},
+  miss(key){if(!now||!key.startsWith(now.key))return;now.entry.lock.press('pick',{missed:true});paint();setTimeout(tuck,1200);},
   get resting(){return resting();},
   get looked(){return !!now?.entry.looked;},
   /** What the guide line says while the answers rest. The hint is about choosing, so it waits until they open again. */
-  get first(){return resting()?now.line:'';},
+  get first(){return resting()?now.line&&(now.looking?LOOK_HERE:now.line):'';},
   /** Asked by every answer: true while the answers rest. The press then points at the evidence, and a keyboard press goes there. */
   rests(){
    if(!resting())return false;

@@ -225,7 +225,11 @@ export function droneStage(ctx,guessing){
   let busy=false;const answer=async(button,led)=>{
    if(busy||tooSoon()||rec.collected.includes(rec.open)||rests())return;
    const id=button.dataset.resourceId,drone=$('.s3-drone'),a=drone.getBoundingClientRect(),z=button.querySelector('.sp').getBoundingClientRect(),there={left:z.left+z.width/2-a.width/2,top:z.top-a.height*.55,width:a.width,height:a.height},over={translate:`${there.left-a.left}px ${there.top-a.top}px`},home={translate:'0 0'};
-   if(!gradeResource(site,id).accepted){pose('puzzled');play(drone,led?[over,{...over,offset:.4},home]:[home,{...over,offset:.4},{...over,offset:.65},home],{duration:led?700:950,fill:'none'},signal);say(tier('topic:'+rec.open,capsuleHints(resourceCategories.find(c=>c.id===id).name)));return;}
+   if(!gradeResource(site,id).accepted){
+    pose('puzzled');say(tier('topic:'+rec.open,capsuleHints(resourceCategories.find(c=>c.id===id).name)));
+    // The way there and back crosses the light that has just come on: until the drone is home again a press goes through it.
+    drone.classList.add('s3-away');play(drone,led?[over,{...over,offset:.4},home]:[home,{...over,offset:.4},{...over,offset:.65},home],{duration:led?700:950,fill:'none'},signal).then(()=>drone.classList.remove('s3-away'));return;
+   }
    busy=true;rec.collected.push(rec.open);
    rec.feedback=rec.collected.length===total&&Number.isInteger(rec.guess)?guessRecap(2,rec.guess):`이 장면에서 ${josa(site.resource,'을','를')} 찾았어요.`;commit();
    pose('grab');if(!led)await play(drone,[home,over],{duration:420,easing:'cubic-bezier(.3,0,.3,1)'},signal);if(signal.aborted)return;

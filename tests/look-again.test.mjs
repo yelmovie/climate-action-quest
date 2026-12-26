@@ -39,8 +39,20 @@ test('a trip to the map does not open the answers; a record that starts afresh h
 
 test('while the answers rest the guide line names what is lit, and the hint waits',async()=>{
  const parts={pick:[button('a')],look:[button('then')],stage:button('stage')},signal=new AbortController().signal,again=createLookAgain(page(parts),{effect:()=>{}}),ask=options=>again.ask('topic:1',{signal,pick:'pick',look:'look',...options});
- ask();assert.equal(again.first,'');again.miss('topic:1');assert.equal(again.first,LOOK_FIRST);parts.look[0].press();await settle();assert.equal(again.first,'');
+ ask();assert.equal(again.first,'');again.miss('topic:1');assert.equal(again.first,LOOK_FIRST);
+ parts.look[0].press();assert.ok(!parts.look[0].set.has('look-here')&&again.first,'the light is out, the answers are not open yet');assert.doesNotMatch(again.first,/빛나는|눌러/);await settle();assert.equal(again.first,'');
  again.miss('topic:1');ask({line:''});assert.equal(again.first,'','a stage whose own words already name the lit place keeps them');
+});
+
+// 2026-12-26: on the road at 1024×768 the tag lay on the very car it tells to look at: the see-through corner of the drone's box reached its place above.
+test('the tag stands above the evidence unless something is really in its place',()=>{
+ const box=(left,top,right,bottom)=>({left,top,right,bottom,width:right-left,height:bottom-top}),set=new Set(),tag={getBoundingClientRect:()=>box(847,289,958,321),contains:el=>el===tag,classList:{add:k=>set.add(k),remove:k=>set.delete(k),toggle:(k,on)=>on?set.add(k):set.delete(k)}};
+ const drone={...button('drone'),matches:()=>false,contains:el=>el===drone,getBoundingClientRect:()=>box(656,162,864,370)},stage={...button('stage'),getBoundingClientRect:()=>box(12,64,1012,692)};let there=()=>[tag];
+ globalThis.document={elementsFromPoint:(x,y)=>there(x,y),elementFromPoint:(x,y)=>there(x,y)[0]};
+ const parts={pick:[drone],look:[button('car')],stage,'.look-tag':[tag],'.st-board,pick':[drone]},tucked=at=>{there=at;const again=createLookAgain(page(parts),{effect:()=>{}});again.ask('topic:1',{signal:new AbortController().signal,pick:'pick',look:'look',shut:true});again.leave();return set.has('look-in');};
+ assert.equal(tucked(()=>[tag]),false,'only the box of the drone reaches that far');
+ assert.equal(tucked(x=>x<864?[drone,tag]:[tag]),true,'the drone itself hides the start of the tag');assert.equal(tucked(x=>x<864?[tag,drone]:[tag]),true,'the tag would hide an answer');
+ delete globalThis.document;
 });
 
 test('every question that counts a miss names its evidence, and every stage with evidence asks before it takes an answer',()=>{

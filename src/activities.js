@@ -153,7 +153,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     next.textContent='';next.hidden=true;
     // While the answers rest the line names what is lit. The hint, which is about choosing, comes and is spoken once they open again.
     const first=again.first;
-    if(first){if(feedback.textContent!==first)feedback.dataset.then=feedback.textContent;feedback.textContent=first;}
+    if(first){if(feedback.textContent!==feedback.dataset.first)feedback.dataset.then=feedback.textContent;feedback.dataset.first=feedback.textContent=first;}
     else if('then' in feedback.dataset){feedback.textContent=feedback.dataset.then;delete feedback.dataset.then;speakRetry();}
     feedback.setAttribute('aria-label',rec.feedback&&!first?'내 조작 결과':'지금 할 일');
   }

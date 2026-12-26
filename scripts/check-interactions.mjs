@@ -145,7 +145,11 @@ try{
   else await page.locator('[data-spot="0"]').click();
   await page.locator('[data-resource]').first().waitFor();assert.deepEqual((await record(2)).spotted,scannedScenes.slice(0,i+1));await page.waitForTimeout(650);
   if(i===0){await page.reload();await page.locator('[data-resource="1"]').click();assert.equal((await record(2)).collected.length,0);await lookAgain(page);await drag('.s3-drone','[data-resource="0"]');}
-  else await page.locator(`[data-resource="${humanSites[scene].answer}"]`).click();
+  // On a tablet the tag stands above the car it tells to look at: only the empty corner of the drone's box reaches that place.
+  if(i===1){await page.setViewportSize({width:1024,height:768});await page.waitForTimeout(400);await page.locator('[data-resource="3"]').click();await page.waitForTimeout(1500);assert.equal(await page.locator('.look-tag.look-in').count(),0,'the tag lies on the car');await lookAgain(page);await page.setViewportSize({width:1280,height:800});await page.waitForTimeout(400);}
+  // The drone flies over the light on its way to a wrong capsule and back. A press there at that moment is for the light: asked by place, since click() would wait until the drone is gone.
+  if(i===2){await page.locator('[data-resource="0"]').click();const r=await page.locator('.s3-again > .look-over').boundingBox();await page.waitForTimeout(400);await page.mouse.click(r.x+r.width/2,r.y+r.height/2);await page.locator('.s3-again > .look-over').waitFor({state:'detached',timeout:400});await page.locator('.st-shut').waitFor({state:'detached'});}
+  if(i>0)await page.locator(`[data-resource="${humanSites[scene].answer}"]`).click();
   assert.equal((await record(2)).collected.length,i+1);if(i<scannedScenes.length-1)await page.locator('.next-site').click();
  }
  await page.locator('.submit').click();await video(2);checks.push('resource investigation follows remaining sites with immediate feedback');
