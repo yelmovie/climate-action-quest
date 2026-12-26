@@ -23,12 +23,14 @@ export function createLookAgain(host,{effect,announce=()=>{},changed=()=>{},reco
   el.removeAttribute('aria-hidden');el.insertAdjacentHTML('beforeend',`<button type="button" class="look-over look-here" data-quiet aria-label="${now.name||el.textContent.trim()} ${now.tag}">${tag}</button>`);
   buttonOf(el).addEventListener('click',()=>{effect('tap');look(i);},{signal:now.signal});
  }
- /** Where there is no room above the evidence (upright tablets, phones), its tag lies on it: neither the question board nor the edge cuts it. */
+ /** Where there is no room above the evidence (upright tablets, phones), its tag lies on it: neither the question board nor the edge cuts it, no answer hides it and it hides none. */
  function tuck(){
-  const stage=host.querySelector('.stage'),board=stage?.querySelector('.st-board');
+  const stage=host.querySelector('.stage');if(!now)return;
   host.querySelectorAll('.look-tag').forEach(tag=>{
-   tag.classList.remove('look-in');const t=tag.getBoundingClientRect(),s=stage.getBoundingClientRect(),b=board?.getBoundingClientRect();
-   tag.classList.toggle('look-in',t.left<s.left||t.right>s.right||t.top<s.top||t.bottom>s.bottom||!!b&&t.left<b.right&&t.right>b.left&&t.top<b.bottom-4&&t.bottom>b.top);
+   tag.classList.remove('look-in');const t=tag.getBoundingClientRect(),s=stage.getBoundingClientRect(),shown=(x,y)=>tag.contains(document.elementFromPoint(x,y));
+   // Shares more than a hair of its place with the board, or lies on top of an answer.
+   const meets=el=>{const r=el.getBoundingClientRect(),l=Math.max(t.left,r.left),e=Math.min(t.right,r.right),u=Math.max(t.top,r.top),d=Math.min(t.bottom,r.bottom);return l<e&&u+4<d&&(el.matches('.st-board')||shown((l+e)/2,(u+d)/2));};
+   tag.classList.toggle('look-in',t.left<s.left||t.right>s.right||t.top<s.top||t.bottom>s.bottom||[...host.querySelectorAll('.st-board,'+now.pick)].some(meets)||[.1,.5,.9].some(k=>!shown(t.left+t.width*k,t.top+t.height/2)));
   });
  }
  function paint(){
@@ -40,7 +42,7 @@ export function createLookAgain(host,{effect,announce=()=>{},changed=()=>{},reco
  function look(i){
   const mine=now,el=mine.looks[i],keyed=byKey(),result=mine.entry.lock.press('look',{key:i});if(result==='pass')return;
   if(result==='open'){mine.entry.looked=true;mine.looking=true;}
-  nod(mine.seen(el),1.06,LOOK_MS,mine.signal);paint();changed();
+  for(const it of [mine.seen(el)].flat())nod(it,1.06,LOOK_MS,mine.signal);paint();changed();
   if(result==='look'){if(keyed)buttonOf(lit()[0]).focus({preventScroll:true});return;}
   wait(LOOK_MS,mine.signal).then(()=>{
    if(now!==mine)return;mine.looking=false;paint();mine.opened();changed();
@@ -50,7 +52,7 @@ export function createLookAgain(host,{effect,announce=()=>{},changed=()=>{},reco
  }
  return {
   /** Once per drawing. key: the start of the question's tier() keys. pick: its answers. look: its evidence, never an answer itself.
-   *  each: every piece has to be pressed. shut: closed from the start, until looked at. seen(el): what a press brings forward.
+   *  each: every piece has to be pressed. shut: closed from the start, until looked at. seen(el): what a press brings forward, one thing or several.
    *  sign: a mark the evidence already wears; it then gets no tag. line: what the guide line says meanwhile, '' where the stage's own words name the lit place. */
   ask(key,{signal,pick,look:where,each=false,shut=false,name='',tag='다시 보기',sign='',line=LOOK_FIRST,seen=el=>el,opened=()=>{}}){
    const looks=[...host.querySelectorAll(where)],locks=kept.get(record())||new Map();kept.set(record(),locks);
@@ -59,12 +61,13 @@ export function createLookAgain(host,{effect,announce=()=>{},changed=()=>{},reco
    if(shut&&!entry.looked)entry.lock.press('pick',{missed:true});
    if(entry.lock.locked&&!lit().length){locks.delete(key);now=null;return;}
    looks.forEach((el,i)=>{if(el.matches('button'))el.addEventListener('click',()=>look(i),{signal});});
-   globalThis.addEventListener?.('resize',()=>setTimeout(tuck,200),{signal}); // some evidence is placed a frame after the screen has turned
+   globalThis.addEventListener?.('resize',()=>{setTimeout(tuck,200);setTimeout(tuck,1200);},{signal}); // some evidence is placed a frame after the screen has turned, and a drone flies there
    paint();if(resting())setTimeout(tuck,600); // drawn closed: once the board and the evidence have come to rest
   },
   leave(){now=null;},
-  /** A wrong answer; it counts only for the question on the screen. */
-  miss(key){if(!now||!key.startsWith(now.key))return;now.entry.lock.press('pick',{missed:true});paint();changed();},
+  /** A wrong answer; it counts only for the question on the screen. The guide line follows with the stage's own say() or draw(), after its
+   *  show: while a plank falls or a scale tips nothing is lit yet. The tag is placed once more when a drone has flown home. */
+  miss(key){if(!now||!key.startsWith(now.key))return;now.entry.lock.press('pick',{missed:true});paint();setTimeout(tuck,1000);},
   get resting(){return resting();},
   get looked(){return !!now?.entry.looked;},
   /** What the guide line says while the answers rest. The hint is about choosing, so it waits until they open again. */

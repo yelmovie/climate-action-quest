@@ -57,7 +57,7 @@
 /* After a miss (look-again.js): the answers rest, pale and still, and the evidence glows until it has been pressed once more. */
 .stage [aria-disabled=true] { opacity: .5; filter: grayscale(.7); cursor: default; scale: 1 !important; } .stage [aria-disabled=true] > * { animation: none !important; }
 .stage .pc-col[aria-disabled=true] { opacity: 1; filter: none; } /* the record itself stays clear */
-.look-tag { position: absolute; z-index: 1; left: 50%; top: 0; translate: -50% -80%; padding: .12em .75em .16em; border-radius: 99px; background: #1f6b46; color: #fff; box-shadow: 0 3px 0 #0f3a26, 0 0 0 3px #fff6d2; font-size: var(--st-text); font-weight: 700; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+.look-tag { position: absolute; z-index: 1; left: 50%; top: 0; translate: -50% -80%; padding: .12em .75em .16em; border-radius: 99px; background: #1f6b46; color: #fff; box-shadow: 0 3px 0 #0f3a26, 0 0 0 3px #fff6d2; font-size: var(--st-text); font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .look-tag.look-in { top: 50%; translate: -50% -50%; }
 .stage .look-here { box-shadow: 0 0 0 6px #ffcf2e, 0 0 26px 12px #ffe98acc; cursor: pointer; animation: look-here 1.1s ease-in-out infinite; }
 .stage .look-over { position: absolute; z-index: 6; inset: -6px; padding: 0; border-radius: 18px; pointer-events: auto; touch-action: manipulation; }

@@ -16,10 +16,10 @@ export const LOOKS={tiles:.09,fog:.1,beam:.08,lamp:.14,colour:.13};
 // caps: how the four capsules lie. y: the part a low screen keeps in view (%). px, zoom, tall: the part of an upright one and where the drone waits there.
 // carry: where the drone holds its capsule on a low screen, if a face would be behind it.
 export const SCANS={
- 0:{clue:'빈 교실에서 혼자 켜져 있는 것은?',tip:'드론을 움직여 조각을 열어요.',look:'tiles',from:[-.14,.55],rest:[.62,.7],bot:[-.02,.27],y:0,px:.72,zoom:2.1,caps:[3,1,0,2],places:[
+ 0:{clue:'빈 교실에서 혼자 켜져 있는 것은?',tip:'드론을 움직여 조각을 열어요.',look:'tiles',from:[-.14,.55],rest:[.62,.7],bot:[-.02,.3],y:0,px:.72,zoom:2.1,caps:[3,1,0,2],places:[
   {ok:true,name:'칠판 쪽 천장 조명',x:.845,y:.1,w:.17,h:.14},{ok:true,name:'가운데 천장 조명',x:.54,y:.155,w:.2,h:.15},
   {name:'창문',say:'햇빛은 해가 보내는 빛이에요.',x:.2,y:.33,w:.3,h:.3},{name:'칠판',say:'칠판은 켜고 끄지 않아요.',x:.77,y:.37,w:.36,h:.24},{name:'지구본',say:'지구본은 손으로 돌려요.',x:.41,y:.475,w:.1,h:.12}]},
- 1:{clue:'한 사람씩 타고 가는 것은?',tip:'드론 바람으로 안개를 걷어요.',look:'fog',from:[.6,-.2],rest:[.7,.78],bot:[-.12,-.2],y:50,px:.755,zoom:2.1,caps:[1,3,0,2],places:[
+ 1:{clue:'한 사람씩 타고 가는 것은?',tip:'드론 바람으로 안개를 걷어요.',look:'fog',from:[.6,-.2],rest:[.7,.78],bot:[-.15,-.2],y:50,px:.755,zoom:2.1,caps:[1,3,0,2],places:[
   {ok:true,name:'흰 자동차',x:.872,y:.515,w:.2,h:.21},{name:'버스',say:'버스는 여러 사람이 함께 타요.',x:.575,y:.43,w:.19,h:.25},{name:'걷는 두 사람',say:'두 사람은 걸어서 가고 있어요.',x:.29,y:.53,w:.2,h:.54}]},
  5:{clue:'먹다가 남긴 것은?',tip:'초록 빛줄기를 옮겨 살펴봐요.',look:'beam',from:[1.14,.5],rest:[.63,.88],tall:[.47,.3],bot:[.3,-.36],y:100,px:.3,zoom:1.8,caps:[0,3,1,2],places:[
   {ok:true,name:'먹다 남긴 식판',x:.29,y:.73,w:.54,h:.44},{name:'새로 받은 식판',say:'이 식판은 아직 먹기 전이에요.',x:.775,y:.57,w:.41,h:.32},
@@ -132,7 +132,7 @@ export function droneStage(ctx,guessing){
  if(guessing){predict(ctx);return;}
  const total=scannedScenes.length;rec.collected=arr(rec.collected).filter(n=>scannedScenes.includes(n));rec.spotted=arr(rec.spotted).filter(n=>scannedScenes.includes(n));if(!scannedScenes.includes(rec.open))rec.open=scannedScenes[0];
  const step=scanStep(rec);if(step==='done'){replay(SUMMARY);return;}
- const site=humanSites[rec.open],scan=SCANS[rec.open],all=rec.collected.length===total,$=selector=>host.querySelector(selector);let root;
+ const site=humanSites[rec.open],scan=SCANS[rec.open],all=rec.collected.length===total,$=selector=>host.querySelector(selector);let root,spot;
  const bot=pose=>`<span class="s3-light" aria-hidden="true"><i class="s3-ring"></i></span><i class="s3-ray" aria-hidden="true"></i><span class="s3-drone">${sprite('drone',pose)}</span><b class="s3-word st-label" hidden></b>`;
  const pose=name=>setPose($('.s3-drone .sp'),name);
  const show=(title,cls,board,{scene,tray='',front,how,mark})=>{
@@ -140,10 +140,18 @@ export function droneStage(ctx,guessing){
   frame(title,how,stage({src:photo(rec.open),cls:'s3 '+cls,board:boardOf('scanner',board),scene,tray,front:`<span class="s3-pile" aria-hidden="true">${kept.map((i,n)=>sprite('capsules',humanSites[i].categoryId,'',`--i:${n}`)).join('')}</span>${front}`}),`조사 기록 ${rec.collected.length} / ${total}`,all?b('조사 마무리','primary submit'):b('다음 조사 지점 →','primary next-site',step!=='got'),NOTE);
   root=$('.stage');root.style.setProperty('--y',scan.y+'%');root.style.setProperty('--px',scan.px);root.style.setProperty('--zoom',scan.zoom);if(!rec.feedback)$('.activity-feedback').textContent=how;
   if(mark)onSize(root,signal,box=>{
-   const at=lay($('.s3-halo'),mark,box,12,1.1),again=$('.s3-again'),board=$('.st-board');if(!again)return;
-   // The same place once more, but in front of the capsules and the drone: here it is pressed after a miss.
-   Object.assign(again.style,{left:at.x-at.w/2+'px',top:at.y-at.h/2+'px',width:at.w+'px',height:at.h+'px'});again.classList.toggle('s3-low',at.y-at.h/2<board.offsetTop+board.offsetHeight+24);
-  });
+   // The tablet was turned and what was found lies outside now: the first place is in view on every screen.
+   spot=mark;let at=lay($('.s3-halo'),spot,box,12,1.1);if(at.w<48)at=lay($('.s3-halo'),spot=scan.places[0],box,12,1.1);
+   for(const [name,share] of [['--x',spot.x],['--yy',spot.y],['--w',spot.w],['--h',spot.h]])$('.s3-dim').style.setProperty(name,share*100+'%');
+   const again=$('.s3-again');if(!again)return;
+   // After a miss the place is pressed only where nothing lies over it: beside the board or under it, and above the capsules, since those are the answers.
+   const board=$('.st-board'),lid=board.offsetTop+board.offsetHeight+10,edge=board.offsetWidth/2+10,mid=box.W/2,end=at.y+at.h/2,b=Math.min(end,$('.st-tray').offsetTop-10);
+   let l=at.x-at.w/2,r=at.x+at.w/2,top=at.y-at.h/2;
+   if(top<lid&&l<mid+edge&&r>mid-edge){const free=Math.max(mid-edge-l,r-mid-edge);if(free<110||free*(b-top)<(r-l)*(b-lid))top=lid;else if(r-mid-edge===free)l=mid+edge;else r=mid-edge;}
+   const low=Math.max(top+56,b);
+   Object.assign(again.style,{left:l+'px',top:top+'px',width:r-l+'px',height:low-top+'px'});
+   again.className='s3-again'+(top<lid+14?' s3-low':'')+(low<end?' s3-cut':'')+(low<end-at.h/4&&top<=at.y-at.h/2?' s3-dome':'');
+  },...host.querySelectorAll('.st-board,.st-tray'));
  };
  ({find,ask,got})[step]();
 
@@ -202,9 +210,17 @@ export function droneStage(ctx,guessing){
 
  function ask(){
   const n=just==='spotted'?keep.place:0,p=scan.places[n],how='드론을 알맞은 캡슐로 끌고 가요. 캡슐을 눌러도 날아가요.';
-  show('알맞은 캡슐 고르기','s3-ask',`<h2><span class="s3-here">여기서 </span>아끼거나 지켜야 할 것은?</h2><p>${escapeText(site.scene)}</p>`,{how,front:bot(HOVER)+'<i class="s3-again"></i>',scene:halo(p),mark:p,
+  show('알맞은 캡슐 고르기','s3-ask',`<h2><span class="s3-here">여기서 </span>아끼거나 지켜야 할 것은?</h2><p>${escapeText(site.scene)}</p>`,{how,front:bot(HOVER)+'<i class="s3-again"></i>',scene:halo(),mark:p,
    tray:scan.caps.map((i,seat)=>{const c=resourceCategories[i];return `<button type="button" class="st-pick st-ready s3-capsule" data-resource="${i}" data-resource-id="${c.id}" style="--wait:${seat*.2}s">${sprite('capsules',c.id)}<span class="st-label">${c.name}</span></button>`;}).join('')});
-  const seat={x:p.x+(p.x>.8&&scan.bot[0]>0?-1:1)*scan.bot[0],y:p.y+scan.bot[1]};flyer({root,signal,reach:.07,seat,start:just==='spotted'?keep:{at:seat}}).pace=5;
+  const beside=p=>({x:p.x+(p.x>.8&&scan.bot[0]>0?-1:1)*scan.bot[0],y:p.y+scan.bot[1]}),seat=beside(p);
+  // The drone sits beside what it found. On a small screen it moves aside: the middle of the place pressed after a miss stays free.
+  const fit=({x,y,w,h,W:wide,S,top,floor})=>{
+   if(!w)return; // hidden for a moment
+   const again=$('.s3-again'),mid=again.offsetLeft+again.offsetWidth/2,to=beside(spot),sx=bound(x+to.x*w,S*.5,wide-S*.5),sy=bound(y+to.y*h,top+S*.36,floor-S*.46),far=(sx<mid?-1:1)*S*1.1;
+   const hides=Math.abs(sx-mid)<S*.5+28&&Math.abs(sy-again.offsetTop-again.offsetHeight/2)<S*.5+28,free=hides&&[mid+far,mid-far].find(v=>v>S*.5&&v<wide-S*.5);
+   seat.x=((free||sx)-x)/w;seat.y=(sy-y)/h;
+  };
+  flyer({root,signal,reach:.07,seat,fit,start:just==='spotted'?keep:{at:seat}}).pace=5;
   // The answer is kept first; the way to the capsule is only a show. led: the drone was brought there by hand.
   let busy=false;const answer=async(button,led)=>{
    if(busy||tooSoon()||rec.collected.includes(rec.open)||rests())return;
@@ -225,7 +241,7 @@ export function droneStage(ctx,guessing){
  function got(){
   // The drone keeps to the side where it does not stand before what it found.
   const n=just==='caught'?keep.place:0,left=scan.places[n].x<.5;
-  show('조사 결과','s3-got-it',`<h2>${escapeText(site.mechanism)}</h2>`,{how:'찾은 것을 확인하고 다음으로 가요.',mark:scan.places[n],scene:halo(scan.places[n],sprite('gauges','leaf-check','s3-badge',left?'left:16%;bottom:14%':'left:62%;bottom:2%')),
+  show('조사 결과','s3-got-it',`<h2>${escapeText(site.mechanism)}</h2>`,{how:'찾은 것을 확인하고 다음으로 가요.',mark:scan.places[n],scene:halo(sprite('gauges','leaf-check','s3-badge',left?'left:16%;bottom:14%':'left:62%;bottom:2%')),
    front:`<div class="s3-carry"><span class="s3-bot">${sprite('drone','grab')}</span><span class="s3-caught">${sprite('capsules',site.categoryId)}<b class="st-label">${escapeText(site.resource)}</b></span></div>`});
   root.style.setProperty('--carry',scan.carry||(left?'67%':'33%'));
   if(!all)new Image().src=photo(scannedScenes.find(i=>!rec.collected.includes(i)));
@@ -241,7 +257,7 @@ export function droneStage(ctx,guessing){
   });
   on('.submit','click',()=>{if(all)finish(SUMMARY);});
  }
- function halo(p,extra=''){return `<i class="s3-dim" style="--x:${p.x*100}%;--yy:${p.y*100}%;--w:${p.w*100}%;--h:${p.h*100}%" aria-hidden="true"></i><span class="s3-halo" aria-hidden="true">${extra}</span>`;}
+ function halo(extra=''){return `<i class="s3-dim" aria-hidden="true"></i><span class="s3-halo" aria-hidden="true">${extra}</span>`;}
  // The capsule just carried drops onto the pile.
  function land(){const el=$('.s3-pile')?.lastElementChild,a=keep.from;if(!el||!a)return;const z=el.getBoundingClientRect();play(el,[{translate:`${a.left+a.width/2-z.left-z.width/2}px ${a.top+a.height/2-z.top-z.height/2}px`,scale:a.width/z.width},{translate:'0 -40%',scale:1.1,offset:.7},{translate:'0 0',scale:1}],{duration:720,fill:'both'},signal);}
 }

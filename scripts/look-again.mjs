@@ -5,8 +5,14 @@ import {LOOK_FIRST} from '../src/look-again.js';
  *  hint: what the guide line has to say then. Until then it names the lit place and never sends the child to an answer. */
 export async function lookAgain(page,press='click',hint){
  const lit=page.locator('.look-here'),line=page.locator('.activity-feedback');await page.locator('.st-shut').waitFor();
+ // While a plank falls or a scale tips nothing is lit yet, and the guide line does not send the child to a light that is not there.
+ assert.ok(await page.evaluate(first=>document.querySelector('.activity-feedback')?.innerText!==first||document.querySelector('.look-here')?.checkVisibility(),LOOK_FIRST),'the guide line names the light before it shines');
+ await lit.first().waitFor();
  if(await line.count())assert.doesNotMatch(await line.innerText(),/골라|찾아|끼워/);
  if(hint)assert.equal(await line.innerText(),LOOK_FIRST);
+ // Pressing an answer must never count as looking, so no light or tag lies over one. Asked by place: click() on the answer itself does not show it.
+ assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.stage [aria-disabled=true]:not(.look-here)')].filter(el=>{const r=el.getBoundingClientRect(),at=[.1,.3,.5,.7,.9];
+  return at.some(x=>at.some(y=>document.elementFromPoint(r.left+r.width*x,r.top+r.height*y)?.closest('.look-here')));}).map(el=>el.getAttribute('aria-label')||el.textContent.trim()||el.className)),[],'a light lies over an answer');
  while(await lit.count())await lit.first()[press]();
  await page.locator('.st-shut').waitFor({state:'detached'});
  if(hint)assert.match(await line.innerText(),hint);
