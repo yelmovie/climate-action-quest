@@ -32,7 +32,7 @@ export async function play(el,frames,options,signal){
 /** One animation loop that dies with the screen and rests while the tab is hidden. */
 export function loop(signal,step){
  let last=performance.now(),id=requestAnimationFrame(function tick(now){
-  if(signal.aborted)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden)step(dt,now/1000);id=requestAnimationFrame(tick);
+  if(signal.aborted)return;const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(!document.hidden)step(dt,now/1000);id=requestAnimationFrame(tick);
  });
  signal.addEventListener('abort',()=>cancelAnimationFrame(id),{once:true});
 }

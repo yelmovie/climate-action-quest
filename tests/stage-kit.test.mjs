@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {SHEETS} from '../src/stage-sheets.js';
-import {sprite,cellAt,boardOf,stage,nearest,inside,keepDots,answersShown,tooSoon} from '../src/stage-kit.js';
+import {sprite,cellAt,boardOf,stage,nearest,inside,keepDots,answersShown,tooSoon,loop} from '../src/stage-kit.js';
 import {stages} from '../src/state.js';
 
 const root=new URL('../',import.meta.url);
@@ -56,4 +56,11 @@ test('extra taps are told by the moment they were made, not by when a slow table
  assert.equal(at(shown+120),true,'a tap made 0.12 s after the change is still an extra tap');assert.equal(at(shown+240),false,'a tap made after the pause counts');
  assert.equal(tooSoon(200),false,'without an event the clock decides');
  answersShown();assert.equal(at(Date.now()),true,'browsers that stamp events with the wall clock keep the guard');
+});
+
+test('no frame runs time backwards: the first one is stamped with the start of its frame, which may lie before the loop began',()=>{
+ let next;const steps=[],stop=new AbortController();globalThis.document={hidden:false};globalThis.requestAnimationFrame=fn=>{next=fn;return 1;};globalThis.cancelAnimationFrame=()=>{};
+ try{loop(stop.signal,dt=>steps.push(dt));const t=performance.now();next(t-12);next(t+4);next(t+900);stop.abort();}
+ finally{delete globalThis.document;delete globalThis.requestAnimationFrame;delete globalThis.cancelAnimationFrame;}
+ assert.equal(steps[0],0);assert.equal(steps[1].toFixed(3),'0.016');assert.equal(steps[2],.05,'a long pause is one short step');
 });

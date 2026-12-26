@@ -47,6 +47,7 @@ let fresh='',keep={};
 function uncover(canvas,img,look){
  canvas.width=W;canvas.height=H;const S=80,R=LOOKS[look]*W,pen=canvas.getContext('2d'),dab=document.createElement('canvas'),d=dab.getContext('2d'),grown=new Map();let last=null;
  const cut=(x,y,w,h,ink)=>{
+  if(w<=0||h<=0)return; // a drop that has only just fallen has no size yet
   dab.width=w=Math.ceil(w);dab.height=h=Math.ceil(h);const l=x-w/2,t=y-h/2;
   d.fillStyle=ink?ink(w):'#000';d.fillRect(0,0,w,h);d.globalCompositeOperation='source-in';d.drawImage(img,-l,-t,W,H);pen.drawImage(dab,l,t);
  };
