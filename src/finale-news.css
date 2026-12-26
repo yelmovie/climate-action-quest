@@ -58,3 +58,8 @@
   .news-ask > .st-tray { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.4cqh; padding: 0; } .news-card { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; min-height: 0; } .news-card > .news-photo { width: auto; border-width: 3px; } .news-card > .st-label { padding: .15em .5em; font-size: 18px; } .news-magpie { display: none; }
 }
 @container stage (max-width: 480px) { .news > .st-board { max-width: 97cqw; --pad: 4px; border-width: 10px 12px; } .news-ask > .news-paper { height: 43cqh; } .news-ask > .st-tray { inset: 65cqh 4cqw 1cqh; } .news-card > .news-photo { height: 10.6cqh; } }
+.news.st-shut .news-frame > .news-photo { animation: none; } /* it takes no other photograph until this one has been looked at */
+/* The light keeps to the photograph, wherever that lies in its frame. */
+.news-frame > .look-over { inset: 50% -4px auto; translate: 0 -50%; aspect-ratio: 3 / 2; border-radius: 10px; }
+@container stage (max-aspect-ratio: 1 / 1) { .news-frame > .look-over { inset: -4px auto -4px 50%; translate: -50%; } }
+@container stage (max-height: 430px) { .news-frame > .look-over { inset: auto -4px -4px; translate: none; } .news-frame .look-tag { top: 100%; translate: -50% -20%; } }

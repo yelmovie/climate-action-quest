@@ -12,6 +12,7 @@ import {findAnswers} from '../src/stage-02-records.js';
 import {SCANS} from '../src/stage-03-drone.js';
 import {STORIES} from '../src/finale-news.js';
 import {cutText} from './cut-text.mjs';
+import {lookAgain} from './look-again.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const base=(process.env.BASE_URL||'http://127.0.0.1:5368').replace(/\/$/,''),out='.tmp/android-tablet';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-crash-reporter','--disable-breakpad','--mute-audio']});
@@ -116,7 +117,7 @@ try{
   // 4. The plank for the bridge: a tap lays it, a wrong one comes back once.
   part(3,`${tag} bridge`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(3,{},'no-preference');
    const {middleId,choices}=relationCases[0],wrong=choices.find(id=>id!==middleId);await settle();await reach('[data-link],.check','bridge');
-   await mash(`[data-reason-id="${wrong}"]`);assert.equal((await rec()).tries['link:0'],1,`${tag}: three taps on a wrong plank count once`);await page.locator('.try-again').waitFor();await settle();
+   await mash(`[data-reason-id="${wrong}"]`);assert.equal((await rec()).tries['link:0'],1,`${tag}: three taps on a wrong plank count once`);await page.locator('.try-again').waitFor();await settle();await reach('.look-here','bridge-look');await lookAgain(page,'tap');await settle();
    await mash(`[data-reason-id="${middleId}"]`);assert.equal((await rec()).checked,true);await page.locator('.check:not(:disabled)').waitFor();await settle();
    await reach('.check','bridge-joined');await back('bridge','.check:not(:disabled)');await mash('.check');{const r=await rec();assert.equal(r.round,1);assert.equal(r.links.length,1);assert.equal(r.selectedId,undefined,`${tag}: extra taps lay no plank in the next round`);}
    checks.push(`${tag}: tapping a plank replaces the drag; rapid taps and back keep the bridge record`);await context.close();});
@@ -142,7 +143,7 @@ try{
   // 7. The squirrel's day: a tap on a sign sends it there; the unsafe place never opens the next scene.
   part(6,`${tag} day`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(6,{},'no-preference');
    await settle();await reach('.s7-tag','day');
-   await mash('[data-choice="2"] .s7-tag');{const r=await rec();assert.equal(r.picked,2);assert.equal(r.tries['safe:0'],1,`${tag}: three taps on one place count once`);}await settle();await reach('.s7-tag,.next','day-unsafe');assert.equal(await page.locator('.next').isDisabled(),true);
+   await mash('[data-choice="2"] .s7-tag');{const r=await rec();assert.equal(r.picked,2);assert.equal(r.tries['safe:0'],1,`${tag}: three taps on one place count once`);}await settle();await reach('.look-here,.next','day-unsafe');assert.equal(await page.locator('.next').isDisabled(),true);await lookAgain(page,'tap');await settle();
    await mash('[data-choice="0"] .s7-tag');assert.equal((await rec()).picked,0);await page.locator('.next:not(:disabled)').waitFor();await settle();await reach('.s7-tag,.next','day-kept');await back('day','.next:not(:disabled)');
    await mash('.next');{const r=await rec();assert.equal(r.round,1);assert.equal(r.choices[0],0);assert.equal(r.picked,undefined,`${tag}: extra taps choose nothing in the next scene`);}
    checks.push(`${tag}: taps send the squirrel in place of the drag; rapid taps keep one choice and move one scene`);await context.close();});
@@ -173,7 +174,7 @@ try{
    await settle();await reach('[data-tool],[data-district],.submit','island');
    await mash('[data-tool="shade"]');for(let i=0;i<6;i++)await mash(`[data-district="${i}"]`);assert.deepEqual((await rec()).plan,Array(6).fill('shade'),`${tag}: three taps on a plot build one facility`);
    await settle();await reach('[data-tool],[data-district],.submit','island-built');await back('island','.submit:not(:disabled)');
-   await mash('.submit');await page.waitForTimeout(600);assert.equal(await page.evaluate(()=>location.hash),'#activity/8');assert.equal(await page.locator('.concept-dialog[open]').count(),1,`${tag}: the concept film is still up`);
+   await mash('.submit');assert.notEqual((await rec()).done,true,`${tag}: the plots with much rain left are looked at first`);await settle();await reach('.look-here','island-look');await lookAgain(page,'tap');await settle();await mash('.submit');await page.waitForTimeout(600);assert.equal(await page.evaluate(()=>location.hash),'#activity/8');assert.equal(await page.locator('.concept-dialog[open]').count(),1,`${tag}: the concept film is still up`);
    checks.push(`${tag}: taps build the island in place of drags; rapid taps on a plot and on submit count once`);await context.close();});
 
   // 10. The storm: one button sends the weather, the same place then opens the repair, never two steps at once.
@@ -187,7 +188,7 @@ try{
 
   // The ending. A newspaper takes one photograph at a time: quick taps never answer the next headline or skip the printed page.
   part(10,`${tag} newspaper`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(10,0,'no-preference');
-   await settle();await reach('[data-photo]','news');await mash('[data-photo="cold"]');assert.equal(await rec(),0,`${tag}: a picture that does not fit keeps the headline`);await back('newspaper','.news-card');
+   await settle();await reach('[data-photo]','news');await mash('[data-photo="cold"]');assert.equal(await rec(),0,`${tag}: a picture that does not fit keeps the headline`);await settle();await reach('.look-here','news-look');await lookAgain(page,'tap');await back('newspaper','.news-card');
    for(const [i,story] of STORIES.entries()){
     await settle();await mash(`[data-photo="${story.right}"]`);assert.equal(await rec(),i+1,`${tag}: three taps put one headline right`);await settle();await reach('.news-next','news-fixed-'+(i+1));
     await mash('.news-next');assert.equal(await rec(),i+1,`${tag}: three taps on next do not answer the next headline`);await page.locator(i<2?'.news-card':'.news-done').first().waitFor();

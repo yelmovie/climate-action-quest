@@ -17,13 +17,15 @@ export const SAY={
  with:'가족이나 선생님과 함께할 수 있는 일이에요.',
  next:'어른과 안전하게 해 보고, 달라진 점을 나눠요.',
 };
+// Where the lighter pan hangs in each round, whatever was chosen in activity 7 (0 left, 1 right).
+export const LIGHT_AT=[1,0,0,1];
 const LEAN=7,KIND={smoke:['stone','연기 돌'],crate:['box','상자']},MINE=['내가 했던 선택','하나만 바꾼 선택'],bare=text=>text.replace(/\.$/,'');
 
-/** A: what the learner did in activity 7. B: the same moment with only that choice changed. */
+/** One pan: what the learner did in activity 7 (mine). The other: the same moment with only that choice changed. */
 export function pairOf(round,choices){
  const caseIndex=compareCaseIndices[round],item=dailyCases[caseIndex],made=arr(choices)[caseIndex],base=made===0||made===1?made:1;
- const sides=[base,1-base].map(option=>{const [text,[smoke,heart,crate]]=item.options[option];return {option,text,smoke,heart,crate,weight:smoke+crate};});
- return {caseIndex,item,base,sides,better:sides[0].weight<sides[1].weight?0:1};
+ const better=LIGHT_AT[round],sides=(better?[1,0]:[0,1]).map(option=>{const [text,[smoke,heart,crate]]=item.options[option];return {option,mine:option===base,text,smoke,heart,crate,weight:smoke+crate};});
+ return {caseIndex,item,base,sides,better};
 }
 export const leanOf=sides=>Math.sign(sides[1].weight-sides[0].weight)*LEAN;
 export const loadsOf=rec=>arr(rec.loads).filter((key,i,all)=>LOADS.includes(key)&&all.indexOf(key)===i);
@@ -59,14 +61,16 @@ export function scaleStage(ctx){
 }
 
 function weigh(ctx){
- const {host,state,commit,tier,effect,announce,on,frame,draw,b,signal}=ctx,rec=ctx.rec;
- const pair=pairOf(rec.round,sourceActivityRecord(state.records[6]).choices),{item,sides,better}=pair,view=viewOf(rec),{way}=view,loads=loadsOf(rec),moment=`${item.time} · ${item.situation}`;
+ const {host,state,commit,tier,gate,rests,effect,announce,on,frame,draw,b,signal}=ctx,rec=ctx.rec;
+ const pair=pairOf(rec.round,sourceActivityRecord(state.records[6]).choices),{item,sides,better}=pair;
+ if(rec.picked!==undefined)rec.picked=rec.checked?better:1-better; // a save from before the pans changed places keeps what it stands for
+ const view=viewOf(rec),{way}=view,loads=loadsOf(rec),moment=`${item.time} · ${item.situation}`;
  const step=rec.checked?'got':view.loading?'load':!view.covered?'count':way==='weigh'&&view.pinned?'pin':way;
  const words=()=>`<h2>${SAY.ask[step]}</h2><p>${rec.checked?item.reason:view.loading&&loads.length?SAY.mean[loads.at(-1).split(':')[0]]:moment}</p>`;
  const lying=(kind,i)=>!view.loading||loads.includes(`${kind}:${i}`),need=i=>Object.keys(KIND).filter(kind=>!lying(kind,i)).join(' ');
  const side=(s,i)=>{
-  const inside=`${sprite('scale','pan','s8-pan')}<span class="s8-goods">${Object.keys(KIND).map(kind=>heap(kind,s[kind],lying(kind,i)?'':'s8-ghost')).join('')}</span>${view.covered?'<i class="s8-cloth"></i>':''}<span class="s8-card">${photo(CHOICES[pair.caseIndex][s.option])}<b class="s8-tag">${MINE[i]}</b><span class="s8-hearts">${heart().repeat(s.heart)}</span>${star('s8-won')}${rec.checked&&rec.picked===i?sparks():''}</span><span class="s8-text">${s.text}</span>`,cls=`s8-side ${rec.picked!==i?'':rec.checked?'correct':'selected'}`;
-  return `<div class="s8-arm s8-arm-${'ab'[i]}">${view.loading?`<div class="${cls}" data-side="${i}" data-need="${need(i)}">${inside}</div>`:`<button type="button" class="${cls}" data-side="${i}" data-compare="${i}" aria-label="${'AB'[i]}의 선택" aria-describedby="s8-tell-${i}" ${rec.checked?'disabled':''}>${inside}</button><span class="st-hidden" id="s8-tell-${i}">${MINE[i]}. ${s.text} ${view.covered?'무게는 천으로 덮여 있어요.':`연기 돌 ${s.smoke}개, 상자 ${s.crate}개.`} 하트 ${s.heart}개.</span>`}</div>`;
+  const inside=`${sprite('scale','pan','s8-pan')}<span class="s8-goods">${Object.keys(KIND).map(kind=>heap(kind,s[kind],lying(kind,i)?'':'s8-ghost')).join('')}</span>${view.covered?'<i class="s8-cloth"></i>':''}<span class="s8-card">${photo(CHOICES[pair.caseIndex][s.option])}<b class="s8-tag${s.mine?'':' s8-changed'}">${MINE[+!s.mine]}</b><span class="s8-hearts">${heart().repeat(s.heart)}</span>${star('s8-won')}${rec.checked&&rec.picked===i?sparks():''}</span><span class="s8-text">${s.text}</span>`,cls=`s8-side ${rec.picked!==i?'':rec.checked?'correct':'selected'}`;
+  return `<div class="s8-arm s8-arm-${'ab'[i]}">${view.loading?`<div class="${cls}" data-side="${i}" data-need="${need(i)}">${inside}</div>`:`<button type="button" class="${cls}" data-side="${i}" data-compare="${i}" aria-label="${'AB'[i]}의 선택" aria-describedby="s8-tell-${i}" ${rec.checked?'disabled':''}>${inside}</button><span class="st-hidden" id="s8-tell-${i}">${MINE[+!s.mine]}. ${s.text} ${view.covered?'무게는 천으로 덮여 있어요.':`연기 돌 ${s.smoke}개, 상자 ${s.crate}개.`} 하트 ${s.heart}개.</span>${rec.checked?'':'<i class="s8-look"></i>'}`}</div>`;
  };
  const pile=kind=>`<button type="button" class="st-pick s8-pile" data-load="${kind}" data-quiet ${nextLoad(loads,kind)<0?'disabled':''} aria-label="${KIND[kind][1]} 올리기">${heap(kind,3)}<b class="st-label">${KIND[kind][1]}</b></button>`;
  const pin=sprite('scale','pin');
@@ -84,7 +88,7 @@ function weigh(ctx){
   if(signal.aborted)return;view.pinned=false;root.classList.add('s8-free','s8-swing');await wait(1350,signal);
  }
  async function pick(i,tapped){
-  if(busy||!view.asking)return;busy=true;root.classList.add('s8-busy');rec.picked=i;rec.checked=i===better;rec.feedback=rec.checked?praiseFor(pair):tier('compare:'+rec.round,HINTS);commit();
+  if(busy||!view.asking||rests())return;busy=true;root.classList.add('s8-busy');rec.picked=i;rec.checked=i===better;rec.feedback=rec.checked?praiseFor(pair):tier('compare:'+rec.round,HINTS);commit();
   if(tapped)await fly(root,star(),root.querySelector('.s8-star'),of(i).querySelector('.s8-won'),{duration:360,arc:90,scale:1},signal);
   root.classList.add('s8-starred');of(i).classList.add('selected');await free();if(signal.aborted)return;
   root.classList.add('s8-open');setPose(bear,rec.checked?'joy':'think');effect(rec.checked?'success':'retry');if(rec.checked)of(i).classList.add('correct');
@@ -101,9 +105,11 @@ function weigh(ctx){
   if(full){busy=true;await wait(2600,signal);redraw(e);}
  }
  async function pull(e){if(busy||!view.pinned)return;busy=true;rec.unpinned=true;commit();await free();redraw(e);}
+ // After a miss the stones and boxes on both pans are looked at once more.
+ if(view.asking)gate('compare:'+rec.round,{pick:'[data-compare],.s8-star',look:'.s8-look',each:true,name:'돌과 상자',seen:el=>el.parentElement.querySelector('.s8-goods')});
  on('[data-load]','click',e=>load(e.currentTarget.dataset.load,nextLoad(loads,e.currentTarget.dataset.load),e));
  on('div.s8-side','click',e=>load(e.currentTarget.dataset.need.split(' ')[0],+e.currentTarget.dataset.side,e));
- on('[data-compare]','click',e=>{if(!tooSoon())pick(+e.currentTarget.dataset.compare,true);});
+ on('[data-compare]','click',e=>{if(!tooSoon())pick(+e.currentTarget.dataset.compare,true);});on('.s8-star','click',()=>rests());
  // One tug is enough: the pin slips out while the finger is still moving.
  on('[data-pin]','click',pull);on('[data-pin]','pointermove',e=>{if(e.buttons)pull(e);});
  bindDrag(root,{signal,items:'.s8-star,[data-load]',zones:el=>el.dataset.load?`[data-need~="${el.dataset.load}"]`:'[data-compare]',drop:(el,zone)=>el.dataset.load?load(el.dataset.load,+zone.dataset.side):pick(+zone.dataset.side)});
@@ -112,7 +118,7 @@ function weigh(ctx){
 
 // One action to try for real, and why: two papers that end up tied together on the tree.
 function promise(ctx){
- const {host,commit,tier,effect,announce,on,frame,draw,finish,b,signal}=ctx,rec=ctx.rec,{chosen,reason,kept}=pledgeOf(rec),step=chosen===null?'practice':kept?'kept':'reason';
+ const {host,commit,tier,gate,rests,effect,announce,on,frame,draw,finish,b,signal}=ctx,rec=ctx.rec,{chosen,reason,kept}=pledgeOf(rec),step=chosen===null?'practice':kept?'kept':'reason';
  const note=(p,i)=>{const mine=chosen===i;return `<div class="s8-note ${mine?'s8-mine':''} ${mine&&kept?'pledge-card':''}" style="--n:${i}">${mine&&kept?sparks()+'<b class="s8-chip">행동</b>':''}<button type="button" class="s8-paper ${mine?'selected':''}" data-practice="${i}"><span class="s8-sheet">${photo(PRACTICES[i])}<span>${p.text}</span></span></button>${mine&&reason?`<p class="s8-tie"><b class="s8-chip">까닭</b>${reason.text}</p>`:''}</div>`;};
  frame('내 생활에서 해 볼 일을 정해요','행동 하나와 그 까닭 하나를 골라요.',stage({art:'promise',cls:`s8 s8-tree s8-at-${step}`,board:boardOf('wood',`<h2>${SAY.ask[step]}</h2><p>${step==='practice'?SAY.with:step==='kept'?SAY.next:`‘${practices[chosen].text}’`}</p>`),
   front:`<i class="s8-ground"></i><div class="s8-notes">${practices.map(note).join('')}</div><span class="st-guest s8-squirrel">${sprite('squirrel',step==='kept'?'basket-joy':step==='reason'?'basket':'point')}</span><span class="st-guest s8-pals">${['rabbit','hedgehog','duck','kitten'].map((n,i)=>sprite('friends',n+'-ok','',`--i:${i}`)).join('')}</span>`,
@@ -120,13 +126,15 @@ function promise(ctx){
  const root=host.querySelector('.stage');let busy=false;
  if(!rec.feedback&&SAY.how[step])host.querySelector('.activity-feedback').textContent=SAY.how[step];
  async function tie(el,tapped){
-  if(busy||step!=='reason')return;const id=el.dataset.reason,result=gradePractice(chosen,id);
+  if(busy||step!=='reason'||rests())return;const id=el.dataset.reason,result=gradePractice(chosen,id);
   if(!result.accepted){rec.feedback=tier('why:'+chosen,practiceHints(chosen,id));commit();effect('retry');announce(rec.feedback);draw();host.querySelector(`[data-reason="${id}"]`)?.classList.add('try-again');return;}
   busy=true;rec.practiceReason=id;rec.practiceReasonText=result.text;rec.feedback=result.link;commit(); // the paper on the tree already shows the action and the reason
   if(tapped){el.classList.add('s8-gone');await fly(root,`<span class="s8-tie">${result.text}</span>`,el,root.querySelector('.s8-mine'),{duration:560,arc:70,scale:1},signal);}
   if(signal.aborted)return;effect('success');announce(`${practices[chosen].text}. ${result.text} ${result.link}`);draw();
  }
- on('[data-practice]','click',e=>{if(busy)return;const next=+e.currentTarget.dataset.practice;if(next!==rec.practice){delete rec.practiceReason;delete rec.practiceReasonText;rec.feedback='';}rec.practice=next;rec.practiceText=practices[next].text;commit();draw();});
+ // A wrong reason sends the eye back to the chosen paper; the same question waits when another paper is chosen instead.
+ if(step==='reason')gate('why',{pick:'[data-reason]',look:'.s8-mine > .s8-paper'});
+ on('[data-practice]','click',e=>{const next=+e.currentTarget.dataset.practice;if(busy||next===rec.practice)return;delete rec.practiceReason;delete rec.practiceReasonText;rec.feedback='';rec.practice=next;rec.practiceText=practices[next].text;commit();draw();});
  on('[data-reason]','click',e=>tie(e.currentTarget,true));
  bindDrag(root,{signal,items:'[data-reason]',zones:'.s8-mine',drop:el=>tie(el)});
  on('.submit','click',()=>{if(kept)finish('같은 조건에서 한 가지 선택만 바꿔 네 번 비교하고, 생활 실천 약속과 그 까닭을 정했어요.');});

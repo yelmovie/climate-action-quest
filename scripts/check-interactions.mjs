@@ -8,6 +8,7 @@ import {recordChange} from '../src/activity-rules.js';
 import {findAnswers} from '../src/stage-02-records.js';
 import {SCANS} from '../src/stage-03-drone.js';
 import {STORIES} from '../src/finale-news.js';
+import {lookAgain} from './look-again.mjs';
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
 const out='.tmp/experience-check';await mkdir(out,{recursive:true});
@@ -70,7 +71,7 @@ async function sheetButtons(sheet){
 // A teacher preview is not saved, so there the two cards are simply tried in turn.
 async function sideBySide(){
  await page.locator('.contrast-grid').waitFor();const side=(await record(1))?.contrast?.order;
- if(side===undefined){for(const i of [0,1]){if(await page.locator('.submit').isEnabled())break;await page.locator(`[data-pick="side:${i}"]`).click();}}
+ if(side===undefined){for(const i of [0,1]){if(await page.locator('.submit').isEnabled())break;if(i)await lookAgain(page);await page.locator(`[data-pick="side:${i}"]`).click();}}
  else{await page.locator(`[data-pick="side:${side?0:1}"]`).click();assert.equal((await record(1)).contrast.firstTry,true);}
  await page.locator('.submit').click();
 }
@@ -78,7 +79,7 @@ async function sideBySide(){
 async function newspaper(){
  for(const [i,story] of STORIES.entries()){
   const right=page.locator(`[data-photo="${story.right}"]`);await right.waitFor();await page.waitForTimeout(650);assert.equal(await page.locator('.news .st-board h2').evaluate(e=>e===document.activeElement),true,'the question has the focus: a ring on a picture would point at an answer');
-  if(i===0){await drag('[data-photo="cold"]','.news-frame');assert.equal(await news(),0);assert.match(await page.locator('.news .st-board').innerText(),/사진은 어느 걸까요\?\s+지난주와.*얼마나 오래 봐야/s,'the question stays above the hint');await drag(`[data-photo="${story.right}"]`,'.news-frame');}
+  if(i===0){await drag('[data-photo="cold"]','.news-frame');assert.equal(await news(),0);assert.match(await page.locator('.news .st-board').innerText(),/사진은 어느 걸까요\?\s+지난주와.*얼마나 오래 봐야/s,'the question stays above the hint');await page.locator(`[data-photo="${story.right}"]`).click({force:true});assert.equal(await news(),0,'after a miss the right picture rests too');await lookAgain(page);await drag(`[data-photo="${story.right}"]`,'.news-frame');}
   else if(i===1)await right.click();else{await right.focus();await page.keyboard.press('Enter');}
   await page.locator('.news-next').waitFor();assert.equal(await news(),i+1);assert.equal(await page.locator('.news-next').evaluate(e=>e===document.activeElement),true,'keyboard focus goes on to the next button');await page.waitForTimeout(650);await page.locator('.news-next').click();
  }
@@ -105,7 +106,7 @@ try{
   }
   await page.locator('[data-pick^="see:"]').first().waitFor({timeout:12000});await page.waitForTimeout(650); // the answers wait a moment after they come up
   assert.equal((await record(0)).collected.length,i,'a record is kept only after the learner says what changed');
-  if(i===0){for(const [n,hint] of [/하나씩 짝지어/,/1991년 해 2개, 2021년 해 5개/,/서로 다른 짝은 네 짝/].entries()){await page.locator('[data-pick="see:few"]').click();assert.match(await page.locator('.activity-feedback').innerText(),hint,'hint '+(n+1));}assert.equal((await record(0)).collected.length,0);await page.reload();await page.locator('[data-pick="see:up"]').waitFor();}
+  if(i===0){for(const hint of [/하나씩 짝지어/,/1991년 해 2개, 2021년 해 5개/,/서로 다른 짝은 네 짝/]){await page.locator('[data-pick="see:few"]').click();await page.locator('[data-pick="see:up"]').click({force:true});assert.equal((await record(0)).collected.length,0,'after a miss the right answer rests too');await lookAgain(page,'click',hint);}await page.reload();await page.locator('[data-pick="see:up"]').waitFor();}
   await page.locator(`[data-pick="see:${recordChange(site)}"]`).click();
   assert.equal((await record(0)).collected.length,i+1,'the right observation saves the record once');
   if(i===0){await page.locator('[data-period="0"]').click();assert.equal(await page.locator('.pc').getAttribute('data-focus'),'0');await page.locator('[data-period="1"]').click();assert.equal((await record(0)).collected.length,1);await page.reload();assert.equal((await record(0)).collected.length,1);}
@@ -115,15 +116,15 @@ try{
  await page.reload();assert.equal((await record(0)).collected.length,observedSites.length);assert.equal(await page.locator('.concept-dialog').count(),0);checks.push('observation answer with three-step hints, duplicate input, next site and refresh');
  });await part(1,async()=>{
  // 2026-12-25: a red pencil loop marks one place on the record first, then one stamp says whether the sentence may stand on it.
- await load(1);const feedback=page.locator('.activity-feedback');
+ await load(1);
  for(let i=0;i<observedSites.length;i++){
   const site=evidenceSites[observedSites[i]],place=`[data-find="${findAnswers(site)[0]}"]`,stamp=`[data-answer="${site.climate?0:1}"]`;
   assert.equal(await page.locator('.check').isDisabled(),true);assert.equal(await page.locator('[data-answer]').count(),0,'the stamps come after the place is found');
   if(site.id==='cold')await page.locator('[data-bell]').click();
-  if(i===0){for(const [n,hint] of [/1991년은 해 2개예요/,/네 칸을 견줘요/,/네 칸만 봐요/].entries()){await page.locator('[data-find="0"]').click();assert.match(await feedback.innerText(),hint,'find hint '+(n+1));}assert.equal((await record(1)).found,undefined);}
+  if(i===0){for(const hint of [/1991년은 해 2개예요/,/네 칸을 견줘요/,/네 칸만 봐요/]){await page.locator('[data-find="0"]').click();await page.locator(place).click({force:true});assert.equal((await record(1)).found,undefined,'after a miss the right place rests too');await lookAgain(page,'click',hint);}}
   if(i===1){await page.locator(place).focus();await page.keyboard.press('Enter');}else await page.locator(place).click();
   assert.equal((await record(1)).found,true);await page.locator(stamp).waitFor();await page.waitForTimeout(650);
-  if(i===0){await page.locator('[data-answer="1"]').click();assert.equal(!!(await record(1)).checked,false);assert.match(await feedback.innerText(),/그림 아래에 적힌 글자/);assert.equal((await record(1)).round,0);await drag(stamp,'.s2-note',true);}
+  if(i===0){await page.locator('[data-answer="1"]').click();assert.equal(!!(await record(1)).checked,false);assert.equal((await record(1)).round,0);await lookAgain(page,'click',/그림 아래에 적힌 글자/);await drag(stamp,'.s2-note',true);}
   else if(i===1){await page.locator(stamp).focus();await page.keyboard.press('Enter');}else await page.locator(stamp).click();
   assert.equal((await record(1)).checked,true);assert.equal((await record(1)).round,i,'answer feedback stays until deliberate next');
   if(i===1)assert.equal(await page.locator('.check').evaluate(e=>e===document.activeElement),true,'keyboard focus follows the completed answer');
@@ -142,13 +143,13 @@ try{
   else if(i===2){await page.locator('[data-spot="0"]').focus();await page.keyboard.press('Enter');}
   else await page.locator('[data-spot="0"]').click();
   await page.locator('[data-resource]').first().waitFor();assert.deepEqual((await record(2)).spotted,scannedScenes.slice(0,i+1));await page.waitForTimeout(650);
-  if(i===0){await page.reload();await page.locator('[data-resource="1"]').click();assert.equal((await record(2)).collected.length,0);await page.waitForTimeout(1100);/* the drone flies back from the wrong capsule */await drag('.s3-drone','[data-resource="0"]');}
+  if(i===0){await page.reload();await page.locator('[data-resource="1"]').click();assert.equal((await record(2)).collected.length,0);await lookAgain(page);await drag('.s3-drone','[data-resource="0"]');}
   else await page.locator(`[data-resource="${humanSites[scene].answer}"]`).click();
   assert.equal((await record(2)).collected.length,i+1);if(i<scannedScenes.length-1)await page.locator('.next-site').click();
  }
  await page.locator('.submit').click();await video(2);checks.push('resource investigation follows remaining sites with immediate feedback');
  });await part(3,async()=>{
- await load(3,{round:3,links:[]});await page.locator('[data-link="1"]').click();assert.equal(!!(await record(3)).checked,false);await page.locator('[data-voice="retry-3"]').waitFor();await drag('[data-link="0"]','.s4-gap');assert.equal((await record(3)).checked,true);await page.locator('.check').click();await video(3);
+ await load(3,{round:3,links:[]});await page.locator('[data-link="1"]').click();assert.equal(!!(await record(3)).checked,false);/* 2026-12-26: a trip to the map does not open the planks */assert.equal(await page.locator('[data-voice="retry-3"]').count(),0,'the hint and its voice wait for the look');await page.evaluate(()=>{location.hash='#map';});await page.locator('#map-viewport').waitFor();await page.evaluate(()=>{location.hash='#activity/3';});await lookAgain(page,'click',/둘 다 이어 주는/);await page.locator('[data-voice="retry-3"]').waitFor();await drag('[data-link="0"]','.s4-gap');assert.equal((await record(3)).checked,true);await page.locator('.check').click();await video(3);
  });await part(4,async()=>{
  await load(4);assert.equal(await page.locator('.water-level').count(),0);
  for(let i=0;i<experimentLevels.length;i++){
@@ -156,16 +157,18 @@ try{
   assert.equal((await record(4)).ran,true);assert.equal((await record(4)).level,experimentLevels[i]);assert.equal(await page.locator('[data-reflect]').count(),0);
   if(i===0){await page.screenshot({path:out+'/water-result.png'});await page.reload();assert.equal((await record(4)).ran,true);}
   // The next button opens when the water is still, and waits a moment for the result to be read.
-  await page.locator('.next:not(:disabled)').waitFor();await page.waitForTimeout(650);await page.locator('.next').click();
+  await page.locator('.next:not(:disabled)').waitFor();await page.waitForTimeout(650);await page.locator('.next').click({force:true});assert.equal((await record(4)).ran,true,'the lands that came out otherwise are looked at first');await lookAgain(page);await page.locator('.next').click();
  }
  await video(4);assert.deepEqual((await record(4)).trials.map(t=>t.level),experimentLevels);assert.deepEqual((await record(4)).trials[0].prediction,['school']);checks.push('three preset experiments preserve predictions and result reading across refresh');
  });await part(5,async()=>{
- await load(5,{round:3,chains:[],order:[]});await page.locator('[data-part="2"]').click();assert.deepEqual((await record(5)).order,[2]);await page.locator('[data-remove="0"]').click();assert.deepEqual((await record(5)).order,[]);await drag('[data-part="1"]','[data-remove="0"]',true,true);assert.deepEqual((await record(5)).order,[]);await drag('[data-part="1"]','[data-remove="0"]',true);await drag('[data-part="0"]','[data-remove="1"]',true);await drag('[data-part="2"]','[data-remove="2"]',true);assert.equal(!!(await record(5)).checked,false);await page.locator('.s6-show').waitFor();await page.locator('.s6-desk').waitFor();await drag('[data-remove="1"] .s6-film','[data-remove="0"]',true);assert.deepEqual((await record(5)).order,[0,1,2]);assert.equal((await record(5)).checked,true);await page.locator('.check').click();await video(5);checks.push('touch cancellation, wrong order and instant completion after reorder');
+ await load(5,{round:3,chains:[],order:[]});await page.locator('[data-part="2"]').click();assert.deepEqual((await record(5)).order,[2]);await page.locator('[data-remove="0"]').click();assert.deepEqual((await record(5)).order,[]);await drag('[data-part="1"]','[data-remove="0"]',true,true);assert.deepEqual((await record(5)).order,[]);await drag('[data-part="1"]','[data-remove="0"]',true);await drag('[data-part="0"]','[data-remove="1"]',true);await drag('[data-part="2"]','[data-remove="2"]',true);assert.equal(!!(await record(5)).checked,false);await page.locator('.s6-show').waitFor();await page.locator('.s6-desk').waitFor();await lookAgain(page);await drag('[data-remove="1"] .s6-film','[data-remove="0"]',true);assert.deepEqual((await record(5)).order,[0,1,2]);assert.equal((await record(5)).checked,true);await page.locator('.check').click();await video(5);checks.push('touch cancellation, wrong order and instant completion after reorder');
  });await part(6,async()=>{
- await load(6,{round:4,choices:[0,0,0,0,0,0]});await settle();await drag('.s7-hero','.s7-zone[data-to="2"]',true);assert.equal((await record(6)).picked,2,'the squirrel is carried to a place');await page.locator('.s7-ouch').waitFor();assert.equal(await page.locator('.next').isDisabled(),true);await page.locator('[data-choice="1"]').click();assert.equal((await record(6)).round,4,'safe alternatives remain explorable');await page.locator('[data-choice="0"]').click();await page.locator('.next').click();await video(6);assert.equal((await record(6)).choices[6],0,'the answer is kept at the scene\'s own place');checks.push('unsafe choices blocked and shuffled choices retain semantic records');
+ await load(6,{round:4,choices:[0,0,0,0,0,0]});await settle();await drag('.s7-hero','.s7-zone[data-to="2"]',true);assert.equal((await record(6)).picked,2,'the squirrel is carried to a place');await page.locator('.s7-ouch').waitFor();assert.equal(await page.locator('.next').isDisabled(),true);await lookAgain(page);await page.locator('[data-choice="1"]').click();assert.equal((await record(6)).round,4,'safe alternatives remain explorable');await lookAgain(page);/* what a wasteful choice adds is pressed before it is kept or changed */await page.locator('[data-choice="0"]').click();await page.locator('.next').click();await video(6);assert.equal((await record(6)).choices[6],0,'the answer is kept at the scene\'s own place');checks.push('unsafe choices blocked and shuffled choices retain semantic records');
  });await part(7,async()=>{
- await load(7,{round:3,comparisons:[]},{6:{done:true,workComplete:true,choices:Array(10).fill(1)}});assert.equal(await page.locator('.s8-cloth').count(),2,'the weights stay under the cloth until a pan is picked');await page.locator('[data-pin]').click();await page.locator('[data-pin]').waitFor({state:'detached'});assert.equal((await record(7)).unpinned,true);await page.waitForTimeout(650);await page.getByRole('button',{name:'A의 선택',exact:true}).click();assert.equal(!!(await record(7)).checked,false);await page.locator('[data-voice="retry-7"]').waitFor();await page.getByRole('button',{name:'B의 선택',exact:true}).click();assert.equal((await record(7)).checked,true);await page.locator('.check').click();await page.locator('[data-practice="1"]').click({force:true});assert.equal(await page.locator('.submit').isDisabled(),true,'a pledge needs its reason');await page.locator('[data-reason="electricity"]').click();assert.equal((await record(7)).practiceReason,'electricity');await page.locator('.pledge-card').waitFor();await page.locator('[data-practice="3"]').click({force:true});assert.equal((await record(7)).practiceReason,undefined,'another action asks for its own reason');await page.locator('[data-reason="things"]').click();await page.locator('.pledge-card').waitFor();await page.locator('.submit').click();await video(7);checks.push('the balance tips by the record, a wrong pan can be tried again, and the pledge keeps one reason');
+ await load(7,{round:3,comparisons:[]},{6:{done:true,workComplete:true,choices:Array(10).fill(1)}});assert.equal(await page.locator('.s8-cloth').count(),2,'the weights stay under the cloth until a pan is picked');await page.locator('[data-pin]').click();await page.locator('[data-pin]').waitFor({state:'detached'});assert.equal((await record(7)).unpinned,true);await page.waitForTimeout(650);await page.getByRole('button',{name:'A의 선택',exact:true}).click();assert.equal(!!(await record(7)).checked,false);await lookAgain(page);await page.locator('[data-voice="retry-7"]').waitFor();await page.getByRole('button',{name:'B의 선택',exact:true}).click();assert.equal((await record(7)).checked,true);await page.locator('.check').click();await page.locator('[data-practice="1"]').click({force:true});assert.equal(await page.locator('.submit').isDisabled(),true,'a pledge needs its reason');await page.locator('[data-reason="electricity"]').click();assert.equal((await record(7)).practiceReason,'electricity');await page.locator('.pledge-card').waitFor();await page.locator('[data-practice="3"]').click({force:true});assert.equal((await record(7)).practiceReason,undefined,'another action asks for its own reason');await page.locator('[data-reason="things"]').click();await page.locator('.pledge-card').waitFor();await page.locator('.submit').click();await video(7);checks.push('the balance tips by the record, a wrong pan can be tried again, and the pledge keeps one reason');
  });const good=['shade','pond','shade','pond','trees','trees'];await part(8,async()=>{
+ // 2026-12-26: a plan that leaves much heat or rain on a plot is looked at once before it is kept; the good one below is kept at once.
+ await load(8,{plan:Array(6).fill('trees')});await page.locator('.submit').click();assert.equal((await record(8)).done,undefined);await lookAgain(page);await page.locator('.submit').click();await video(8);
  await load(8);await page.locator('[data-tool="pond"]').click();await page.locator('[data-district="0"]').click();assert.equal((await record(8)).plan[0],'pond');const version=(await record(8)).version;await page.waitForTimeout(500);/* two quick taps on a plot count as one */await page.locator('[data-district="0"]').click();assert.ok((await record(8)).version>version);assert.equal((await record(8)).plan[0],null,'tapping the same facility again takes it out');assert.equal(await page.locator('[data-tool="erase"]').count(),0);
  for(let i=0;i<6;i++)await drag(`[data-tool="${good[i]}"]`,`[data-district="${i}"]`,i===0);
  assert.deepEqual((await record(8)).plan,good);await page.locator('[data-tool="refuge"]').click();await page.locator('[data-district="0"]').click();assert.equal((await record(8)).plan[0],'refuge');await page.locator('[data-district="1"]').dblclick();assert.equal((await record(8)).plan[1],'pond','over-budget replacement leaves the original facility, a double tap too');

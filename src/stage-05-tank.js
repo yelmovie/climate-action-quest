@@ -22,7 +22,7 @@ export function landResults(level,prediction){
 export function resultWords(level,prediction){
  const lands=landResults(level,prediction),off=lands.filter(l=>l.same===false).length;
  return {title:`${count(lands.filter(l=>l.wet).length)} 곳에 물이 닿았어요!`,
-  line:lands[0].same===null?'낮은 땅부터 차례로 닿았어요.':off?`내 예상과 다른 ${count(off)} 곳을 새로 알았어요!`:'내 예상과 모두 같아요!'};
+  line:lands[0].same===null?'낮은 땅부터 차례로 닿았어요.':off?`내 예상과 다른 ${count(off)} 곳을 눌러 확인해요!`:'내 예상과 모두 같아요!'};
 }
 export function waterFeedback(round){
  const dry=coastDistricts.find(d=>d.height>experimentLevels[round])?.name;
@@ -30,13 +30,13 @@ export function waterFeedback(round){
   `물과 높이가 같은 땅까지 물이 닿았어요. 한 칸 더 높은 ‘${dry}’에는 안 닿았어요.`,
   `얼음이 많이 녹을수록 더 높은 땅까지 물이 닿아요. ‘${dry}’에만 안 닿았어요.`][round];
 }
-/** observe: autoplay may run the water without a prediction; none is made up for the learner. */
-export function runWater(ctx,observe=false){
- const {rec}=ctx;if(rec.ran||rec.round>=experimentLevels.length||(!observe&&!rec.prediction?.length))return;
+/** The water rises only for flags the learner has planted, in autoplay too (2026-12-26). */
+export function runWater(ctx){
+ const {rec}=ctx;if(rec.ran||rec.round>=experimentLevels.length||!rec.prediction?.length)return;
  rec.ran=true;rec.level=experimentLevels[rec.round];rec.feedback=waterFeedback(rec.round);ctx.commit();ctx.draw();
 }
 
-// Autoplay may have run all three without a prediction; the summary then claims none.
+// Until 2026-12-26 autoplay could run all three without a prediction: such a save claims none.
 export const summaryOf=trials=>`물 높이를 ${count(experimentLevels.length)} 번 바꾸어 낮은 땅부터 물이 닿는 것을 ${arr(trials).some(t=>arr(t?.prediction).length)?'보고, 내 예상과 견주었어요':'보았어요'}.`;
 const NOTE='땅 높이와 물 높이는 놀이로 만든 칸이에요. 실제 바닷물 높이나 어느 해의 모습을 알려 주는 값이 아니에요.';
 const FLAG_FIRST='먼저 물이 닿을 것 같은 땅에 깃발을 꽂아요.';
@@ -47,7 +47,7 @@ const band=(side,lands,text)=>lands?`<div class="s5-band s5-${side}${lands===1?'
 const seen=new WeakMap();let planted='',carried=false;
 
 export function tankStage(ctx){
- const {host,commit,effect,announce,on,frame,draw,b,signal,recordRound,replay}=ctx,rec=ctx.rec,total=experimentLevels.length;
+ const {host,commit,gate,rests,effect,announce,on,frame,draw,b,signal,recordRound,replay}=ctx,rec=ctx.rec,total=experimentLevels.length;
  rec.round=bounded(rec.round,total);rec.trials=arr(rec.trials);
  if(rec.round>=total)return replay(summaryOf(rec.trials));
  const level=experimentLevels[rec.round],look=tankRounds[rec.round],flags=arr(rec.prediction),ran=!!rec.ran,lands=landResults(level,flags),affected=waterAffected(level),words=resultWords(level,flags);
@@ -59,7 +59,7 @@ export function tankStage(ctx){
  // In autoplay the picture waits for nobody, so the show is shorter and follows the chosen speed.
  const pace=auto?.7/ctx.playback.snapshot.speed:1,n=affected.length,ice=Array(look.ice>2?2:1).fill(sprite('lab',!done?'ice1':look.ice>1?'ice3':'ice2')).join('');
  const land=(d,i)=>{const flag=flags.includes(d.id),{wet,same}=lands[i];
-  return `<button type="button" class="s5-land${flag?' selected':''}${done&&wet?' flooded':''}" data-predict="${d.id}" data-quiet aria-pressed="${flag}" aria-label="${d.name}, 땅 높이 ${count(d.height)} 칸${flag?', 깃발을 꽂았어요':''}${done?wet?', 물이 닿았어요':', 물이 안 닿았어요':''}" style="--i:${i};--h:${d.height}" ${ran?'disabled':''}><img class="s5-place" src="${conceptArt[d.id].src}" alt="" width="640" height="480" draggable="false"><i class="s5-rock"></i>${flag?`<i class="s5-flag${pop===d.id?' s5-pop':''}">${sprite('lab','flag')}</i>`:''}${!done||same===null?'':same?`<i class="s5-mark">${sprite('gauges','star')}</i>`:'<em class="s5-mark s5-new">새 발견</em>'}<b class="s5-name">${d.name}</b></button>`;};
+  return `<button type="button" class="s5-land${flag?' selected':''}${done&&wet?' flooded':''}" data-predict="${d.id}" data-quiet aria-pressed="${flag}" aria-label="${d.name}, 땅 높이 ${count(d.height)} 칸${flag?', 깃발을 꽂았어요':''}${done?wet?', 물이 닿았어요':', 물이 안 닿았어요':''}" style="--i:${i};--h:${d.height}" ${ran&&!(done&&same===false)?'disabled':''}><img class="s5-place" src="${conceptArt[d.id].src}" alt="" width="640" height="480" draggable="false"><i class="s5-rock"></i>${flag?`<i class="s5-flag${pop===d.id?' s5-pop':''}">${sprite('lab','flag')}</i>`:''}${!done||same===null?'':same?`<i class="s5-mark">${sprite('gauges','star')}</i>`:'<em class="s5-mark s5-new">새 발견</em>'}<b class="s5-name">${d.name}</b></button>`;};
  frame('물이 닿을 땅을 예상하고 실험해요',look.ask,stage({art:'lab',cls:`s5 s5-${look.sky} s5-${look.flow}${ran||flags.length?'':' s5-asking'}${show?' s5-show':''}${done?' s5-done':''}`,
   board:boardOf('lab',done?`<h2>${words.title}</h2><p>${words.line}</p>`:`<h2>${look.ask}</h2>`),
   scene:`<i class="s5-light"></i><div class="s5-tank" style="--sea:${TANK.sea};--floor:${TANK.floor};--step:${TANK.step};--hill:${TANK.hill};--goal:${level};--level:${rec.level};--n:${n};--t:-${Math.round(performance.now()%6000)}ms">
@@ -78,15 +78,16 @@ export function tankStage(ctx){
  on('[data-predict]','click',e=>toggle(e.currentTarget.dataset.predict));
  on('.run','click',()=>runWater(ctx));
  on('.s5-lamp','click',()=>light());
- on('.s5-lamp,.s5-spare','pointerdown',e=>{if(e.isTrusted)ctx.playback?.pause();});
+ on('.s5-lamp','pointerdown',e=>{if(e.isTrusted)ctx.playback?.pause();});
  bindDrag(root,{signal,items:'.s5-lamp,.s5-spare',zones:el=>el.matches('.s5-lamp')?'.s5-ice':'[data-predict]:not(.selected)',drop:(el,zone)=>el.matches('.s5-lamp')?light(true):toggle(zone.dataset.predict)});
  // Autoplay presses the button in code; a hand waits until the water is still and the result can be read.
  on('.next','click',e=>{
-  if(!rec.ran||(e.isTrusted&&(show||tooSoon())))return;
+  if(!rec.ran||rests()||(e.isTrusted&&(show||tooSoon())))return;
   rec.trials.push({level,prediction:[...flags],affected:[...affected]});rec.round++;rec.level=0;rec.prediction=[];rec.ran=false;delete rec.reflection;rec.feedback='';recordRound(total,summaryOf(rec.trials));
  });
  const told=()=>{if(document.activeElement===document.body)host.querySelector('.next')?.focus({preventScroll:true});announce(`${words.title} ${words.line} ${rec.feedback}`);};
- if(started&&!flags.length)effect('experiment'); // with flags the button has already played it
+ // Every land that turned out otherwise than its flag said is pressed once before the way on opens.
+ if(done)gate('flags:'+rec.round,{pick:'.next',look:'.s5-land:enabled',each:true,shut:true,sign:'.s5-new',line:'',seen:el=>{effect('place');announce(el.getAttribute('aria-label'));return el.querySelector('.s5-place');}});
  if(show)rise();else if(started)told();
 
  async function rise(){

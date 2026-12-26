@@ -35,13 +35,15 @@ const CUTS={
  page:[{transform:'perspective(900px) rotateY(75deg)',transformOrigin:'0 50%',opacity:.3},{transform:'perspective(900px) rotateY(0deg)',transformOrigin:'0 50%',opacity:1}],
 };
 const ARROW='<svg class="s6-arrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M5 21h26V7l25 23-25 23V39H5z"/></svg>';
+// How the loose films lie: never in the right order, from the left or from the right (2026-12-26).
+export const LAID=[3,1,5,6];
 const SUMMARY='생활 영향 두 가지와 환경 영향 두 가지를 원인부터 결과까지 연결했어요.';
 
 // Kept outside the stage because every redraw builds the screen again: the show about to run, the view the camera came from, the film already carried in.
-let onAir=null,view='',served=-1;
+let onAir=null,view='',served=-1,opener=null; // opener: the film that stood first in the last show
 
 export function theaterStage(ctx){
- const {host,state,commit,tier,effect,on,frame,draw,replay,recordRound,b,signal}=ctx,rec=ctx.rec,total=effectChains.length;
+ const {host,state,commit,tier,gate,rests,effect,on,frame,draw,replay,recordRound,b,signal}=ctx,rec=ctx.rec,total=effectChains.length;
  rec.round=bounded(rec.round,total);rec.chains=arr(rec.chains);
  if(rec.round>=total){replay(SUMMARY);return;}
  const item=effectChains[rec.round],film=FILMS[rec.round],labels=effectLabels.map(text=>text.split(' · '));
@@ -62,7 +64,7 @@ export function theaterStage(ctx){
  const look=now==='desk'&&!places.includes(null)&&(rec.tries?.['order:'+rec.round]||0)>1?firstWrong(places):-1;
  const strip=now==='end'?'':`<div class="s6-strip" role="group" aria-label="영사기에 끼운 차례"><i class="s6-gate" aria-hidden="true"></i>${places.map((n,i)=>`<button type="button" class="s6-slot ${n===null?'':'s6-full'} ${look===i?'s6-look':''}" data-remove="${i}" ${show?'disabled':''} aria-label="${i+1}번째 칸, ${labels[i][1]}: ${n===null?'비어 있어요':item.parts[n]+(show?'':' 누르면 빼요.')}"><b class="s6-plate"><i>${i+1}</i>${labels[i][1]}</b><span class="s6-window" data-n="${i+1}" data-name="${labels[i][1]}">${n===null?'':`<span class="s6-film">${reel(n)}</span>`}</span></button>`).join('')}</div>`;
  const told=places.map((n,i)=>n===null?'':`<p class="${look===i?'s6-look':''}"><i>${i+1}</i><b>${labels[i][1]}</b>${item.parts[n]}</p>`).join('');
- const tray=now==='desk'?`<div class="s6-told" aria-hidden="true">${told}</div>${film.enter==='hang'?'<i class="s6-rope" aria-hidden="true"></i>':''}${activityChoiceOrder(rec.round+2).map((n,i)=>`<span class="s6-spot" style="--i:${i}">${places.includes(n)?'':`<button type="button" class="st-pick st-ready s6-can" data-part="${n}" style="--wait:${i*.3}s" aria-label="필름: ${item.parts[n]}"><span class="s6-film">${reel(n)}</span></button>`}</span>`).join('')}`:'';
+ const tray=now==='desk'?`<div class="s6-told" aria-hidden="true">${told}</div>${film.enter==='hang'?'<i class="s6-rope" aria-hidden="true"></i>':''}${activityChoiceOrder(LAID[rec.round]).map((n,i)=>`<span class="s6-spot" style="--i:${i}">${places.includes(n)?'':`<button type="button" class="st-pick st-ready s6-can" data-part="${n}" style="--wait:${i*.3}s" aria-label="필름: ${item.parts[n]}"><span class="s6-film">${reel(n)}</span></button>`}</span>`).join('')}${opener===null||!rec.tries?.['order:'+rec.round]?'':`<button type="button" class="st-pick s6-can s6-again" aria-label="맨 앞에 놓은 장면 다시 보기: ${item.parts[opener]} 이 일이 가장 먼저 일어났을까요?"><span class="s6-film">${reel(opener)}</span><b class="st-label">이 일이 가장 먼저 일어났을까요?</b></button>`}`:'';
  const screen=now==='end'?`<div class="s6-screen"><ol class="s6-story">${item.parts.map((text,i)=>`<li style="--i:${i}"><b>${labels[i][0]}</b><span class="s6-frame">${picture(i)}</span><span>${text}</span></li>`).join(ARROW)}</ol>${[3,20,80,97].map((x,i)=>sprite('gauges','star','s6-star',`--x:${x}%;--i:${i}`)).join('')}</div>`:show?'<div class="s6-screen"></div>':'';
  const art=`<i class="s6-drape s6-left"></i><i class="s6-drape s6-right"></i>${film.props.map(([sheet,pose],i)=>`<span class="s6-prop ${i?'s6-right':'s6-left'}">${sprite(sheet,pose)}</span>`).join('')}<i class="s6-dim"></i>`;
  const front=`${screen}${show?'<i class="s6-beam" aria-hidden="true"></i>':''}${now==='end'?'':'<svg class="s6-lead" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="s6-tape" d="M100 0C52 0 4 30 0 100L16 100C22 74 56 64 100 64Z"/><path class="s6-holes" d="M100 5C56 6 10 34 3 100"/><path class="s6-holes" d="M100 59C54 59 20 70 13 100"/></svg>'}
@@ -74,11 +76,13 @@ export function theaterStage(ctx){
  function settle(next){
   rec.order=packed(next);rec.checked=false;
   if(next.includes(null)){rec.feedback='';commit();draw();host.querySelector('[data-part]')?.focus({preventScroll:true});return;}
-  judge(next);commit();onAir=next;draw();
+  judge(next);commit();onAir=next;opener=next[0];draw();
  }
- on('[data-part]','click',e=>{if(rec.checked)return;const next=putFilm(places,+e.currentTarget.dataset.part);if(next===places)return;effect('connect');settle(next);});
- on('[data-remove]','click',e=>{const at=+e.currentTarget.dataset.remove;if(rec.checked||places[at]===null)return;effect('tap');settle(takeFilm(places,at));});
- on('.check','click',()=>{if(!rec.checked)return;rec.chains.push({source:item.source,kind:item.kind,parts:[...item.parts]});rec.round++;rec.order=[];rec.checked=false;rec.feedback='';recordRound(total,SUMMARY);});
+ // After a wrong show the first scene is looked at once more, on its own, before the films can be moved again.
+ if(now==='desk')gate('order:'+rec.round,{pick:'[data-part],[data-remove]',look:'.s6-again'});
+ on('[data-part]','click',e=>{if(rec.checked||rests())return;const next=putFilm(places,+e.currentTarget.dataset.part);if(next===places)return;effect('connect');settle(next);});
+ on('[data-remove]','click',e=>{const at=+e.currentTarget.dataset.remove;if(rec.checked||places[at]===null||rests())return;effect('tap');settle(takeFilm(places,at));});
+ on('.check','click',()=>{if(!rec.checked)return;rec.chains.push({source:item.source,kind:item.kind,parts:[...item.parts]});rec.round++;rec.order=[];rec.checked=false;rec.feedback='';opener=null;recordRound(total,SUMMARY);});
  if(now==='desk')bindDrag(host.querySelector('.stage'),{signal,items:'[data-part],.s6-slot .s6-film',zones:el=>el.matches('[data-part]')?'[data-remove]':`[data-remove]:not([data-remove="${el.closest('[data-remove]').dataset.remove}"]),.st-tray`,drop(el,zone){
   const film=+(el.dataset.part??places[+el.closest('[data-remove]').dataset.remove]),at=zone.dataset.remove;
   effect('connect');settle(at===undefined?takeFilm(places,places.indexOf(film)):putFilm(places,film,+at));
@@ -103,6 +107,6 @@ export function theaterStage(ctx){
    }else await wait(500,signal);
    if(signal.aborted)return;
   }
-  effect(right?'success':'retry');draw();host.querySelector(right?'.check':'[data-remove]')?.focus({preventScroll:true});
+  effect(right?'success':'retry');draw();host.querySelector(right?'.check':'.s6-again')?.focus({preventScroll:true});
  }
 }

@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {facilities,cityDistricts,CITY_BUDGET} from '../src/activity-data.js';
 import {evaluateCity,planCost} from '../src/activity-core.js';
 import {PLOTS,boxOf,leftOn,easedOn,place,stillTapping,brickRows,plotsHtml} from '../src/island-board.js';
+import {muchLeft} from '../src/stage-09-island.js';
+import {cityTestGaps,PLOT_LIMIT} from '../src/activity-rules.js';
 
 const good=['shade','pond','shade','pond','trees','trees'];
 
@@ -71,5 +73,14 @@ test('words on the two island screens stay easy',async()=>{
  for(const file of ['island-board.js','stage-09-island.js','stage-10-storm.js']){
   const text=await readFile(new URL('../src/'+file,import.meta.url),'utf8');
   assert.doesNotMatch(text,/경향|근거|추세|기준점|장기적|확정/,file);
+ }
+});
+
+test('a plan that leaves much danger names the plots to look at; a careful plan is kept at once',()=>{
+ assert.deepEqual(muchLeft(good),[]);
+ const same=muchLeft(cityDistricts.map(()=>'trees'));assert.deepEqual(same.map(m=>cityDistricts[m.i].name),['낮은 주택가','강변 산책길']);
+ for(const f of facilities)for(const {i,line} of muchLeft(cityDistricts.map(()=>f.id))){
+  const left=leftOn(f.id,i);assert.ok(Math.max(left.heat,left.rain)>PLOT_LIMIT);assert.ok(line.startsWith(cityDistricts[i].name)&&line.includes(`${left.heat>PLOT_LIMIT?left.heat:left.rain}단계`),line);
+  assert.ok(facilities.every(x=>!line.includes(x.name)),'it never says what to build');
  }
 });

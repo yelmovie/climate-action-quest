@@ -74,7 +74,7 @@ function pencilOn({root,signal,area,targets,pick,over=()=>{}}){
 }
 
 export function recordStage(ctx){
- const {host,commit,tier,say,effect,announce,on,frame,draw,finish,replay,b,signal}=ctx,rec=ctx.rec,just=fresh;fresh='';
+ const {host,commit,tier,gate,rests,say,effect,announce,on,frame,draw,finish,replay,b,signal}=ctx,rec=ctx.rec,just=fresh;fresh='';
  rec.round=bounded(rec.round,TOTAL);rec.answers=arr(rec.answers);
  const step=stepOf(rec);if(step==='done'){replay(SUMMARY);return;}
  const site=evidenceSites[observedSites[rec.round]],r=site&&RECORDS[site.id],side=rec.round%2?'s2-flip':'',progress=`판단 ${rec.round+1} / ${TOTAL}`;
@@ -102,7 +102,7 @@ export function recordStage(ctx){
    front:owl('owl-peer')+magpie('magpie')+`<section class="s2-sheet" aria-label="까치가 가져온 기록">${pictureChart(site,{find:true})}${r.trick==='bell'?`<button type="button" class="s2-bell st-ready" data-bell data-quiet aria-label="종 울리기">${sprite('desk','bell')}</button>`:r.trick==='level'?'<i class="s2-line" aria-hidden="true"></i>':''}</section>`+PENCIL});
   const root=$('.stage'),sheet=$('.s2-sheet'),bird=$('.s2-magpie');
   const look=els=>{
-   if(!open){ring();return;}const places=els.map(el=>+el.dataset.find),wrong=places.find(i=>!right.includes(i));
+   if(!open){ring();return;}if(rests())return;const places=els.map(el=>+el.dataset.find),wrong=places.find(i=>!right.includes(i));
    if(wrong!==undefined&&places.length>1){say('한 칸에만 동그라미를 쳐요.');return;}
    if(wrong!==undefined){shake(els[0]);pose('owl','owl-think');say(tier('find:'+rec.round,findHints(site,wrong)));return;}
    before=sheet.getBoundingClientRect();fresh='found';rec.found=true;rec.feedback=`찾았어요! ${foundLine(site)} 이제 쪽지에 도장을 찍어요.`;commit();effect('collect');draw();announce(rec.feedback);
@@ -113,6 +113,7 @@ export function recordStage(ctx){
    if(r.trick==='frost')el?.classList.add('s2-melted');
    if(r.trick==='level'){const line=$('.s2-line');line.classList.toggle('s2-on',!!el);if(el)line.style.translate=`0 ${el.querySelector('.pc-fill').getBoundingClientRect().top-sheet.getBoundingClientRect().top}px`;}
   }});
+  gate('find:'+rec.round,{pick:'[data-find]',look:'.pc-group > h3',each:true,seen:el=>el.parentElement});
   filed();arrive(sheet,r.from,{delay:just==='filed'?260:0});play($('.s2-pencil'),[{opacity:0},{opacity:1}],{duration:220,delay:760,fill:'both'},signal);
   if(r.trick==='level')sheet.querySelectorAll('.pc-fill').forEach((el,i)=>play(el,[{scale:'1 0'},{scale:'1 1'}],{duration:520,delay:700+i*120,easing:'ease-out',fill:'both'},signal));
   if(open)play(bird,[{translate:side?'-70% 0':'70% 0'},{translate:'0 -14%',offset:.6},{translate:'0 0'}],{duration:620,delay:180,fill:'both'},signal);
@@ -121,7 +122,7 @@ export function recordStage(ctx){
   async function ring(){
    if(open)return;open=true;effect('connect');const bell=$('.s2-bell');
    await play(bell.firstElementChild,[{rotate:'0deg'},{rotate:'-13deg'},{rotate:'11deg'},{rotate:'-7deg'},{rotate:'0deg'}],440,signal);
-   if(signal.aborted)return;root.classList.remove('s2-waiting');bell.remove();$('.st-board').innerHTML=words;$('.activity-feedback').textContent=how;announce(r.ask);
+   if(signal.aborted)return;root.classList.remove('s2-waiting');bell.remove();$('.st-board').innerHTML=words;if(!rec.feedback)$('.activity-feedback').textContent=how;announce(r.ask);
    play(bird,[{translate:'90% 0'},{translate:'30% -22%'},{translate:'0 0'}],{duration:560},signal);
    play($('.pc-now'),[{translate:'60% -70%',rotate:'14deg',opacity:0},{translate:'0 0',rotate:'0deg',opacity:1}],{duration:620,easing:spring},signal);
   }
@@ -135,10 +136,11 @@ export function recordStage(ctx){
   const root=$('.stage'),sheet=$('.s2-sheet'),note=$('.s2-note'),cols=[...sheet.querySelectorAll('.pc-col')];
   findAnswers(site).forEach(i=>{cols[i].classList.add('s2-hit');cols[i].insertAdjacentHTML('beforeend',RING+sprite('gauges','star','s2-star'));});
   const stamp=i=>{
-   if(solved||tooSoon())return;rec.selected=i;rec.checked=i===right;
+   if(solved||tooSoon()||rests())return;rec.selected=i;rec.checked=i===right;
    if(!rec.checked){pose('owl','owl-think');pose('magpie','magpie-puzzled');say(tier('judge:'+rec.round,stampHints(site)));slam(note,i);return;}
    before=sheet.getBoundingClientRect();fresh='stamped';rec.feedback=site.why;commit();effect('success');draw();announce(rec.feedback);
   };
+  if(!solved)gate('judge:'+rec.round,{pick:'[data-answer]',look:'.s2-sheet',name:'기록'});
   on('[data-answer]','click',e=>stamp(+e.currentTarget.dataset.answer));
   bindDrag(root,{signal,items:'[data-answer]',zones:'.s2-note',drop:item=>stamp(+item.dataset.answer)});
   on('.check','click',()=>{
@@ -167,11 +169,12 @@ export function recordStage(ctx){
   if(save.ok)return;
   const root=$('.stage'),grid=$('.s2-pair'),sheets=[...grid.children];
   pencilOn({root,signal,area:grid,targets:'[data-pick]',pick(els){
-   if(els.length>1)return say('한 장에만 동그라미를 쳐요.');const i=+els[0].dataset.pick.split(':')[1];
+   if(rests())return;if(els.length>1)return say('한 장에만 동그라미를 쳐요.');const i=+els[0].dataset.pick.split(':')[1];
    save.picked=i;save.tries++;save.ok=cards[i].supports;
    if(!save.ok){shake(els[0]);pose('owl','owl-think');pose('magpie','magpie-puzzled');say(tier('side',contrastHints()));return;}
    save.firstTry=save.tries===1;rec.feedback=good;commit();effect('success');draw();announce(good);
   }});
+  gate('side',{pick:'[data-pick]',look:'.s2-name',each:true,seen:el=>el.parentElement});
   play($('.s2-pencil'),[{opacity:0},{opacity:1}],{duration:220,delay:760,fill:'both'},signal);
   filed();if(!rec.feedback)sheets.forEach((el,i)=>play(el,[{translate:i?'70% 90%':'-70% 90%',rotate:i?'12deg':'-12deg'},{translate:'0 0',rotate:'0deg'}],{duration:640,delay:i*140+(just?160:0),easing:spring,fill:'both'},signal));
  }

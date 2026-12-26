@@ -3,6 +3,8 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
 import {relationCases,effectChains,dailyCases,dailyRounds,compareCaseIndices} from '../src/activity-data.js';
+import {LIGHT_AT} from '../src/stage-08-scale.js';
+import {lookAgain} from './look-again.mjs';
 
 const require=createRequire(import.meta.url);
 let chromium;try{({chromium}=require('playwright-core'));}catch{({chromium}=require('../.tools/node_modules/playwright-core'));}
@@ -92,7 +94,9 @@ try{
  await load(6);
  for(let round=0;round<dailyRounds.length;round++){
   assert.equal((await record(6)).round??0,round);await page.locator(`[data-choice="${choices[dailyRounds[round]]}"]`).click();
-  await page.locator('.next:not(:disabled)').click(); // it opens when the squirrel has arrived
+  await page.locator('.next:not(:disabled)').waitFor(); // it opens when the squirrel has arrived
+  if(choices[dailyRounds[round]])await lookAgain(page); // what a wasteful choice adds is pressed first
+  await page.locator('.next').click();
   assert.equal((await record(6)).choices[dailyRounds[round]],choices[dailyRounds[round]]);
  }
  const daily=await completed(6);assert.deepEqual(dailyRounds.map(i=>daily.choices[i]),dailyRounds.map(i=>choices[i]));
@@ -101,7 +105,7 @@ try{
  await load(7,{}, {6:daily});
  for(let round=0;round<compareCaseIndices.length;round++){
   assert.equal((await record(7)).round??0,round);
-  const chosen=choices[compareCaseIndices[round]]===0?'A의 선택':'B의 선택';
+  const chosen='AB'[LIGHT_AT[round]]+'의 선택'; // 2026-12-26: the lighter pan changes places whatever was done in activity 7
   if(!round)for(const kind of ['smoke','smoke','crate','crate'])await page.locator(`[data-load="${kind}"]`).click(); // the first pans are loaded by hand
   await page.locator('[data-compare]').first().waitFor();await page.waitForTimeout(650);
   await page.getByRole('button',{name:chosen,exact:true}).click();assert.equal((await record(7)).checked,true);

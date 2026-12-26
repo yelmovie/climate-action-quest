@@ -8,13 +8,14 @@ import {activityGuide,activityAction} from './activity-guide.js';
 import {conceptArt,artImage,effectArt} from './concept-art.js';
 import {stage,boardOf,sprite,keepDots} from './stage-kit.js';
 import {createActivityPlayback} from './activity-playback.js';
+import {createLookAgain} from './look-again.js';
 import {recordLine} from './achievement.js';
 import {escapeText,arr,freshActivityRecord} from './activity-core.js';
 import {toolStage} from './stage-01-tools.js';
 import {recordStage} from './stage-02-records.js';
 import {droneStage} from './stage-03-drone.js';
 import {bridgeStage} from './stage-04-bridge.js';
-import {tankStage,runWater} from './stage-05-tank.js';
+import {tankStage} from './stage-05-tank.js';
 import {theaterStage} from './stage-06-theater.js';
 import {dayStage} from './stage-07-day.js';
 import {scaleStage} from './stage-08-scale.js';
@@ -44,16 +45,20 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   rec.example=example;
   const commit=()=>{state.records[index]=rec;save();};
   // Wrong tries on one question: first where to look, then what to compare, then half of it solved together.
-  const tier=(key,lines)=>{const tries=rec.tries&&typeof rec.tries==='object'?rec.tries:(rec.tries={});tries[key]=(tries[key]||0)+1;return lines[Math.min(tries[key],lines.length)-1];};
+  const tier=(key,lines)=>{const tries=rec.tries&&typeof rec.tries==='object'?rec.tries:(rec.tries={});tries[key]=(tries[key]||0)+1;again.miss(key);return lines[Math.min(tries[key],lines.length)-1];};
+  // A miss also closes the answers until the evidence has been looked at once more. A stage names both with gate(), and every answer asks rests() first.
+  const again=createLookAgain(host,{effect:kind=>effect(kind),announce,changed:()=>{presentActivity();playback?.refresh();},record:()=>rec});
+  const tell=text=>announce(again.first&&text===rec.feedback?again.first:text);
+  const speakRetry=()=>{const retry=`retry-${index}`;if(voiceLines[retry]&&rec.feedback===voiceLines[retry].text)voiceControl(host.querySelector('.guide-message'),retry,{autoplay:true,after:650});}; // the wrong-answer glide rings for 0.62 s first
   const josa=(word,last,open)=>word+((word.charCodeAt(word.length-1)-0xAC00)%28>0?last:open);
   const b=(text,extra='',disabled=false)=>`<button type="button" class="button ${extra}" ${disabled?'disabled':''}>${text}</button>`;
   // A wrong pick keeps a visible mark (dashed, muted, a small shake) and the guide line nudges, so the child sees which try missed without being told the answer.
   let lastPick=null;const cue=effect;
   effect=kind=>{cue(kind);if(kind!=='retry')return;const pick=lastPick;requestAnimationFrame(()=>{if(pick)host.querySelector(pick)?.classList.add('try-again');const line=host.querySelector('.activity-feedback');if(line){line.classList.remove('nudge');void line.offsetWidth;line.classList.add('nudge');}});};
   // The stages live in their own files; this is everything they read from here.
-  const ctx={host,index,state,asset,announce,effect,example,commit,tier,josa,b,on,say,finish,recordRound,frame,draw,reset,replay,icon,get rec(){return rec;},set rec(value){rec=value;},get playback(){return playback;},get signal(){return controller.signal;}};
+  const ctx={host,index,state,asset,announce:tell,effect,example,commit,tier,josa,b,on,gate:(key,look)=>again.ask(key,{signal:controller.signal,...look}),rests:again.rests,again,say,finish,recordRound,frame,draw,reset,replay,icon,get rec(){return rec;},set rec(value){rec=value;},get playback(){return playback;},get signal(){return controller.signal;}};
   function on(selector,event,fn){host.querySelectorAll(selector).forEach(el=>el.addEventListener(event,fn,{signal:controller.signal}));}
-  function say(text,good=false){rec.feedback=text;const el=host.querySelector('.activity-feedback');if(el){el.textContent=text;el.classList.toggle('positive',good);}presentAction();effect(good?'success':'retry');announce(text);commit();}
+  function say(text,good=false){rec.feedback=text;const el=host.querySelector('.activity-feedback');if(el){el.textContent=text;el.classList.toggle('positive',good);}presentAction();effect(good?'success':'retry');tell(text);commit();}
   // 2026-12-22: the completion film loads a moment after the record is kept. Until it is up, the next button that takes the
   // submit button's place ignores taps, so rapid tapping on submit cannot carry the learner past the film.
   let presenting=false;
@@ -77,10 +82,10 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     const key=active&&Object.keys(active.dataset).find(k=>['site','find','answer','resource','link','predict','part','remove','choice','load','practice','compare','tool','district','weather','pick','period','reason'].includes(k));
     const action=active&&['check','next','run','submit','retest','redesign','finish','replay','next-site'].find(c=>active.classList.contains(c));
     const focusSelector=active?.matches('[data-playback]')?'[data-playback]':active?.matches('.playback-speed select')?'.playback-speed select':key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
-    controller?.abort();controller=new AbortController();
+    controller?.abort();controller=new AbortController();again.leave();
     STAGES[index](ctx,predicting());
     enhance();
-    const retry=`retry-${index}`;if(voiceLines[retry]&&rec.feedback===voiceLines[retry].text)voiceControl(host.querySelector('.guide-message'),retry,{autoplay:true,after:650}); // the wrong-answer glide rings for 0.62 s first
+    if(!again.first)speakRetry();
     presentActivity();
     playback?.refresh();
     // The control that was in use may be gone: the keyboard then goes on from the next step, never from the top of the page.
@@ -124,8 +129,10 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       return {key:key+':compare',kind:'compare',progress:(rec.reveal||0)/100,duration:5200};
     }
     if(index===4){
-      if(!rec.ran)return {key:key+':run',kind:'run',target:'.run',observe:!rec.prediction?.length,delay:900};
-      return rec.round===experimentLevels.length-1?{key,kind:'stop'}:{key:key+':result',kind:'advance',target:'.next',delay:4600}/* the water rises for about two of these seconds */;
+      // The flags are the learner's: autoplay waits for the first one and gives time for more. Lands that turned out otherwise are looked at by hand, too.
+      if(!rec.ran)return rec.prediction?.length?{key:`${key}:run:${rec.prediction}`,kind:'run',target:'.run',delay:4000}:{key:key+':flag',kind:'wait'};
+      if(rec.round===experimentLevels.length-1)return {key,kind:'stop'};
+      return again.resting?{key:key+':new',kind:'wait'}:{key:key+':result',kind:'advance',target:'.next',delay:4600}/* the water rises for about two of these seconds */;
     }
     if(index===9){
       if(rec.phase!==0)return {key,kind:'stop'};
@@ -136,7 +143,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   }
   function playbackChange(snapshot){
     const button=host.querySelector('[data-playback]');
-    if(button){button.setAttribute('aria-pressed',String(snapshot.active));button.innerHTML=icon(snapshot.active?'pause':'play')+`<span>${snapshot.waiting?(index===0?'답 기다림':'예상 대기'):snapshot.active?'일시정지':'자동재생'}</span>`;}
+    if(button){button.setAttribute('aria-pressed',String(snapshot.active));button.innerHTML=icon(snapshot.active?'pause':'play')+`<span>${snapshot.waiting?(index===4&&!rec.ran?'예상 대기':'답 기다림'):snapshot.active?'일시정지':'자동재생'}</span>`;}
     host.querySelector('.activity-page')?.classList.toggle('is-playing',snapshot.playing);
   }
   function presentAction(){
@@ -144,14 +151,18 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     // The current action is stated once. A result keeps its reasoning visible;
     // the enabled button and the highlighted control group carry the next step.
     next.textContent='';next.hidden=true;
-    feedback.setAttribute('aria-label',rec.feedback?'내 조작 결과':'지금 할 일');
+    // While the answers rest the line names what is lit. The hint, which is about choosing, comes and is spoken once they open again.
+    const first=again.first;
+    if(first){if(feedback.textContent!==first)feedback.dataset.then=feedback.textContent;feedback.textContent=first;}
+    else if('then' in feedback.dataset){feedback.textContent=feedback.dataset.then;delete feedback.dataset.then;speakRetry();}
+    feedback.setAttribute('aria-label',rec.feedback&&!first?'내 조작 결과':'지금 할 일');
   }
   function presentActivity(){
     // Keep the unmet prerequisite visible on disabled actions.
     host.querySelectorAll('.activity-next .button:disabled').forEach(button=>button.setAttribute('aria-description',instruction()));
-    const next=host.querySelector('.activity-next .button:not(:disabled)');
+    const go=host.querySelectorAll('.activity-next .button'),next=[...go].find(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true');
     host.querySelector('.activity-page').dataset.action=next?'continue':'choose';
-    next?.classList.add('next-action');
+    go.forEach(el=>el.classList.toggle('next-action',el===next));
     presentAction();
     playbackChange(playback?.snapshot||{active:false,playing:false});
   }
@@ -169,14 +180,14 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       const slider=host.querySelector('.compare-slider');if(!slider)return;
       slider.value=String(Math.round(step.progress*100));slider.dispatchEvent(new Event('input',{bubbles:true}));
       if(step.progress===1)slider.dispatchEvent(new Event('change',{bubbles:true}));
-    }else if(index===4&&step.observe)runWater(ctx,true);else{const target=host.querySelector(step.target);if(target&&!target.disabled)target.click();}
+    }else{const target=host.querySelector(step.target);if(target&&!target.disabled)target.click();}
   }});
   host.ownerDocument.addEventListener('visibilitychange',()=>playback.setVisible(!host.ownerDocument.hidden),{signal:lifetime.signal});
   // The next step's button takes the place of the one just pressed: rapid tapping there counts as one tap (2026-12-24).
   let footerTap=-1e9;
   host.addEventListener('click',e=>{const footer=!!e.detail&&!!e.target.closest('.activity-next .button'),quick=footer&&e.timeStamp-footerTap<500;footerTap=footer?e.timeStamp:-1e9;if(quick){e.preventDefault();e.stopImmediatePropagation();}},{signal:lifetime.signal,capture:true});
   // The learner's own hand takes over from autoplay; answering the question it waits for does not.
-  const byHand=e=>e.isTrusted&&(index===0?e.target.closest('.stage,.activity-next')&&!e.target.closest('[data-pick],.s1-asking [data-period]'):index===4?e.target.closest('[data-predict],.s5-lamp,.run,.next'):index===9&&e.target.closest('[data-weather],[data-district],[data-tool],.run,.retest'));
+  const byHand=e=>e.isTrusted&&(index===0?e.target.closest('.stage,.activity-next')&&!e.target.closest('[data-pick],.s1-asking [data-period]'):index===4?e.target.closest('.s5-lamp,.run,.next'):index===9&&e.target.closest('[data-weather],[data-district],[data-tool],.run,.retest'));
   host.addEventListener('pointerdown',e=>{if(byHand(e))playback.pause();},{signal:lifetime.signal,capture:true});
   host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(e.key)&&byHand(e))playback.pause();},{signal:lifetime.signal,capture:true});
   commit();draw();

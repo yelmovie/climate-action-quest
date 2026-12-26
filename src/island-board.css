@@ -85,3 +85,5 @@ button.isl-plot:hover::before, .isl-plot.st-open::before { opacity: .55; }
   .isl-name { bottom: -1.05em; padding: 0 .5em; line-height: 1.2; } .isl-risks { inset: 0 2cqw 3cqh; gap: 0; } .isl-plot:nth-child(n + 4) .isl-risks { top: 9cqh; } .isl-risks .sp { width: min(23cqw, 44cqh); } .isl-beside { inset: auto 0 6cqh auto; } .isl-beside .sp { width: min(22cqw, 42cqh); } .isl-house { bottom: 6cqh; } .isl-out { top: 10cqh; }
 }
 @container stage (max-width: 480px) and (max-height: 480px) { .isl > :is(.isl-key, .isl-beaver) { display: none; } }
+/* Activity 9: the island goes dark and a plot with much heat or rain left stays lit until it has been looked at. */
+.s9.st-shut > .st-art::after { content: ""; position: absolute; z-index: 2; inset: 0; background: #06122480; } .stage .isl-plot.look-here { z-index: 3; box-shadow: none; animation: none; filter: drop-shadow(0 0 9px #ffe45c); } .stage .isl-plot.look-here::before { opacity: .5; } .isl-plot > .look-tag { left: 30cqw; top: 2cqh; translate: -50%; font-size: var(--st-small); } @container plot (max-width: 130px) { .isl-plot > .look-tag { left: 34cqw; padding-inline: .3em; } }

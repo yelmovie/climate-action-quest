@@ -61,7 +61,7 @@ export const beaverAt=(i,no=false)=>{const b=boxOf(i);return `<span class="isl-b
 /** Activity 9: tap a facility and then the plots, or drag it there. Activity 10 (sent): the beaver goes to a plot first, then a facility is picked for it.
  *  save(plan) puts the new plan into the record. */
 export function bindIsland(ctx,save,sent=false){
- const {host,on,commit,draw,effect,josa,signal}=ctx,rec=ctx.rec,root=host.querySelector('.stage');
+ const {host,on,commit,draw,effect,josa,rests,signal}=ctx,rec=ctx.rec,root=host.querySelector('.stage');
  function build(i,tool=rec.tool,dropped=false){
   const was=rec.plan,d=cityDistricts[i],{plan,kind}=dropped&&was[i]===tool?{plan:was,kind:'same'}:place(was,i,tool);
   rec.selected=i;if(plan!==was||kind==='short')lastTap={plot:i,tool:rec.tool,at:performance.now()};
@@ -74,13 +74,13 @@ export function bindIsland(ctx,save,sent=false){
  const send=i=>{delete rec.tool;rec.selected=i;rec.feedback=cityDistricts[i].clue;effect('place');commit();draw();};
  const once=(i,tool,time)=>{const again=stillTapping(lastTap,i,tool,time);if(again)lastTap=again;return !again;};
  on('[data-tool]','click',e=>{
-  const tool=e.currentTarget.dataset.tool;
+  const tool=e.currentTarget.dataset.tool;if(rests())return;
   if(!sent){rec.tool=tool;rec.feedback=facilityOf(tool).reason;commit();draw();return;}
   if(!cityDistricts[rec.selected])return notThere();
   if(once(rec.selected,tool,e.timeStamp)){rec.tool=tool;build(rec.selected);}
  });
  on('[data-district]','click',e=>{
-  const i=+e.currentTarget.dataset.district;if(!once(i,rec.tool,e.timeStamp))return;
+  const i=+e.currentTarget.dataset.district;if(rests()||!once(i,rec.tool,e.timeStamp))return;
   if(rec.feedback===SHORT&&rec.plan[i])build(i,rec.plan[i]);else if(sent)send(i);else build(i);
  });
  // Only the picture is carried, and its middle comes under the finger wherever the plan was gripped. In activity 10 it is brought to the beaver: every other plot sends it home. While bricks are short the beaver stands on no plot, and all of them take a cheaper plan.

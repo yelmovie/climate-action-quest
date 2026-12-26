@@ -30,7 +30,7 @@
 .s8-photo > i { position: absolute; left: 50%; top: 50%; aspect-ratio: 16 / 9; translate: var(--x) var(--y); background: center / 100% 100%; }
 .s8-card { position: absolute; z-index: 1; left: 4%; right: 4%; top: 9%; padding: 1.8%; border-radius: 12px; background: var(--paper); box-shadow: 0 6px 12px #2a1a0a4d; transition: box-shadow .25s ease; }
 .s8-tag { position: absolute; left: -2%; top: -.75em; padding: .05em .7em; border-radius: 999px; background: #3f6b3a; color: #fffdf0; font-size: var(--st-small); line-height: 1.4; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 5px #2a1a0a4d; }
-.s8-arm-b .s8-tag { background: #a4561c; }
+.s8-tag.s8-changed { background: #a4561c; }
 .s8-hearts { position: absolute; right: 3.4%; bottom: 7%; display: flex; padding: 1px 5px; border-radius: 999px; background: #fffdf4e0; }
 .s8-hearts > .sp { width: calc(var(--pan) * .072); }
 .s8-goods { --w: calc(var(--pan) * .175); position: absolute; z-index: 2; left: 8%; right: 8%; bottom: 18.5%; display: flex; justify-content: space-evenly; align-items: end; }
@@ -169,3 +169,7 @@ button.s8-pin > .sp { animation: s8-pin 1.3s ease-in-out infinite; }
   #app .activity-page.activity-7 .s8-note > .s8-chip { top: -.3em; } #app .activity-page.activity-7 .s8-note > .s8-tie { margin-top: 10px; padding-top: .7em; } #app .activity-page.activity-7 .s8-tie > .s8-chip { position: absolute; left: -3%; top: -.65em; }
 }
 @container stage (max-height: 200px) { .s8-free .s8-scale { --tilt: calc(var(--lean) * .35); } }
+/* Where the stones and boxes of a pan lie: after a miss they are pressed here, since the pan itself is an answer. */
+.s8-look { position: absolute; left: calc(var(--pan) * -.45); width: calc(var(--pan) * .9); top: calc(var(--pan) * .45); height: calc(var(--pan) * .31); pointer-events: none; } .stage .s8-side[aria-disabled=true] { opacity: 1; filter: none; } .s8-side[aria-disabled=true] > :is(.s8-card, .s8-text) { opacity: .5; }
+.s8-busy .look-over { display: none; } .s8-busy .s8-side[aria-disabled=true] > :is(.s8-card, .s8-text) { opacity: 1; } .stage .s8-paper { position: relative; }
+.s8-paper > .look-in { top: 28%; } /* on its picture, not on the words */

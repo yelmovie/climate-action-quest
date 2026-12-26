@@ -4,6 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {freshState} from '../src/state.js';
 import {evidenceSites,observedSites,experimentLevels} from '../src/activity-data.js';
 import {recordChange} from '../src/activity-rules.js';
+import {lookAgain} from './look-again.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out='.tmp/activity-playback';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),headless:true});
@@ -30,12 +31,16 @@ try{
  assert.equal((await record(0)).done,undefined);assert.equal(await page.locator('.submit').isEnabled(),true);await page.reload();assert.equal((await record(0)).collected.length,observedSites.length);
  checks.push('observation plays the handle and waits for each answer, pause holds, 2x persists across DOM redraw, final submission stays manual, refresh preserves evidence');
  await load(4);assert.equal(await page.locator('.run').isDisabled(),true);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].ran===true);assert.equal((await record(4)).prediction,undefined);
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].round===1);await page.locator('[data-playback]').click();assert.deepEqual((await record(4)).trials[0].prediction,[]);
- await page.locator('[data-predict="school"]').click();await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[4].round===2);assert.deepEqual((await record(4)).trials[1].prediction,['school']);
- await page.waitForFunction(last=>{const r=JSON.parse(localStorage.getItem('climate-future:v1')).records[4];return r.round===last&&r.ran;},experimentLevels.length-1,{timeout:15000});
+ // 2026-12-26: it waits for the learner's own flag in every round, and for the lands that came out otherwise to be pressed.
+ await page.waitForTimeout(6000);assert.notEqual((await record(4)).ran,true,'no flag, no experiment');assert.match(await page.locator('[data-playback]').innerText(),/예상 대기/);
+ const last=experimentLevels.length-1,tank=(round,ran)=>page.waitForFunction(([round,ran])=>{const r=JSON.parse(localStorage.getItem('climate-future:v1')).records[4];return (r.round||0)===round&&!!r.ran===ran;},[round,ran],{timeout:15000});
+ for(let round=0;round<=last;round++){
+  await tank(round,false);await page.waitForTimeout(650);await page.locator('[data-predict="beach"]').click();await tank(round,true);
+  if(round){await page.waitForTimeout(6000);assert.equal((await record(4)).round,round,'the show waits for the look');await lookAgain(page);}
+ }
+ assert.deepEqual((await record(4)).trials.map(t=>t.prediction),Array(last).fill(['beach']));
  assert.equal((await record(4)).done,undefined);assert.equal(await page.locator('[data-playback]').count(),0);assert.equal(await page.locator('.next').isEnabled(),true);
- checks.push('water autoplay observes all three conditions without inventing predictions, preserves learner predictions, and leaves final submission manual');
+ checks.push('water autoplay waits for a flag and for the look in every round, keeps the learner predictions, and leaves final submission manual');
  await load(9);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[9].phase===2,{},{timeout:10000});
  const review=await record(9);assert.deepEqual(Object.keys(review.before).sort(),['heat','rain']);assert.equal(review.verified,undefined);assert.equal(await page.locator('[data-playback]').count(),0);
  await page.locator('.retest').click();assert.equal((await record(9)).phase,4,'one retest runs both hazards');

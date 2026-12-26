@@ -42,7 +42,7 @@ const tag=text=>`<i class="s4-tag">${text}</i>`,wood=(text,label='')=>`<b class=
 const arrived=new WeakMap();
 
 export function bridgeStage(ctx){
- const {host,commit,tier,effect,announce,on,frame,draw,b,signal,recordRound}=ctx,rec=ctx.rec,total=relationCases.length;
+ const {host,commit,tier,gate,rests,effect,announce,on,frame,draw,b,signal,recordRound}=ctx,rec=ctx.rec,total=relationCases.length;
  rec.round=bounded(rec.round,total);rec.links=arr(rec.links);
  if(rec.round>=total)return finale(ctx);
  const item=relationCases[rec.round],look=bridgeRounds[rec.round],story=bridgeStory(item);
@@ -61,7 +61,7 @@ export function bridgeStage(ctx){
  // Where a plank has to go so that it lies over the gap.
  const over=btn=>{const a=btn.querySelector('.s4-wood').getBoundingClientRect(),z=gap.getBoundingClientRect();return {x:z.x+z.width/2-a.x-a.width/2,y:z.y+z.height/2-a.y-a.height/2,scale:z.width/a.width};};
  async function lay(btn,dropped){
-  if(busy||rec.checked||tooSoon(400))return;busy=true;root.classList.add('s4-busy');
+  if(busy||rec.checked||tooSoon(400)||rests())return;busy=true;root.classList.add('s4-busy');
   const result=gradeRelation(item,btn.dataset.reasonId),at=over(btn),there=(turn=0,down=0)=>({translate:`${at.x}px ${at.y+down}px`,scale:at.scale,rotate:turn+'deg'}),home={translate:'0 0',scale:1,rotate:'0deg'};
   rec.selectedId=btn.dataset.reasonId;rec.selected=+btn.dataset.link;rec.checked=result.accepted;
   rec.feedback=result.accepted?result.feedback:tier('link:'+rec.round,linkHints);commit();
@@ -80,6 +80,7 @@ export function bridgeStage(ctx){
   await Promise.all([play(train,[{translate:'0 0'},{translate:'var(--ride) 0'}],{duration:1500,easing:'cubic-bezier(.45,0,.3,1)'},signal),...puffs]);
   if(signal.aborted)return;effect('collect');draw();host.querySelector('.check')?.focus({preventScroll:true});announce(`${story.scene} ${story.reason} ${story.end} ${story.so}`);
  }
+ if(!done)gate('link:'+rec.round,{pick:'[data-link]',look:'.s4-from',name:'장면'});
  on('[data-link]','click',e=>lay(e.currentTarget));
  bindDrag(root,{signal,items:'.s4-plank',zones:'.s4-gap',drop:btn=>lay(btn,true)});
  on('.check','click',()=>{

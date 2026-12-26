@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {placesOf,packed,putFilm,takeFilm,firstWrong,keepRight,theaterHints,FILMS} from '../src/stage-06-theater.js';
+import {placesOf,packed,putFilm,takeFilm,firstWrong,keepRight,theaterHints,FILMS,LAID} from '../src/stage-06-theater.js';
 import {effectChains,effectLabels} from '../src/activity-data.js';
 import {activityChoiceOrder} from '../src/activity-core.js';
 import {voiceLines} from '../src/voice-lines.js';
@@ -38,5 +38,6 @@ test('four films, four shows: each story has its three pictures and its own curt
  for(const film of FILMS)assert.deepEqual(SHEETS['film-'+film.id].poses,['0','1','2']);
  assert.deepEqual(FILMS.map(f=>f.id),['road','wetland','heat','drought'],'same order as the stories: '+effectChains.map(c=>c.source));
  for(const key of ['enter','cut','cheer'])assert.equal(new Set(FILMS.map(f=>f[key])).size,4,key);
- effectChains.forEach((_,round)=>assert.notDeepEqual(activityChoiceOrder(round+2),[2,2,2]));
+ const lying=effectChains.map((_,round)=>activityChoiceOrder(LAID[round]).join());assert.equal(new Set(lying).size,effectChains.length);
+ for(const straight of ['0,1,2','2,1,0'])assert.ok(!lying.includes(straight),'taking the loose films one after another is never the right order');
 });

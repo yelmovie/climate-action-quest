@@ -130,3 +130,5 @@
   .s5 > .st-art { width: 100cqw; height: 150cqh; aspect-ratio: auto; } .s5 > .st-board { grid-auto-flow: column; column-gap: .7em; align-items: center; min-width: 0; }
   .s5-name { font-size: var(--st-small); border-radius: 7px; } .s5-band, .s5-goal { font-size: var(--st-small); } .s5-goal { letter-spacing: -.05em; } .s5-lamp { width: 64px; } .s5-mark { translate: -50% -12%; }
 }
+/* A land that turned out otherwise is pressed once: its sign calls, then turns green. */
+.stage .s5-land.look-here { box-shadow: none; animation: none; } .s5-land.look-here > .s5-new { box-shadow: 0 0 0 5px #ffcf2e, 0 0 22px 10px #ffe98acc; animation: st-ready 1.1s ease-in-out infinite; } .s5-land:enabled:not(.look-here) > .s5-new { background: #1f6b46; color: #fff; box-shadow: 0 0 0 2px #fff6d2; }

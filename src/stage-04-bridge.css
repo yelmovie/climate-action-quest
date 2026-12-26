@@ -151,3 +151,4 @@
   .s4-mine { display: none; }
   .s4-album { left: 6px; right: 6px; gap: 6px; } .s4-album .s4-sign > .sp { display: none; } .s4-album figcaption { font-size: var(--st-small); line-height: 1.15; padding-top: 2px; } .s4-album .s4-sign img { height: 24cqh; } .s4-again { left: 6px; top: 6px; } .s4-again .s4-wood { min-height: 48px; }
 }
+.s4-busy .look-over { display: none; } .s4-busy [aria-disabled=true] { opacity: 1; filter: none; } /* the plank falls first */

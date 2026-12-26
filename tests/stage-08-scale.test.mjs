@@ -1,21 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {WAYS,SAY,LOADS,HINTS,pairOf,leanOf,loadsOf,nextLoad,viewOf,praiseFor,pledgeOf,scaleStage} from '../src/stage-08-scale.js';
+import {WAYS,SAY,LOADS,HINTS,LIGHT_AT,pairOf,leanOf,loadsOf,nextLoad,viewOf,praiseFor,pledgeOf,scaleStage} from '../src/stage-08-scale.js';
 import {compareCaseIndices,dailyCases,practices,practiceReasons} from '../src/activity-data.js';
 import {voiceLines} from '../src/voice-lines.js';
 
 const rounds=[0,1,2,3],made=(caseIndex,option)=>{const list=[];list[caseIndex]=option;return list;};
 const texts=value=>typeof value==='string'?[value]:Object.values(value).flatMap(texts);
 
-test('A is what the learner did, B changes only that choice, and the answer is the old one',()=>{
+test('one pan is what the learner did, the other changes only that choice, and the lighter pan changes places whatever was done',()=>{
  assert.equal(typeof scaleStage,'function');assert.equal(compareCaseIndices.length,4);
  for(const round of rounds)for(const recorded of [undefined,0,1,2,'0',null]){
   const caseIndex=compareCaseIndices[round],pair=pairOf(round,made(caseIndex,recorded)),base=recorded===0||recorded===1?recorded:1;
   assert.equal(pair.caseIndex,caseIndex);assert.equal(pair.base,base,'an unsafe or missing record falls back to the wasteful choice');
-  assert.deepEqual(pair.sides.map(s=>s.option),[base,1-base]);assert.equal(pair.better,base===0?0:1);
-  assert.deepEqual(pair.sides.map(s=>s.text),[base,1-base].map(i=>dailyCases[caseIndex].options[i][0]));
+  assert.equal(pair.better,LIGHT_AT[round]);assert.equal(pair.sides[pair.better].option,0,'the better choice is the old one');
+  assert.deepEqual(pair.sides.map(s=>s.option).sort(),[0,1]);assert.deepEqual(pair.sides.map(s=>s.mine),pair.sides.map(s=>s.option===base));
+  assert.deepEqual(pair.sides.map(s=>s.text),pair.sides.map(s=>dailyCases[caseIndex].options[s.option][0]));
  }
- assert.equal(pairOf(0,null).better,1,'a preview without any record still works');
+ assert.deepEqual([0,1].map(side=>LIGHT_AT.filter(at=>at===side).length),[2,2],'pressing one side only is never right all the time');
+ assert.equal(pairOf(0,null).sides.filter(s=>s.mine).length,1,'a preview without any record still works');
 });
 
 test('the weights are the record: smoke stones and boxes are its steps, hearts are the same on both sides',()=>{

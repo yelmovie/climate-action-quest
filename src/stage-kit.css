@@ -54,8 +54,16 @@
 .st-over { filter: drop-shadow(0 0 16px #ffe45c) drop-shadow(0 0 5px #ff9f1c) !important; scale: 1.04; }
 .stage .try-again { animation: st-no .42s ease; } .stage .st-pick.try-again { filter: grayscale(.7) opacity(.75); } /* tried once: paler, never boxed in */
 @keyframes st-no { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+/* After a miss (look-again.js): the answers rest, pale and still, and the evidence glows until it has been pressed once more. */
+.stage [aria-disabled=true] { opacity: .5; filter: grayscale(.7); cursor: default; scale: 1 !important; } .stage [aria-disabled=true] > * { animation: none !important; }
+.stage .pc-col[aria-disabled=true] { opacity: 1; filter: none; } /* the record itself stays clear */
+.look-tag { position: absolute; z-index: 1; left: 50%; top: 0; translate: -50% -80%; padding: .12em .75em .16em; border-radius: 99px; background: #1f6b46; color: #fff; box-shadow: 0 3px 0 #0f3a26, 0 0 0 3px #fff6d2; font-size: var(--st-text); font-weight: 700; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+.look-tag.look-in { top: 50%; translate: -50% -50%; }
+.stage .look-here { box-shadow: 0 0 0 6px #ffcf2e, 0 0 26px 12px #ffe98acc; cursor: pointer; animation: look-here 1.1s ease-in-out infinite; }
+.stage .look-over { position: absolute; z-index: 6; inset: -6px; padding: 0; border-radius: 18px; pointer-events: auto; touch-action: manipulation; }
+@keyframes look-here { 50% { box-shadow: 0 0 0 9px #ffdf6b, 0 0 34px 18px #fff1a8; } }
 /* The picture inside pulses, the button itself holds still: a finger (and a check script) can always hit it. */
-.st-ready > :not(.cycle) { animation: st-ready 1.5s ease-in-out var(--wait, 0s) infinite; }
+.st-ready > :not(.cycle, .look-over) { animation: st-ready 1.5s ease-in-out var(--wait, 0s) infinite; }
 @keyframes st-ready { 50% { filter: drop-shadow(0 0 14px #fff1a0) brightness(1.06); scale: 1.035; } }
 .st-fly { position: absolute; z-index: 20; pointer-events: none; } .st-fly > .sp { width: clamp(56px, 12cqh, 120px); }
 .st-guest { position: absolute; z-index: 2; pointer-events: none; }

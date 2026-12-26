@@ -127,7 +127,7 @@ function predict(ctx){
 }
 
 export function droneStage(ctx,guessing){
- const {host,commit,tier,josa,say,effect,announce,on,frame,draw,finish,replay,b,signal}=ctx,rec=ctx.rec,just=fresh;fresh='';
+ const {host,commit,tier,gate,rests,josa,say,effect,announce,on,frame,draw,finish,replay,b,signal}=ctx,rec=ctx.rec,just=fresh;fresh='';
  if(guessing){predict(ctx);return;}
  const total=scannedScenes.length;rec.collected=arr(rec.collected).filter(n=>scannedScenes.includes(n));rec.spotted=arr(rec.spotted).filter(n=>scannedScenes.includes(n));if(!scannedScenes.includes(rec.open))rec.open=scannedScenes[0];
  const step=scanStep(rec);if(step==='done'){replay(SUMMARY);return;}
@@ -138,7 +138,11 @@ export function droneStage(ctx,guessing){
   const kept=rec.collected.filter(i=>step!=='got'||i!==rec.open);
   frame(title,how,stage({src:photo(rec.open),cls:'s3 '+cls,board:boardOf('scanner',board),scene,tray,front:`<span class="s3-pile" aria-hidden="true">${kept.map((i,n)=>sprite('capsules',humanSites[i].categoryId,'',`--i:${n}`)).join('')}</span>${front}`}),`조사 기록 ${rec.collected.length} / ${total}`,all?b('조사 마무리','primary submit'):b('다음 조사 지점 →','primary next-site',step!=='got'),NOTE);
   root=$('.stage');root.style.setProperty('--y',scan.y+'%');root.style.setProperty('--px',scan.px);root.style.setProperty('--zoom',scan.zoom);if(!rec.feedback)$('.activity-feedback').textContent=how;
-  if(mark)onSize(root,signal,box=>lay($('.s3-halo'),mark,box,12,1.1));
+  if(mark)onSize(root,signal,box=>{
+   const at=lay($('.s3-halo'),mark,box,12,1.1),again=$('.s3-again'),board=$('.st-board');if(!again)return;
+   // The same place once more, but in front of the capsules and the drone: here it is pressed after a miss.
+   Object.assign(again.style,{left:at.x-at.w/2+'px',top:at.y-at.h/2+'px',width:at.w+'px',height:at.h+'px'});again.classList.toggle('s3-low',at.y-at.h/2<board.offsetTop+board.offsetHeight+24);
+  });
  };
  ({find,ask,got})[step]();
 
@@ -197,12 +201,12 @@ export function droneStage(ctx,guessing){
 
  function ask(){
   const n=just==='spotted'?keep.place:0,p=scan.places[n],how='드론을 알맞은 캡슐로 끌고 가요. 캡슐을 눌러도 날아가요.';
-  show('알맞은 캡슐 고르기','s3-ask',`<h2><span class="s3-here">여기서 </span>아끼거나 지켜야 할 것은?</h2><p>${escapeText(site.scene)}</p>`,{how,front:bot(HOVER),scene:halo(p),mark:p,
+  show('알맞은 캡슐 고르기','s3-ask',`<h2><span class="s3-here">여기서 </span>아끼거나 지켜야 할 것은?</h2><p>${escapeText(site.scene)}</p>`,{how,front:bot(HOVER)+'<i class="s3-again"></i>',scene:halo(p),mark:p,
    tray:scan.caps.map((i,seat)=>{const c=resourceCategories[i];return `<button type="button" class="st-pick st-ready s3-capsule" data-resource="${i}" data-resource-id="${c.id}" style="--wait:${seat*.2}s">${sprite('capsules',c.id)}<span class="st-label">${c.name}</span></button>`;}).join('')});
   const seat={x:p.x+(p.x>.8&&scan.bot[0]>0?-1:1)*scan.bot[0],y:p.y+scan.bot[1]};flyer({root,signal,reach:.07,seat,start:just==='spotted'?keep:{at:seat}}).pace=5;
   // The answer is kept first; the way to the capsule is only a show. led: the drone was brought there by hand.
   let busy=false;const answer=async(button,led)=>{
-   if(busy||tooSoon()||rec.collected.includes(rec.open))return;
+   if(busy||tooSoon()||rec.collected.includes(rec.open)||rests())return;
    const id=button.dataset.resourceId,drone=$('.s3-drone'),a=drone.getBoundingClientRect(),z=button.querySelector('.sp').getBoundingClientRect(),there={left:z.left+z.width/2-a.width/2,top:z.top-a.height*.55,width:a.width,height:a.height},over={translate:`${there.left-a.left}px ${there.top-a.top}px`},home={translate:'0 0'};
    if(!gradeResource(site,id).accepted){pose('puzzled');play(drone,led?[over,{...over,offset:.4},home]:[home,{...over,offset:.4},{...over,offset:.65},home],{duration:led?700:950,fill:'none'},signal);say(tier('topic:'+rec.open,capsuleHints(resourceCategories.find(c=>c.id===id).name)));return;}
    busy=true;rec.collected.push(rec.open);
@@ -210,7 +214,8 @@ export function droneStage(ctx,guessing){
    pose('grab');if(!led)await play(drone,[home,over],{duration:420,easing:'cubic-bezier(.3,0,.3,1)'},signal);if(signal.aborted)return;
    keep={from:z,drone:there,place:n};effect('collect');fresh='caught';draw();announce(`${site.mechanism} ${rec.feedback}`);
   };
-  on('[data-resource]','click',e=>answer(e.currentTarget));
+  gate('topic:'+rec.open,{pick:'[data-resource],.s3-drone',look:'.s3-again',name:'찾은 곳',seen:()=>$('.s3-halo')});
+  on('[data-resource]','click',e=>answer(e.currentTarget));on('.s3-drone','click',()=>rests());
   // A capsule that is carried to the drone counts just the same.
   bindDrag(root,{signal,items:'.s3-drone,[data-resource]',zones:el=>el.dataset.resource?'.s3-drone':'[data-resource]',lift:()=>pose('grab'),home:()=>pose(HOVER),drop:(item,zone)=>answer(item.dataset.resource?item:zone,true)});
   if(just==='spotted')play($('.st-tray'),[{opacity:0,translate:'0 60%'},{opacity:1,translate:'0 0'}],{duration:420,delay:160,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'both'},signal).then(()=>{if(!signal.aborted&&keep.byKey)$('[data-resource]')?.focus({preventScroll:true});});

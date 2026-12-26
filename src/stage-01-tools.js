@@ -46,7 +46,7 @@ function predict(ctx){
 }
 
 export function toolStage(ctx,guessing){
- const {host,commit,tier,say,effect,announce,on,frame,draw,finish,b,signal}=ctx,rec=ctx.rec;
+ const {host,commit,tier,gate,rests,say,effect,announce,on,frame,draw,finish,b,signal}=ctx,rec=ctx.rec;
  if(guessing)return predict(ctx);
  const sites=observedSites.map(i=>evidenceSites[i]),total=sites.length,own=list=>arr(list).filter((id,i,all)=>sites.some(s=>s.id===id)&&all.indexOf(id)===i);
  rec.collected=own(rec.collected);rec.compared=own(rec.compared);if(!observedSites.includes(rec.open))rec.open=observedSites[0];
@@ -72,12 +72,13 @@ export function toolStage(ctx,guessing){
   const chart=host.querySelector('.pc');
   on('[data-period]','click',e=>{const n=e.currentTarget.dataset.period;chart.dataset.focus=chart.dataset.focus===n?'':n;marks(n==='1');});
   on('[data-pick]','click',e=>{
-   if(got||tooSoon())return;const picked=e.currentTarget.dataset.pick.split(':')[1];
+   if(got||tooSoon()||rests())return;const picked=e.currentTarget.dataset.pick.split(':')[1];
    if(picked!==recordChange(s)){say(tier('see:'+s.id,pictureHints(s)));return;}
    rec.seen={...rec.seen,[s.id]:picked};rec.collected.push(s.id);
    rec.feedback=s.clue+(s.id==='summer'&&Number.isInteger(rec.guess)?' '+guessRecap(0,rec.guess):'')+(rec.collected.length===total?` ${count(total)} 기록을 모두 담았어요.`:'');
    commit();effect('collect');draw();if(!ctx.playback.snapshot.active)host.querySelector('.activity-next .button:not(:disabled)')?.focus({preventScroll:true});announce(t.found+' '+rec.feedback);
   });
+  if(!got)gate('see:'+s.id,{pick:'[data-pick]',look:'[data-period]',each:true,seen:tab=>{chart.dataset.focus=tab.dataset.period;return chart;},opened(){chart.dataset.focus='';}});
  }
  function marks(late){host.querySelectorAll('[data-period]').forEach(el=>{const mine=(el.dataset.period==='1')===late;el.classList.toggle('selected',mine);el.setAttribute('aria-pressed',String(mine));});}
 

@@ -84,3 +84,4 @@
   .s7-hero, .s7-zone { --sy: 86.5 !important; } .s7-hero, .s7-start .s7-hero { --w: 12.4%; } .s7-tag b { padding: 0 .3em; font-size: 16px; } .s7-col > .sp { width: 4.5cqw; margin-bottom: -1.5cqw; } .s7-tag { padding: .16em .6em .22em; } .s7-ouch { bottom: 22%; left: 88%; padding: .2em .6em; border-radius: 4px 16px 16px; } .s7-hero[style*="--at:2"] > .s7-ouch { right: 88%; border-radius: 16px 4px 16px 16px; }
 }
 @media (max-height: 380px) and (min-aspect-ratio: 1 / 1) { .s7-hero, .s7-start .s7-hero { --w: 9.6%; } } /* the lowest phones: ears stay clear of the signs */
+.s7-pile:has(.look-over) { z-index: 6; } .s7-hero > .look-over { inset: 0; } .s7-hero:has(.look-over) > .s7-ouch { z-index: 7; pointer-events: none; }

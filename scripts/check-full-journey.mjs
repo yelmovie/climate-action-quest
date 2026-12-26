@@ -8,6 +8,8 @@ import {voiceLines} from '../src/voice-lines.js';
 import {recordChange} from '../src/activity-rules.js';
 import {findAnswers} from '../src/stage-02-records.js';
 import {SCANS} from '../src/stage-03-drone.js';
+import {LIGHT_AT} from '../src/stage-08-scale.js';
+import {lookAgain} from './look-again.mjs';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require('../.tools/node_modules/playwright-core');
@@ -168,7 +170,7 @@ try{
   if(i===3){await page.locator('.s1-tying').waitFor();await page.locator('[data-mark="3"]').tap();}
   await page.locator('[data-pick^="see:"]').first().waitFor({timeout:12000});await page.waitForTimeout(650); // answers wait a moment after the game has opened the question
   assert.equal((await saved()).records[0].collected.length,i);
-  if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/하나씩 짝지어/);}
+  if(i===0){await page.locator('[data-pick="see:down"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);await lookAgain(page,'tap',/하나씩 짝지어/);}
   await page.locator(`[data-pick="see:${recordChange(site)}"]`).tap();
   assert.equal((await saved()).records[0].collected.length,i+1);units++;
   if(i<observedSites.length-1)await page.locator('.next-site').tap();
@@ -178,11 +180,11 @@ try{
   // 2026-12-25: a red pencil loop (or a tap) marks one place on the record, then one stamp says whether the sentence may stand on it. A miss and a refresh keep the step.
   const place=findAnswers(site)[0],feedback=page.locator('.activity-feedback');
   if(site.id==='cold'){assert.equal(await page.locator('[data-find="7"]').isVisible(),false,'the second page comes with the bell');await page.locator('[data-bell]').tap();await page.locator('[data-bell]').waitFor({state:'detached'});}
-  if(i===0){await page.locator('[data-find="0"]').tap();assert.match(await feedback.innerText(),/1991년은 해 2개예요/);assert.equal((await saved()).records[1].found,undefined);
+  if(i===0){await page.locator('[data-find="0"]').tap();assert.match(await feedback.innerText(),/빛나는 곳/);assert.equal((await saved()).records[1].found,undefined);
    await page.reload({waitUntil:'domcontentloaded'});}
   await page.locator(`[data-find="${place}"]`).tap();assert.equal((await saved()).records[1].found,true);
   await page.locator('[data-answer="0"]').waitFor();await page.waitForTimeout(650);
-  if(site.id==='snow'){await page.locator('[data-answer="0"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);assert.match(await feedback.innerText(),/그림 아래에 적힌 글자/);}
+  if(site.id==='snow'){await page.locator('[data-answer="0"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);await lookAgain(page,'tap',/그림 아래에 적힌 글자/);}
   if(i===0){await page.locator('[data-answer="1"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-answer="0"]').waitFor();await capture(page,'judge-retry-after-reload');}
   if(i===1)await touchDrag(page,page.locator('[data-answer="1"]'),page.locator('.s2-note'));
@@ -193,7 +195,7 @@ try{
  // 2026-12-22 side-by-side check: one cold snap beside a multi-year record. Wrong card first, reload, then the right one.
  {const order=(await saved()).records[1].contrast.order,right=order?0:1;
   await page.locator('.contrast-grid').waitFor();assert.equal(await page.locator('.contrast-grid .pc-badge').count(),2,'both papers say they are made-up data on one scale');assert.match(await page.locator('.contrast-grid').innerText(),/한파[\s\S]*여러 해의 기록|여러 해의 기록[\s\S]*한파/);
-  await page.locator(`[data-pick="side:${1-right}"]`).tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/기간을 읽어요/);
+  await page.locator(`[data-pick="side:${1-right}"]`).tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/빛나는 곳/);
   await page.reload({waitUntil:'domcontentloaded'});await page.locator('.contrast-grid').waitFor();assert.equal((await saved()).records[1].contrast.order,order,'card order survives a refresh');
   for(const [w,h] of [[800,1280],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const i of [0,1])await inViewport(page,`[data-pick="side:${i}"]`);await capture(page,`side-by-side-${w}x${h}`);}
   await page.locator(`[data-pick="side:${right}"]`).tap();const side=(await saved()).records[1].contrast;assert.equal(side.ok,true);assert.equal(side.firstTry,false);assert.equal(side.tries,2);
@@ -210,9 +212,8 @@ try{
   await page.locator('[data-spot="0"]').tap();await page.locator('[data-resource]').first().waitFor();await page.waitForTimeout(650);
   if(i===0){
    await page.locator('[data-resource-id="production"]').tap();assert.equal(await page.locator('.next-site').isDisabled(),true);
-   assert.match(await page.locator('.activity-feedback').innerText(),/한 번 더 읽어요/);
    assert.match(await page.locator('.st-board').innerText(),/아끼거나 지켜야/);
-   await capture(page,'classification-retry');
+   await capture(page,'classification-retry');await lookAgain(page,'tap',/한 번 더 읽어요/);
   }
   await page.locator(`[data-resource-id="${humanSites[scene].categoryId}"]`).press('Enter');units++;
   if(i<scannedScenes.length-1)await page.locator('.next-site').tap();
@@ -223,10 +224,10 @@ try{
   await page.locator('[data-link]').first().waitFor();await page.waitForTimeout(450);
   if(i===0){
    await page.locator('[data-reason-id="production-inputs"]').tap();assert.equal(await page.locator('.check').isDisabled(),true);
-   await page.locator('[data-voice="retry-3"]').waitFor();
+   await lookAgain(page,'tap',/둘 다 이어 주는/);await page.locator('[data-voice="retry-3"]').waitFor();
   }
   if(i===3){
-   await page.locator(`[data-reason-id="${item.choices[1]}"]`).tap();await page.locator('[data-voice="retry-3"]').waitFor();assert.equal(await page.locator('.check').isDisabled(),true);
+   await page.locator(`[data-reason-id="${item.choices[1]}"]`).tap();assert.equal(await page.locator('.check').isDisabled(),true);await lookAgain(page,'tap');await page.locator('[data-voice="retry-3"]').waitFor();
    assert.equal(await page.locator('[data-voice="retry-3"]').getAttribute('aria-label'),voiceLines['retry-3'].text+' 음성 듣기');
    await page.locator('.guide-avatar').tap();await page.locator('.activity-help[open]').waitFor();await page.locator('.help-close').tap();
    await capture(page,`relation-${item.id}-clear-wrong`);
@@ -246,7 +247,7 @@ try{
   await page.locator(`[data-predict="${i===0?'school':'beach'}"]`).tap();await page.locator('.run').tap();
   // The next button opens once the water is still, and waits a moment so the result is read.
   assert.equal((await saved()).records[4].level,level);await page.locator('.next:not(:disabled)').waitFor();await page.waitForTimeout(650);
-  assert.ok(await page.locator('.s5-wet').isVisible(),'the lands the water reached are marked');if(i===1)await capture(page,'water-second');
+  assert.ok(await page.locator('.s5-wet').isVisible(),'the lands the water reached are marked');if(i===1)await capture(page,'water-second');await lookAgain(page,'tap');
   await page.locator('.next').tap();units++;
  }
  await done(4);
@@ -254,7 +255,7 @@ try{
   if(i===0){
    for(const part of [2,1,0])await page.locator(`[data-part="${part}"]`).tap();
    // 2026-12-24: the cinema plays the learner's own order first; the verdict and its voice come after the last picture.
-   assert.equal(await page.locator('.check').isDisabled(),true);await voiceRegression('retry-5');await capture(page,'retry-5-v2');
+   assert.equal(await page.locator('.check').isDisabled(),true);await lookAgain(page,'tap');await voiceRegression('retry-5');await capture(page,'retry-5-v2');
    for(const j of [0,1,2])await page.locator(`[data-remove="${j}"]`).press('Enter');
   }
   for(const part of [0,1,2])await page.locator(`[data-part="${part}"]`).press('Enter');
@@ -262,7 +263,7 @@ try{
  }
  await done(5);
  for(const [i] of dailyRounds.entries()){
-  if(i===0){await page.locator('[data-choice="2"]').tap();assert.equal(await page.locator('.next').isDisabled(),true);}
+  if(i===0){await page.locator('[data-choice="2"]').tap();assert.equal(await page.locator('.next').isDisabled(),true);await lookAgain(page,'tap');}
   await page.locator('[data-choice="0"]').tap();await page.locator('.next').tap();units++;
  }
  await done(6);
@@ -271,19 +272,20 @@ try{
   if(i===0)for(const kind of ['smoke','smoke','crate','crate'])await page.locator(`[data-load="${kind}"]`).tap();
   if(i===3){await page.locator('[data-pin]').tap();await page.waitForFunction(()=>!document.querySelector('[data-pin]'));} // the pans swing first
   await page.locator('[data-compare]').first().waitFor();await page.waitForTimeout(650);
-  if(i===0){await page.getByRole('button',{name:'B의 선택',exact:true}).tap();assert.equal(await page.locator('.check').isDisabled(),true);await voiceRegression('retry-7');await capture(page,'retry-7-v2');}
-  await page.getByRole('button',{name:'A의 선택',exact:true}).press('Space');assert.equal((await saved()).records[7].checked,true);await page.locator('.check').tap();units++;
+  const pan=side=>page.getByRole('button',{name:'AB'[side]+'의 선택',exact:true});/* 2026-12-26: the lighter pan changes places */
+  if(i===0){await pan(1-LIGHT_AT[i]).tap();assert.equal(await page.locator('.check').isDisabled(),true);await lookAgain(page,'tap');await voiceRegression('retry-7');await capture(page,'retry-7-v2');}
+  await pan(LIGHT_AT[i]).press('Space');assert.equal((await saved()).records[7].checked,true);await page.locator('.check').tap();units++;
  }
  // 2026-12-22: the pledge keeps one action and one reason. A reason that belongs to another action is not kept.
  await page.locator('[data-practice="1"]').tap({force:true});assert.equal(await page.locator('.submit').isDisabled(),true);
- await page.locator('[data-reason="food"]').tap();assert.equal((await saved()).records[7].practiceReason,undefined);assert.match(await page.locator('.activity-feedback').innerText(),/고른 행동을 다시 읽어요/);
+ await page.locator('[data-reason="food"]').tap();assert.equal((await saved()).records[7].practiceReason,undefined);await lookAgain(page,'tap',/고른 행동을 다시 읽어요/);
  await page.locator('[data-reason="electricity"]').tap();{const pledge=(await saved()).records[7];assert.equal(pledge.practiceReason,'electricity');assert.equal(pledge.practiceReasonText,'전기를 덜 써요.');}
  await page.locator('.pledge-card').waitFor();assert.match(await page.locator('.pledge-card').innerText(),/행동[\s\S]*쓰지 않는 조명 확인하기[\s\S]*까닭[\s\S]*전기를 덜 써요/);
  await page.locator('.submit').tap();await done(7);
  await page.locator('[data-tool="refuge"]').tap();for(let i=0;i<5;i++)await page.locator(`[data-district="${i}"]`).tap();
  assert.equal((await saved()).records[8].plan.filter(Boolean).length,4);assert.match(await page.locator('.activity-feedback').innerText(),/벽돌이 모자라요/);
  assert.equal(await page.locator('.isl-out').count(),4,'every facility on the island says that a tap takes it out');await page.locator('[data-district="3"]').tap();assert.equal((await saved()).records[8].plan.filter(Boolean).length,3);assert.equal(await page.locator('.isl-out').count(),0);
- await setPlan(page,Array(6).fill('shade'),8);units+=6;await page.locator('.submit').tap();await done(8);
+ await setPlan(page,Array(6).fill('shade'),8);units+=6;await page.locator('.submit').tap();await lookAgain(page,'tap');/* much rain is left on two plots */await page.locator('.submit').tap();await done(8);
  // 2026-12-18: one test shows heat and rain together, then the same button opens the design to fix.
  await page.locator('.run').tap();units++;
  const first=(await saved()).records[9].before;assert.equal(first.heat.total,2);assert.equal(first.rain.total,15);
@@ -317,6 +319,7 @@ try{
   if(i===0){await page.reload({waitUntil:'domcontentloaded'});await page.locator('.news-card').first().waitFor();}
   await page.waitForTimeout(700);/* the last card is up after 0.66 s */
   for(const [w,h] of [[1024,768],[1180,820],[915,412],[800,1280],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const c of story.cards)await inViewport(page,`[data-photo="${c.id}"]`);await capture(page,`news-${i+1}-${w}x${h}`);}
+  if(i)await lookAgain(page,'tap');/* a refresh has opened the first one */
   const right=page.locator(`[data-photo="${story.right}"]`);if(i===1)await touchDrag(page,right,page.locator('.news-frame'));else await right.tap();
   await page.locator('.news-next').waitFor();assert.equal((await saved()).news,i+1);assert.equal(await page.locator('.news-title').innerText(),story.title);assert.equal(await page.locator('.news-line').innerText(),storyOf(i,await saved()).line);
   await page.waitForTimeout(650);await capture(page,`news-${i+1}-fixed`);await page.locator('.news-next').tap();

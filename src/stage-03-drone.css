@@ -78,3 +78,4 @@
   .s3-caught { grid-template-columns: auto auto; align-items: center; } .s3-caught > .st-label { font-size: var(--st-text); }
   .s3-carry { left: clamp(33%, var(--carry), 67%); } .s3-pile { --p: 40px; } .s3-ask > .s3-pile { display: block; }
 }
+.s3-again { position: absolute; z-index: 6; pointer-events: none; } .stage .s3-again > .look-over { inset: 0; border-radius: 50%; } .s3-ask.st-shut > .st-board { z-index: 7; } .s3-low .look-tag { top: 100%; translate: -50% -20%; } .s3-again .look-in { top: 50%; translate: -50% -50%; } .stage .s3-drone[aria-disabled=true] { opacity: 1; filter: drop-shadow(0 14px 10px #06201f70); }

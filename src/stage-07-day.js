@@ -40,7 +40,7 @@ const middle=el=>{const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r
 let tried={round:-1,at:[]},landed=false,shown=-1;
 
 export function dayStage(ctx){
- const {host,on,b,frame,draw,commit,effect,tier,announce,replay,recordRound,signal}=ctx,rec=ctx.rec;
+ const {host,on,b,frame,draw,commit,effect,tier,gate,rests,announce,replay,recordRound,signal}=ctx,rec=ctx.rec;
  const total=dailyRounds.length,summary='건강과 안전을 지키며 다섯 가지 생활 장면에서 선택하고 결과를 비교했어요.';
  rec.round=bounded(rec.round,total);rec.choices=arr(rec.choices);
  if(rec.round>=total){replay(summary);return;}
@@ -72,7 +72,7 @@ export function dayStage(ctx){
  const settle=()=>{const [x,y,w]=middle(hero);return play(hero,[{translate:`${letGo[0]-x}px ${letGo[1]-y}px`,scale:letGo[2]/w},{translate:'0 0',scale:1}],{duration:240,easing:'cubic-bezier(.5,0,.9,.6)'},signal);};
  // The choice is kept first; the way there is only a show. A new tap on the way simply turns the squirrel round.
  async function send(choice,carried){
-  if(choice===rec.picked)return;const mine=++trip,danger=item.options[choice][2],to=stand(scene.places.indexOf(choice)),from=parseFloat(hero.style.getPropertyValue('--sx'));
+  if(rests()||choice===rec.picked)return;const mine=++trip,danger=item.options[choice][2],to=stand(scene.places.indexOf(choice)),from=parseFloat(hero.style.getPropertyValue('--sx'));
   rec.picked=choice;rec.feedback=danger?tier('safe:'+rec.round,dayHints(item,choice)):lesson(item,choice);commit();
   host.querySelector('.next').disabled=true;hero.querySelector('.s7-ouch')?.remove();
   if(carried)hero.style.transition='none';for(const [k,v] of Object.entries(to))hero.style.setProperty(k,v);root.classList.remove('s7-start');
@@ -84,7 +84,9 @@ export function dayStage(ctx){
  // Held by the scruff: the legs kick and the body swings behind the hand.
  root.addEventListener('pointerup',()=>{letGo=middle(hero);},{signal,capture:true});
  root.addEventListener('pointermove',e=>{if(hero.classList.contains('st-held'))body.style.rotate=`${Math.max(-18,Math.min(18,e.movementX*1.6))}deg`;},{signal});
- bindDrag(root,{signal,items:'.s7-hero',zones:'.s7-zone',lift(){effect('tap');setPose(body,'basket-joy');},home(){body.style.rotate='';setPose(body,pose);},drop(_,zone){body.style.rotate='';if(+zone.dataset.to!==rec.picked)return send(+zone.dataset.to,true);setPose(body,pose);settle();}}); // a small tug: it hops back to where it stands
+ bindDrag(root,{signal,items:'.s7-hero',zones:'.s7-zone',lift(){effect('tap');setPose(body,'basket-joy');},home(){body.style.rotate='';setPose(body,pose);},drop(_,zone){body.style.rotate='';if(+zone.dataset.to!==rec.picked&&!rests())return send(+zone.dataset.to,true);setPose(body,pose);settle();}}); // a small tug: it hops back to where it stands
  on('.s7-hero','click',()=>{effect('tap');if(!still())hero.animate([{translate:'0 0'},{translate:'0 -16%'},{translate:'0 0'}],{duration:420,easing:'ease-out'});});
- on('.next','click',()=>{if(!option||unsafe||trip)return;rec.choices[caseIndex]=picked;rec.round++;delete rec.picked;rec.feedback='';effect('collect');recordRound(total,summary);});
+ // What a poor choice brought is looked at once before anything else: the squirrel that is not well, or the smoke and boxes that piled up.
+ if(unsafe||option?.[1][0]===3)gate(`day:${rec.round}:${picked}`,{pick:'[data-choice],.next',look:unsafe?'.s7-hero':'.s7-pile.s7-now',shut:true,name:unsafe?'다람쥐':'연기와 상자',tag:unsafe?'다시 보기':'눌러 봐요'});
+ on('.next','click',()=>{if(!option||unsafe||trip||rests())return;rec.choices[caseIndex]=picked;rec.round++;delete rec.picked;rec.feedback='';effect('collect');recordRound(total,summary);});
 }

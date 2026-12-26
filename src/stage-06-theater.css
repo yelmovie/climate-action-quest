@@ -159,3 +159,5 @@
   .stage.s6-end > .s6-screen { left: 2cqw; top: 46px; width: 96cqw; height: calc(100cqh - 52px); box-sizing: border-box; border: 8px solid #8d4d1d; border-radius: 10px; }
   .s6-story { --pic: calc(100cqh - 76px); --go: 34px; grid-template-columns: minmax(0, 196px) var(--go) minmax(0, 196px) var(--go) minmax(0, 196px); gap: 6px; padding: 0; font-size: 18px; line-height: 1.2; } .s6-story li { position: relative; gap: 4px; } .s6-story .s6-frame { width: var(--pic); } .s6-story b { position: absolute; z-index: 1; left: calc(50% - var(--pic) / 2 - 16px); top: -2px; padding: 0 .55em .06em; } .s6-arrow { margin-top: calc((var(--pic) - var(--go)) / 2); } .s6-star { display: none; }
 }
+/* After a wrong show the film that stood first lies alone on the table. */
+.s6-again, .st-shut :is(.s6-spot, .s6-told, .s6-rope) { display: none !important; } .st-shut .s6-again { display: grid !important; justify-items: center; padding: 0 0 6px; }

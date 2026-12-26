@@ -88,6 +88,26 @@
 
 기록 키와 손잡이(`data-*`)는 점검 스크립트와 자동 진행이 쓰므로 이름을 지킨다.
 
+### 틀렸을 때 — 빛나는 곳 다시 보기 (2026-12-26)
+틀리면 보기가 쉬고, 그 물음의 근거가 빛난다. 근거를 눌러 다시 본 뒤에 보기가 열린다. 저절로 열리지 않고, 벌점이나 횟수도 없다. 처음부터 맞힌 아이에게는 나오지 않는다.
+
+안내 글은 빛나는 곳과 같은 것을 말한다. 보기가 쉬는 동안에는 「먼저 빛나는 곳을 눌러 봐요.」(`LOOK_FIRST`)만 나오고, 고르는 법을 말하는 힌트와 그 음성은 보기가 열린 뒤에 나온다. 활동 5와 9는 판의 글이 이미 빛나는 땅을 말하므로 그대로 둔다(`line:''`). 잠금은 활동 기록마다 따로 붙어서 지도에 다녀와도 남고, 활동을 새로 시작하면 없다. 저장하지 않으므로 화면을 새로 고치면 풀린다.
+
+| 활동 | 틀리면 다시 볼 것 |
+|---|---|
+| 1 | 두 기간 단추를 하나씩(누른 기간의 그림표가 앞으로 나온다) |
+| 2 | 동그라미: 두 기간의 기록 · 도장: 기록 종이 · 나란히 보기: 두 종이의 이름 |
+| 3 | 드론이 찾은 곳 |
+| 4 | 왼쪽 절벽의 장면 |
+| 5 | 예상과 다르게 나온 땅을 모두. 자동재생도 깃발과 이것을 기다린다 |
+| 6 | 맨 앞에 놓았던 장면 하나(「이 일이 가장 먼저 일어났을까요?」) |
+| 7 | 위험한 곳: 다람쥐 · 연기가 많은 곳: 쌓인 연기와 상자 |
+| 8 | 두 접시의 돌과 상자 · 까닭: 내가 고른 실천 종이 |
+| 9 | 위험이 2보다 많이 남은 땅 하나. 본 뒤에는 그대로 저장해도 된다 |
+| 신문사 | 신문에 크게 붙은, 방금 고른 사진 |
+
+「다시 보기」 이름표는 근거 바로 위에 붙는다. 세로 화면이나 휴대폰처럼 위에 자리가 없으면 근거 안으로 들어간다(`look-again.js`의 `tuck`, 클래스 `look-in`).
+
 ### 활동 1 — 관측 도구 놀이 (index 0)
 네 도구가 저마다 다른 장소와 놀이를 가진다. `rec.reveal` 0~100 이 놀이 진행값이라 자동 진행·키보드(`.compare-slider`)·탭(`[data-period]`)도 같은 길을 간다. 100이 되면 `rec.compared` 에 담고 질문이 열린다.
 
@@ -114,14 +134,14 @@
 땅 기둥 여섯 개가 높이대로 서 있다(1·2·2·3·4·5). 깃발을 꽂아 예상하고(`data-predict`), 등불을 끌어 육지 얼음에 대거나 `.run` 을 누르면 얼음이 녹아 물이 정해진 높이까지 오른다. 튜브 탄 수달이 함께 떠오른다. 결과는 땅마다 ‘물에 잠겼어요/마른 땅’과 깃발의 맞음으로 보여 준다.
 
 ### 활동 6 — 꼬마 극장 (index 5)
-필름 세 장(그림 + 짧은 글)을 칸에 차례로 끼운다(`data-part`, `data-remove`). 세 장이 차면 너구리가 영사기를 돌려 학생이 놓은 차례대로 스크린에 상영한다. 이야기가 맞으면 관객이 환호하고, 어긋나면 고개를 갸웃하며 필름이 되감긴다. 규칙은 `checkEffectOrder` 그대로.
+필름 세 장(그림 + 짧은 글)을 칸에 차례로 끼운다(`data-part`, `data-remove`). 세 장이 차면 너구리가 영사기를 돌려 학생이 놓은 차례대로 스크린에 상영한다. 이야기가 맞으면 관객이 환호하고, 어긋나면 고개를 갸웃하며 필름이 되감긴다. 규칙은 `checkEffectOrder` 그대로. 필름이 놓인 차례는 `LAID` 로 정한다. 왼쪽부터 끼워도 오른쪽부터 끼워도 맞는 차례가 되지 않는다.
 
 ### 활동 7 — 다람쥐의 하루 (index 6)
 다섯 장면이 저마다 다른 곳이고, 그림 속 세 자리가 곧 세 선택이다. 다람쥐를 끌어 고른 자리에 놓는다(`data-choice`). 결과는 연기·하트·상자가 단계 수만큼 튀어나온다. 위험한 자리면 다람쥐가 힘들어하고 “건강과 안전이 먼저”를 떠올리게 한다.
 자리: 아침 왼쪽=2 가운데=1 오른쪽=0 / 등교 왼쪽=1 가운데=0 오른쪽=2 / 점심 왼쪽=1 가운데=2 오른쪽=0 / 쉬는 시간 왼쪽=0 가운데=2 오른쪽=1 / 방과 후 왼쪽=0 가운데=1 오른쪽=2.
 
 ### 활동 8 — 곰 아저씨 저울 가게와 약속 나무 (index 7)
-선택 A·B 를 저울 양쪽에 올리면 ‘연기 돌’(기후 부담)과 ‘상자’(사용 자원)가 단계 수만큼 실린다. 하트는 양쪽이 같다. 덜 쓰는 쪽을 고르면(`data-compare`) 빨간 핀이 뽑혀 무거운 쪽이 내려간다. 네 번이 저마다 다르다: 직접 올리기(`data-load`), 세어 보기, 천을 덮고 짐작하기, 핀 먼저 뽑기(`data-pin`). 네 번 뒤에는 약속 나무에서 실천 하나(`data-practice`)와 까닭 하나(`data-reason`)를 골라 매단다.
+선택 A·B 를 저울 양쪽에 올리면 ‘연기 돌’(기후 부담)과 ‘상자’(사용 자원)가 단계 수만큼 실린다. 하트는 양쪽이 같다. 덜 쓰는 쪽을 고르면(`data-compare`) 빨간 핀이 뽑혀 무거운 쪽이 내려간다. 가벼운 접시의 자리는 활동 7의 선택과 상관없이 `LIGHT_AT` 대로 바뀐다(오른쪽·왼쪽·왼쪽·오른쪽). 네 번이 저마다 다르다: 직접 올리기(`data-load`), 세어 보기, 천을 덮고 짐작하기, 핀 먼저 뽑기(`data-pin`). 네 번 뒤에는 약속 나무에서 실천 하나(`data-practice`)와 까닭 하나(`data-reason`)를 골라 매단다.
 
 ### 활동 9 — 섬 도시 만들기 (index 8)
 빈 땅 여섯 곳 위에 더위(불꽃)와 빗물(물방울) 그림이 단계 수만큼 떠 있다. 시설을 놓으면 그 시설이 덜어 주는 만큼 그림이 사라진다. 벽돌 18개 안에서 짓는다. 비버가 뚝딱 짓는다. 벽돌이 모자라면 지은 시설마다 「빼기」 표시가 붙고, 제목이 「무엇을 뺄까요?」로 바뀌고, 그동안은 누르면 바로 빠진다(고른 시설은 그대로 골라져 있다). 활동 10의 고치기도 같지만, 빼고 나면 골라 둔 시설 표시가 풀리고 비버가 그 빈 땅에 선다.
@@ -150,12 +170,13 @@
 
 ### 6-1. 내보내기와 `ctx`
 - 스테이지 파일은 `export function recordStage(ctx,guessing){…}` 꼴의 함수 하나를 내보내고, `src/activities.js` 의 `STAGES` 가 차례대로 부른다. 테스트할 순수 규칙은 따로 `export` 한다(파일을 node에서 불러도 DOM을 건드리지 않게).
-- `ctx`: `host, index, state, asset(name), icon(name), example, commit(), tier(key,[1,2,3]), josa(word,'을','를'), b(text,cls,disabled), on(selector,event,fn), say(text,good), finish(summary), recordRound(total,summary), frame(title,brief,body,progress,action,note), draw(), reset(), replay(summary), announce(text), effect(name), signal, playback, rec(읽기/쓰기)`.
+- `ctx`: `host, index, state, asset(name), icon(name), example, commit(), tier(key,[1,2,3]), josa(word,'을','를'), b(text,cls,disabled), on(selector,event,fn), gate(key,{pick,look,…}), rests(), again, say(text,good), finish(summary), recordRound(total,summary), frame(title,brief,body,progress,action,note), draw(), reset(), replay(summary), announce(text), effect(name), signal, playback, rec(읽기/쓰기)`.
 - 한 번 그릴 때마다 함수가 처음부터 다시 돈다. `frame(...)` 으로 HTML을 넣고 `on(...)` 으로 손잡이를 단다. `ctx.signal` 은 다시 그리거나 나가면 끊기므로 `loop`·`wait`·`play`·`bindDrag` 에 꼭 넘긴다.
 - `frame` 의 `progress` 는 `기록 1 / 4` 처럼, `action` 은 오른쪽 아래 다음 버튼(`b('다음 기록 →','primary next',!rec.checked)`; 클래스 `next|check|run|submit|retest|redesign|finish|next-site` 를 그대로 써야 점검 스크립트와 초점 되돌리기가 맞는다).
 - **저장 순서·키 이름·값의 뜻**은 옛 화면(커밋 `a421375`) 그대로다. `rec.workComplete` 뒤(제출하고 다시 들어온 때)와 옛 기록(라운드 중간)도 그려져야 한다.
 - 정답을 고르면: 규칙 확인 → `rec` 저장·`commit()` → 입력 잠금 → 연출(`await`) → `if(signal.aborted)return;` → `draw()`. 연출은 1~3초, 다시 보기는 만들지 않는다. 답이 방금 누른 자리 위에 새로 나타나면 `answersShown()` 을 부르고 답 손잡이에서 `if(tooSoon())return;`.
 - 틀리면 `say(tier(key,[어디를 볼지, 무엇을 견줄지, 범위 줄이기]))`. `say` 가 'retry' 소리와 안내 줄 흔들림을 맡는다. `data-answer|resource|link|compare|pick|choice|reason-id` 버튼은 틀렸을 때 `.try-again` 흔들림이 저절로 붙는다. 그 밖의 버튼은 직접 붙인다.
+- 틀린 뒤 보기를 쉬게 하는 일은 `src/look-again.js`가 맡는다(규칙은 공통 부품 `src/choice-lock.js` 판 1). 그릴 때마다 `gate('물음 키',{pick:'보기',look:'근거'})` 를 부르고(`tier` 의 키가 이 키로 시작해야 한다), 답 손잡이는 맨 앞에서 `if(rests())return;` 을 부른다. 근거로는 답이나 답의 자리를 알려 주지 않는 것만 쓴다. 쉬는 보기는 `disabled` 가 아니라 `aria-disabled` 이고 무대에 `.st-shut` 이 붙는다. 근거가 화면에 없으면 잠기지 않는다.
 - 소리: `effect('connect'|'place'|'collect'|'success'|'retry'|'experiment'|'test'|'tap'|'hint')`. 버튼을 누르면 'tap' 이 저절로 나므로, 스스로 소리를 내는 버튼에는 `data-quiet` 를 단다(답 손잡이와 `data-guess` 는 이미 조용하다). 한 순간에 소리 하나만.
 - 예상 화면(활동 1·3)은 `guessing` 이 참일 때 `guessScreen(ctx,stageGuesses[index],{art 또는 src,board,cls,tray,mark})` 을 부른다. `tray` 가 표시할 그림이고, `mark(set)` 이 손잡이를 달아 표시가 뜻하는 답(0~2)을 `set` 으로 알린다. 표시가 없으면 `set()`. 확인 단추 `.guess-done` 은 틀이 만든다.
 

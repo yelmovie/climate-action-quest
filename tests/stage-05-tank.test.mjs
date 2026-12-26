@@ -30,7 +30,7 @@ test('results compare flags with the water, never judge, and stay quiet about fl
  const wet=waterAffected(2);
  assert.ok(landResults(2,wet).every(d=>d.same));assert.match(resultWords(2,wet).line,/모두 같아요/);
  const mixed=landResults(2,['beach','school']);assert.deepEqual(mixed.filter(d=>!d.same).map(d=>d.id),['road','wetland','school']);
- assert.match(resultWords(2,['beach','school']).line,/세 곳.*새로/);
+ assert.match(resultWords(2,['beach','school']).line,/다른 세 곳을 눌러 확인/);
  assert.ok(landResults(2,undefined).every(d=>d.same===null));assert.doesNotMatch(resultWords(2,undefined).line,/예상/);
  for(const level of experimentLevels)for(const p of [undefined,['beach'],coastDistricts.map(d=>d.id)]){const w=resultWords(level,p);assert.ok(w.title.includes('곳'));assert.doesNotMatch(w.title+w.line,/틀렸|점수|실패/);assert.doesNotMatch(w.title+w.line,hard);}
 });
@@ -41,15 +41,14 @@ test('the first result tells both causes of rising sea water; the later ones tel
 });
 
 const fake=rec=>{const calls=[];return {calls,ctx:{rec,commit:()=>calls.push('commit'),draw:()=>calls.push('draw')}};};
-test('running the water keeps the old save rule: save first, once, only with a flag, or by watching only',()=>{
- const none=fake({round:0});runWater(none.ctx);assert.deepEqual(none.calls,[]);assert.equal(none.ctx.rec.ran,undefined);
- const watch=fake({round:1});runWater(watch.ctx,true);assert.deepEqual(watch.calls,['commit','draw']);assert.deepEqual([watch.ctx.rec.ran,watch.ctx.rec.level],[true,2]);assert.ok(!('prediction' in watch.ctx.rec),'watching writes no empty prediction');
- runWater(watch.ctx,true);assert.equal(watch.calls.length,2,'one run per round');
- const flags=fake({round:2,prediction:['beach']});runWater(flags.ctx);assert.equal(flags.ctx.rec.level,4);assert.deepEqual(flags.ctx.rec.prediction,['beach']);
- const over=fake({round:3,prediction:['beach']});runWater(over.ctx,true);assert.deepEqual(over.calls,[]);
+test('running the water keeps the old save rule: save first, once, and only for a flag of the learner',()=>{
+ for(const prediction of [undefined,[]]){const none=fake({round:1,prediction});runWater(none.ctx);assert.deepEqual(none.calls,[]);assert.equal(none.ctx.rec.ran,undefined);}
+ const flags=fake({round:2,prediction:['beach']});runWater(flags.ctx);assert.deepEqual(flags.calls,['commit','draw']);assert.deepEqual([flags.ctx.rec.ran,flags.ctx.rec.level],[true,4]);assert.deepEqual(flags.ctx.rec.prediction,['beach']);
+ runWater(flags.ctx);assert.equal(flags.calls.length,2,'one run per round');
+ const over=fake({round:3,prediction:['beach']});runWater(over.ctx);assert.deepEqual(over.calls,[]);
 });
 
-test('the summary speaks of a guess only when the learner made one',()=>{
+test('the summary speaks of a guess only when the learner made one (older saves could finish without)',()=>{
  assert.match(summaryOf([{prediction:['beach']},{prediction:[]}]),/내 예상과 견주었어요/);
  for(const none of [[{prediction:[]},{}],[null],undefined])assert.doesNotMatch(summaryOf(none),/예상/);
 });

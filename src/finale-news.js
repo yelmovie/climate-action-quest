@@ -6,6 +6,7 @@ import {conceptArt,humanArt,artImage} from './concept-art.js';
 import {pictureChart} from './record-pictures.js';
 import {newsStep} from './state.js';
 import {sprite,setPose,picture,boardOf,stage,bindDrag,play,answersShown,tooSoon} from './stage-kit.js';
+import {createLookAgain} from './look-again.js';
 
 /** The end of the study: the magpie's newspaper is about to print three wrong headlines, and pictures of the learner's own
  *  records put them right. from = the activity that kept the record, hint = what a picture that does not fit shows instead. */
@@ -43,15 +44,16 @@ const LINES=[
 ];
 export function storyOf(i,state){const s=STORIES[i];return {...s,line:LINES[i](state),cards:s.cards.map(c=>({...c,html:PICTURES[c.id](state)}))};}
 
+let lying=null; // the photograph a miss left on the page: it still lies there after a trip to the map
 /** state.news counts the headlines that are put right, so a reload goes on with the next one. */
 export function mountNews(host,{state,save,effect,signal,onDone}){
- let controller,fixed=null,from=null;
+ let controller,fixed=null,from=null;const again=createLookAgain(host,{effect,record:()=>state});
  signal.addEventListener('abort',()=>controller?.abort(),{once:true});
  const on=(selector,fn)=>host.querySelectorAll(selector).forEach(el=>el.addEventListener('click',fn,{signal:controller.signal}));
  const go=(text,cls)=>`<button type="button" class="button primary ${cls}">${text}</button>`;
  // Every drawing puts its button where the last tap was, so the quick taps after it are not counted.
  const show=({cls,board,paper,tray,front=''})=>{
-  controller?.abort();controller=new AbortController();answersShown();
+  controller?.abort();controller=new AbortController();again.leave();answersShown();
   host.innerHTML=stage({art:'press',cls:'news '+cls,board:board&&boardOf('wood',board),tray,front:`<section class="news-paper" style="background-image:url(${picture('one-news')})">${paper}</section>${front}`});
  };
  const reporter=pose=>`<span class="st-guest news-magpie">${sprite('owl',pose)}</span>`;
@@ -73,9 +75,12 @@ export function mountNews(host,{state,save,effect,signal,onDone}){
    later('.news-title',[{opacity:0,translate:'0 30%'},{opacity:1,translate:'0 0'}],320,880);later('.news-line',[{opacity:0},{opacity:1}],320,1120);
    on('.news-next',()=>{if(tooSoon())return;effect('place');fixed=null;draw();});$('.news-next').focus({preventScroll:true});return;
   }
+  // A photograph that does not fit lies big on the page and is looked at there before another one can be chosen.
+  const big=$('.news-frame > .news-photo');again.ask('news:'+at,{signal:s,pick:'.news-card',look:'.news-frame',name:'고른 사진',seen:()=>big,opened(){big.innerHTML='';}});
+  const lay=()=>{$('.news-hint').textContent=lying.hint;big.innerHTML=lying.html;};if(again.resting)lay();
   const choose=card=>{
-   if(tooSoon())return;const picked=story.cards.find(c=>c.id===card.dataset.photo);
-   if(picked!==right){effect('retry');card.classList.remove('try-again');void card.offsetWidth;card.classList.add('try-again');setPose($('.news-magpie > .sp'),'magpie-puzzled');$('.news-hint').textContent=picked.hint;return;}
+   if(tooSoon()||again.rests())return;const picked=story.cards.find(c=>c.id===card.dataset.photo);
+   if(picked!==right){effect('retry');card.classList.remove('try-again');void card.offsetWidth;card.classList.add('try-again');setPose($('.news-magpie > .sp'),'magpie-puzzled');lying=picked;lay();again.miss('news:'+at);return;}
    from=card.querySelector('.news-photo').getBoundingClientRect();fixed=at;state.news=at+1;save();effect('success');draw();
   };
   on('.news-card',e=>choose(e.currentTarget));

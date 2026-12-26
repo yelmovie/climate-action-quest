@@ -67,7 +67,8 @@ export function bindDrag(root,{signal,items,zones,drop,lift=()=>{},home=()=>{}})
  root.addEventListener('pointerdown',e=>{const el=e.target.closest(items);if(!el||!root.contains(el)||el.disabled||e.button||!e.isPrimary)return;d={el,id:e.pointerId,x:e.clientX,y:e.clientY};},{signal});
  root.addEventListener('pointermove',e=>{
   if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(!d.places){if(Math.hypot(dx,dy)<8)return;d.places=[...root.querySelectorAll(typeof zones==='function'?zones(d.el):zones)].filter(z=>!z.disabled);d.rects=d.places.map(rectOf);d.places.forEach(z=>z.classList.add('st-open'));root.setPointerCapture(d.id);root.classList.add('st-holding');d.el.classList.add('st-held');lift(d.el);}
+  if(!d.places){if(Math.hypot(dx,dy)<8)return;if(d.el.closest('[aria-disabled=true]')){const {el}=d;d=null;el.click();return;} // after a miss it rests: pulling at it is a press, which points at the evidence
+   d.places=[...root.querySelectorAll(typeof zones==='function'?zones(d.el):zones)].filter(z=>!z.disabled);d.rects=d.places.map(rectOf);d.places.forEach(z=>z.classList.add('st-open'));root.setPointerCapture(d.id);root.classList.add('st-holding');d.el.classList.add('st-held');lift(d.el);}
   e.preventDefault();d.el.style.translate=`${dx}px ${dy}px`;d.at=nearest(d.rects,{x:e.clientX,y:e.clientY});d.places.forEach((z,i)=>z.classList.toggle('st-over',i===d.at));
  },{signal,passive:false});
  root.addEventListener('pointerup',e=>{
