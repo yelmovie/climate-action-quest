@@ -47,7 +47,7 @@ export function circled(points,boxes){
  *  loop goes round; a tap or Enter means the place itself. over(el) tells which place the pencil is on.
  *  Every finger draws its own line and the pencil goes with the one that moves, so a palm on the paper neither stops nor cuts a loop. */
 function pencilOn({root,signal,area,targets,pick,over=()=>{}}){
- const pencil=root.querySelector('.s2-pencil'),line=root.querySelector('.s2-ink > path'),cells=[...area.querySelectorAll(targets)],lines=new Map(),leads=leadingFinger(root,signal);let points=null,goal=null,at=null,drawn=-1e9,near=null,clock=0;
+ const pencil=root.querySelector('.s2-pencil'),line=root.querySelector('.s2-ink > path'),cells=[...area.querySelectorAll(targets)],lines=new Map(),leads=leadingFinger(root,signal);let points=null,goal=null,lastTouch=null,at=null,drawn=-1e9,near=null,clock=0;
  const box=el=>{const r=el.getBoundingClientRect(),o=root.getBoundingClientRect();return {x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height};},here=e=>{const o=root.getBoundingClientRect();return {x:e.clientX-o.left,y:e.clientY-o.top};};
  const ink=()=>line.setAttribute('d',points?'M'+points.map(p=>`${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L'):'');
  root.addEventListener('pointerdown',e=>{if(e.button||!area.contains(e.target))return;const own=[here(e)];lines.set(e.pointerId,own);if(!leads(e))return;goal=own[0];points=own;line.getAnimations().forEach(a=>a.cancel());ink();},{signal});
@@ -58,11 +58,17 @@ function pencilOn({root,signal,area,targets,pick,over=()=>{}}){
  },{signal});
  const lift=e=>{
   const own=lines.get(e.pointerId);lines.delete(e.pointerId);if(!points||own!==points)return;const loop=points,long=loop.reduce((n,p,i)=>i?n+Math.hypot(p.x-loop[i-1].x,p.y-loop[i-1].y):0,0);points=null;
+  // Keep the comparison mark, but put the pencil back beside the page when the finger lifts.
+  // A cancelled stroke has no place to mark. A resting mouse still points at the paper.
+  if(e.pointerType!=='mouse'||e.type==='pointercancel'){
+   lastTouch=e.type==='pointerup'?goal:null;goal=null;at=null;
+  }
   if(e.type!=='pointerup'||long<40){ink();return;} // a tap: the click below answers
   drawn=performance.now();play(line,[{opacity:1},{opacity:1,offset:.4},{opacity:0}],700,signal).then(()=>{if(!points)ink();});
   const found=circled(loop,cells.map(box));if(found.length)pick(found.map(i=>cells[i]));
  };
  for(const type of ['pointerup','pointercancel'])root.addEventListener(type,lift,{signal});
+ root.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!points){goal=lastTouch=at=null;}},{signal});
  area.addEventListener('click',e=>{const el=e.target.closest(targets);if(el&&!(e.detail&&performance.now()-drawn<350))pick([el]);},{signal});
  area.addEventListener('focusin',e=>{const el=e.target.closest(targets);if(el?.matches(':focus-visible')){const b=box(el);goal={x:b.x+b.w/2,y:b.y+b.h*.56};}},{signal});
  area.addEventListener('keydown',e=>{const step={ArrowLeft:-1,ArrowRight:1}[e.key],i=step?cells.indexOf(document.activeElement):-1;if(i<0)return;e.preventDefault();cells[(i+step+cells.length)%cells.length].focus();},{signal});
@@ -71,7 +77,7 @@ function pencilOn({root,signal,area,targets,pick,over=()=>{}}){
   // Untouched, it draws loops in the air beside the paper (upright: below it): that shows the hand what to do and hides no record.
   const n=pencil.offsetWidth,w=root.clientWidth,beside=w-a.x-a.w>n*.6,g=goal||{x:(beside?Math.min(a.x+a.w+n*.1,w-n*.92):a.x+a.w*.42)+Math.cos(clock*2.6)*n*.08,y:(beside?a.y+a.h*.56:Math.min(a.y+a.h+n*1.05,root.clientHeight-n*.2))+Math.sin(clock*2.6)*n*.16},k=at&&!points&&!still()?1-Math.exp(-dt*16):1;
   at=at?{x:at.x+(g.x-at.x)*k,y:at.y+(g.y-at.y)*k}:{...g};pencil.style.translate=`${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
-  const el=goal?cells.find(c=>inside(box(c),goal)):null;if(el!==near){near?.classList.remove('s2-near');near=el;el?.classList.add('s2-near');over(el);}
+  const probe=goal||lastTouch,el=probe?cells.find(c=>inside(box(c),probe)):null;if(el!==near){near?.classList.remove('s2-near');near=el;el?.classList.add('s2-near');over(el);}
  });
 }
 

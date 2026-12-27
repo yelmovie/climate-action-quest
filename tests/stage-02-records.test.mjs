@@ -56,3 +56,42 @@ test('a drawn loop means the places it goes round, or the one it was drawn in',(
  assert.deepEqual(circled(loop(500,100,30,30),boxes),[],'beside the record');
  assert.deepEqual(circled(loop(145,100,60,110).slice(0,20),boxes),[1],'the ends need not meet');
 });
+
+test('the red pencil leaves the headings after a touch or cancellation, and follows a mouse until it leaves',t=>{
+ let frame;
+ const globals={document:{hidden:false},matchMedia:()=>({matches:true}),requestAnimationFrame:fn=>{frame=fn;return 1;},cancelAnimationFrame(){}};
+ for(const [name,value] of Object.entries(globals)){
+  const old=Object.getOwnPropertyDescriptor(globalThis,name);
+  Object.defineProperty(globalThis,name,{configurable:true,value});
+  t.after(()=>old?Object.defineProperty(globalThis,name,old):delete globalThis[name]);
+ }
+ for(const [width,height] of [[1280,800],[1024,768]]){
+  const w=width-24,h=height-139,controller=new AbortController();
+  const paper={left:w*.165,top:h*.15,width:w*.67,height:h*.834};
+  const sheet=Object.assign(new EventTarget(),{contains:()=>true,querySelectorAll:()=>[],getBoundingClientRect:()=>paper});
+  const pencil={offsetWidth:Math.round(w*.15),style:{}},line={getAnimations:()=>[],setAttribute(){}};
+  const root=Object.assign(new EventTarget(),{clientWidth:w,clientHeight:h,getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
+   querySelector:q=>({'.s2-pencil':pencil,'.s2-ink > path':line})[q]});
+  const host={querySelector:q=>({'.stage':root,'.s2-sheet':sheet,'.s2-pencil':pencil,'.activity-feedback':{}})[q]};
+  const rec={round:0};
+  recordStage({host,rec,signal:controller.signal,frame(){},gate(){},b:()=>''});
+  const x=Math.round(w*.66),y=Math.round(paper.top+36);
+  const send=(kind,pointerType,id=1,cy=y)=>{
+   root.dispatchEvent(Object.assign(new Event('pointer'+kind),{pointerType,pointerId:id,isPrimary:id===1,button:0,clientX:x,clientY:cy}));
+   frame(performance.now());return parseFloat(pencil.style.translate);
+  };
+  for(const type of ['touch','pen']){
+   for(const end of ['up','cancel']){
+    assert.equal(send('down',type),x);
+    assert.ok(send(end,type)>paper.left+paper.width,'the tip is beyond the paper');
+   }
+  }
+  send('down','touch',1,y+240);send('down','touch',2);
+  assert.equal(send('up','touch',1,y+240),x,'a palm lifting first does not move the pencil');
+  assert.ok(send('up','touch',2)>paper.left+paper.width);
+  send('down','mouse');assert.equal(send('up','mouse'),x);
+  assert.ok(send('leave','mouse')>paper.left+paper.width);
+  assert.equal(rec.found,undefined);
+  controller.abort();
+ }
+});
