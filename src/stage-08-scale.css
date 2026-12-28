@@ -30,49 +30,23 @@
 .s8-photo > i { position: absolute; left: 50%; top: 50%; aspect-ratio: 16 / 9; translate: var(--x) var(--y); background: center / 100% 100%; }
 .s8-card { position: absolute; z-index: 1; left: 4%; right: 4%; top: 9%; padding: 1.8%; border-radius: 12px; background: var(--paper); box-shadow: 0 6px 12px #2a1a0a4d; transition: box-shadow .25s ease; }
 .s8-tag { position: absolute; left: -2%; top: -.75em; padding: .05em .7em; border-radius: 999px; background: #3f6b3a; color: #fffdf0; font-size: var(--st-small); line-height: 1.4; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 5px #2a1a0a4d; }
-.s8-tag.s8-changed { background: #a4561c; }
-.s8-hearts { position: absolute; right: 3.4%; bottom: 7%; display: flex; padding: 1px 5px; border-radius: 999px; background: #fffdf4e0; }
-.s8-hearts > .sp { width: calc(var(--pan) * .072); }
-.s8-goods { --w: calc(var(--pan) * .175); position: absolute; z-index: 2; left: 8%; right: 8%; bottom: 18.5%; display: flex; justify-content: space-evenly; align-items: end; }
-.s8-heap { position: relative; display: block; width: calc(var(--w) * 1.86); height: calc(var(--w) * 1.5); }
-.s8-heap > .sp { position: absolute; bottom: 0; width: var(--w); filter: drop-shadow(0 3px 2px #2a1a0a55); }
-.s8-heap > .sp:nth-child(1) { left: 0; } .s8-heap > .sp:nth-child(2) { right: 0; } .s8-heap > .sp:nth-child(3) { left: 23%; bottom: 34%; }
-.s8-heap[data-n="1"] > .sp { left: 23%; }
-.s8-ghost > .sp { opacity: .5; filter: grayscale(1) brightness(1.7); }
-.s8-text { position: absolute; z-index: 3; left: 1%; right: 1%; top: 85%; display: grid; place-items: center; min-height: 2.5em; padding: 0 .4em; border: solid transparent; border-width: 5px 14px 6px; border-image: url(/assets/stages/board-paper.webp) 58 76 fill / 16px 22px; color: #3b2712; font-size: var(--st-text); font-weight: 700; line-height: 1.2; text-wrap: balance; word-break: keep-all; filter: drop-shadow(0 4px 4px #2a1a0a4d); }
-.s8-dropped > .sp { animation: s8-drop .36s cubic-bezier(.4, 1.6, .6, 1) calc(var(--i) * .07s) backwards; --from: -5cqh; }
-.s8-in-count.s8-fresh .s8-goods .sp { animation: s8-drop .5s cubic-bezier(.4, 1.5, .6, 1) calc(.3s + var(--i) * .13s) backwards; --from: -30cqh; }
-.s8-flown > .sp { animation: s8-land .24s ease-out calc(.34s + var(--i) * .13s) backwards; }
-@keyframes s8-drop { from { translate: 0 var(--from); opacity: 0; } 30% { opacity: 1; } }
-@keyframes s8-land { from { scale: .6; opacity: 0; } }
 
-/* The cloth over the weights is a piece of the stall's own awning, cut along its scallops. */
-.s8-cloth { position: absolute; z-index: 2; left: 6%; right: 6%; top: 52%; height: 40%; background: url(/assets/stages/bg-market.webp) 31.3% 0 / 546% 885%; mask: radial-gradient(61% 56% at 50% 43%, #000 98%, #0000) 0 0 / 33.34% 100% repeat-x, linear-gradient(#000 0 0) top / 100% 72% no-repeat; }
-.s8-side:has(.s8-cloth) > .s8-card { z-index: 3; }
-.s8-open .s8-cloth { animation: s8-lift .8s ease-in .1s forwards; transform-origin: 50% 0; }
-@keyframes s8-lift { 25% { scale: 1 1.06; } to { scale: 1 .05; opacity: 0; } }
-
-.s8-side.selected > .s8-card { box-shadow: 0 0 0 4px #c07a2a, 0 6px 12px #2a1a0a4d; }
-.s8-side.correct > .s8-card { box-shadow: 0 0 0 4px #58a34c, 0 0 26px 8px #fff3a6; }
-.s8-won { position: absolute; z-index: 4; right: -9%; top: -22%; width: 34%; visibility: hidden; filter: drop-shadow(0 5px 5px #2a1a0a66); }
-:is(.s8-starred .selected, .correct) .s8-won { visibility: visible; animation: s8-stamp .42s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes s8-stamp { from { scale: 1.9; opacity: 0; } }
+.s8-card { top: 18%; box-sizing:border-box; color:#412911; font-weight:700; text-align:center; }
+.s8-action { display:grid; place-items:center; min-height:2.6em; line-height:1.23; padding:.12em .18em; font-size:var(--st-text); text-wrap:balance; word-break:keep-all; }
+.s8-result,.s8-mark { display:block; color:white; font-size:var(--st-small); line-height:1.35; padding:.18em .38em; border-radius:12px; background:#874015; text-wrap:balance; word-break:keep-all; }
+.s8-result.less { background:#216243; }
+.s8-mark { position:absolute; right:2%; top:13%; color:#422605; background:#ffe29a; box-shadow:0 1px 5px #58370999; }
+.s8-side.selected > .s8-card { box-shadow:0 0 0 5px #ffc354,0 0 0 7px #8d4c19,0 6px 15px #42260455; }
+.s8-side.correct > .s8-card { box-shadow:0 0 0 5px #378046,0 0 26px 8px #fff3a6; }
+@keyframes s8-stamp { from { scale:1.25; opacity:0; } }
+.stage .s8-side:disabled,.stage .s8-pin:disabled { opacity:1; filter:none; cursor:default; }
+.s8-compare .s8-side:focus-visible > .s8-card { outline:4px solid #205bdd; outline-offset:5px; }
 /* The pin sticks in the boss: its point is out of sight until it is pulled. */
 .stage .s8-pin { --pin: clamp(88px, 23cqh, 170px); position: absolute; z-index: 3; width: var(--pin); left: calc(var(--pin) * -.16); top: calc(var(--pin) * -.5); padding: 0; transform-origin: 16% 50%; rotate: var(--turn); clip-path: inset(0 0 0 16%); touch-action: none; cursor: pointer; }
 .s8-pin > .sp { filter: drop-shadow(0 4px 3px #2a1a0a66); }
-.s8-free span.s8-pin { visibility: hidden; }
-button.s8-pin > .sp { animation: s8-pin 1.3s ease-in-out infinite; }
+.s8-free .s8-pin { visibility: hidden; }
+button.s8-pin:enabled > .sp { animation: s8-pin 1.3s ease-in-out infinite; }
 @keyframes s8-pin { 50% { translate: 6% 0; filter: drop-shadow(0 0 14px #fff09a) drop-shadow(0 0 4px #fff) brightness(1.2); } }
-
-/* On the counter in front of the scale: the piles to load, later the star and what stays the same. */
-.s8-counter { position: absolute; z-index: 4; left: 50%; bottom: 1.2cqh; translate: -50%; display: grid; justify-items: center; gap: .6cqh; }
-.s8-loading .s8-counter { grid-auto-flow: column; gap: 1.2cqw; }
-.s8-pile > .s8-heap { --w: clamp(34px, min(9cqh, 4.6cqw), 66px); }
-.s8-pile:not(:disabled) > .s8-heap { animation: st-ready 1.5s ease-in-out infinite; }
-.stage .s8-pile:disabled { opacity: .3; }
-.s8-star { display: block; touch-action: none; cursor: grab; } .s8-star > .sp { width: clamp(56px, 15cqh, 110px); filter: drop-shadow(0 6px 5px #2a1a0a66); }
-.s8-starred .s8-star { visibility: hidden; }
-.s8-same { display: flex; align-items: center; gap: .35em; margin: 0; padding: .2em .7em; font-size: var(--st-small); } .s8-same > .sp { flex: none; width: 1.5em; }
 
 /* The promise tree: the branch belongs at the top and the meadow at the bottom, so the plain sky between them gives way. */
 .s8-tree > * { --art-h: max(56.25cqw, 100cqh); }
@@ -122,8 +96,6 @@ button.s8-pin > .sp { animation: s8-pin 1.3s ease-in-out infinite; }
   .s8 > * { --pan: 46cqw; --arm: 25.5cqw; --pivot: calc(var(--arm) * .48); --s: 58cqh; --art-h: 116cqh; --turn: 90deg; }
   .s8:not(.s8-tree) > :is(.st-art, .s8-scale) { grid-row: 2 / -1; }
   .s8-bear { left: auto; right: -2cqw; bottom: -1cqh; translate: none; } .s8-bear > .sp { width: min(42cqw, 33cqh); }
-  .s8-counter { left: 32%; bottom: 3cqh; gap: 1.6cqh; } .s8-loading .s8-counter { gap: 4cqw; }
-  .s8-pile > .s8-heap { --w: 11cqw; } .s8-star > .sp { width: 24cqw; } .s8-same { max-width: 61cqw; box-sizing: border-box; }
   .stage .s8-pin { --pin: 21cqw; }
   .s8-tree > * { --art-h: 84cqh; --art-x: calc(var(--art-h) * .8); }
   .s8 > .s8-notes { grid-row: 2; position: relative; inset: auto; width: 100%; margin-bottom: 17cqh; padding-top: 3cqh; box-sizing: border-box; grid-template-columns: repeat(2, 42cqw); justify-content: center; align-content: start; gap: 3.4cqh 4cqw; }
@@ -136,28 +108,31 @@ button.s8-pin > .sp { animation: s8-pin 1.3s ease-in-out infinite; }
   .s8-at-kept .s8-squirrel > .sp { width: min(32cqw, 60cqh - 48cqw); } .s8-at-kept .s8-pals > .sp { width: min(16cqw, 30cqh - 24cqw); }
   .s8-at-kept .s8-pals { left: auto; right: 1cqw; translate: none; } .s8-at-kept:has(.s8-mine:nth-child(odd)) .s8-pals { left: 1cqw; right: auto; }
 }
-/* An upright phone: the stamp stays off the name, and once a promise is picked the other papers keep only their words. */
-@media (max-aspect-ratio: 1 / 1) and (max-width: 480px) { .s8-won { top: 18%; right: -7%; width: 28%; } .s8-text { left: -2%; right: -2%; padding: 0; border-width: 7px 8px 6px; border-image-width: 10px 13px; } .s8-star > .sp { width: min(24cqw, 12cqh); } .s8-tree:not(.s8-at-practice) .s8-note:not(.s8-mine) .s8-photo { display: none; }
+@media (max-aspect-ratio: 1 / 1) and (max-width: 480px) {
+  .s8-compare .s8-card { left:1%; right:1%; }
+  .s8-compare .s8-action { font-size:17px; }
+  .s8-compare .s8-mark { top:15%; font-size:15px; }
+  .s8-tree:not(.s8-at-practice) .s8-note:not(.s8-mine) .s8-photo { display:none; }
   #app .activity-page.activity-7 .s8-note > .s8-tie { padding-top: .75em; } #app .activity-page.activity-7 .s8-tie > .s8-chip { position: absolute; left: -3%; top: -.65em; } .s8-at-kept .s8-squirrel > .sp { width: min(30cqw, 18.5cqh); }
   /* 465px: the board and two rows of papers. */ .s8-at-practice .s8-squirrel > .sp { width: min(30cqw, max(16cqw, 100cqh - 465px)); } }
-/* A long line of help leaves a low stage: what only decorates makes room for the words. */
-@container stage (max-height: 480px) { .s8-free .s8-same > span { display: none; } }
-/* On a low upright stage the star never lies on the words: it shares a line with the hearts, then the scale moves up under the board.
-   Where even that leaves no room the pans themselves are pressed, and the kept promise is told in words alone. */
-@container stage (max-height: 620px) and (min-aspect-ratio: 19 / 29) and (max-aspect-ratio: 6 / 5) { .s8-counter:has(.s8-star) { grid-auto-flow: column; align-items: center; bottom: 4px; } .s8-star + .s8-same > span { display: none; } }
-@container stage (max-height: 480px) and (max-aspect-ratio: 6 / 5) { .s8-bear, .s8-same, .s8-tree > .st-guest { display: none; } .s8:has(.s8-star) > * { --pivot: calc(var(--arm) * .16); } .s8-counter:has(.s8-star) { left: 50%; } .s8-star > .sp { width: 58px; } .s8-sheet > .s8-photo { height: 11cqh; } }
-@container stage (max-height: 400px) and (max-aspect-ratio: 6 / 5) { .s8 > * { --pivot: calc(var(--arm) * .16); } .s8-star, .s8-at-kept :is(.st-board p, .s8-photo) { display: none; } .s8-at-kept .s8-mine .s8-sheet { padding-top: .8em; } }
-/* Phones lying down: the pans carry only the weights, picture and words stand beside them, and the beam tips a little less. */
+
+@container stage (max-height: 480px) and (max-aspect-ratio: 6 / 5) { .s8-bear, .s8-tree > .st-guest { display:none; } .s8-sheet > .s8-photo { height:11cqh; } }
+@container stage (max-height: 400px) and (max-aspect-ratio: 6 / 5) { .s8 > * { --pivot:calc(var(--arm) * .16); } .s8-at-kept :is(.st-board p,.s8-photo){display:none;} .s8-at-kept .s8-mine .s8-sheet{padding-top:.8em;} }
+@container stage (max-height: 480px) {
+ .s8-compare .s8-card{top:12%;left:-4%;right:-4%}
+ .s8-compare .s8-photo{aspect-ratio:2.45}
+ .s8-compare .s8-action{font-size:clamp(17px,4.7cqh,22px)}
+ .s8-compare .s8-result{font-size:clamp(16px,4.4cqh,20px)}
+}
 @container stage (max-height: 330px) {
-  .s8 .st-board p { display: none; }
-  .s8 > * { --table: 93cqh; --pivot: 27cqh; --pan: 54cqh; --arm: 17cqw; }
-  .s8-free .s8-scale { --tilt: calc(var(--lean) * .7); }
-  .s8-bear { display: none; }
-  .s8-card { left: auto; right: 97%; top: -8%; width: calc(50cqw - var(--arm) - var(--pan) * .5 - 1.4cqw); padding: 3px; } .s8-photo { aspect-ratio: 3.1; } .s8-card > .s8-photo { max-height: calc(var(--pan) * .5 - 6px); }
-  .s8-text { left: auto; right: 97%; top: 45%; width: calc(50cqw - var(--arm) - var(--pan) * .5 - .6cqw); min-height: 2.4em; }
-  .s8-arm-b :is(.s8-card, .s8-text) { right: auto; left: 97%; }
-  .s8-goods { --w: calc(var(--pan) * .24); left: 0; right: 0; } .s8-cloth { top: 22%; height: 66%; } .s8-hearts > .sp { width: 18px; } .s8-won { top: -10%; right: -4%; width: 26%; }
-  .stage .s8-pin { --pin: 76px; } .s8-pile > .s8-heap { --w: 30px; } .s8-pile > .st-label { padding: 0 .5em; } .s8-star > .sp { width: 58px; } .s8-same { padding: 0 .5em; } .s8-same > span { display: none; }
+ .s8 .st-board p {display:none}
+ .s8 > * { --table:93cqh;--pivot:27cqh;--pan:min(32cqw,56cqh);--arm:24cqw; }
+ .s8-free .s8-scale{--tilt:calc(var(--lean)*.6)}
+ .s8-bear{display:none}
+ .s8-compare .s8-card{left:50%;right:auto;translate:-50%;width:36cqw;top:6%}
+ .s8-compare .s8-photo{height:21cqh;aspect-ratio:auto}
+ .s8-compare .s8-mark {top:-.8em;}
+ .stage .s8-pin{--pin:76px}
   .s8-notes { top: 23cqh; grid-template-columns: repeat(4, 22cqw); } .s8-note { --long: 4cqh; } .s8-sheet { padding: 3px; gap: 0; } .s8-sheet > .s8-photo { aspect-ratio: 3.1; } .s8-sheet > span:last-child { min-height: 2.4em; }
   .stage .s8-why { grid-template-columns: 52px 1fr; width: 25cqw; padding: 3px; gap: 4px; } .s8-why > .s8-photo { aspect-ratio: 1.1; } .s8-squirrel > .sp { width: 72px; } .s8-pals > .sp { width: 44px; } .s8-at-reason .s8-pals { display: none; }
   .s8-at-kept .s8-squirrel > .sp { width: 84px; } .s8-at-kept .s8-pals { gap: 0; } .s8-at-kept .s8-pals > .sp { width: 50px; }
@@ -172,6 +147,6 @@ button.s8-pin > .sp { animation: s8-pin 1.3s ease-in-out infinite; }
 /* The pillar of the scale, in the room the pans leave between them: after a miss it is pressed here, never on a pan, since those are the answers. */
 .s8-look { --wide: calc((var(--arm) * 2 - var(--pan)) * .7); position: absolute; left: calc(var(--wide) * -.5); width: var(--wide); top: calc(var(--s) * .13); height: calc(var(--s) * .37); pointer-events: none; }
 @media (max-aspect-ratio: 1 / 1) { .s8-look { --wide: max(calc(var(--arm) * .7), 122px); top: calc(var(--arm) * -.44); height: calc(var(--arm) * .39); } } /* upright the pans nearly meet: its knob, above them */
-@container stage (max-height: 330px) { .s8-look { top: calc(var(--s) * .13); height: calc(var(--s) * .3); } } .stage .s8-side[aria-disabled=true] { opacity: 1; filter: none; } .s8-side[aria-disabled=true] > :is(.s8-card, .s8-text) { opacity: .5; }
-.s8-busy .look-over { display: none; } .s8-busy .s8-side[aria-disabled=true] > :is(.s8-card, .s8-text) { opacity: 1; } .stage .s8-paper { position: relative; }
+@container stage (max-height: 330px) { .s8-look { top: calc(var(--s) * .13); height: calc(var(--s) * .3); } } .stage .s8-side[aria-disabled=true] { opacity: 1; filter: none; }
+.s8-busy .look-over { display: none; } .stage .s8-paper { position: relative; }
 .s8-paper > .look-in { top: 28%; } /* on its picture, not on the words */

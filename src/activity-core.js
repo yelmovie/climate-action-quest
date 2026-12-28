@@ -1,5 +1,5 @@
 import {cityTestCriteria} from './activity-rules.js';
-import {coastDistricts,dailyCases,facilities,cityDistricts} from './activity-data.js';
+import {coastDistricts,facilities,cityDistricts} from './activity-data.js';
 
 // Pure activity rules and small helpers shared by the activity screens.
 export const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,9 +15,6 @@ export function evaluateCity(plan,hazard){
   const normalized=normalizePlan(plan);
   const districts=cityDistricts.map((d,i)=>({id:d.id,name:d.name,risk:Math.max(0,d[hazard]-(facilities.find(f=>f.id===normalized[i])?.[hazard]||0))}));
   return {hazard,total:districts.reduce((n,d)=>n+d.risk,0),districts};
-}
-export function dailyMetrics(choices){
-  return dailyCases.reduce((sum,c,i)=>{const choice=c.options[bounded(arr(choices)[i],c.options.length-1)];return sum.map((n,j)=>n+choice[1][j]);},[0,0,0]);
 }
 export function canCompleteStress(before,after){
   return cityTestCriteria(before,after).passed;

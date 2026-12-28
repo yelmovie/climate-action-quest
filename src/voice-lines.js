@@ -122,12 +122,12 @@ export const voiceLines = {
   },
   "hint-6": {
     "speaker": "ipsae",
-    "text": "건강과 안전을 포기하지 마. 생활을 지키면서 필요 없는 사용을 줄여 봐!",
+    "text": "건강과 안전은 지키면서, 무엇을 덜 쓸 수 있는지 찾아봐.",
     "target": "assets/audio/voices/hint-6.mp3"
   },
   "hint-7": {
     "speaker": "ipsae",
-    "text": "건강과 안전은 지키면서, 무엇을 덜 쓸 수 있는지 찾아봐. 저울에서는 연기 돌과 상자가 적은 쪽이 덜 쓴 거야!",
+    "text": "비교할 때 다른 조건은 같게 두어요. 생활의 선택 한 가지만 바꾸어 결과를 나란히 봐요.",
     "target": "assets/audio/voices/el-hint-7-v2.mp3"
   },
   "hint-8": {
@@ -177,7 +177,7 @@ export const voiceLines = {
   },
   "retry-7": {
     "speaker": "ipsae",
-    "text": "하트는 양쪽이 똑같아요. 연기 돌과 상자가 더 적은 접시를 찾아요.",
+    "text": "한 가지 선택만 바꿔 비교해요. 어떤 에너지와 자원을 쓰는지 연결해 살펴봐요.",
     "target": "assets/audio/voices/el-retry-7-v3.mp3"
   },
   "retry-8": {
@@ -457,12 +457,12 @@ export const voiceLines = {
   },
   "learn-detail-6": {
     "speaker": "ipsae",
-    "text": "기후 부담은 이 게임에서 선택을 비교하는 표시예요. 건강·생활은 지키고 필요 없는 사용을 줄여요. 한 번의 행동으로 오늘의 날씨가 바로 바뀌지는 않아요.",
+    "text": "건강과 안전을 지키면서 필요 없는 사용을 줄여요. 한 번의 행동으로 오늘의 날씨가 바로 바뀌지는 않아요.",
     "target": "assets/audio/voices/el-learn-detail-6.mp3"
   },
   "learn-detail-7": {
     "speaker": "ipsae",
-    "text": "장소와 상황은 같게 두고 생활의 선택만 바꿔요. 건강·생활을 지키면서 기후 부담과 자원 사용이 어떻게 달라지는지 봐요.",
+    "text": "장소와 상황은 같게 두고 생활의 선택만 바꿔요. 생활 만족을 지키면서 자원 사용을 줄일 수 있어요.",
     "target": "assets/audio/voices/el-learn-detail-7.mp3"
   },
   "learn-detail-8": {
@@ -507,12 +507,12 @@ export const voiceLines = {
   },
   "brief-6": {
     "speaker": "ipsae",
-    "text": "가족이나 선생님과 함께 실천할 수 있는 행동 하나를 골라요.",
+    "text": "건강과 안전을 먼저 지켜요. 생활에 필요한 에너지와 자원은 쓰되 낭비를 줄여요.",
     "target": "assets/audio/voices/el-brief-6.mp3"
   },
   "brief-7": {
     "speaker": "ipsae",
-    "text": "선택 하나만 바꾼 두 길이에요. 낭비가 적은 길을 골라 끝까지 달려요.",
+    "text": "다른 조건은 같게 두고, 선택 하나만 바꿔 나란히 비교해요.",
     "target": "assets/audio/voices/el-brief-7-v2.mp3"
   },
   "brief-8": {

@@ -106,9 +106,8 @@ try{
  for(let round=0;round<compareCaseIndices.length;round++){
   assert.equal((await record(7)).round??0,round);
   const chosen='AB'[LIGHT_AT[round]]+'의 선택'; // 2026-12-26: the lighter pan changes places whatever was done in activity 7
-  if(!round)for(const kind of ['smoke','smoke','crate','crate'])await page.locator(`[data-load="${kind}"]`).click(); // the first pans are loaded by hand
   await page.locator('[data-compare]').first().waitFor();await page.waitForTimeout(650);
-  await page.getByRole('button',{name:chosen,exact:true}).click();assert.equal((await record(7)).checked,true);
+  await page.getByRole('button',{name:chosen,exact:true}).click();await page.locator('[data-pin]').click();await page.locator('.s8-result').first().waitFor();assert.equal((await record(7)).checked,true);
   await page.locator('.check').click();assert.equal((await record(7)).comparisons.length,round+1);
  }
  const practice=page.locator('[data-practice="2"]'),practiceText=await practice.textContent();

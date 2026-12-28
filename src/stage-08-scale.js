@@ -4,40 +4,36 @@ import {arr,bounded} from './activity-core.js';
 import {sourceActivityRecord} from './activity-record.js';
 import {conceptArt} from './concept-art.js';
 import {voiceLines} from './voice-lines.js';
-import {sprite,setPose,boardOf,stage,bindDrag,play,wait,fly,picture,answersShown,tooSoon} from './stage-kit.js';
+import {sprite,boardOf,stage,bindDrag,play,wait,fly,picture,answersShown,tooSoon} from './stage-kit.js';
 
-/** Activity 8: the bear's balance shop (four fair comparisons), then the promise tree (one action with one reason).
- *  Smoke stones and boxes are the record's own steps, so the pans can only tip the way the record says. */
-export const WAYS=['load','count','guess','weigh'],LOADS=['smoke:0','smoke:1','crate:0','crate:1'];
-export const SAY={
- ask:{load:'돌과 상자를 접시에 올려요!',count:'어느 쪽이 덜 썼을까요?',guess:'천 아래, 어느 쪽이 가벼울까요?',pin:'빨간 핀을 뽑아 볼까요?',weigh:'어느 접시가 덜 쓴 쪽일까요?',got:'가벼운 쪽이 덜 썼어요!',practice:'직접 해 볼 약속을 골라요.',reason:'하면 무엇이 달라질까요?',kept:'약속을 나무에 걸었어요!'},
- how:{load:'더미를 끌어 접시에 올려요. 눌러도 돼요.',count:'덜 쓴 쪽에 별을 붙여요. 접시를 눌러도 돼요.',guess:'글을 읽고, 더 가벼울 쪽에 별을 붙여요.',pin:'핀을 당겨 저울을 풀어 줘요. 눌러도 돼요.',weigh:'기운 저울을 보고, 덜 쓴 쪽에 별을 붙여요.',practice:'마음에 드는 쪽지를 하나 눌러요.',reason:'알맞은 까닭을 끌어 쪽지에 묶어요. 눌러도 돼요.'},
- mean:{smoke:'연기 돌은 지구를 덥히는 연기예요. 기후 부담이라고 해요.',crate:'상자는 써 버린 전기와 연료, 물건이에요. 사용 자원이라고 해요.',heart:'하트는 건강과 안전이에요.'},
- same:'나머지는 똑같아요.',
- with:'가족이나 선생님과 함께할 수 있는 일이에요.',
- next:'어른과 안전하게 해 보고, 달라진 점을 나눠요.',
-};
-// Where the lighter pan hangs in each round, whatever was chosen in activity 7 (0 left, 1 right).
+/** Activity 8. An option has a consequence, not a measured weight.
+ * Pans alternate positions, independently of guesses and of the record from activity 7. */
 export const LIGHT_AT=[1,0,0,1];
-const LEAN=7,KIND={smoke:['stone','연기 돌'],crate:['box','상자']},MINE=['내가 했던 선택','하나만 바꾼 선택'],bare=text=>text.replace(/\.$/,'');
-
-/** One pan: what the learner did in activity 7 (mine). The other: the same moment with only that choice changed. */
+export const SAY={
+ ask:{choose:'어느 쪽이 지구에 부담을 덜 줄까요?',pin:'빨간 핀을 뽑아 확인해요.',retry:'두 선택의 결과를 살펴봐요.',got:'지구에 주는 부담이 줄었어요!',practice:'직접 해 볼 약속을 골라요.',reason:'무엇이 달라질까요?',kept:'약속을 나무에 걸었어요!'},
+ how:{choose:'지구에 부담을 덜 줄 것 같은 그림을 눌러요.',pin:'빨간 핀을 누르거나 당겨요. 부담이 작은 쪽이 올라가요.',practice:'마음에 드는 쪽지를 하나 눌러요.',reason:'알맞은 까닭을 끌어 쪽지에 묶어요. 눌러도 돼요.'},
+ with:'가족이나 선생님과 함께할 수 있는 일이에요.',
+ next:'어른과 안전하게 해 보고, 달라진 점을 나눠요.'
+};
+const LEAN=7;
 export function pairOf(round,choices){
- const caseIndex=compareCaseIndices[round],item=dailyCases[caseIndex],made=arr(choices)[caseIndex],base=made===0||made===1?made:1;
- const better=LIGHT_AT[round],sides=(better?[1,0]:[0,1]).map(option=>{const [text,[smoke,heart,crate]]=item.options[option];return {option,mine:option===base,text,smoke,heart,crate,weight:smoke+crate};});
- return {caseIndex,item,base,sides,better};
+ const caseIndex=compareCaseIndices[round],item=dailyCases[caseIndex],made=arr(choices)[caseIndex];
+ const recorded=made===0||made===1,base=recorded?made:1;
+ const sides=(LIGHT_AT[round]?[1,0]:[0,1]).map(option=>{
+  const [text,impact,result]=item.options[option];
+  return {option,mine:recorded&&option===base,text,impact,result};
+ });
+ return {caseIndex,item,base,sides,better:sides.findIndex(s=>s.impact==='less')};
 }
-export const leanOf=sides=>Math.sign(sides[1].weight-sides[0].weight)*LEAN;
-export const loadsOf=rec=>arr(rec.loads).filter((key,i,all)=>LOADS.includes(key)&&all.indexOf(key)===i);
-export const nextLoad=(loads,kind)=>[0,1].find(side=>!loads.includes(`${kind}:${side}`))??-1;
-/** Load it yourself, count what lies there, guess under the cloth, pull the pin first: what is on show at each point.
- *  After a miss everything is in sight: the first (voiced) hint talks about the stones and the boxes. */
+export const leanOf=sides=>sides[0].impact===sides[1].impact?0:sides[0].impact==='less'?LEAN:-LEAN;
+export const HINTS=[voiceLines['retry-7'].text,'비교한 두 그림 아래의 결과를 다시 읽어 봐요.','전기나 연료, 물건을 덜 쓰거나 음식을 덜 버리는 쪽을 골라요.'];
+export const praiseFor=({item})=>item.options.find(o=>o[1]==='less')[3];
+const sideId=v=>v===0||v===1;
 export function viewOf(rec){
- const way=WAYS[rec.round],checked=!!rec.checked,tried=checked||rec.picked!==undefined,loading=way==='load'&&!tried&&loadsOf(rec).length<LOADS.length;
- return {way,loading,pinned:!tried&&!(way==='weigh'&&rec.unpinned===true),covered:(way==='guess'||way==='weigh')&&!tried,asking:!checked&&!loading};
+ if(rec.checked)return 'got';
+ if(sideId(rec.forecast))return 'pin';
+ return sideId(rec.picked)?'retry':'choose';
 }
-export const HINTS=[voiceLines['retry-7'].text,'무거운 접시는 내려가고 가벼운 접시는 올라가요. 저울을 다시 봐요.','연기 돌만 세어 봐요. 두 접시에 몇 개씩 있나요?'];
-export const praiseFor=({base,item})=>base===0?`내가 했던 ‘${bare(item.options[0][0])}’가 더 나은 선택이었어요! 건강과 안전은 똑같이 지키고, 연기와 자원은 덜 썼어요.`:`‘${bare(item.options[0][0])}’가 건강과 안전은 똑같이 지키고, 연기와 자원은 덜 썼어요. 비슷한 때가 오면 이렇게 해 봐요.`;
 /** A save that already finished without a reason (before 2026-12-22) stays finished. */
 export function pledgeOf(rec){
  const chosen=rec.practice===undefined?null:bounded(rec.practice,practices.length-1),reason=chosen!==null&&gradePractice(chosen,rec.practiceReason).accepted?practiceReasons[rec.practiceReason]:null;
@@ -47,73 +43,76 @@ export function pledgeOf(rec){
 // A window on a painting: [picture, the point in its middle (left-right %, up-down %), zoom]. Both choices of a pair are
 // looked at in the same painting of activity 7, because only the choice changed.
 const day=name=>picture('bg-day-'+name),scene=id=>conceptArt['scene-'+id].src;
-const CHOICES={0:[[day('morning'),80,36,2.5],[day('morning'),49,28,2.3]],1:[[day('road'),52,41,2.2],[day('road'),23,50,2.2]],3:[[day('lunch'),82,46,2.8],[day('lunch'),18,46,2.8]],6:[[day('bag'),20,44,2.6],[day('bag'),51,32,2.5]]};
+const CHOICES={0:[[day('morning'),80,36,2.5],[day('morning'),49,28,2.3]],1:[[day('road'),52,41,2.2],[day('road'),23,50,2.2]],3:[[day('lunch'),82,46,2.8],[day('lunch'),18,46,2.8]],6:[[day('bag'),15.7,40,3.17],[day('bag'),51,32,2.5]]};
 const PRACTICES=[[scene('bottle'),50,50,1.2],[scene('classroom'),50,45,1.2],[scene('meal'),70,55,1.6],[scene('repair'),50,45,1.2]];
 const REASONS={electricity:[day('morning'),50,22,3.4],things:[day('bag'),50,40,2.6],food:[day('lunch'),14,50,3]};
 const photo=([src,x,y,zoom])=>`<span class="s8-photo"><i style="--x:${-x}%;--y:${-y}%;width:${zoom*100}%;background-image:url(${src})"></i></span>`;
-const heap=(kind,n,cls='')=>`<span class="s8-heap ${cls}" data-heap="${kind}" data-n="${n}">${Array.from({length:n},(_,i)=>sprite('scale',KIND[kind][0],'',`--i:${i}`)).join('')}</span>`;
 const sparks=()=>[[-5,20],[24,-7],[78,-8],[104,16],[103,82],[-4,74]].map(([x,y],i)=>sprite('gauges','star','s8-spark',`left:${x}%;top:${y}%;--i:${i}`)).join('');
-const heart=()=>sprite('gauges','heart'),star=(cls='')=>sprite('gauges','star',cls);
-
 export function scaleStage(ctx){
- const rec=ctx.rec;rec.round=bounded(rec.round,WAYS.length);rec.comparisons=arr(rec.comparisons);
- return rec.round<WAYS.length?weigh(ctx):promise(ctx);
+ const rec=ctx.rec;rec.round=bounded(rec.round,compareCaseIndices.length);rec.comparisons=arr(rec.comparisons);
+ // An unfinished old comparison needs no reset of completed rounds or the pledge.
+ delete rec.loads;delete rec.unpinned;
+ return rec.round<compareCaseIndices.length?weigh(ctx):promise(ctx);
 }
 
 function weigh(ctx){
- const {host,state,commit,tier,gate,rests,effect,announce,on,frame,draw,b,signal}=ctx,rec=ctx.rec;
+ const {host,state,commit,tier,gate,rests,effect,announce,on,frame,draw,b,signal,rec}=ctx;
  const pair=pairOf(rec.round,sourceActivityRecord(state.records[6]).choices),{item,sides,better}=pair;
- if(rec.picked!==undefined)rec.picked=rec.checked?better:1-better; // a save from before the pans changed places keeps what it stands for
- const view=viewOf(rec),{way}=view,loads=loadsOf(rec),moment=`${item.time} · ${item.situation}`;
- const step=rec.checked?'got':view.loading?'load':!view.covered?'count':way==='weigh'&&view.pinned?'pin':way;
- const words=()=>`<h2>${SAY.ask[step]}</h2><p>${rec.checked?item.reason:view.loading&&loads.length?SAY.mean[loads.at(-1).split(':')[0]]:moment}</p>`;
- const lying=(kind,i)=>!view.loading||loads.includes(`${kind}:${i}`),need=i=>Object.keys(KIND).filter(kind=>!lying(kind,i)).join(' ');
+ const step=viewOf(rec),revealed=step==='got'||step==='retry',ready=step==='pin';
+ if(revealed)rec.picked=rec.checked?better:1-better;
+ const seen=rec.tries?.['compare:'+rec.round]||1;
+ rec.feedback=rec.checked?praiseFor(pair):step==='retry'?HINTS[bounded(seen-1,2)]:'';
+ const selected=ready?rec.forecast:revealed?rec.picked:null;
+ const hasRecord=sides.some(s=>s.mine);
  const side=(s,i)=>{
-  const inside=`${sprite('scale','pan','s8-pan')}<span class="s8-goods">${Object.keys(KIND).map(kind=>heap(kind,s[kind],lying(kind,i)?'':'s8-ghost')).join('')}</span>${view.covered?'<i class="s8-cloth"></i>':''}<span class="s8-card">${photo(CHOICES[pair.caseIndex][s.option])}<b class="s8-tag${s.mine?'':' s8-changed'}">${MINE[+!s.mine]}</b><span class="s8-hearts">${heart().repeat(s.heart)}</span>${star('s8-won')}${rec.checked&&rec.picked===i?sparks():''}</span><span class="s8-text">${s.text}</span>`,cls=`s8-side ${rec.picked!==i?'':rec.checked?'correct':'selected'}`;
-  return `<div class="s8-arm s8-arm-${'ab'[i]}">${view.loading?`<div class="${cls}" data-side="${i}" data-need="${need(i)}">${inside}</div>`:`<button type="button" class="${cls}" data-side="${i}" data-compare="${i}" aria-label="${'AB'[i]}의 선택" aria-describedby="s8-tell-${i}" ${rec.checked?'disabled':''}>${inside}</button><span class="st-hidden" id="s8-tell-${i}">${MINE[+!s.mine]}. ${s.text} ${view.covered?'무게는 천으로 덮여 있어요.':`연기 돌 ${s.smoke}개, 상자 ${s.crate}개.`} 하트 ${s.heart}개.</span>`}</div>`;
+  const label=hasRecord?(s.mine?'내가 한 선택':'다른 선택'):(i?'선택 나':'선택 가');
+  const result=revealed?'<span class="s8-result '+(i===better?'less':'more')+'">'+s.result+'</span>':'';
+  const card='<span class="s8-card">'+photo(CHOICES[pair.caseIndex][s.option])+'<b class="s8-tag">'+label+'</b>'+(i===selected?'<b class="s8-mark">내 예상</b>':'')+'<span class="s8-action">'+s.text+'</span>'+result+'</span>';
+  const cls='s8-side'+(i===selected?' selected':'')+(revealed&&i===better?' correct':'');
+  return '<div class="s8-arm s8-arm-'+('ab'[i])+'"><button type="button" data-side="'+i+'" data-compare="'+i+'" class="'+cls+'" aria-pressed="'+(selected===i)+'" aria-label="'+'AB'[i]+'의 선택" aria-describedby="s8-tell-'+i+'" '+(rec.checked?'disabled':'')+'>'+sprite('scale','pan','s8-pan')+card+'</button><span class="st-hidden" id="s8-tell-'+i+'">'+label+'. '+s.text+(revealed?' '+s.result:'')+'</span></div>';
  };
- const pile=kind=>`<button type="button" class="st-pick s8-pile" data-load="${kind}" data-quiet ${nextLoad(loads,kind)<0?'disabled':''} aria-label="${KIND[kind][1]} 올리기">${heap(kind,3)}<b class="st-label">${KIND[kind][1]}</b></button>`;
- const pin=sprite('scale','pin');
- frame('딱 한 가지를 바꾸면 어떻게 될까요?',moment,stage({art:'market',cls:`s8 s8-in-${way} ${view.loading?'s8-loading':''} ${view.pinned?'':'s8-free'} ${rec.picked===undefined&&!rec.checked&&!view.loading?'s8-fresh':''}`,board:boardOf('chalk',words()),
-  front:`<span class="st-guest s8-bear">${sprite('bear',rec.checked?'joy':rec.picked!==undefined?'think':'hello')}</span><div class="s8-scale" style="--lean:${leanOf(sides)}deg">${sprite('scale','stand','s8-stand')}<i class="s8-look"></i><div class="s8-beam">${sprite('scale','beam')}${sides.map(side).join('')}</div>${step==='pin'?`<button type="button" class="s8-pin" data-pin data-quiet aria-label="빨간 핀 뽑기">${pin}</button>`:`<span class="s8-pin">${pin}</span>`}</div><div class="s8-counter">${view.loading?pile('smoke')+pile('crate'):`${rec.checked||step==='pin'?'':`<span class="s8-star st-ready">${star()}</span>`}<p class="s8-same st-label">${heart()}<b>=</b>${heart()}<span>${way==='load'&&!rec.checked?SAY.mean.heart:SAY.same}</span></p>`}</div>`}),
-  `조건 비교 ${rec.round+1} / 4`,b(rec.checked?(rec.round===3?'약속 나무로 →':'다음 비교 →'):'덜 쓴 쪽을 골라요','primary check',!rec.checked),'비교할 때는 한 가지만 바꿔야 해요. 연기 돌과 상자는 서로 견주는 표시예요. 진짜 온실 기체의 양이 아니고, 한 번의 선택이 바로 날씨를 바꾸지도 않아요.');
- const root=host.querySelector('.stage'),bear=root.querySelector('.s8-bear .sp'),of=i=>root.querySelector(`[data-side="${i}"]`);let busy=false;
+ const pin=revealed?'':'<button type="button" class="s8-pin" data-pin data-quiet aria-label="빨간 핀 뽑기" '+(ready?'':'disabled')+'>'+sprite('scale','pin')+'</button>';
+ const heading='<h2>'+SAY.ask[step]+'</h2><p>'+item.situation+'</p>';
+ const scale='<div class="s8-scale" style="--lean:'+leanOf(sides)+'deg">'+sprite('scale','stand','s8-stand')+'<i class="s8-look"></i><div class="s8-beam">'+sprite('scale','beam')+sides.map(side).join('')+'</div>'+pin+'</div>';
+ frame('지구에 주는 부담을 비교해요',item.situation,stage({
+  art:'market',cls:'s8 s8-compare '+(revealed?'s8-free':''),board:boardOf('chalk',heading),
+  front:'<span class="st-guest s8-bear">'+sprite('bear',rec.checked?'joy':step==='retry'?'think':ready?'wow':'hello')+'</span>'+scale
+ }),'선택 비교 '+(rec.round+1)+' / '+compareCaseIndices.length,
+ b(rec.checked?(rec.round===compareCaseIndices.length-1?'약속 나무로 →':'다음 비교 →'):ready?'핀을 뽑아 확인':'그림을 골라요','primary check',!rec.checked&&!ready),
+ '이 저울은 같은 상황에서 지구에 주는 부담을 비교해요. 부담이 큰 쪽이 내려가요. 기울기는 실제 무게나 온실가스 배출량을 나타내지 않아요.');
+ const root=host.querySelector('.stage'),key='compare:'+rec.round;
+ let busy=false,down=null;
  if(!rec.feedback)host.querySelector('.activity-feedback').textContent=SAY.how[step];
- // Keyboard users keep their place when the button they pressed is gone after the redraw.
- const redraw=e=>{if(signal.aborted)return;answersShown();draw();if(e?.detail===0)host.querySelector('[data-compare]')?.focus({preventScroll:true});};
- // The pin comes out and the pans show the truth, whatever was picked.
- async function free(){
-  if(!view.pinned)return;effect('connect');
-  await play(root.querySelector('.s8-pin'),[{translate:'0 0',transform:'none',clipPath:'inset(0 0 0 16%)'},{translate:'0 0',transform:'translateX(42%)',clipPath:'inset(0)',offset:.45},{translate:'30% 150%',transform:'translateX(42%)',clipPath:'inset(0)',opacity:0}],560,signal);
-  if(signal.aborted)return;view.pinned=false;root.classList.add('s8-free','s8-swing');await wait(1350,signal);
+ if(!rec.checked)gate(key,{pick:'[data-compare]',look:'.s8-look',name:'저울 다시 살펴보기',line:'저울에서 빛나는 곳을 눌러 두 결과를 비교해요.',seen(){root.classList.add('s8-swing');return [...root.querySelectorAll('.s8-result')];}});
+ on('[data-compare]','click',e=>{
+  if(rec.checked||busy||rests()||tooSoon(300))return;
+  const i=Number(e.currentTarget.dataset.compare);
+  if(i===rec.forecast)return;
+  rec.forecast=i;delete rec.picked;rec.feedback='';commit();effect('place');draw();announce(SAY.how.pin);
+  if(e.detail===0)host.querySelector('[data-pin]')?.focus({preventScroll:true});
+ });
+ async function pull(){
+  if(!ready||busy||rests()||signal.aborted)return;
+  busy=true;const pin=root.querySelector('[data-pin]'),guess=rec.forecast;
+  root.classList.add('s8-busy');effect('connect');
+  await play(pin,[{translate:'0 0'},{translate:'28% 24%',opacity:1,offset:.55},{translate:'45% 70%',opacity:0}],360,signal);
+  if(signal.aborted)return;
+  root.classList.add('s8-free','s8-swing');
+  await wait(1180,signal);if(signal.aborted)return;
+  rec.picked=guess;delete rec.forecast;rec.checked=guess===better;
+  rec.feedback=rec.checked?praiseFor(pair):tier(key,HINTS);
+  commit();effect(rec.checked?'success':'retry');draw();announce(rec.feedback);
  }
- async function pick(i,tapped){
-  if(busy||!view.asking||rests())return;busy=true;root.classList.add('s8-busy');rec.picked=i;rec.checked=i===better;rec.feedback=rec.checked?praiseFor(pair):tier('compare:'+rec.round,HINTS);commit();
-  if(tapped)await fly(root,star(),root.querySelector('.s8-star'),of(i).querySelector('.s8-won'),{duration:360,arc:90,scale:1},signal);
-  root.classList.add('s8-starred');of(i).classList.add('selected');await free();if(signal.aborted)return;
-  root.classList.add('s8-open');setPose(bear,rec.checked?'joy':'think');effect(rec.checked?'success':'retry');if(rec.checked)of(i).classList.add('correct');
-  await wait((view.covered?900:0)+(rec.checked?700:0),signal);
-  if(signal.aborted)return;announce(rec.feedback);draw();
- }
- async function load(kind,i,e){
-  if(!view.loading||!KIND[kind]||i<0||loads.includes(`${kind}:${i}`))return;
-  loads.push(`${kind}:${i}`);rec.loads=loads;rec.feedback='';commit();effect('place');setPose(bear,'wow');
-  const pan=of(i),lies=pan.querySelector(`[data-heap="${kind}"]`),button=root.querySelector(`[data-load="${kind}"]`),full=loads.length===LOADS.length;
-  if(e)lies.querySelectorAll('.sp').forEach((to,n)=>fly(root,sprite('scale',KIND[kind][0]),button.querySelectorAll('.sp')[n],to,{duration:380,delay:n*130,arc:110,scale:1},signal));
-  lies.classList.replace('s8-ghost',e?'s8-flown':'s8-dropped');pan.dataset.need=need(i);root.querySelector('.st-board').innerHTML=words();announce(SAY.mean[kind]);
-  if(nextLoad(loads,kind)<0){button.disabled=true;if(e?.detail===0&&!full)root.querySelector('[data-load]:not(:disabled)')?.focus({preventScroll:true});}
-  if(full){busy=true;await wait(2600,signal);redraw(e);}
- }
- async function pull(e){if(busy||!view.pinned)return;busy=true;rec.unpinned=true;commit();await free();redraw(e);}
- // After a miss the scale itself is pressed, between the pans because those are the answers: the pans then swing with their stones and boxes.
- if(view.asking)gate('compare:'+rec.round,{pick:'[data-compare],.s8-star',look:'.s8-look',name:'돌과 상자',seen(){root.classList.add('s8-swing');return [...root.querySelectorAll('.s8-goods')];}});
- on('[data-load]','click',e=>load(e.currentTarget.dataset.load,nextLoad(loads,e.currentTarget.dataset.load),e));
- on('div.s8-side','click',e=>load(e.currentTarget.dataset.need.split(' ')[0],+e.currentTarget.dataset.side,e));
- on('[data-compare]','click',e=>{if(!tooSoon())pick(+e.currentTarget.dataset.compare,true);});on('.s8-star','click',()=>rests());
- // One tug is enough: the pin slips out while the finger is still moving.
- on('[data-pin]','click',pull);on('[data-pin]','pointermove',e=>{if(e.buttons)pull(e);});
- bindDrag(root,{signal,items:'.s8-star,[data-load]',zones:el=>el.dataset.load?`[data-need~="${el.dataset.load}"]`:'[data-compare]',drop:(el,zone)=>el.dataset.load?load(el.dataset.load,+zone.dataset.side):pick(+zone.dataset.side)});
- on('.check','click',()=>{if(!rec.checked)return;rec.comparisons.push({caseIndex:pair.caseIndex,baseline:pair.base,alternative:1-pair.base,better:0});rec.round++;delete rec.picked;delete rec.unpinned;rec.checked=false;rec.feedback='';commit();draw();});
+ on('[data-pin]','click',pull);
+ on('[data-pin]','pointerdown',e=>{if(!ready||busy)return;down=[e.clientX,e.clientY];e.currentTarget.setPointerCapture?.(e.pointerId);});
+ on('[data-pin]','pointermove',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>=10){down=null;pull();}});
+ for(const event of ['pointercancel','pointerup','lostpointercapture'])on('[data-pin]',event,()=>{down=null;});
+ on('.check','click',()=>{
+  if(ready)return pull();
+  if(!rec.checked||busy)return;
+  busy=true;rec.comparisons.push({caseIndex:pair.caseIndex,baseline:pair.base,alternative:1-pair.base,better:sides[better].option});
+  rec.round++;delete rec.picked;delete rec.forecast;rec.checked=false;rec.feedback='';commit();answersShown();draw();
+ });
 }
 
 // One action to try for real, and why: two papers that end up tied together on the tree.
@@ -137,5 +136,5 @@ function promise(ctx){
  on('[data-practice]','click',e=>{const next=+e.currentTarget.dataset.practice;if(busy||next===rec.practice)return;delete rec.practiceReason;delete rec.practiceReasonText;rec.feedback='';rec.practice=next;rec.practiceText=practices[next].text;commit();draw();});
  on('[data-reason]','click',e=>tie(e.currentTarget,true));
  bindDrag(root,{signal,items:'[data-reason]',zones:'.s8-mine',drop:el=>tie(el)});
- on('.submit','click',()=>{if(kept)finish('같은 조건에서 한 가지 선택만 바꿔 네 번 비교하고, 생활 실천 약속과 그 까닭을 정했어요.');});
+ on('.submit','click',()=>{if(kept)finish('지구에 주는 부담을 네 번 비교하고, 실천할 일과 그 까닭을 정했어요.');});
 }

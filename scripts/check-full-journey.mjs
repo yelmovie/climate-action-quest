@@ -268,13 +268,10 @@ try{
  }
  await done(6);
  for(const [i] of compareCaseIndices.entries()){
-  // 2026-12-24: the bear's balance. The first pans are loaded by hand; the last ones tip when the pin is pulled.
-  if(i===0)for(const kind of ['smoke','smoke','crate','crate'])await page.locator(`[data-load="${kind}"]`).tap();
-  if(i===3){await page.locator('[data-pin]').tap();await page.waitForFunction(()=>!document.querySelector('[data-pin]'));} // the pans swing first
   await page.locator('[data-compare]').first().waitFor();await page.waitForTimeout(650);
   const pan=side=>page.getByRole('button',{name:'AB'[side]+'의 선택',exact:true});/* 2026-12-26: the lighter pan changes places */
-  if(i===0){await pan(1-LIGHT_AT[i]).tap();assert.equal(await page.locator('.check').isDisabled(),true);await lookAgain(page,'tap');await voiceRegression('retry-7');await capture(page,'retry-7-v2');}
-  await pan(LIGHT_AT[i]).press('Space');assert.equal((await saved()).records[7].checked,true);await page.locator('.check').tap();units++;
+  if(i===0){await pan(1-LIGHT_AT[i]).tap();await page.locator('[data-pin]').tap();await page.locator('.s8-result').first().waitFor();assert.equal(await page.locator('.check').isDisabled(),true);await lookAgain(page,'tap');await voiceRegression('retry-7');await capture(page,'retry-7-v2');}
+  await pan(LIGHT_AT[i]).press('Space');await page.locator('[data-pin]').tap();await page.locator('.s8-result').first().waitFor();assert.equal((await saved()).records[7].checked,true);await page.locator('.check').tap();units++;
  }
  // 2026-12-22: the pledge keeps one action and one reason. A reason that belongs to another action is not kept.
  await page.locator('[data-practice="1"]').tap({force:true});assert.equal(await page.locator('.submit').isDisabled(),true);

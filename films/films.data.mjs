@@ -114,19 +114,18 @@ export const films = [
       `tl.fromTo('#ch-ok',{opacity:0,scale:.4},{opacity:1,scale:1,duration:.35,ease:'back.out(1.8)'},7.0);tl.to('#ch-a',{borderColor:'#C9821C',backgroundColor:'#FFF3D6',duration:.3},7.0);` + tagIn('ch-t2', 7.6),
     zoom: { at: 8.2, scale: 1.08, x: -20, y: 20 },
   },
-  (() => { // 7 선택 비교와 실천 — 등교(dailyCases[1]) 두 선택의 게임 지표 [기후 부담, 생활 만족, 자원 사용]
-    const c = dailyCases[1], [walk, car] = [c.options[0], c.options[1]], step = 75, base = 610;
-    const panel = (id, x, title, vals) => `<div id="${id}" class="panel" style="left:${x}px;top:240px;width:600px;height:450px"></div><p id="${id}-h" class="note" style="left:${x + 30}px;top:250px;opacity:.95;font-size:38px">${title}</p>` +
-      bars(id + '-b', x + 65, base, vals, { step, width: 110, gap: 70, cls: id === 'cp-l' ? 'rust' : 'new' }) + ['기후 부담', '생활 만족', '자원 사용'].map((l, i) => `<p class="note" style="left:${x + 55 + i * 180}px;top:${base + 12}px;font-size:28px">${l}</p>`).join('');
+  (() => { // 7 선택 비교와 실천 — 등교. 두 가지 이동 방법에 쓰이는 연료만 비교해요.
+    const [walk, car] = dailyCases[1].options;
+    const panel = (id, x, title, option) =>
+      `<div id="${id}" class="panel" style="left:${x}px;top:240px;width:600px;height:450px;text-align:center">
+        <p style="font-size:44px;color:#203e36">${title}</p>
+        <p id="${id}-result" style="font-size:48px;color:${option[1]==='less'?'#216243':'#874015'}">${option[2]}</p></div>`;
     return {
-      id: 'compare', medalY: 677, cast: 'otter', question: '한 가지만 바꾸면 무엇이 달라질까?', conclusion: '만족은 지키고 사용은 **줄였어요**',
-      body: img('cp-pic', 'scene-commute', 0, 0, 380, 214) + `<p id="cp-n" class="note" style="left:420px;top:70px">바꾼 것: 이동 방법 하나 · 다른 조건은 같게</p>` +
-        panel('cp-l', 0, '한 사람씩 자동차', car[1]) + panel('cp-r', 680, '어른과 함께 걷기', car[1]) +
-        tag('cp-t1', 680 + 65 + 2 * 180 + 55, base - walk[1][2] * step, '줄었어요', { len: 70, hot: true }) + tag('cp-t2', 680 + 65 + 180 + 55, base - walk[1][1] * step, '그대로', { len: 20 }),
-      js: show('#cp-pic', .9, { opacity: 0 }, .4) + show('#cp-l,#cp-l-h', 1.4, { opacity: 0, y: 30 }) + growBars('cp-l-b', 3, 1.9) + show('#cp-r,#cp-r-h', 2.9, { opacity: 0, y: 30 }) + growBars('cp-r-b', 3, 3.4) +
-        show('#cp-n', 5.2, { opacity: 0 }, .4) + walk[1].map((v, i) => v !== car[1][i] ? `tl.to('#cp-r-b${i}',{scaleY:${v / car[1][i]},duration:.8,ease:'power2.inOut'},${5.7 + i * .2});` : '').join('') +
-        tagIn('cp-t1', 7.0) + tagIn('cp-t2', 7.7),
-      zoom: { at: 8.3, scale: 1.08, x: -10, y: -20 },
+      id:'compare',medalY:677,cast:'otter',question:'한 가지만 바꾸면 무엇이 달라질까?',conclusion:'걸으면 지구에 주는 부담이 **줄어요**',
+      body:img('cp-pic','scene-commute',0,0,380,214) + '<p id="cp-n" class="note" style="left:420px;top:70px">가깝고 안전한 등굣길</p>' +
+        panel('cp-l',0,'자동차 타기',car) + panel('cp-r',680,'어른과 함께 걷기',walk),
+      js:show('#cp-pic',.9,{opacity:0},.4)+show('#cp-n',1.2,{opacity:0},.4)+show('#cp-l',1.4,{opacity:0,y:30})+
+         show('#cp-r',2.9,{opacity:0,y:30})+show('#cp-l-result',5.4,{opacity:0,y:20})+show('#cp-r-result',6.6,{opacity:0,y:20}),
     };
   })(),
   (() => { // 8 미래도시 설계 — 구역 위험(cityDistricts)과 시설(good 배치)

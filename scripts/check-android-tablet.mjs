@@ -150,10 +150,8 @@ try{
 
   // 8. The balance: taps load the pans and pick a side. Then the pledge: one action, one reason.
   part(7,`${tag} balance`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(7,{},'no-preference');
-   await settle();await reach('[data-load],.check','balance-load');
-   await mash('[data-load="smoke"]');assert.deepEqual((await rec()).loads,['smoke:0','smoke:1']);await mash('[data-load="crate"]');assert.equal((await rec()).loads.length,4);
    await page.locator('[data-compare]').first().waitFor();await settle();await reach('[data-compare],.check','balance-ask');await back('balance','[data-compare]');await settle();
-   await mash('[data-compare="1"]');{const r=await rec();assert.equal(r.checked,true);assert.equal(r.tries,undefined);}
+   await mash('[data-compare="1"]');assert.equal((await rec()).forecast,1);await reach('[data-pin]','balance-pin');await mash('[data-pin]');await page.locator('.s8-result').first().waitFor();{const r=await rec();assert.equal(r.checked,true);assert.equal(r.tries,undefined);}
    await page.locator('.check:not(:disabled)').waitFor();await settle();await reach('.check','balance-tipped');await mash('.check');{const r=await rec();assert.equal(r.round,1);assert.equal(r.comparisons.length,1);assert.equal(r.picked,undefined,`${tag}: extra taps pick nothing in the next round`);}
    checks.push(`${tag}: taps load and judge the balance in place of drags; rapid taps move one comparison`);await context.close();});
   part(7,`${tag} pledge`,async()=>{const {page,context,rec,mash,reach,back,saved}=await open(7,{round:4});

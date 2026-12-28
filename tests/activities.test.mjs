@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waterAffected,normalizePlan,planCost,evaluateCity,dailyMetrics,canCompleteStress,freshActivityRecord,sourceActivityRecord,activityChoiceOrder} from '../src/activities.js';
+import {waterAffected,normalizePlan,planCost,evaluateCity,canCompleteStress,freshActivityRecord,sourceActivityRecord,activityChoiceOrder} from '../src/activities.js';
 import {evidenceSites,observedSites,humanSites,scannedScenes,relationCases,experimentLevels,effectChains,dailyCases,dailyRounds,compareCaseIndices,cityDistricts,CITY_BUDGET} from '../src/activity-data.js';
 import {effectArt} from '../src/concept-art.js';
 
@@ -48,9 +48,12 @@ test('stress completion requires both same-condition trials, protects against wo
 });
 test('daily choices include safe comparison alternatives and health-sacrificing options are explicitly unsafe',()=>{
  assert.equal(dailyCases.length,10);
- for(const c of dailyCases){assert.equal(c.options.length,3);assert.equal(c.options[2][2],true);assert.ok(c.options[0][1][1]>=3);}
- const low=dailyMetrics(Array(10).fill(0)),high=dailyMetrics(Array(10).fill(1));
- assert.ok(low[0]<high[0]);assert.equal(low[1],high[1]);assert.ok(low[2]<high[2]);
+ for(const c of dailyCases){
+  assert.equal(c.options.length,3);assert.equal(c.options[2][1],'unsafe');
+  assert.deepEqual(c.options.slice(0,2).map(o=>o[1]),c===dailyCases[4]?['protect','protect']:['less','more']);
+  for(const [,kind,result,why] of c.options.slice(0,2)){assert.ok(result&&why);assert.equal(typeof kind,'string');}
+ }
+ assert.ok(!compareCaseIndices.includes(4));
 });
 test('replaying preserves earned completion while a preview never becomes earned evidence',()=>{
  assert.equal(freshActivityRecord({done:true,example:false,round:8}).done,true);
