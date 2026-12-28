@@ -95,7 +95,7 @@ try{
  for(let round=0;round<dailyRounds.length;round++){
   assert.equal((await record(6)).round??0,round);await page.locator(`[data-choice="${choices[dailyRounds[round]]}"]`).click();
   await page.locator('.next:not(:disabled)').waitFor(); // it opens when the squirrel has arrived
-  if(choices[dailyRounds[round]])await lookAgain(page); // what a wasteful choice adds is pressed first
+  assert.equal(await page.locator('.st-shut').count(),0,'both safe choices allow the learner to continue');
   await page.locator('.next').click();
   assert.equal((await record(6)).choices[dailyRounds[round]],choices[dailyRounds[round]]);
  }
