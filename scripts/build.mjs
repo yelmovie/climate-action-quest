@@ -17,11 +17,45 @@ const hash=createHash('sha256');
 hash.update(await readFile(new URL(import.meta.url)));
 for(const f of files.sort())hash.update(await readFile(join(dist,f)));
 const version=hash.digest('hex').slice(0,12);
-// Static hosts redirect index.html to /. Cache the canonical, non-redirected document.
-const cacheFiles=files.map(file=>file==='/index.html'?'/':file);
+// A document, its module graph and lazy styles must share one release, even if
+// an older service worker still controls the first navigation after deployment.
+// Keep the /src URLs for already open pages. Only cache the versioned copy offline.
+const release='app-'+version;
+const shell=join(dist,'index.html');
+const html=(await readFile(shell,'utf8')).replaceAll('/src/', '/'+release+'/');
+await cp(join(dist,'src'),join(dist,release),{recursive:true});
+await writeFile(shell,html);
+const cacheFiles=files.map(file=>file==='/index.html'?'/':file.replace('/src/','/'+release+'/'));
 await writeFile(join(dist,'sw.js'),`const CACHE='climate-${version}'; const FILES=${JSON.stringify(cacheFiles)};
+const BUILD='${version}';
+const isGameCache=k=>/^climate-[a-f0-9]{12}$/.test(k);
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('climate-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const old=(await caches.keys()).filter(k=>isGameCache(k)&&k!==CACHE);
+ const existing=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ // The old app had no update listener. Detect the specific incompatible pair
+ // (original island module and new town stylesheet), not just an old cache.
+ const mixed=await Promise.all(old.map(async k=>{
+  const cache=await caches.open(k);
+  const [code,style]=await Promise.all([cache.match('/src/stage-09-island.js'),cache.match('/src/island-board.css')]);
+  if(!code||!style)return false;
+  return !(await code.text()).includes('townMap')&&(await style.text()).includes('.stage.town');
+ }));
+ await self.clients.claim();
+ await Promise.all(old.map(k=>caches.delete(k)));
+ // A WindowClient's hash can still name the first screen of a running game.
+ // Resume from the game's saved route instead. Never guess which of several tabs to move.
+ if(existing.length===1&&mixed.some(Boolean)){
+  const client=existing[0],u=new URL(client.url);
+  if(client.visibilityState==='visible'&&u.origin===self.location.origin&&u.pathname==='/'&&!u.searchParams.has('town')){
+   u.hash='';u.searchParams.set('town',BUILD);
+   client.navigate(u.href).catch(()=>{});
+  }
+ }
+})()));
+self.addEventListener('message',e=>{
+ if(e.data?.type==='BUILD'&&e.ports[0])e.ports[0].postMessage(BUILD);
+});
 let preparation;
 const listeners=new Set();
 async function prepare(report){
@@ -40,7 +74,18 @@ self.addEventListener('message',e=>{
  e.waitUntil(preparation.then(()=>port.postMessage({type:'CACHE_READY'}),()=>port.postMessage({type:'CACHE_ERROR'})).finally(()=>{listeners.delete(port);port.close();}));
 });
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith((async()=>{
- const cache=await caches.open(CACHE),cached=await cache.match(e.request);
+ const cache=await caches.open(CACHE);
+ if(e.request.mode==='navigate'&&new URL(e.request.url).pathname==='/'){
+  try{
+   const doc=await fetch(e.request,{cache:'no-cache'});
+   if(doc.ok){
+    await cache.put('/',doc.clone()).catch(()=>{});
+    return doc;
+   }
+   return await cache.match('/')||doc;
+  }catch{return await cache.match('/')||Response.error();}
+ }
+ const cached=await cache.match(e.request);
  if(cached){
   const range=e.request.headers.get('range');
   if(range){const bytes=await cached.arrayBuffer(),match=/^bytes=(\\d*)-(\\d*)$/.exec(range),start=match?(match[1]?Number(match[1]):Math.max(0,bytes.byteLength-Number(match[2]))):NaN,end=match&&match[1]&&match[2]?Math.min(bytes.byteLength-1,Number(match[2])):bytes.byteLength-1;

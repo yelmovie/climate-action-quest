@@ -80,3 +80,17 @@
  .town-helper{width:min(23cqw,16cqh)}
  .town-tools [data-tool] img.concept-art{height:62%}
 }
+
+/* A pre-update tab may already have the legacy markup in memory. Keep it legible
+   until the new service worker takes control, even on a slow connection. */
+:is(.activity-8,.activity-9) .stage.isl > * {display:none!important}
+:is(.activity-8,.activity-9) .stage.isl {background:#185749 url('/assets/stages/town-coast.webp') center / cover}
+:is(.activity-8,.activity-9) .stage.isl::before {display:none}
+:is(.activity-8,.activity-9) .stage.isl::after {
+ content:'새 마을 지도가 준비됐어요. 새로고침하면 이어서 할 수 있어요.';
+ position:absolute;inset:0;margin:auto;display:block;width:fit-content;height:fit-content;
+ max-width:80%;padding:1em 1.4em;text-align:center;word-break:keep-all;
+ font-size:clamp(18px,2.5cqw,34px);font-weight:800;background:#0e514af5;color:white;
+ border:3px solid #ffefbf;border-radius:20px;
+}
+.activity-page:has(.stage.isl) .activity-footer-wrap {visibility:hidden}

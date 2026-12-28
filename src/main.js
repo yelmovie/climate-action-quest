@@ -6,7 +6,7 @@ import {VERSION,SAVE_KEY,stages,createSaveSession,freshState,stageOpen,activityO
 import {icon} from './icons.js';
 import {sourceActivityRecord} from './activity-record.js';
 import {loadActivity,loadMapArt,loadNews,loadStyle,waitForScreen} from './screen-loaders.js';
-import {registerOffline,prepareOffline} from './offline.js';
+import {registerOffline,prepareOffline,outdatedRelease} from './offline.js';
 import {createAudio} from './audio.js';
 import {bindAchievement,bindRewardSound,bindRewardVoice,rewardSlotsHtml,awardRewardCards,rewardCardPending,rewardCardDue} from './map-reward-cards.js';
 import {activityArt,artImage,chapterArt} from './concept-art.js';
@@ -184,6 +184,16 @@ async function activity(index){
  app.innerHTML=`<section class="screen activity-screen"><img class="scene-bg" src="${asset(s.background)}" alt=""><div id="activity-host"></div>${hud()}</section>`;
  const host=app.querySelector('#activity-host'),{signal}=screenRequest;
  screenLoading(host,'탐구 도구를 준비해요…');
+ if(index>=8&&!studentState&&!saveWarning&&await outdatedRelease()){
+  if(!signal.aborted&&navigator.onLine){
+   const url=new URL(location.href);
+   const from=new URL(import.meta.url).pathname.split('/')[1];
+   if(url.searchParams.get('from')!==from){
+    url.searchParams.set('from',from);location.replace(url.href);return;
+   }
+  }
+ }
+ if(signal.aborted)return;
  let activityModule;
  try{activityModule=await waitForScreen(loadActivity(index),signal);}
  catch{if(!signal.aborted)screenError(host,'활동을 불러오지 못했어요','activity',()=>location.reload());return;}
