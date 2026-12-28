@@ -24,9 +24,9 @@ import {stormStage} from './stage-10-storm.js';
 
 // 2026-12-24: one illustrated stage per activity, each in its own file: stage(ctx, predicting).
 const STAGES=[toolStage,recordStage,droneStage,bridgeStage,tankStage,theaterStage,dayStage,scaleStage,islandStage,stormStage];
-const KEPT=[['hill','wood','squirrel','basket-joy'],['desk','paper','owl','owl-joy'],['scene-coast-landscape','scanner','drone','joy'],['canyon','station','train','joy'],['lab','lab','lab','otter'],['theater','marquee','raccoon','clap'],['day-morning','story','squirrel','point'],['promise','chalk','bear','joy'],['island','blueprint','beaver','joy'],['island','blueprint','beaver','joy']];
+const KEPT=[['hill','wood','squirrel','basket-joy'],['desk','paper','owl','owl-joy'],['scene-coast-landscape','scanner','drone','joy'],['canyon','station','train','joy'],['lab','lab','lab','otter'],['theater','marquee','raccoon','clap'],['day-morning','story','squirrel','point'],['promise','chalk','bear','joy'],['town-coast','blueprint','beaver','joy'],['town-coast','blueprint','beaver','joy']];
 
-export {activityChoiceOrder,waterAffected,normalizePlan,planCost,evaluateCity,canCompleteStress,freshActivityRecord} from './activity-core.js';
+export {activityChoiceOrder,waterAffected,normalizePlan,freshActivityRecord} from './activity-core.js';
 export {sourceActivityRecord} from './activity-record.js';
 
 /** DOM activities are isolated from routing and storage. Every work step survives refresh. */
@@ -67,7 +67,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
   function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:arr(rec.collected).length);}
   function instruction(){return predicting()?'내 생각대로 표시해요. 맞고 틀림은 없어요.':activityAction(index,rec);}
-  function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==observedSites.length)||(index===4&&!(rec.ran&&rec.round===experimentLevels.length-1))||(index===9&&![2,4,5].includes(rec.phase)));}
+  function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==observedSites.length)||(index===4&&!(rec.ran&&rec.round===experimentLevels.length-1))||(index===9&&!rec.weather&&!(rec.checked?.heat&&rec.checked?.rain)));}
   function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
     // The concept is named only after the child has found it; before that the bubble asks where to look.
@@ -135,9 +135,8 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       return again.resting?{key:key+':new',kind:'wait'}:{key:key+':result',kind:'advance',target:'.next',delay:4600}/* the water rises for about two of these seconds */;
     }
     if(index===9){
-      if(rec.phase!==0)return {key,kind:'stop'};
-      const result=rec.before?.heat;
-      return {key:key+(result?':result':':run'),kind:result?'advance':'run',target:'.run',delay:result?2600:900};
+      const target=host.querySelector('[data-weather]:not(:disabled)');
+      return target?{key:key+target.dataset.weather,kind:'run',target:'[data-weather="'+target.dataset.weather+'"]',delay:1200}:{key,kind:'stop'};
     }
     return {key,kind:'stop'};
   }
@@ -169,7 +168,7 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   // The page a finished stage opens on: its own place and friend, what was found out, and the way back in.
   function replay(summary){
     const [art,board,sheet,pose]=KEPT[index],learned=activityLearning[index],mine=recordLine(state,index);
-    frame('탐구 기록을 잘 모았어요!','내 기록을 다시 확인하거나 새로운 탐구를 시작해 보세요.',stage({art,src:conceptArt[art]?.src,cls:'st-kept',board:boardOf(board,`<h2>탐구 기록을 잘 모았어요!</h2>`),front:`${sprite(sheet,pose,'st-guest st-kept-friend')}${boardOf('paper',`<p>${keepDots(escapeText(summary))}</p><p class="done-key">${escapeText(learned.lead)}<strong>${escapeText(learned.key)}</strong>${escapeText(learned.tail)}</p>${mine?`<p class="done-record"><img src="/assets/achievement/ach-${state.achievement[index].hints>2?'helped':'alone'}.webp" alt="" width="40" height="40">${escapeText(mine)}</p>`:''}<div class="st-kept-go">${b('이 활동 다시 하기','secondary replay')}</div>`,'st-kept-note')}`}),'기록 완성',b('연구 기록 제출하기','primary finish'));
+    frame('탐구 기록을 잘 모았어요!','내 기록을 다시 확인하거나 새로운 탐구를 시작해 보세요.',stage({art,src:art==='town-coast'?'/assets/stages/town-coast.webp':conceptArt[art]?.src,cls:'st-kept',board:boardOf(board,`<h2>탐구 기록을 잘 모았어요!</h2>`),front:`${sprite(sheet,pose,'st-guest st-kept-friend')}${boardOf('paper',`<p>${keepDots(escapeText(summary))}</p><p class="done-key">${escapeText(learned.lead)}<strong>${escapeText(learned.key)}</strong>${escapeText(learned.tail)}</p>${mine?`<p class="done-record"><img src="/assets/achievement/ach-${state.achievement[index].hints>2?'helped':'alone'}.webp" alt="" width="40" height="40">${escapeText(mine)}</p>`:''}<div class="st-kept-go">${b('이 활동 다시 하기','secondary replay')}</div>`,'st-kept-note')}`}),'기록 완성',b('연구 기록 제출하기','primary finish'));
     // The way on stands in the middle, where the child is reading; the way back in is the quieter one beside it.
     host.querySelector('.st-kept-go').append(host.querySelector('.activity-next'));
     on('.finish','click',()=>finish(summary));on('.replay','click',reset);

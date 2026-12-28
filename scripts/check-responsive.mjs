@@ -2,9 +2,7 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {freshState} from '../src/state.js';
-import {evaluateCity} from '../src/activities.js';
 import {STORIES} from '../src/finale-news.js';
-import {SHORT,HERE} from '../src/island-board.js';
 import {cutText} from './cut-text.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright-core');
 const out=fileURLToPath(new URL('../.tmp/responsive-check/',import.meta.url));
@@ -23,18 +21,18 @@ const label=single?(teacher?'single-teacher':selected&&selected.length<10?'singl
 const quick=process.argv.includes('--quick');
 const custom=process.argv.find(arg=>arg.startsWith('--profiles='))?.split('=')[1].split(',').map(v=>v.split('x').map(Number));
 const profiles=custom?custom:quick?[[1280,800],[390,844],[844,390]]:[[1920,1080],[1366,768],[1280,800],[1024,768],[873,580],[844,390],[390,844],[768,1024],[800,1280]];
-const good=['shade','pond','shade','pond','trees','trees'];
-const tested={heat:evaluateCity(good,'heat'),rain:evaluateCity(good,'rain')};
+const good=['trees','pond','shade','refuge','shade','ground'];
 const screens=[...Array.from({length:5},(_,i)=>['facility/'+i,{}]),...Array.from({length:10},(_,i)=>['activity/'+i,{}])];
-const variants=[[0,{open:4,reveal:100,collected:['summer']}],[1,{round:3,selected:0,checked:true}],[2,{open:8,collected:[8]}],[3,{round:2,checked:true,selected:0}],[4,{round:2,ran:true,prediction:['beach']}],[5,{round:3,order:[0,1,2],checked:true}],[6,{round:4,picked:0}],[6,{round:4,picked:2}],[7,{round:1,picked:1,checked:true}],[7,{round:4,practice:0}],[8,{plan:good}],[9,{phase:2,sourcePlan:good,baseline:good,plan:good,before:{heat:{total:8},rain:{total:8}}}]];
-for(const phase of [0,4])variants.push([9,{phase,sourcePlan:good,baseline:good,plan:good,before:tested,after:tested}]);
+const variants=[[0,{open:4,reveal:100,collected:['summer']}],[1,{round:3,selected:0,checked:true}],[2,{open:8,collected:[8]}],[3,{round:2,checked:true,selected:0}],[4,{round:2,ran:true,prediction:['beach']}],[5,{round:3,order:[0,1,2],checked:true}],[6,{round:4,picked:0}],[6,{round:4,picked:2}],[7,{round:1,picked:1,checked:true}],[7,{round:4,practice:0}],[8,{plan:good}],[9,{town:true,view:'map',sourcePlan:good,checked:{heat:'shade',rain:'ground'}}]];
 // 2026-12-22: period tabs (clock state and question state), the side-by-side check before and after its answer, and the kept pledge.
 variants.push([0,{guess:0}],[0,{guess:0,open:0,compared:['summer'],reveal:100}],[1,{round:4}],[1,{round:4,contrast:{order:0,tries:1,picked:1,ok:true,firstTry:true}}],[7,{round:4,practice:1,practiceText:'쓰지 않는 조명 확인하기',practiceReason:'electricity',practiceReasonText:'전기를 덜 써요.'}]);
 // 2026-12-25: the prediction before a stage, where nothing has been chosen yet.
 variants.push(...[0,2].map(i=>[i,{guess:undefined}]));
-// 2026-12-25: too few bricks (each facility can be taken out), a plan carried past the beaver, and a second test that leaves plots in danger.
-const dear=['refuge','refuge','refuge','shade','shade','shade'];
-variants.push([8,{plan:['refuge','refuge','refuge','refuge',null,null],selected:4,tool:'refuge',feedback:SHORT}],[9,{phase:2,sourcePlan:good,baseline:good,plan:dear,before:tested,selected:3,tool:'refuge',feedback:SHORT}],[9,{phase:2,sourcePlan:good,baseline:good,plan:dear,before:tested,selected:1,feedback:HERE}],[9,{phase:4,sourcePlan:good,baseline:good,plan:['pond','trees','trees','trees','trees','trees'],before:tested,after:tested}]);
+variants.push([8,{town:true,view:'choose',place:1}],[8,{town:true,plan:good,view:'result',place:3}]);
+for(const weather of ['heat','rain'])for(const view of ['map','choose','ready','result']){
+ const id=weather==='heat'?'shade':'ground';
+ variants.push([9,{town:true,weather,view,sourcePlan:good,plan:good,addition:id,checked:view==='result'?{[weather]:id}:{}}]);
+}
 if(!quick)screens.push(...variants.map(([i,record],n)=>['activity/'+i,record,'variant-'+n]));
 // The newspaper at the end (--activities=10): each headline, the hint under the question, the headline put right, the printed page.
 screens.push(...[0,1,2].flatMap(n=>[['ending',{news:n},'news-'+n],['ending',{news:n},'news-hint-'+n],['ending',{news:n},'news-fixed-'+n]]),['ending',{news:2},'news-front']);
@@ -56,7 +54,7 @@ async function inspect(){return page.evaluate(single=>{
       if(!clipped&&top&&!e.contains(top)&&!top.contains(e))issues.push({type:'covered',name:name(e),by:name(top)});
     }
   }
-  for(const sel of ['.s5-land','.isl-plot','.isl-tool','.st-pick']){
+  for(const sel of ['.s5-land','.town-sign','.town-tools button','.st-pick']){
     const all=[...root.querySelectorAll(sel)].filter(visible);
     all.forEach((a,i)=>all.slice(i+1).forEach(b=>{if(overlap(box(a),box(b)))issues.push({type:'overlap',name:name(a)+' / '+name(b)});}));
   }

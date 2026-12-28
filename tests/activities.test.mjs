@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waterAffected,normalizePlan,planCost,evaluateCity,canCompleteStress,freshActivityRecord,sourceActivityRecord,activityChoiceOrder} from '../src/activities.js';
-import {evidenceSites,observedSites,humanSites,scannedScenes,relationCases,experimentLevels,effectChains,dailyCases,dailyRounds,compareCaseIndices,cityDistricts,CITY_BUDGET} from '../src/activity-data.js';
+import {waterAffected,normalizePlan,freshActivityRecord,sourceActivityRecord,activityChoiceOrder} from '../src/activities.js';
+import {evidenceSites,observedSites,humanSites,scannedScenes,relationCases,experimentLevels,effectChains,dailyCases,dailyRounds,compareCaseIndices,cityDistricts} from '../src/activity-data.js';
 import {effectArt} from '../src/concept-art.js';
 
 test('expanded content has the declared twofold scenario counts',()=>{
@@ -21,30 +21,8 @@ test('sea-level model affects low districts first, never predicts the highest sc
  assert.ok(!waterAffected(4).includes('school'));
  assert.deepEqual(waterAffected(Infinity),[]);
 });
-test('city costs and hazard effects depend on facility and district, with a reachable budget',()=>{
- const good=['shade','pond','shade','pond','trees','trees'];
- assert.ok(planCost(good)<=CITY_BUDGET);
- assert.equal(planCost(good),16);
- assert.ok(evaluateCity(good,'heat').total<=10);
- assert.ok(evaluateCity(good,'rain').total<=10);
- const allShade=Array(6).fill('shade'),allPonds=Array(6).fill('pond');
- assert.ok(evaluateCity(allShade,'heat').total<evaluateCity(allPonds,'heat').total);
- assert.ok(evaluateCity(allPonds,'rain').total<evaluateCity(allShade,'rain').total);
- assert.throws(()=>evaluateCity(good,'wind'),TypeError);
-});
 test('design does not treat unknown facilities as free protection',()=>{
  assert.deepEqual(normalizePlan(['unknown']),Array(6).fill(null));
- assert.equal(evaluateCity(['unknown'],'heat').total,16);
- assert.equal(planCost(['unknown']),0);
-});
-test('stress completion requires both same-condition trials, protects against worse aggregate and accepts good unchanged plans',()=>{
- const plan=['shade','pond','shade','pond','trees','trees'];
- const result={heat:evaluateCity(plan,'heat'),rain:evaluateCity(plan,'rain')};
- assert.equal(canCompleteStress(result,{}),false);
- assert.equal(canCompleteStress(result,result),true);
- const weak={heat:evaluateCity(Array(6).fill('shade'),'heat'),rain:evaluateCity(Array(6).fill('shade'),'rain')};
- assert.equal(canCompleteStress(result,weak),false);
- assert.equal(canCompleteStress(weak,result),true);
 });
 test('daily choices include safe comparison alternatives and health-sacrificing options are explicitly unsafe',()=>{
  assert.equal(dailyCases.length,10);

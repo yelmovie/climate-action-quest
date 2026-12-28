@@ -1,14 +1,9 @@
-// 열 편의 무대. 값은 모두 게임 데이터(src/activity-data.js · evaluateCity)에서 가져온다 — 게임 속 가상 교육 자료이며 실제 관측·예측이 아니다.
+// 열 편의 무대. 값은 모두 게임 데이터(src/activity-data.js)에서 가져온다 — 게임 속 가상 교육 자료이며 실제 관측·예측이 아니다.
 // 무대 좌표는 stage(1300×690, 화면 (110,300)) 기준. 시간표: 0–5초 질문과 '전', 5–10초 바뀜·확대·이름표, 10–15초 결론과 반응.
-import { evidenceSites, dailyCases, facilities, cityDistricts, coastDistricts, activityTitles } from '../src/activity-data.js';
-import { evaluateCity } from '../src/activities.js';
+import { evidenceSites, dailyCases, coastDistricts, activityTitles } from '../src/activity-data.js';
 import { tag, tagIn, img, bars, growBars, show } from './kit/kit.mjs';
 
 const site = id => evidenceSites.find(s => s.id === id);
-const good = ['shade', 'pond', 'shade', 'pond', 'trees', 'trees'];
-const fac = id => facilities.find(f => f.id === id);
-const dots = (n, on) => Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('');
-
 // 막대 8개(예전 4 + 최근 4)를 한 기준선에 그리는 차트. 값 = 게임 속 상대 단계.
 function longChart(prefix, s, { x, base, step, width = 60, gap = 22, groupGap = 44 }) {
   const old = bars(prefix + 'o', x, base, s.past, { step, width, gap, cls: 'old' });
@@ -128,35 +123,11 @@ export const films = [
          show('#cp-r',2.9,{opacity:0,y:30})+show('#cp-l-result',5.4,{opacity:0,y:20})+show('#cp-r-result',6.6,{opacity:0,y:20}),
     };
   })(),
-  (() => { // 8 미래도시 설계 — 구역 위험(cityDistricts)과 시설(good 배치)
-    const W = 400, H = 300, pos = i => ({ x: (i % 3) * 450, y: 20 + Math.floor(i / 3) * 340 }), used = good.reduce((n, id) => n + fac(id).cost, 0);
-    const tile = (d, i) => { const p = pos(i); return `<div id="ds-d${i}" class="panel" style="left:${p.x}px;top:${p.y}px;width:${W}px;height:${H}px"><p class="note" style="left:24px;top:18px;opacity:.95;font-size:36px">${d.name}</p>` +
-      `<div class="meter heat" style="left:24px;top:220px">더위 ${dots(4, d.heat)}</div><div class="meter rain" style="left:24px;top:258px">비 ${dots(4, d.rain)}</div>` +
-      `<div id="ds-f${i}" class="obj" style="left:190px;top:60px;width:200px"><img src="assets/img/${good[i]}.webp" alt=""></div></div>`; };
-    return {
-      id: 'design', cast: 'parrot', question: '구역마다 어떤 시설이 맞을까?', conclusion: '**위험**에 맞는 시설을 골라요',
-      body: cityDistricts.map(tile).join('') + `<p id="ds-n" class="note" style="left:960px;top:-40px">자원 ${18} 중 ${used} 사용</p>` +
-        tag('ds-t1', 290, 90, `더위 → ${fac('shade').name}`, { len: 50, hot: true }) + tag('ds-t2', 740, 90, `빗물 → ${fac('pond').name}`, { len: 50 }),
-      js: cityDistricts.map((_, i) => show(`#ds-d${i}`, 1.0 + i * .15, { opacity: 0, y: 30 })).join('') +
-        cityDistricts.map((_, i) => `tl.fromTo('#ds-f${i}',{opacity:0,y:-70},{opacity:1,y:0,duration:.5,ease:'back.out(1.4)'},${5.2 + i * .3});`).join('') + show('#ds-n', 7.2, { opacity: 0 }, .4) +
-        tagIn('ds-t1', 8.2) + tagIn('ds-t2', 8.8),
-      zoom: { at: 7.5, scale: 1.06, x: 20, y: 20 },
-    };
-  })(),
-  (() => { // 9 기후 스트레스 테스트 — 같은 폭염 조건, 시설 없음 → 시설 있음(evaluateCity)
-    const empty = evaluateCity(Array(6).fill(null), 'heat'), built = evaluateCity(good, 'heat'), pos = i => ({ x: (i % 3) * 450, y: 60 + Math.floor(i / 3) * 320 });
-    const tile = (d, i) => { const p = pos(i); return `<div id="ts-d${i}" class="panel" style="left:${p.x}px;top:${p.y}px;width:400px;height:280px"><p class="note" style="left:24px;top:16px;opacity:.95;font-size:34px">${d.name}</p>` +
-      `<div id="ts-f${i}" class="obj" style="left:220px;top:40px;width:170px"><img src="assets/img/${good[i]}.webp" alt=""></div><i class="axis" style="left:24px;top:240px;width:320px;background:#E3E8DD;height:22px;border-radius:11px"></i>` +
-      `<i id="ts-b${i}" class="axis" style="left:24px;top:240px;width:${80 * empty.districts[i].risk}px;height:22px;border-radius:11px;background:#C2703F;transform-origin:0 50%"></i><p class="note" style="left:24px;top:196px;font-size:26px">남은 영향</p></div>`; };
-    return {
-      id: 'test', cast: 'otter', question: '시설을 놓으면 정말 나아질까?', conclusion: '**같은** 조건으로 다시 시험해요',
-      body: `<div id="ts-c1" class="chip" style="left:0;top:-30px;font-size:36px;padding:10px 24px 8px">폭염 시험 · 시설 없음</div><div id="ts-c2" class="chip" style="left:0;top:-30px;font-size:36px;padding:10px 24px 8px;border-color:#C9821C">같은 폭염으로 다시 시험</div>` +
-        cityDistricts.map(tile).join('') + tag('ts-t1', 900, -60, `남은 영향 ${empty.total} → ${built.total}`, { dir: 'down', len: 10, hot: true }),
-      js: `tl.set('#ts-c2',{opacity:0},0);` + cityDistricts.map((_, i) => show(`#ts-d${i}`, .9 + i * .12, { opacity: 0, y: 30 })).join('') + cityDistricts.map((_, i) => `tl.set('#ts-f${i}',{opacity:0},0);`).join('') +
-        show('#ts-c1', 1.8, { opacity: 0, x: -30 }) + `tl.fromTo('${cityDistricts.map((_, i) => '#ts-b' + i).join(',')}',{scaleX:0},{scaleX:1,duration:.7,ease:'expo.out',stagger:.1},2.4);` +
-        cityDistricts.map((_, i) => `tl.fromTo('#ts-f${i}',{opacity:0,y:-60},{opacity:1,y:0,duration:.45,ease:'back.out(1.4)'},${5.2 + i * .2});`).join('') +
-        `tl.to('#ts-c1',{opacity:0,duration:.2},6.6);` + show('#ts-c2', 6.7, { opacity: 0, x: -30 }) +
-        built.districts.map((d, i) => `tl.to('#ts-b${i}',{scaleX:${(d.risk / empty.districts[i].risk || 0).toFixed(3)},duration:.8,ease:'power2.inOut'},${7.1 + i * .08});`).join('') + tagIn('ts-t1', 8.4),
-    };
-  })(),
+  // Production image pairs and captions are rendered by scripts/render-town-films.py.
+  {id:'design',cast:'parrot',question:'이웃에게 무엇이 필요할까?',conclusion:'**장소**에 맞는 시설을 골라요',
+   body:img('ds-tree','trees',40,70,490)+img('ds-pond','pond',700,70,490)+tag('ds-garden',720,60,'빗물 정원'),
+   js:show('#ds-tree',1,{opacity:0})+show('#ds-pond',5,{opacity:0})+tagIn('ds-garden',5.4)},
+  {id:'test',cast:'otter',question:'더운 날 버스를 어디서 기다릴까?',conclusion:'**같은** 날씨로 다시 시험해요',
+   body:img('ts-shade','shade',320,0,660)+tag('ts-label',360,50,'정류장 그늘'),
+   js:show('#ts-shade',5,{opacity:0})+tagIn('ts-label',5.4)},
 ].map((f, i) => ({ ...f, activity: activityTitles[i], title: `${activityTitles[i]} 개념 영상` }));

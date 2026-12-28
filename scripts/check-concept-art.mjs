@@ -36,7 +36,7 @@ const isArt=url=>/^\/assets\/(concept-art|stages)\//.test(new URL(url).pathname)
 page.on('request',request=>{if(isArt(request.url()))requests.push(new URL(request.url()).pathname);});
 page.on('response',response=>{if(isArt(response.url())&&response.status()>=400)failedAssets.push({url:response.url(),status:response.status()});});
 page.on('requestfailed',request=>{if(isArt(request.url())&&request.failure()?.errorText!=='net::ERR_ABORTED')failedAssets.push({url:request.url(),error:request.failure()?.errorText});});
-const fiveTypes=['trees','shade','pond','refuge','ground','shade'];
+const fiveTypes=['trees','pond','shade','refuge','shade','ground'];
 async function fixture(index,record={},previous={},finished=false){
  const state=freshState();state.adminUnlocked=true;state.introSeen=true;
  for(let i=0;i<10;i++){state.records[i]={done:true,workComplete:true};state.completed.push(i);}
@@ -77,10 +77,11 @@ try{
  const places=[];
  for(const [index,sheet,record={}] of [[0,'tools'],[1,'owl'],[3,'train'],[4,'lab'],[5,'raccoon'],[7,'bear'],[8,'beaver'],[9,'weather']]){
   await fixture(index,record);await drawn('.stage',artwork(sheet));
+  if(index>=8){await drawn('.town-land',artwork('town-coast'));continue;}
   places.push(await page.locator('.st-art').evaluate(el=>[el,...el.querySelectorAll('*')].map(e=>[getComputedStyle(e).backgroundImage,getComputedStyle(e,'::before').backgroundImage].join(' ')).join(' ').match(/\/assets\/stages\/(bg-[a-z0-9-]+)\.webp/)?.[1]||getComputedStyle(el.parentElement).getPropertyValue('--art').match(/stages\/(bg-[a-z0-9-]+)/)?.[1]));
  }
  assert.ok(places.every(Boolean),'every stage has a backdrop: '+places);assert.equal(new Set(places).size,places.length,'no two stages share a backdrop: '+places);
- checks.push('eight stages show their own backdrop and characters: '+places.join(', '));
+ checks.push('six backdrops and a shared town: '+places.join(', '));
 
  for(let index=0;index<10;index++){
   // 2026-12-11: before the child finishes, the bubble only asks where to look; the concept is named after the discovery.
@@ -123,19 +124,15 @@ try{
  await page.screenshot({path:out+'/coastal-places.png'});
  checks.push('all six coastal prediction places have visible decoded illustrations');
 
- await fixture(8,{plan:[...fiveTypes]});
- for(const id of ['trees','shade','pond','refuge','ground'])await rendered(id,page.locator(`[data-tool="${id}"]`));
- for(let district=0;district<fiveTypes.length;district++)await rendered(fiveTypes[district],page.locator(`[data-district="${district}"]`));
- await page.locator('[data-tool="pond"]').click();await page.locator('[data-district="0"]').click();await rendered('pond',page.locator('[data-district="0"]'));
- await page.locator('[data-tool="shade"]').click();await page.locator('[data-district="0"]').click();await rendered('shade',page.locator('[data-district="0"]'));
- assert.equal(await page.locator(`[data-district="0"] img[src="${conceptArt.pond.src}"]`).count(),0,'replaced facility leaves no stale artwork');
- await page.waitForTimeout(500);/* two quick taps on a plot count as one */await page.locator('[data-district="0"]').click();assert.equal(await page.locator('[data-district="0"] img.concept-art').count(),0,'tapping the same facility again clears the placed illustration');
- checks.push('five facility tools and placed facilities use real art; replacements and removal update the image');
-
- await fixture(9,{});
- for(let district=0;district<fiveTypes.length;district++)await drawn(`[data-plot="${district}"]`,conceptArt[fiveTypes[district]].src);
- await page.screenshot({path:out+'/city-test-art.png'});
- checks.push('stress test reuses the actual facility illustration in every district');
+ await fixture(8);await drawn('.town-land',artwork('town-coast'));
+ for(const [i,id] of fiveTypes.entries()){
+  await page.locator('[data-district="'+i+'"]').click();await rendered(id,page.locator('[data-tool="'+id+'"]'));
+  await drawn('.town-picture',artwork([0,2,4].includes(i)?'town-heat':'town-rain'));
+  await page.locator('[data-tool="'+id+'"]').click();await page.locator('.compare-scene').waitFor();await page.locator('.back-town').click();
+ }
+ await fixture(9);await page.locator('[data-weather="heat"]').click();await page.locator('[data-district="5"]').click();
+ await drawn('.town-picture',artwork('town-test'));await page.screenshot({path:out+'/city-test-art.png'});
+ checks.push('six resident stories, five tools and the weather retest use the new art');
 
  // This deliberate library-wide decode happens last, after demand-loading assertions.
  const decoded=await page.evaluate(async entries=>Promise.all(entries.map(async ([id,art])=>{const image=new Image();image.src=art.src;await image.decode();return {id,width:image.naturalWidth,height:image.naturalHeight};})),Object.entries(conceptArt));

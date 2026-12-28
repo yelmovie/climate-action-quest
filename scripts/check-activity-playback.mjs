@@ -12,7 +12,7 @@ const page=await browser.newPage({viewport:{width:1280,height:800},serviceWorker
 page.on('pageerror',e=>errors.push(e.message));
 const base=process.env.BASE_URL||'http://127.0.0.1:5368';let fixture;
 await page.route('**/',async route=>{const response=await route.fetch();let html=await response.text();if(fixture){html=html.replace('<head>',`<head><script>localStorage.setItem('climate-future:v1',${JSON.stringify(JSON.stringify(fixture))});</script>`);fixture=null;}await route.fulfill({response,body:html});});
-async function load(index,record={}){fixture=freshState();fixture.introSeen=true;for(let i=0;i<index;i++){fixture.records[i]={done:true,workComplete:true};fixture.completed.push(i);}if(index===9)fixture.records[8].plan=['shade','pond','shade','pond','trees','trees'];fixture.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};await page.goto('about:blank');await page.goto(base+'/#activity/'+index);await page.locator('.guide-avatar').waitFor();}
+async function load(index,record={}){fixture=freshState();fixture.introSeen=true;for(let i=0;i<index;i++){fixture.records[i]={done:true,workComplete:true};fixture.completed.push(i);}if(index===9)fixture.records[8].plan=['trees','pond','shade','refuge','shade','ground'];fixture.records[index]={...([0,2,6,8].includes(index)&&!('guess' in record)?{guess:0}:{}),...record};await page.goto('about:blank');await page.goto(base+'/#activity/'+index);await page.locator('.guide-avatar').waitFor();}
 const record=i=>page.evaluate(i=>JSON.parse(localStorage.getItem('climate-future:v1')).records[i],i);
 try{
  for(const index of [1,2,3,5,6,7,8]){await load(index);assert.equal(await page.locator('[data-playback]').count(),0);}
@@ -41,11 +41,13 @@ try{
  assert.deepEqual((await record(4)).trials.map(t=>t.prediction),Array(last).fill(['beach']));
  assert.equal((await record(4)).done,undefined);assert.equal(await page.locator('[data-playback]').count(),0);assert.equal(await page.locator('.next').isEnabled(),true);
  checks.push('water autoplay waits for a flag and for the look in every round, keeps the learner predictions, and leaves final submission manual');
- await load(9);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).records[9].phase===2,{},{timeout:10000});
- const review=await record(9);assert.deepEqual(Object.keys(review.before).sort(),['heat','rain']);assert.equal(review.verified,undefined);assert.equal(await page.locator('[data-playback]').count(),0);
- await page.locator('.retest').click();assert.equal((await record(9)).phase,4,'one retest runs both hazards');
- assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);assert.equal((await record(9)).verified,undefined);await page.locator('.run:not(:disabled)').waitFor();
- checks.push('city test autoplays heat and rain at once, stop for design review and final approval, and preserve both hazard results');
+ await load(9);await page.locator('.playback-speed select').selectOption('2');await page.locator('[data-playback]').click();
+ await page.locator('[data-district="5"]').waitFor();assert.equal((await record(9)).weather,'heat');
+ assert.deepEqual((await record(9)).checked,{});assert.equal(await page.locator('[data-tool]').count(),0);
+ await page.locator('[data-district="5"]').click();await page.locator('[data-tool="shade"]').click();
+ await page.locator('.retest').click();await page.locator('.compare-scene').waitFor();
+ assert.deepEqual((await record(9)).checked,{heat:'shade'});
+ checks.push('weather starts automatically but finding the resident, helping and retesting stay manual');
  await load(0);await page.locator('[data-playback]').click();await page.getByRole('button',{name:'홈',exact:true}).click();const left=await record(0);await page.waitForTimeout(300);assert.deepEqual(await record(0),left);
  checks.push('leaving an activity disposes playback without a late save');
  assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({passed:checks.length,checks,errors},null,2));

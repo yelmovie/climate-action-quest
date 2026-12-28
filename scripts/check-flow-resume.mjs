@@ -58,15 +58,16 @@ try{
  assert.equal((await record(5)).round,1);assert.equal((await record(5)).chains.length,1);
  checks.push('legacy completed order resumes at the next round');
 
- const good=['shade','pond','shade','pond','trees','trees'];
- // 2026-12-18: a save left between the old heat and rain tests opens the one combined result.
- await load(9,{phase:1,sourcePlan:good,baseline:good,plan:good,before:{heat:{}},after:{}},{8:{done:true,workComplete:true,example:false,plan:good}});
- assert.equal((await record(9)).phase,0);assert.deepEqual(Object.keys((await record(9)).before).sort(),['heat','rain']);
- assert.equal(await page.locator('.run').textContent(),'설계 고치기 →');
- await page.locator('.run').click();assert.equal((await record(9)).phase,2);
- await load(9,{phase:3,sourcePlan:good,baseline:good,plan:good,before:{heat:{}},after:{heat:{}}},{8:{done:true,workComplete:true,example:false,plan:good}});
- assert.equal((await record(9)).phase,4);assert.deepEqual(Object.keys((await record(9)).after).sort(),['heat','rain']);
- checks.push('legacy half-finished tests open the combined result and keep both hazards');
+ const good=['trees','pond','shade','refuge','shade','ground'];
+ for(const phase of [1,3]){
+  await load(9,{phase,sourcePlan:good,baseline:good,plan:good},{8:{done:true,workComplete:true,plan:good}});
+  assert.deepEqual((await record(9)).checked,{});assert.deepEqual((await record(9)).plan,good);
+  await page.locator('[data-weather="rain"]').click();await page.locator('[data-district="2"]').click();
+  await page.locator('[data-tool="ground"]').click();await page.locator('.retest').waitFor();await page.reload();
+  await page.locator('.retest').click();await page.locator('.compare-scene').waitFor();
+  assert.deepEqual((await record(9)).checked,{rain:'ground'});
+ }
+ checks.push('legacy unfinished tests preserve the town and new retests resume');
 
  await load(3);
  for(let round=0;round<relationCases.length;round++){

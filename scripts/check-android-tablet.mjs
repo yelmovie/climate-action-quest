@@ -167,22 +167,20 @@ try{
    await page.screenshot({path:`${out}/pledge-done-${tag}.png`});
    checks.push(`${tag}: pledge keeps one action and one reason; rapid taps on submit do not skip the completion`);await context.close();});
 
-  // 9. The island: a tap picks a facility, a tap builds it.
-  part(8,`${tag} island`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(8,{},'no-preference');
-   await settle();await reach('[data-tool],[data-district],.submit','island');
-   await mash('[data-tool="shade"]');for(let i=0;i<6;i++)await mash(`[data-district="${i}"]`);assert.deepEqual((await rec()).plan,Array(6).fill('shade'),`${tag}: three taps on a plot build one facility`);
-   await settle();await reach('[data-tool],[data-district],.submit','island-built');await back('island','.submit:not(:disabled)');
-   await mash('.submit');assert.notEqual((await rec()).done,true,`${tag}: the plots with much rain left are looked at first`);await settle();await reach('.look-here','island-look');await lookAgain(page,'tap');await settle();await mash('.submit');await page.waitForTimeout(600);assert.equal(await page.evaluate(()=>location.hash),'#activity/8');assert.equal(await page.locator('.concept-dialog[open]').count(),1,`${tag}: the concept film is still up`);
-   checks.push(`${tag}: taps build the island in place of drags; rapid taps on a plot and on submit count once`);await context.close();});
-
-  // 10. The storm: one button sends the weather, the same place then opens the repair, never two steps at once.
-  part(9,`${tag} storm`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(9,{},'no-preference');
-   await settle();await reach('[data-weather],.run,.playback-toggle','storm');
-   await mash('.run');{const r=await rec();assert.ok(r.before.heat&&r.before.rain);assert.equal(r.phase,0);}
-   await page.locator('.run:not(:disabled)').waitFor({timeout:15000});await settle();await reach('.run,.playback-toggle','storm-result');await mash('.run');assert.equal((await rec()).phase,2,`${tag}: three taps open the repair and do not test again`);
-   await settle();await reach('[data-tool],[data-district],.retest,.isl-beaver','storm-repair');/* 2026-12-25: upright, the paper lay over the beaver that is to be sent */await back('storm repair','.retest');await mash('.retest');assert.equal((await rec()).phase,4);
-   await page.locator('.run:not(:disabled)').waitFor({timeout:15000});await settle();await reach('.run','storm-again');
-   checks.push(`${tag}: weather, repair and second test each take one tap; back keeps the step`);await context.close();});
+  part(8,tag+' town',async()=>{const {page,context,rec,reach,back,settle}=await open(8,{},'no-preference');
+   await settle();await reach('[data-district]','town');
+   const plan=['trees','pond','shade','refuge','shade','ground'];
+   for(const [i,id] of plan.entries()){
+    await page.locator('[data-district="'+i+'"]').tap();await reach('[data-tool]','tools-'+i);
+    await page.locator('[data-tool="'+id+'"]').tap();await page.locator('.compare-scene').waitFor();await page.locator('.back-town').tap();
+   }
+   assert.deepEqual((await rec()).plan,plan);await back('town','.submit');await context.close();});
+  part(9,tag+' weather',async()=>{const {page,context,rec,reach,back,settle}=await open(9,{},'no-preference');
+   await settle();await reach('[data-weather]','weather');
+   await page.locator('[data-weather="rain"]').tap();await page.locator('[data-district="2"]').tap();
+   await page.locator('[data-tool="ground"]').tap();await page.locator('.retest').waitFor();await back('rain','.retest');
+   await page.locator('.retest').tap();await page.locator('.compare-scene').waitFor();assert.deepEqual((await rec()).checked,{rain:'ground'});
+   checks.push(tag+' town interaction and weather retest survive navigation');await context.close();});
 
   // The ending. A newspaper takes one photograph at a time: quick taps never answer the next headline or skip the printed page.
   part(10,`${tag} newspaper`,async()=>{const {page,context,rec,mash,reach,back,settle}=await open(10,0,'no-preference');

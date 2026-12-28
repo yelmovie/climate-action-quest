@@ -364,6 +364,10 @@
   "drought": "film-drought"
  },
  "single": {
+  "town-coast": {"source":"town-coast","width":1672},
+  "town-heat": {"source":"town-heat","width":1536},
+  "town-rain": {"source":"town-rain","width":1536},
+  "town-test": {"source":"town-test","width":1536},
   "rail": {
    "source": "piece-rail",
    "width": 900

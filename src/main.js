@@ -271,7 +271,7 @@ function certificate(){
 function download(filename,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 // Completion date on the certificate (saves finished before this was stored show the day it is opened).
 const doneDate=()=>new Date(state.finalizedAt||Date.now()).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
-function researchHighlights(){const practice=sourceActivityRecord(state.records[7])?.practiceText||'나에게 맞는 생활 실천 약속';const r=sourceActivityRecord(state.records[9]);const result=r?.before?.heat&&r?.after?.heat?`내 도시의 남은 영향: 더위 ${r.before.heat.total} → ${r.after.heat.total}, 빗물 ${r.before.rain.total} → ${r.after.rain.total} (가상 비교 단계)`:'내 도시를 같은 조건에서 다시 시험했어요.';return [practice,result];}
+function researchHighlights(){const practice=sourceActivityRecord(state.records[7])?.practiceText||'나에게 맞는 생활 실천 약속';const r=sourceActivityRecord(state.records[9]);const result=r?.checked?.heat&&r?.checked?.rain?'놀이터에 그늘을 만들고 정류장 앞길에 빗물이 스며들게 한 뒤 같은 날씨로 확인했어요.':'내 도시를 같은 조건에서 다시 시험했어요.';return [practice,result];}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 window.addEventListener('error',()=>announce('화면을 처리하다 문제가 생겼어요. 홈으로 이동해 다시 이어가 주세요. 저장된 기록은 남아 있어요.'));
 if(loaded.error)storageNotice('이전 기록을 읽지 못해 자동 저장을 멈췄어요. 원본은 보존되어 있어요. 현재 활동은 기록 내려받기로 보관해 주세요.');

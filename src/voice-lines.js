@@ -132,12 +132,12 @@ export const voiceLines = {
   },
   "hint-8": {
     "speaker": "ipsae",
-    "text": "땅마다 불꽃과 물방울이 몇 개인지 세어 봐. 그걸 줄여 주는 시설을 지으면 돼. 벽돌이 모자라면 바꿔도 좋아!",
+    "text": "도움이 필요한 곳을 눌러 봐. 이웃의 말을 듣고, 알맞은 시설을 그림에 옮겨 줘!",
     "target": "assets/audio/voices/el-hint-8.mp3"
   },
   "hint-9": {
     "speaker": "mulbangul",
-    "text": "처음과 같은 날씨 조건이어야 공정하게 비교할 수 있어. 좋은 설계는 바꾸지 않고 다시 확인해도 돼!",
+    "text": "폭염과 큰비를 하나씩 시험해 봐. 아직 도움이 필요한 곳을 고치고, 같은 날씨로 다시 확인해 봐!",
     "target": "assets/audio/voices/hint-9-lv.mp3"
   },
   "intro-2": {
@@ -182,7 +182,7 @@ export const voiceLines = {
   },
   "retry-8": {
     "speaker": "ipsae",
-    "text": "벽돌이 모자라요. 벽돌이 적게 드는 시설로 바꾸거나, 지은 시설을 빼 봐요.",
+    "text": "주민이 무엇 때문에 불편한지 다시 살펴봐요.",
     "target": "assets/audio/voices/el-retry-8-v2.mp3"
   },
   "badge-0": {
@@ -357,12 +357,12 @@ export const voiceLines = {
   },
   "concept-design-3": {
     "speaker": "ipsae",
-    "text": "한정된 자원을 나누어 두 위험에 대비해요.",
+    "text": "주민의 이야기를 듣고 필요한 곳에 지어요.",
     "target": "assets/audio/voices/el-concept-design-3.mp3"
   },
   "concept-test-1": {
     "speaker": "mulbangul",
-    "text": "영상 속 예시 도시를 시설이 없는 상태에서 시험해요.",
+    "text": "햇볕이 뜨거워서 버스를 기다리기 힘들어요.",
     "target": "assets/audio/voices/el-concept-test-1.mp3"
   },
   "concept-test-2": {
@@ -472,7 +472,7 @@ export const voiceLines = {
   },
   "learn-detail-9": {
     "speaker": "mulbangul",
-    "text": "처음 설계와 검토한 설계를 같은 더위·빗물 조건에서 비교해요. 숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.",
+    "text": "같은 날씨로 다시 시험하면, 새로 만든 시설이 어떤 도움이 됐는지 알 수 있어요.",
     "target": "assets/audio/voices/el-learn-detail-9.mp3"
   },
   "brief-0": {

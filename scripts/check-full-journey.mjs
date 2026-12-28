@@ -70,66 +70,6 @@ async function touchDrag(p,from,to){
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await cdp.detach();await p.waitForTimeout(450);
 }
-// 2026-12-18: no eraser. A district that already holds the facility is left alone (tapping it again would take it out).
-async function setPlan(p,plan,index){
- for(let i=0;i<6;i++){
-  if((await saved(p)).records[index].plan?.[i]===plan[i])continue;
-  // Activity 9 takes a facility to a plot; activity 10 sends the beaver to the plot first (2026-12-25).
-  const steps=[`[data-tool="${plan[i]}"]`,`[data-district="${i}"]`];for(const place of index===9?steps.reverse():steps)await p.locator(place).press('Enter');
- }
-}
-async function boundaryCopies(checkpoint){
- // These focused forks copy a checkpoint earned above through real UI actions. They never unlock stages
- // or supply synthetic completion records, and do not replace the empty-storage main journey.
- const cases=[
-  // 2026-12-25: the sums alone are not enough. Three edges: a plot still in danger, one sum over by 1, everything just kept.
-  {sum:16,heat:7,rain:9,plan:['pond','trees','trees','trees','trees','trees'],pass:false,gap:/뜨거운 땅 1곳과 물에 잠긴 땅 2곳이 남았어요/,harm:[1,2]},
-  {sum:16,heat:5,rain:11,plan:['shade','ground','shade','ground','shade','shade'],pass:false,gap:/빗물을 1 더 줄여 봐요/,harm:[0,0]},
-  {sum:16,heat:6,rain:10,plan:['shade','ground','shade','ground','trees','shade'],pass:true,gap:/약속을 모두 지켰어요/,harm:[0,0]}
- ];
- for(const item of cases){
-  const c=await browser.newContext({storageState:checkpoint,viewport:{width:1280,height:800},hasTouch:true});
-  const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));
-  try{
-   await p.goto(base+'/#activity/9',{waitUntil:'domcontentloaded'});
-   await p.locator('.stress-criteria').waitFor();
-   const before=structuredClone((await saved(p)).records[9].before);
-   await setPlan(p,item.plan,9);
-   assert.deepEqual((await saved(p)).records[9].plan,item.plan);
-   assert.deepEqual((await saved(p)).records[9].before,before);
-   assert.equal(await p.locator('[data-current-total]').textContent(),String(item.sum));
-   assert.equal(await p.locator('[data-total-limit]').textContent(),'17');
-   assert.match(await p.locator('.criteria-gap').innerText(),item.gap);assert.deepEqual([await p.locator('.isl-plot.s10-hot').count(),await p.locator('.isl-plot.s10-flood').count()],item.harm);
-   for(const [w,h] of [[1024,768],[844,390]]){
-    await p.setViewportSize({width:w,height:h});await p.waitForTimeout(200);
-    await inViewport(p,'.stress-criteria');
-    if(w===844){
-     for(const tool of ['trees','shade','pond','refuge','ground'])await inViewport(p,`[data-tool="${tool}"]`);
-     await p.locator('[data-district="0"]').tap();await p.locator(`[data-tool="${item.plan[0]==='shade'?'ground':'shade'}"]`).tap();/* one that changes the sum */
-     assert.notEqual(await p.locator('[data-current-total]').textContent(),String(item.sum));
-     await p.locator(`[data-tool="${item.plan[0]}"]`).tap();
-     assert.deepEqual((await saved(p)).records[9].plan,item.plan);
-     assert.equal(await p.locator('[data-current-total]').textContent(),String(item.sum));
-    }
-    await capture(p,`boundary-${cases.indexOf(item)+1}-editing-${w}x${h}`);
-   }
-   await p.setViewportSize({width:1280,height:800});
-   await p.locator('.retest').tap();
-   const record=(await saved(p)).records[9];
-   assert.equal(record.after.heat.total,item.heat);assert.equal(record.after.rain.total,item.rain);
-   assert.equal(await p.locator('.run').textContent(),item.pass?'내 도시 설명하기 →':'설계를 다시 고치기');
-   const harm=item.harm[0]+item.harm[1];assert.equal(await p.locator('.s10-lands .s10-value').textContent(),String(harm));assert.deepEqual([await p.locator('.s10-lands .s10-ground').count(),await p.locator('.s10-lands .s10-check').count()],[harm,harm?0:1],'only no plot in danger gets the green leaf');
-   if(!item.pass){
-    await p.locator('.run:not(:disabled)').waitFor();/* the weather passes first */assert.match(await p.locator('.activity-feedback').innerText(),item.gap);
-    await p.locator('.run').tap();assert.deepEqual((await saved(p)).records[9].plan,item.plan);
-   }
-   await capture(p,`boundary-${cases.indexOf(item)+1}-result`);
-   boundaries.push({firstTotal:17,...item,gap:String(item.gap)});
-   console.log('PASS boundary: '+item.plan.join(' ')+', accepted '+item.pass);
-  }finally{await c.close();}
- }
-}
-
 try{
  // Begin on the actual home screen with empty storage, including story, walking and facility entry.
  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
@@ -279,33 +219,23 @@ try{
  await page.locator('[data-reason="electricity"]').tap();{const pledge=(await saved()).records[7];assert.equal(pledge.practiceReason,'electricity');assert.equal(pledge.practiceReasonText,'전기를 덜 써요.');}
  await page.locator('.pledge-card').waitFor();assert.match(await page.locator('.pledge-card').innerText(),/행동[\s\S]*쓰지 않는 조명 확인하기[\s\S]*까닭[\s\S]*전기를 덜 써요/);
  await page.locator('.submit').tap();await done(7);
- await page.locator('[data-tool="refuge"]').tap();for(let i=0;i<5;i++)await page.locator(`[data-district="${i}"]`).tap();
- assert.equal((await saved()).records[8].plan.filter(Boolean).length,4);assert.match(await page.locator('.activity-feedback').innerText(),/벽돌이 모자라요/);
- assert.equal(await page.locator('.isl-out').count(),4,'every facility on the island says that a tap takes it out');await page.locator('[data-district="3"]').tap();assert.equal((await saved()).records[8].plan.filter(Boolean).length,3);assert.equal(await page.locator('.isl-out').count(),0);
- await setPlan(page,Array(6).fill('shade'),8);units+=6;await page.locator('.submit').tap();await lookAgain(page,'tap');/* much rain is left on two plots */await page.locator('.submit').tap();await done(8);
- // 2026-12-18: one test shows heat and rain together, then the same button opens the design to fix.
- await page.locator('.run').tap();units++;
- const first=(await saved()).records[9].before;assert.equal(first.heat.total,2);assert.equal(first.rain.total,15);
- await page.locator('.run').tap();assert.equal((await saved()).records[9].phase,2);
- const checkpoint=await context.storageState();await writeFile(out+'/earned-checkpoint.json',JSON.stringify(checkpoint,null,2));
- await boundaryCopies(checkpoint);
- const good=['shade','pond','shade','pond','shade','shade'];await setPlan(page,good,9);
- assert.equal(await page.locator('[data-current-total]').textContent(),'14');assert.equal(await page.locator('[data-total-limit]').textContent(),'17');
- await page.reload({waitUntil:'domcontentloaded'});await page.locator('.retest').waitFor();assert.deepEqual((await saved()).records[9].plan,good);
- await page.locator('.retest').tap();units++;
- assert.equal((await saved()).records[9].after.heat.total,5);assert.equal((await saved()).records[9].after.rain.total,9);
- await page.locator('.run').tap();
- // +1: one response in one district (school front + shade shelter): eases heat, heat and rain both remain. Wrong first, reload, then fix.
- {assert.equal((await saved()).records[9].phase,5);assert.deepEqual((await saved()).completed.includes(9),false,'the city record is not earned before the +1 note');
-  assert.equal((await saved()).records[9].note.district,0,'the district the plan eased most (ties: the first)');assert.match(await page.locator('.s10-tell .st-board').innerText(),/가상 도시의 사례/);assert.equal(await page.locator('[data-pick^="district:"]').count(),0);
-  await page.locator('[data-pick="relief:rain"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);assert.match(await page.locator('.activity-feedback').innerText(),/숫자가 작아진 것/);
-  await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-pick="relief:heat"]').waitFor();assert.equal((await saved()).records[9].note.district,0);
-  for(const [w,h] of [[1024,768],[1280,720],[844,390],[1280,800]]){await page.setViewportSize({width:w,height:h});await page.waitForTimeout(250);for(const id of ['heat','rain','both'])await inViewport(page,`[data-pick="relief:${id}"]`);await capture(page,`plus-response-${w}x${h}`);}
-  await page.locator('[data-pick="relief:heat"]').tap();await page.locator('[data-pick="limit:none"]').waitFor();await page.waitForTimeout(650);/* new answers stay closed for 0.6 s */await page.locator('[data-pick="limit:none"]').tap();assert.equal(await page.locator('.submit').isDisabled(),true);
-  await page.locator('[data-pick="limit:rain"]').press('Enter');const note=(await saved()).records[9].note;
-  assert.equal(note.firstTry,false);assert.equal(note.tries,4);assert.equal(note.sentence,'학교 앞의 그늘 쉼터는 더위를 줄여 주지만, 빗물이 아직 남아 있어요.');
-  assert.ok((await page.locator('.s10-tell .st-board').innerText()).includes(note.sentence));await capture(page,'plus-response-done');
-  await page.locator('.submit').tap();}
+ const plan=['trees','pond','shade','refuge','shade','ground'];
+ for(const [i,id] of plan.entries()){
+  await page.locator('[data-district="'+i+'"]').tap();
+  if(!i){await page.locator('[data-tool="ground"]').tap();assert.equal((await saved()).records[8].plan[0],null);}
+  await page.locator('[data-tool="'+id+'"]').tap();await page.locator('.compare-scene').waitFor();
+  await page.locator('.back-town').tap();units++;
+ }
+ assert.deepEqual((await saved()).records[8].plan,plan);await page.locator('.submit').tap();await done(8);
+ for(const [k,i,id] of [['heat',5,'shade'],['rain',2,'ground']]){
+  await page.locator('[data-weather="'+k+'"]').tap();await page.locator('[data-district="'+i+'"]').tap();
+  await page.locator('[data-tool="'+id+'"]').tap();await page.locator('.retest').waitFor();
+  await page.reload({waitUntil:'domcontentloaded'});assert.equal((await saved()).records[9].checked[k],undefined);
+  await page.locator('.retest').tap();await page.locator('.compare-scene').tap();await page.locator('.back-town').tap();
+  assert.equal((await saved()).records[9].checked[k],id);assert.deepEqual((await saved()).records[8].plan,plan);
+  boundaries.push({weather:k,addition:id});units++;
+ }
+ await page.locator('.submit').tap();
  await done(9);
  assert.equal(units,41);
  await page.locator('.map-action').waitFor({timeout:30000});await page.locator('.map-action').tap();await page.waitForURL(/#ending$/,{timeout:90000});
@@ -341,7 +271,7 @@ try{
  const final=await saved();assert.ok(Object.values(final.records).every(record=>record.done&&record.workComplete&&!record.example));assert.equal(final.adminUnlocked,false);
  assert.deepEqual(errors,[]);
  await writeFile(out+'/result.json',JSON.stringify({units,checks,boundaries,certificate:true,certificatePng:{bytes:png.length,width:2400,height:1697},certificatePdf:{bytes:pdf.length,pages:1,headlessPrintCss:true,nativeSafariPrint:false},reload:true,errors,state:final},null,2));
- console.log('PASS: empty student save → 41 actual units → ending → PNG/PDF; real earned checkpoint boundary forks; no teacher unlock or injected completion');
+ console.log('PASS: empty student save → 41 actual units → ending → PNG/PDF; weather checks on earned town; no teacher unlock or injected completion');
 }catch(error){
  await capture(page,'failure').catch(()=>{});await writeFile(out+'/failure.json',JSON.stringify({units,checks,boundaries,errors,state:await saved().catch(()=>null),error:String(error)},null,2));throw error;
 }finally{await browser.close();}

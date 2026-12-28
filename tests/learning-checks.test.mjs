@@ -1,12 +1,10 @@
 // 2026-11-30 morning review: the two last checks and their separate learning records. 2026-12-17: plain questions in the judging room.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {evidenceSites,cityDistricts,facilities} from '../src/activity-data.js';
-import {recordChange,responseFacts,responseSentence,responseWords} from '../src/activity-rules.js';
+import {evidenceSites} from '../src/activity-data.js';
+import {recordChange} from '../src/activity-rules.js';
 import {activityAction} from '../src/activity-guide.js';
 import {freshState,normalizeState,chapterDone} from '../src/state.js';
-
-const district=id=>cityDistricts.find(d=>d.id===id),facility=id=>facilities.find(f=>f.id===id);
 
 test('each judging-room record shows whether it runs for days or years, in words a child would say',()=>{
  for(const site of evidenceSites){
@@ -16,21 +14,6 @@ test('each judging-room record shows whether it runs for days or years, in words
  }
  // A multi-year claim must be readable off the bars: every later bar moved the way the sentence says.
  for(const site of evidenceSites.filter(s=>s.climate))assert.ok(site.now.every((v,i)=>site.id==='flower'?v<site.past[i]:v>site.past[i]),site.id);
-});
-
-test('+1 response note: what one facility eases and what stays, for every district and facility',()=>{
- for(const d of cityDistricts)for(const f of facilities){
-  const facts=responseFacts(d,f);
-  assert.ok(Object.hasOwn(responseWords.relief,facts.relief),`${d.id}/${f.id}: relief must be answerable`);
-  assert.ok(facts.limits.length>0&&facts.limits.every(id=>Object.hasOwn(responseWords.limit,id)&&Object.hasOwn(responseWords.left,id)),`${d.id}/${f.id}: limit must be answerable`);
-  assert.equal(facts.limits.includes('none'),facts.heat===0&&facts.rain===0);
- }
- assert.deepEqual(responseFacts(district('school'),facility('shade')),{heat:1,rain:1,relief:'heat',limits:['heat','rain']});
- assert.deepEqual(responseFacts(district('river'),facility('pond')),{heat:1,rain:1,relief:'rain',limits:['heat','rain']});
- assert.deepEqual(responseFacts(district('park'),facility('refuge')),{heat:0,rain:0,relief:'both',limits:['none']});
- assert.equal(responseSentence(district('school'),facility('shade'),'heat','rain'),'학교 앞의 그늘 쉼터는 더위를 줄여 주지만, 빗물이 아직 남아 있어요.');
- assert.equal(responseSentence(district('school'),facility('trees'),'both','heat'),'학교 앞의 도시숲은 더위와 빗물을 줄여 주지만, 더위가 아직 남아 있어요.');
- assert.equal(responseSentence(district('park'),facility('refuge'),'both','none'),'언덕 공원의 안전 대피소는 더위와 빗물을 줄여 주지만, 날씨 자체를 바꾸지는 못해요.');
 });
 
 test('learning judgments are kept in the activity records; city props still open by chapter completion alone',()=>{
@@ -48,10 +31,9 @@ test('next-action lines name the new steps',()=>{
  assert.match(activityAction(0,{open:0,compared:['summer'],collected:[]}),/알맞은 말/);
  // A save left in the older bar-pair step (checked, no pairOk) simply goes on.
  assert.match(activityAction(1,{checked:true}),/다음 기록을 눌러요/);
- assert.match(activityAction(9,{phase:5}),/구역 하나/);
- assert.match(activityAction(9,{phase:5,note:{district:2}}),/줄어든 것/);
- assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true}}),/남아 있는 걱정/);
- assert.match(activityAction(9,{phase:5,note:{district:2,reliefOk:true,limitOk:true}}),/제출/);
+ assert.match(activityAction(9,{view:'ready'}),/같은 날씨/);
+ assert.match(activityAction(9,{view:'result'}),/전과 후/);
+ assert.match(activityAction(9,{view:'map',checked:{heat:'shade',rain:'ground'}}),/저장/);
 });
 
 // 2026-12-01: an observation note is kept only after the learner says how the later bars stand against the earlier ones.

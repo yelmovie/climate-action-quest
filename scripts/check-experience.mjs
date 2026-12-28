@@ -13,7 +13,7 @@ const base=process.env.BASE_URL||'http://localhost:4175',results=[];
 await page.goto(base);
 await page.evaluate(s=>localStorage.setItem('climate-future:v1',JSON.stringify(s)),state);
 await page.reload();
-const good=['shade','pond','shade','pond','trees','trees'];
+const good=['trees','pond','shade','refuge','shade','ground'];
 async function loadFixture(route,index,record={}){
  console.log('Fixture',route,index??'complete');
  const s=freshState();s.adminUnlocked=true;s.introSeen=true;
@@ -34,7 +34,7 @@ async function inspect(name,w,h){
   const small=[...root.querySelectorAll('button,input[type=range],[role=button]')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return r.width<43||r.height<43;}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,40));
   const workspace=document.querySelector('.activity-workspace');
   const overlaps=[];
-  for(const group of ['.s5-land','.isl-plot','.isl-tool','.st-pick','.map-node']){const boxes=[...root.querySelectorAll(group)].filter(visible).map(e=>({name:e.textContent.trim(),r:e.getBoundingClientRect()}));boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>3&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>3)overlaps.push(a.name+' / '+b.name);}));}
+  for(const group of ['.s5-land','.town-sign','.town-tools button','.st-pick','.map-node']){const boxes=[...root.querySelectorAll(group)].filter(visible).map(e=>({name:e.textContent.trim(),r:e.getBoundingClientRect()}));boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>3&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>3)overlaps.push(a.name+' / '+b.name);}));}
   const shortText=[...root.querySelectorAll('p,strong,.button')].filter(visible).filter(e=>parseFloat(getComputedStyle(e).fontSize)<18).map(e=>e.textContent.trim().slice(0,40));
   return {clipped,small,shortText,overlaps,scroll:workspace?Math.max(0,workspace.scrollHeight-workspace.clientHeight):0,overflowX:document.documentElement.scrollWidth>innerWidth};
  });
@@ -67,10 +67,10 @@ try{
    [7,'comparison-selected',{round:1,picked:1,checked:true}],
    [7,'practice-pledge',{round:4,practice:0}],
    [8,'city-filled',{plan:good}],
-   [8,'city-tool',{plan:good,tool:'shade',selected:4}],
-   [9,'stress-first',{phase:0,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}}}],
-   [9,'stress-review',{phase:2,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}}}],
-   [9,'stress-final',{phase:4,sourcePlan:good,baseline:good,plan:good,before:{heat:{},rain:{}},after:{heat:{},rain:{}}}]
+   [8,'city-tool',{town:true,plan:good,view:'choose',place:4}],
+   [9,'weather',{town:true,sourcePlan:good,view:'map',weather:'heat'}],
+   [9,'weather-review',{town:true,sourcePlan:good,view:'choose',weather:'rain'}],
+   [9,'weather-final',{town:true,sourcePlan:good,view:'map',checked:{heat:'shade',rain:'ground'}}]
   ];
   for(const [i,name,record] of scenarios){await loadFixture('activity/'+i,i,record);await inspect(name,w,h);}
   for(let i=0;i<10;i++){await loadFixture('facility/'+Math.floor(i/2));await page.locator(`[data-clip="${i}"]`).click();await page.waitForFunction(()=>document.querySelector('video')?.readyState>=2);await page.waitForTimeout(220);await inspect('concept-'+i,w,h);await page.locator('.dialog-close').click();}

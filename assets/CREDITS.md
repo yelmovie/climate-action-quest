@@ -316,3 +316,8 @@ Codex 내장 `image_gen` 도구로 대상 그림 11장과 장면 그림 14장, �
 | `land-hot`, `land-flood` | 활동 10. 위험이 남은 땅이 갈라진 뜨거운 땅, 물에 잠긴 땅으로 바뀐다 |
 | `one-pencil`, `one-ring` | 활동 2. 기록에 동그라미를 치는 빨간 색연필과 남는 동그라미 |
 | `bg-press`, `one-news` | 마지막 「까치 신문사」의 배경과 신문 |
+
+## 미래도시 설계와 대비 시험 (2026-12-28)
+
+- assets/stages/town-coast.webp, town-heat.webp, town-rain.webp, town-test.webp · 이 프로젝트를 위해 OpenAI 이미지 생성으로 제작한 마을 전경과 주민별 전후 그림. design, test 개념 영상에도 같은 그림 사용.
+- 안내 및 개념 음성 6개 · ElevenLabs via Higgsfield, Hana와 Kevin. 각 음성의 생성 기록은 assets/audio/voices/manifest.json 참조.

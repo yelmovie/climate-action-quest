@@ -160,22 +160,25 @@ export const dailyRounds=[0,1,3,4,6];
 export const compareCaseIndices=[0,1,3,6];
 
 export const facilities=[
-  {id:'trees',name:'도시숲',cost:3,heat:2,rain:1,reason:'나무 그늘과 빗물이 스며드는 땅을 함께 마련해요.'},
-  {id:'shade',name:'그늘 쉼터',cost:2,heat:3,rain:0,reason:'햇빛을 가려 더울 때 안전하게 쉬어요.'},
-  {id:'pond',name:'빗물 저류지',cost:3,heat:0,rain:3,reason:'비가 올 때 빗물을 잠시 모아 두어요.'},
-  {id:'refuge',name:'안전 대피소',cost:4,heat:2,rain:2,reason:'더위와 많은 비에 사람이 안전하게 머물 공간을 마련해요.'},
-  {id:'ground',name:'빗물 흡수 길',cost:2,heat:0,rain:2,reason:'빗물이 땅으로 스며들도록 돕는 길이에요.'},
+ {id:'trees',name:'그늘나무',reason:'나뭇잎이 햇빛을 가려 줘요.'},
+ {id:'shade',name:'그늘 쉼터',reason:'지붕 아래에서 뜨거운 햇빛을 피할 수 있어요.'},
+ {id:'pond',name:'빗물 정원',reason:'낮은 정원에 빗물을 잠시 모아 둬요.'},
+ {id:'refuge',name:'길 막고 대피',reason:'위험한 길을 막고 안전한 곳으로 대피해요.'},
+ {id:'ground',name:'물이 스며드는 길',reason:'길바닥 틈으로 빗물이 스며들어요.'},
 ];
+// Each row in the story artwork pairs one resident's problem with a possible solution.
 export const cityDistricts=[
-  {id:'school',name:'학교 앞',heat:4,rain:1,clue:'햇빛이 강하고 학생이 많이 다녀요.'},
-  {id:'homes',name:'낮은 주택가',heat:2,rain:4,clue:'지대가 낮아 빗물이 모이기 쉬워요.'},
-  {id:'square',name:'버스 광장',heat:4,rain:2,clue:'넓은 포장 바닥에 그늘이 적어요.'},
-  {id:'river',name:'강변 산책길',heat:1,rain:4,clue:'강 가까이의 낮은 길이에요.'},
-  {id:'market',name:'마을 시장',heat:3,rain:2,clue:'사람이 많고 더울 때 쉴 곳이 부족해요.'},
-  {id:'park',name:'언덕 공원',heat:2,rain:2,clue:'휴식 공간과 빗물 관리가 모두 필요해요.'},
+ {id:'school',name:'학교 앞',friend:'다람쥐',line:'학교 앞에서 친구를 기다리는데 햇볕이 따가워!',scene:['heat',0],tools:['trees','ground','shade'],solutions:{trees:'나무 그늘에서 친구를 기다릴 수 있어!',shade:'지붕이 햇빛을 가려 줘서 시원해!'},alternate:{shade:['test',2,0]}},
+ {id:'homes',name:'주택가',friend:'강아지',line:'비가 오면 집 앞에 물이 고여. 빗물이 갈 곳이 필요해!',scene:['rain',0],tools:['shade','pond','ground'],solutions:{pond:'낮은 정원에 빗물이 모여서 길에 물이 덜 고여!',ground:'길 틈새로 빗물이 스며들어 걷기 편해졌어!'},alternate:{ground:['test',2,1]}},
+ {id:'square',name:'버스 정류장',friend:'토끼',line:'버스를 기다릴 때 햇빛을 가려 줄 지붕이 있으면 좋겠어!',scene:['heat',1],tools:['pond','shade','ground'],solutions:{shade:'이제 지붕 아래에서 버스를 기다릴 수 있어!'}},
+ {id:'river',name:'강변 산책길',friend:'수달',line:'강물이 넘쳐서 산책길이 잠겼어. 사람들이 들어오면 위험해!',scene:['rain',1],tools:['ground','shade','refuge'],solutions:{refuge:'길을 막았어. 물이 빠질 때까지 안전한 곳에 있을게!'}},
+ {id:'market',name:'마을 시장',friend:'곰',line:'햇볕이 너무 뜨거워. 과일 가게 위를 가려 줄래?',scene:['heat',2],tools:['shade','pond','ground'],solutions:{shade:'가게에 그늘이 생겨서 손님도 나도 한결 시원해!'}},
+ {id:'park',name:'놀이터',friend:'고양이',line:'비가 그쳐도 바닥에 물이 고여. 땅으로 스며들면 좋겠어!',scene:['rain',2],tools:['trees','ground','shade'],solutions:{ground:'길바닥 틈으로 물이 스며들어서 웅덩이가 줄었어!'}},
 ];
-export const CITY_BUDGET=18;
-
+export const cityWeather={
+ heat:{name:'폭염',pose:'sun-hot',district:5,line:'길에 물은 덜 고이는데, 햇볕이 뜨거워서 벤치에 앉기 힘들어!',scene:['test',0],tools:['pond','shade','ground'],solutions:{shade:'똑같이 더운 날에도 그늘 아래에서 쉴 수 있어!'}},
+ rain:{name:'큰비',pose:'storm',district:2,line:'지붕은 있는데 버스에 타는 길에 물이 고였어. 바닥을 바꿔 줄래?',scene:['test',1],tools:['ground','shade','trees'],solutions:{ground:'같은 양의 비가 와도 길에 물이 덜 고여!'}}
+};
 // One prediction opens each stage that had none (stage 3 already predicts in the coast model). Any choice is accepted;
 // the activity says the guess back once the learner has seen the evidence (activity-rules.js guessRecap).
 export const stageGuesses={
@@ -193,7 +196,7 @@ export const activityStandards=[
  {code:'4과16-02',objective:'환경 변화가 사람과 생물의 생활에 주는 영향을 차례로 연결한다.'},
  {code:'4과16-03',objective:'건강과 안전을 지키며 필요 없는 에너지·자원 사용을 줄이는 선택을 한다.'},
  {code:'4과16-03',objective:'한 가지 조건만 바꾸어 두 생활 선택의 결과를 비교한다.'},
- {code:'4과16-03',objective:'구역의 위험에 맞는 대응 시설을 한정된 자원 안에서 배치한다.'},
+ {code:'4과16-03',objective:'주민의 불편을 듣고 장소에 맞는 대응 시설을 고른다.'},
  {code:'4과16-03',objective:'같은 조건으로 다시 시험해 도시 설계의 개선을 확인한다.'},
 ];
 export const contentReview={needsReview:true,source:'2022 개정 과학과 교육과정 [4과16-01~03], 경기도교육청 초등 깊이있는 수업 프레임워크 부록(2026-11-08 확인)',reviewer:null,note:'수치는 게임 속 가상 교육 자료이며 실제 관측·예측이 아니다.'};
@@ -208,6 +211,6 @@ export const activityLearning=[
  {standard:'4과16-02',lead:'',key:'변화 → 영향 → 대응',tail:'으로 이어 생각해요.',detail:'환경이 바뀌면 사람과 생물의 생활도 영향을 받아요. 장소와 조건에 따라 영향이 달라요. 한 번의 폭우나 폭염만 보고 기후가 변했다고 말할 수는 없어요.',question:'같은 변화가 사람과 생물에게 각각 어떤 영향을 줄까요?',bridge:'영향을 알아봤으니 우리 생활에서 안전하게 할 수 있는 대응을 찾아요.'},
  {standard:'4과16-03',lead:'',key:'건강과 안전',tail:'을 먼저 지켜요.',detail:'건강과 안전을 지키면서 필요 없는 사용을 줄여요. 한 번의 행동으로 오늘의 날씨가 바로 바뀌지는 않아요.',words:'지구에 주는 부담은 전기나 연료, 물건을 쓰고 버리면서 환경에 미치는 영향을 말해요.',question:'이 선택은 몸을 보호하면서 무엇의 낭비를 줄이나요?',bridge:'내가 기록한 선택을 다음 활동에서 다른 선택과 나란히 비교해요.'},
  {standard:'4과16-03',lead:'',key:'한 가지 선택',tail:'만 바꿔 비교해요.',detail:'장소와 상황은 같게 두고 생활의 선택만 바꿔요. 생활 만족을 지키면서 자원 사용을 줄일 수 있어요.',words:'지구에 주는 부담은 전기나 연료, 물건을 쓰고 버리면서 환경에 미치는 영향을 말해요.',question:'어떤 선택이 지구에 주는 부담을 줄였나요? 왜 그렇게 생각하나요?',bridge:'약속은 생활에서 직접 실천하고 돌아봐요. 다음에는 우리 동네가 함께 할 수 있는 대응을 설계해요.'},
- {standard:'4과16-03',lead:'',key:'구역의 위험',tail:'에 맞는 시설을 골라요.',detail:'저류지는 빗물을 잠시 모아 두는 곳이에요. 시설마다 돕는 일이 달라요. 대피소는 사람이 피할 공간을 마련해요. 시설을 놓아도 날씨 자체가 바뀌지는 않아요.',words:'저류지는 빗물을 잠시 모아 두는 곳이에요. 대피소는 사람이 피할 공간을 마련해요.',question:'이 구역에는 왜 이 시설이 필요할까요? 다른 시설과 비교해 볼까요?',bridge:'내가 만든 설계를 다음 활동에서 더위와 많은 비 조건으로 시험해요.'},
- {standard:'4과16-03',lead:'',key:'같은 조건',tail:'으로 다시 시험해요.',detail:'처음 설계와 검토한 설계를 같은 더위·빗물 조건에서 비교해요. 숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.',words:'숫자는 게임의 가상 영향 단계예요. 실제 피해량이나 재난이 일어날 가능성을 뜻하지 않아요.',question:'어느 구역의 영향이 줄었나요? 어떤 시설이 도움이 되었나요?',bridge:'열 활동의 기록이 최종 보고로 이어져요. 친구와 까닭을 나누고 생활 속 실천도 계속해요.'}
+ {standard:'4과16-03',lead:'',key:'구역의 위험',tail:'에 맞는 시설을 골라요.',detail:'저류지는 빗물을 잠시 모아 두는 곳이에요. 시설마다 돕는 일이 달라요. 대피소는 사람이 피할 공간을 마련해요. 시설을 놓아도 날씨 자체가 바뀌지는 않아요.',words:'빗물 정원은 빗물을 잠시 모아 두는 작은 저류지 역할을 해요. 대피는 안전한 곳으로 피하는 일이에요.',question:'이 구역에는 왜 이 시설이 필요할까요? 다른 시설과 비교해 볼까요?',bridge:'내가 만든 설계를 다음 활동에서 더위와 많은 비 조건으로 시험해요.'},
+ {standard:'4과16-03',lead:'',key:'같은 조건',tail:'으로 다시 시험해요.',detail:'같은 날씨로 다시 시험하면, 새로 만든 시설이 어떤 도움이 됐는지 알 수 있어요.',words:'폭염은 매우 심한 더위예요. 게임 속 날씨는 비교를 위해 만든 가상 상황이에요.',question:'같은 비가 왔을 때 정류장 앞길이 어떻게 달라졌나요?',bridge:'열 활동의 기록이 최종 보고로 이어져요. 친구와 까닭을 나누고 생활 속 실천도 계속해요.'}
 ];

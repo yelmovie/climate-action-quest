@@ -1,109 +1,99 @@
-import {facilities,cityDistricts,CITY_BUDGET} from './activity-data.js';
-import {evaluateCity,planCost} from './activity-core.js';
+import {facilities,cityDistricts,cityWeather} from './activity-data.js';
+import {normalizePlan} from './activity-core.js';
 import {artImage} from './concept-art.js';
-import {sprite,picture,bindDrag,play,wait,fly,still} from './stage-kit.js';
+import {sprite,picture,bindDrag,wait} from './stage-kit.js';
+import {voiceLines} from './voice-lines.js';
 
-/** The island of activities 9 and 10: where the six plots lie on the painting, what stands on them, and how the learner builds there. */
-// Corners of the bare plots in % of the 16:9 picture, measured on bg-island and bg-island-storm (they match). Order of cityDistricts.
-export const PLOTS=[
- {y:[23.2,38.6],top:[25.4,39.1],bottom:[23.1,38.5]},{y:[23.4,38.7],top:[41.5,55.3],bottom:[41.1,56.3]},{y:[23.4,38.7],top:[57.8,71.4],bottom:[59,74.2]},
- {y:[41.7,60.8],top:[22.6,38.3],bottom:[19.6,37.4]},{y:[41.9,61],top:[41.1,56.6],bottom:[40.4,57.8]},{y:[41.9,61],top:[59.2,74.9],bottom:[60.8,78.3]},
-];
-export function boxOf(i){const {y,top,bottom}=PLOTS[i],x=Math.min(top[0],bottom[0]);return {x,y:y[0],w:Math.max(top[1],bottom[1])-x,h:y[1]-y[0]};}
-const landOf=i=>{const {top,bottom}=PLOTS[i],b=boxOf(i),x=n=>((n-b.x)/b.w*100).toFixed(1)+'%';return `polygon(${x(top[0])} 0,${x(top[1])} 0,${x(bottom[1])} 100%,${x(bottom[0])} 100%)`;};
-// The painted part of each facility picture: how much to enlarge it, and the empty edge under its foot (% of the picture height).
-const LOOK={trees:[1,7],shade:[1.03,9],pond:[.8,12.5],refuge:[1,20],ground:[1.04,13.5]};
-export const HAZARDS=['heat','rain'],facilityOf=id=>facilities.find(f=>f.id===id);
-
-/** Heat and rain that stay on a plot, and what its facility takes away: always the numbers of evaluateCity. */
-export function leftOn(id,i){const plan=cityDistricts.map((_,k)=>k===i?id:null);return Object.fromEntries(HAZARDS.map(h=>[h,evaluateCity(plan,h).districts[i].risk]));}
-export function easedOn(id,i){const left=leftOn(id,i);return Object.fromEntries(HAZARDS.map(h=>[h,cityDistricts[i][h]-left[h]]));}
-/** The chosen facility goes in, comes out again when it already stands there, or is refused when the bricks do not reach. */
-export function place(plan,i,tool){
- if(!tool)return {plan,kind:'choose'};
- const next=[...plan];next[i]=plan[i]===tool?null:tool;
- return next[i]&&planCost(next)>CITY_BUDGET?{plan,kind:'short'}:{plan:next,kind:next[i]?'built':'emptied'};
-}
-/** Taps come in bursts: with the same facility on a plot that was just built or emptied they count as one, and each of them starts the 450 ms anew. */
-export const stillTapping=(last,plot,tool,now)=>last.plot===plot&&last.tool===tool&&now-last.at<450?{...last,at:now}:null;
-let lastTap={}; // kept here because every tap redraws the island and binds it again
-export const brickRows=n=>[6,5,4,3].map(size=>{const row=Math.min(size,n);n-=row;return row;});
-
-const brick=()=>sprite('gauges','bricks','isl-brick'),many=(kind,n)=>Array.from({length:n},(_,k)=>sprite('gauges',kind,'',`--i:${k}`)).join('');
-/** One flame is one step of heat, one drop is one step of rain. beside: next to a facility, otherwise in two rows on the bare plot. */
-const risksHtml=(left,beside)=>`<span class="isl-risks ${beside?'isl-beside':''}">${HAZARDS.map(h=>`<span class="isl-row">${many(h,left[h])}</span>`).join('')}</span>`;
-export const houseHtml=id=>{const [size,foot]=LOOK[id];return `<span class="isl-house" style="--size:${size};--foot:${foot}%">${artImage(id,'',true)}</span>`;};
-/** as: 'button' to build on, 'span' to look at. shown(i): the flames and drops on a plot. mark(i): extra classes. note(i): what those classes show, for the spoken label. out: a tap takes the facility out now, and a tag on it says so. */
-export function plotsHtml(plan,{as='button',shown=i=>leftOn(plan[i],i),mark=()=>'',note=()=>'',out=false}={}){
- return cityDistricts.map((d,i)=>{
-  const b=boxOf(i),left=shown(i),f=facilityOf(plan[i]),press=as==='button';
-  return `<${as} ${press?`type="button" data-district="${i}" aria-label="${d.name}. ${f?f.name:'빈 땅'}. ${out&&f?'누르면 빠져요. ':''}${note(i)}남은 더위 ${left.heat}, 남은 빗물 ${left.rain}. ${d.clue}"`:`data-plot="${i}"`} data-facility="${f?.id||''}" class="isl-plot ${f?'isl-built':'isl-bare'} ${mark(i)}" style="--x:${b.x}%;--y1:${b.y}%;--w:${b.w.toFixed(2)}%;--h:${b.h.toFixed(2)}%;--land:${landOf(i)}">${f?houseHtml(f.id):''}${risksHtml(left,!!f)}<b class="isl-name">${d.name}</b>${out&&f?'<b class="isl-out">빼기</b>':''}</${as}>`;
+export const suitable=(site,id)=>Object.hasOwn(site.solutions,id);
+export const residentPlan=plan=>normalizePlan(plan).map((id,i)=>suitable(cityDistricts[i],id)?id:null);
+const names=Object.fromEntries(facilities.map(f=>[f.id,f.name]));
+const nameAt=(i,id)=>i===4&&id==='shade'?'가게 그늘막':names[id];
+const sky=k=>k?`<div aria-hidden="true" class="town-sky sky-${k}">${sprite('weather',cityWeather[k].pose)}</div>`:'';
+export function townMap(plan,{weather,checked={},testing=false}={}){
+ const mission=cityWeather[weather],done=checked.heat&&checked.rain;
+ const title=mission?'도움이 필요한 이웃을 찾아 줘!':testing?(done?'두 날씨 모두 확인했어!':'어떤 날씨로 시험할까?'):plan.every(Boolean)?'모두 도와줬어!':'우리 마을을 도와줘!';
+ const preload=(testing?['test']:['heat','rain','test']).map(name=>'<img alt="" hidden loading="eager" src="'+picture('town-'+name)+'">').join('')+
+  facilities.map(({id})=>artImage(id,'',true).replace('loading="lazy"','hidden loading="eager"')).join('');
+ const signs=cityDistricts.map(({name},i)=>{
+  const need=mission?mission.district===i:!plan[i],tag=need?'!':'✓';
+  const ids=[plan[i],...Object.keys(cityWeather).filter(k=>checked[k]&&cityWeather[k].district===i).map(k=>checked[k])].filter(Boolean);
+  const contents=`<strong><i aria-hidden="true">${tag}</i>${name}</strong>${ids.length?`<small>${ids.map(id=>nameAt(i,id)).join(' + ')}</small>`:''}`;
+  const attrs=`class="town-sign ${need?'calling':'settled'}" style="--x:${[18,50,82][i%3]}%;--y:${i<3?37:80}%;--bx:${i%3*50}%;--by:${i<3?12:92}%"`;
+  return testing&&!need?`<div ${attrs}>${contents}</div>`:`<button ${attrs} data-district="${i}" aria-label="${name} ${need?'도와주기':'다시 보기'}">${contents}</button>`;
  }).join('');
+ const weatherButtons=testing&&!mission&&!done?`<div class="town-weather">${Object.entries(cityWeather).map(([k,w])=>`<button data-weather="${k}" ${checked[k]?'disabled':''}>${sprite('weather',w.pose)}${w.name}${checked[k]?' 확인 완료':' 시작'}</button>`).join('')}</div>`:'';
+ return `<div class="stage town" style="--art:url(${picture('town-coast')})"><div class="town-world ${weatherButtons?'with-weather':''}"><div class="town-land">${sky(weather)}${signs}</div><h2>${sprite('beaver',plan.every(Boolean)&&!mission?'joy':'hello')}${title}</h2>${weatherButtons}</div><div hidden aria-hidden="true">${preload}</div></div>`;
 }
-export const toolsHtml=tool=>facilities.map((f,i)=>{
- const eases=HAZARDS.filter(h=>f[h]).map(h=>`${h==='heat'?'더위':'빗물'} ${f[h]}단계`).join(', ');
- return `<button type="button" class="isl-tool ${tool===f.id?'selected':''}" data-tool="${f.id}" aria-pressed="${tool===f.id}" aria-label="${f.name}. 값은 벽돌 ${f.cost}장. ${eases}를 줄여요." style="--board:url(${picture('board-blueprint')});--wait:${i*.18}s"><span class="isl-pic ${tool?'':'st-ready'}">${artImage(f.id,'',true)}</span><b class="isl-title">${f.name}</b><span class="isl-line"><i>값</i><span>${brick().repeat(f.cost)}</span></span><span class="isl-line isl-help"><i>줄여요</i><span>${HAZARDS.map(h=>many(h,f[h])).join('')}</span></span></button>`;
-}).join('');
-export function pileHtml(plan){
- const left=CITY_BUDGET-planCost(plan);
- return `<div class="isl-pile" role="img" aria-label="남은 벽돌 ${left}장. 처음에는 ${CITY_BUDGET}장이었어요."><span class="isl-bricks">${brickRows(left).map(n=>`<span>${brick().repeat(n)}</span>`).join('')}</span><b class="st-label">남은 벽돌 <strong>${left}</strong></b></div>`;
+function retryLine(i,id,k){
+ if(!k&&i===3)return '강물이 넘쳤어. 지금은 사람들이 길에 들어가지 않게 해야 해!';
+ if(k==='rain')return '지붕은 이미 있어. 바닥에 고인 물이 어디로 갈 수 있을까?';
+ if(k==='heat'||i===0||i===2||i===4)return '빗물이 빠져도 햇볕은 여전히 따가워. 무엇으로 햇빛을 가릴까?';
+ return id==='shade'?'지붕 밖에 내린 비는 길에 고여. 물이 갈 곳을 만들어 줄래?':'그늘보다 바닥에 고인 물을 줄일 방법이 필요해!';
 }
-export const keyHtml=`<p class="isl-key" style="--board:url(${picture('board-paper')})"><span>${sprite('gauges','heat')}더위</span><span>${sprite('gauges','rain')}빗물</span><small>그림 하나가 1단계예요</small></p>`;
-// The guide line says what to do (it is also a recorded voice line), the plots show where: while it stands there a tap on a facility takes it out. The beaver only says how many bricks this one takes.
-export const SHORT='벽돌이 모자라요. 벽돌이 적게 드는 시설로 바꾸거나, 지은 시설을 빼 봐요.';
-export const builderHtml=(rec,pose='hello')=>{const short=rec.feedback===SHORT;return `<span class="st-guest isl-beaver ${short?'isl-no':''}">${short?`<b class="isl-say" role="img" aria-label="벽돌 ${facilityOf(rec.tool).cost}장이 들어요">${brick().repeat(facilityOf(rec.tool).cost)}<span>들어요!</span></b>`:''}${sprite('beaver',short?'hello':pose)}</span>`;};
-
-/** Activity 10: a plan carried past the beaver comes home, and this says where it goes. */
-export const HERE='비버가 있는 땅에 놓아요.';
-/** The beaver on its way: it stands at the near corner of the plot it was sent to. no: it shakes its head. */
-export const beaverAt=(i,no=false)=>{const b=boxOf(i);return `<span class="isl-beaver isl-at ${no?'isl-no':''}" style="--x:${b.x}%;--y1:${(b.y+b.h).toFixed(2)}%">${sprite('beaver','hello')}</span>`;};
-
-/** Activity 9: tap a facility and then the plots, or drag it there. Activity 10 (sent): the beaver goes to a plot first, then a facility is picked for it.
- *  save(plan) puts the new plan into the record. */
-export function bindIsland(ctx,save,sent=false){
- const {host,on,commit,draw,effect,josa,rests,signal}=ctx,rec=ctx.rec,root=host.querySelector('.stage');
- function build(i,tool=rec.tool,dropped=false){
-  const was=rec.plan,d=cityDistricts[i],{plan,kind}=dropped&&was[i]===tool?{plan:was,kind:'same'}:place(was,i,tool);
-  rec.selected=i;if(plan!==was||kind==='short')lastTap={plot:i,tool:rec.tool,at:performance.now()};
-  if(kind==='choose')rec.feedback='시설부터 골라요. '+d.clue;
-  if(kind==='short'){rec.feedback=SHORT;effect('retry');}
-  if(kind==='built'||kind==='emptied'){save(plan);rec.feedback=kind==='built'?`${d.name}에 ${josa(facilityOf(plan[i]).name,'을','를')} 놓았어요.`:`${d.name}의 시설을 비웠어요.`;effect('place');}
-  commit();draw();if(plan!==was)show(ctx,i,was[i]);
+export function sceneArt(site,id){
+ if(!suitable(site,id))return [...site.scene,0];
+ return site.alternate?.[id]||[...site.scene,1];
+}
+export function residentScene(rec){
+ const i=rec.place,d=cityDistricts[i],mission=cityWeather[rec.weather],site=mission||d;
+ const result=rec.view==='result',ready=rec.view==='ready',id=mission?rec.checked[rec.weather]:rec.plan[i];
+ const after=result&&!rec.showBefore;
+ const [art,row,col]=sceneArt(site,after?id:null);
+ const line=after?site.solutions[id]:ready?(rec.weather==='heat'?'벤치에 그늘막을 달았어. 다시 더워지면 어떨까?':'물이 스며드는 길로 바꿨어. 큰비가 또 오면 어떨까?'):site.tools.includes(rec.miss)?retryLine(i,rec.miss,rec.weather):site.line;
+ const controls=result?`<button class="compare-scene" aria-pressed="${!!rec.showBefore}">${after?'바꾸기 전 보기':'바꾼 뒤 보기'}</button>${mission?'':'<button class="rebuild">다시 고르기</button>'}<button class="back-town good">마을로</button>`:
+ ready?`<button class="retest good">${mission.name} 다시 시험하기</button>`:
+ site.tools.map(key=>`<button data-quiet data-tool="${key}" class="${key===rec.miss?'try-again':''}">${artImage(key,'',true).replace('loading="lazy"','loading="eager"')}<span>${nameAt(i,key)}</span></button>`).join('');
+ return `<div class="stage town" style="--art:url(${picture('town-coast')})"><div class="town-close ${result?'review':''}">
+ <div class="town-top">${!mission&&!result?'<button class="back-town">‹ 마을로</button>':''}<span>${d.name} · ${d.friend}</span><p aria-live="polite">${line}</p></div>
+ <div class="build-zone"><div role="img" aria-label="${d.name} ${after?'바꾼 뒤':'바꾸기 전'}" class="town-picture" data-art="${art}" style="--scene:url(${picture('town-'+art)});--sx:${col?99.5:0.5}%;--sy:${[.4,50,99.6][row]}%">${ready?'':sky(rec.weather)}${result?`<b>${after?'바꾼 뒤':'바꾸기 전'}</b>`:''}</div>
+ ${sprite('beaver',after?'joy':ready?['hammer1','hammer2']:'hello','town-helper')}
+ </div><div class="town-tools">${controls}</div></div></div>`;
+}
+export function applyTool(rec,id){
+ const site=cityWeather[rec.weather]||cityDistricts[rec.place];
+ if(!site||rec.view!=='choose'||!site.tools.includes(id))return false;
+ if(!suitable(site,id)){rec.miss=id;return false;}
+ rec.miss=null;rec.showBefore=false;rec.feedback='';
+ if(rec.weather){rec.addition=id;rec.view='ready';}
+ else{rec.plan[rec.place]=id;rec.view='result';}
+ return true;
+}
+export function bindStory(ctx){
+ const {host,rec,on,draw,commit,signal,effect,announce}=ctx;
+ const scene=host.querySelector('.town-picture');
+ if(scene){
+  const art=new Image();
+  art.src=picture('town-'+scene.dataset.art);
+  if(!art.complete){
+   scene.classList.add('drawing');
+   art.decode().catch(()=>{}).finally(()=>{if(!signal.aborted)scene.classList.remove('drawing');});
+  }
  }
- const notThere=()=>{rec.feedback=cityDistricts[rec.selected]?HERE:'비버를 고칠 땅으로 먼저 보내요.';effect('retry');commit();draw();};
- const send=i=>{delete rec.tool;rec.selected=i;rec.feedback=cityDistricts[i].clue;effect('place');commit();draw();};
- const once=(i,tool,time)=>{const again=stillTapping(lastTap,i,tool,time);if(again)lastTap=again;return !again;};
- on('[data-tool]','click',e=>{
-  const tool=e.currentTarget.dataset.tool;if(rests())return;
-  if(!sent){rec.tool=tool;rec.feedback=facilityOf(tool).reason;commit();draw();return;}
-  if(!cityDistricts[rec.selected])return notThere();
-  if(once(rec.selected,tool,e.timeStamp)){rec.tool=tool;build(rec.selected);}
- });
+ const go=patch=>{Object.assign(rec,{feedback:'',showBefore:false,miss:null},patch);commit();draw();};
  on('[data-district]','click',e=>{
-  const i=+e.currentTarget.dataset.district;if(rests()||!once(i,rec.tool,e.timeStamp))return;
-  if(rec.feedback===SHORT&&rec.plan[i])build(i,rec.plan[i]);else if(sent)send(i);else build(i);
+  const place=Number(e.currentTarget.dataset.district);
+  effect('tap');go({place,view:rec.weather||!rec.plan[place]?'choose':'result'});
  });
- // Only the picture is carried, and its middle comes under the finger wherever the plan was gripped. In activity 10 it is brought to the beaver: every other plot sends it home. While bricks are short the beaver stands on no plot, and all of them take a cheaper plan.
- const plans='[data-tool]',toBeaver=el=>sent&&el.matches(plans)&&rec.feedback!==SHORT;
- bindDrag(root,{signal,items:sent?plans+',.isl-beaver':plans,zones:el=>toBeaver(el)?'[data-district].selected':'[data-district]',
-  home(el){if(toBeaver(el))notThere();},
-  lift(el,press){if(!el.matches(plans))return;const r=el.querySelector('.isl-pic').getBoundingClientRect();el.style.setProperty('--gx',press.x-r.x-r.width/2+'px');el.style.setProperty('--gy',press.y-r.y-r.height*.7+'px');},
-  drop(el,zone){const i=+zone.dataset.district;if(!el.matches(plans)){send(i);return;}rec.tool=el.dataset.tool;build(i,rec.tool,true);}});
-}
-/** After the redraw: bricks travel, the beaver hammers, and exactly the flames and drops the facility takes away pop. Nothing waits for it. */
-async function show(ctx,i,was){
- const {host,signal}=ctx,root=host.querySelector('.stage'),plot=root?.querySelector(`[data-district="${i}"]`);if(!plot||still())return;
- const now=ctx.rec.plan[i],old=leftOn(was,i),left=leftOn(now,i),pile=root.querySelector('.isl-bricks'),cost=(facilityOf(now)?.cost||0)-(facilityOf(was)?.cost||0);
- for(let k=0;k<Math.abs(cost);k++)fly(root,brick(),cost>0?pile:plot,cost>0?plot:pile,{duration:460,delay:k*80,arc:90,scale:.7},signal);
- plot.insertAdjacentHTML('beforeend',risksHtml(old,!!was));
- const gone=plot.lastElementChild,here=plot.querySelector('.isl-risks');gone.classList.add('isl-gone');
- HAZARDS.forEach((h,r)=>[...gone.children[r].children].forEach((el,k)=>{if(k<left[h])play(el,[{opacity:1},{opacity:0}],{duration:200,delay:now?420:120},signal);else play(el,[{scale:1,opacity:1},{scale:1.5,opacity:1,offset:.45},{scale:0,opacity:0}],{duration:360,delay:420+(k-left[h])*130+r*90},signal);}));
- play(here,[{opacity:0,scale:.7},{opacity:1,scale:1}],{duration:260,delay:now?420:120,fill:'both'},signal);
- if(!now)return void wait(700,signal).then(()=>gone.remove());
- const house=plot.querySelector('.isl-house'),beaver=root.querySelector('.isl-beaver');
- play(house,[{translate:'0 -55%',scale:.7,opacity:0},{translate:'0 0',scale:'1.1 .9',opacity:1,offset:.6},{translate:'0 0',scale:1,opacity:1}],{duration:460,fill:'both'},signal);
- plot.insertAdjacentHTML('beforeend',`<span class="isl-hammer">${sprite('beaver',['hammer1','hammer2'],'','--beat:.26s')}</span>`);
- const worker=plot.lastElementChild;if(beaver)beaver.style.visibility='hidden';
- await play(worker,[{scale:.3,opacity:0},{scale:1,opacity:1,offset:.16},{scale:1,opacity:1,offset:.86},{scale:.5,opacity:0}],{duration:1150,delay:120,fill:'both'},signal);
- if(signal.aborted)return;worker.remove();gone.remove();if(beaver)beaver.style.visibility='';
+ on('.back-town','click',()=>go({place:null,weather:null,addition:null,view:'map'}));
+ on('.compare-scene','click',()=>go({showBefore:!rec.showBefore}));
+ on('.rebuild','click',()=>go({view:'choose'}));
+ if(rec.view!=='choose')return;
+ const root=host.querySelector('.town-close');
+ let busy=false;
+ async function choose(el){
+  if(busy||signal.aborted)return;
+  const id=el.dataset.tool;
+  if(!applyTool(rec,id)){
+   const hint=ctx.index===8?voiceLines['retry-8'].text:'이미 있는 시설과 다른 방법을 찾아봐요.';
+   rec.feedback=ctx.tier('neighbor-'+rec.place,[hint,'이웃의 말을 읽고 다른 시설을 골라요.']);
+   effect('retry');commit();draw();announce(rec.feedback);return;
+  }
+  busy=true;commit();effect('success');
+  root.classList.add('building');
+  root.querySelector('.town-helper').outerHTML=sprite('beaver',['hammer1','hammer2'],'town-helper');
+  await wait(540,signal);
+  if(!signal.aborted)draw();
+ }
+ on('[data-tool]','click',e=>choose(e.currentTarget));
+ bindDrag(root,{signal,items:'[data-tool]',zones:'.build-zone',drop:choose});
 }
