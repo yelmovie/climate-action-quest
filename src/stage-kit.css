@@ -135,8 +135,8 @@
 @container stage (max-height: 330px) { .st-board { border-width: 10px 16px; padding: 0 6px; gap: 0; } .board-wood { padding: 0 24px; } .stage > * { --st-big: 20px; --st-text: 18px; --st-small: 16px; } .st-pick > .sp { width: 60px; } }
 /* Upright phones: the guide line gets the whole width; the next button joins under it once there is something to press. */
 @media (max-width: 480px) and (orientation: portrait) {
-  #app .activity-page:has(.stage) .activity-footer:not(:has(.playback-tools)) .guide-message { grid-column: 2 / -1; }
-  #app .activity-page:has(.stage) .activity-footer:not(:has(.playback-tools)) .activity-next { grid-row: 2; grid-column: 1 / -1; max-width: none; justify-self: end; }
-  #app .activity-page:has(.stage) .activity-footer:not(:has(.playback-tools)) .activity-next:has(> .button:disabled) { display: none; }
+  #app .activity-page:has(.stage) .activity-footer .guide-message { grid-column: 2 / -1; }
+  #app .activity-page:has(.stage) .activity-footer .activity-next { grid-row: 2; grid-column: 1 / -1; max-width: none; justify-self: end; }
+  #app .activity-page:has(.stage) .activity-footer .activity-next:has(> .button:disabled) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; } }

@@ -62,3 +62,15 @@ html [data-science-settings] .settings-guide-voice .button{min-height:44px;paddi
 html [data-science-settings] .settings-guide-voice small{font-size:18px;color:#4f6b58}
 html [data-science-settings] .settings-guide-voice .voice-status:empty{display:none}
 html [data-science-settings] .settings-guide-voice .voice-status{flex-basis:100%;font-size:18px}
+
+/* Teacher controls are in the settings scroll area, separate from the pinned footer. */
+html [data-science-settings] .science-settings-body > *{flex-shrink:0}
+html [data-science-settings] .teacher-tools{scroll-margin-top:2px}
+html [data-science-settings] .teacher-playback{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,216px),1fr));gap:10px 16px;padding:14px 0 10px;border-bottom:1px solid var(--settings-line);align-items:stretch}
+html [data-science-settings] .teacher-playback .playback-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 14px;min-height:52px;width:100%;margin:0;font-size:19px;box-shadow:none}
+html [data-science-settings] .playback-toggle span{background:#e1eae3;color:#314f44;border-radius:18px;padding:5px 13px;font-size:18px}
+html [data-science-settings] .playback-toggle[aria-pressed=true] span{color:white;background:#146648}
+html [data-science-settings] .playback-speed{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:52px;padding-left:8px;font-size:19px;font-weight:700}
+html [data-science-settings] .playback-speed select{font:inherit;color:var(--settings-ink);background:white;border:2px solid #729c7c;border-radius:12px;padding:6px 10px;min-height:48px;min-width:100px}
+html [data-science-settings] .teacher-playback p{grid-column:1/-1;margin:0;line-height:1.45}
+html [data-science-settings] .teacher-tools #admin-unlock{margin:4px 0 10px;max-width:100%;white-space:normal;min-height:48px}

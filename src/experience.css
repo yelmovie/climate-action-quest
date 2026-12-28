@@ -88,26 +88,47 @@ body:has(.story-dialog[open]) .home-copy { visibility: hidden; }
 .concept-screen { position: relative; order: 1; flex: 1; min-height: 0; background: #000; overflow: hidden; }
 .concept-screen video,.concept-screen .concept-end { display: block; width: 100%; height: 100%; object-fit: contain; }
 .concept-end { position: absolute; inset: 0; }
-.concept-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 2; }
-.concept-play:hover:not(:disabled),.concept-play:active:not(:disabled) { transform: translate(-50%,-50%); }
-.concept-actions .concept-play,.concept-actions .concept-play:hover:not(:disabled),.concept-actions .concept-play:active:not(:disabled) { position: static; transform: none; }
-.concept-dialog .concept-next.next-action { outline: 4px solid var(--gold); outline-offset: 3px; }
-/* Top bar: title, scene buttons and actions. While the film plays the move-on button waits out of sight; a tap or focus brings it back. */
-.concept-chrome { position: relative; z-index: 4; flex: none; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px 14px; padding: 8px 76px 8px 20px; background: #000; color: #fff; }
-.concept-chrome .concept-next { transition: opacity .25s, visibility .25s; }
-.concept-heading { grid-column: 1; min-width: 0; padding: 0; }
-.concept-heading .eyebrow { color: #ffe49b; }
-.concept-heading h2 { font-size: clamp(24px,2vw,34px); margin: 2px 0 0; color: #fff; line-height: 1.2; }
-.concept-chrome .science-focus-rail { grid-column: 1 / -1; grid-row: 2; width: min(760px,100%); }
-.concept-actions { grid-column: 2; grid-row: 1; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; }
-.concept-dialog.is-playing:not(.show-chrome) .concept-chrome:not(:focus-within) .concept-next { opacity: 0; visibility: hidden; }
-/* Wide boards fit the scene buttons between the title and the actions; short phones tighten the bar so the film keeps its size. */
-@media (min-width: 1600px) { .concept-chrome { grid-template-columns: auto minmax(0,760px) 1fr; } .concept-dialog .concept-chrome .science-focus-rail { grid-column: 2; grid-row: 1; } .concept-actions { grid-column: 3; justify-self: end; } }
-/* The pause button keeps its place before the film starts, so the bar (and the film under it) does not shift when playing begins; 다시 보기 takes that place at the end. */
-.concept-actions:not(:has(.concept-play)) .concept-pause[hidden] { display: inline-flex !important; visibility: hidden; } /* shell.css hides [hidden] with !important */
-/* Phone-height screens: the film's own title card names the scene, so the written title steps aside and the scene buttons share the row with the actions when there is room. */
-@media (max-height: 480px) { .concept-chrome { gap: 4px 10px; padding: 4px 70px 4px 12px; } .concept-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .concept-chrome .button { min-height: 44px; padding-block: 6px; } }
-@media (max-height: 480px) and (min-width: 800px) { .concept-dialog .concept-chrome .science-focus-rail { grid-column: 1; grid-row: 1; } }
+/* The video never shares space with the controls. Both transport states use the
+   same two slots. Close has a separate column even when a title wraps. */
+.concept-dialog .concept-chrome {
+ position:relative;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 48px;
+ grid-template-areas:'title actions close' 'steps steps steps';align-items:center;gap:8px 14px;
+ padding:10px 14px;background:#0a1b1b;color:white;max-height:53dvh;overflow:auto;
+}
+.concept-dialog .concept-chrome .dialog-close{grid-area:close;position:static;inset:auto;width:48px;height:48px;min-height:48px;margin:0}
+.concept-heading{grid-area:title;min-width:0}
+.concept-heading .eyebrow{color:#ffe49b}
+.concept-heading h2{font-size:clamp(22px,2vw,32px);margin:2px 0 0;color:white;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.concept-dialog .concept-chrome .science-focus-rail{grid-area:steps;min-width:0;width:100%;max-width:820px;margin:0}
+.concept-dialog .concept-chrome .science-focus-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.concept-dialog .concept-chrome .science-focus-steps button{overflow-wrap:anywhere;min-height:46px}
+.concept-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.concept-actions .button{min-height:48px;margin:0;padding:8px 14px;white-space:normal;line-height:1.25;font-size:clamp(18px,1.36vw,22px);word-break:keep-all}
+.concept-actions .button:not(.concept-next){min-width:7em}
+.concept-actions .concept-next{min-width:8em}
+.concept-dialog .concept-next.next-action{outline:3px solid var(--gold);outline-offset:2px}
+.concept-actions .button[hidden]{display:none!important}
+@media(min-width:1550px) and (min-height:481px){
+ .concept-dialog .concept-chrome{grid-template-columns:minmax(0,1fr) minmax(510px,39vw) auto 48px;grid-template-areas:'title steps actions close'}
+}
+@media(max-width:720px){
+ .concept-dialog .concept-chrome{grid-template-columns:minmax(0,1fr) 48px;grid-template-areas:'title title' 'actions close' 'steps steps';padding:8px 10px;gap:8px}
+ .concept-dialog .concept-actions{justify-content:flex-start;gap:8px}
+ .concept-dialog .concept-actions .button{padding:6px 8px;min-width:0;font-size:16px;flex:1;overflow-wrap:anywhere}
+ .concept-actions .icon{display:none}
+ .concept-dialog .concept-chrome .science-focus-steps button{font-size:16px;line-height:1.2;padding:5px 3px}
+ .concept-dialog .concept-chrome .science-focus-steps button span{display:none}
+}
+@media(max-height:480px){
+ .concept-dialog .concept-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .concept-dialog .concept-chrome{grid-template-columns:minmax(0,1fr) 48px;grid-template-areas:'actions close' 'steps steps';padding:6px 10px;gap:6px 10px}
+ .concept-dialog .concept-actions .button{min-width:0;padding:6px 10px;min-height:46px;font-size:16px}
+ .concept-dialog .concept-chrome .science-focus-steps button{font-size:16px;line-height:1.2;padding:5px}
+ .concept-dialog .concept-chrome .science-focus-steps button span{display:none}
+}
+@media(max-height:480px) and (min-width:830px){
+ .concept-dialog .concept-chrome{grid-template-columns:minmax(0,1fr) auto 48px;grid-template-areas:'steps actions close'}
+}
 /* The written caption is the reading panel before the film starts, after it ends and when it cannot play. */
 .concept-explanation { position: absolute; z-index: 3; left: 50%; bottom: max(16px,3dvh); transform: translateX(-50%); width: min(980px,calc(100% - 32px)); max-height: 46%; overflow: auto; text-align: center; padding: 12px 22px; border-radius: 20px; background: #fcfff8f0; color: var(--ink); box-shadow: 0 10px 30px #0006; }
 .concept-caption { font-size: clamp(22px,1.9vw,34px) !important; margin: 0; display: grid; place-items: center; }

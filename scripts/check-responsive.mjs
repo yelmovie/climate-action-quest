@@ -89,7 +89,7 @@ try{
     if(suffix.startsWith('news-f')){await page.waitForTimeout(650);await page.locator(`[data-photo="${STORIES[record.news].right}"]`).click();await page.locator('.news-next').waitFor();}
     if(suffix==='news-front'){await page.waitForTimeout(650);await page.locator('.news-next').click();await page.locator('.news-done').waitFor();}
    }
-   if(teacher&&route!=='ending'){await page.getByRole('button',{name:'설정',exact:true}).click();await page.getByText('교사용 가이드',{exact:true}).click();await page.getByText('교사용 도구',{exact:true}).click();await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.locator('.teacher-dock').waitFor({state:'attached'});await page.locator('#toast').evaluate(el=>el.hidden=true);}
+   if(teacher&&route!=='ending'){await page.getByRole('button',{name:'설정',exact:true}).click();await page.getByText('교사용 도구',{exact:true}).click();await page.locator('#admin-unlock').click();await page.locator('#close-settings').click();await page.locator('.teacher-dock').waitFor({state:'attached'});await page.locator('#toast').evaluate(el=>el.hidden=true);}
    const result={w,h,route,suffix,...await inspect()};results.push(result);
    if((w===1280||w===390||w===844)&&suffix==='initial')await page.screenshot({path:`${out}${label}-${w}-${route.replace('/','-')}.png`});
    if(expanded&&route.startsWith('activity/')){

@@ -30,7 +30,7 @@ export {activityChoiceOrder,waterAffected,normalizePlan,freshActivityRecord} fro
 export {sourceActivityRecord} from './activity-record.js';
 
 /** DOM activities are isolated from routing and storage. Every work step survives refresh. */
-export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=name=>`/assets/${name}.webp`,announce=()=>{},effect=()=>{},watchConcept=()=>{},continueActivity=()=>{},continueLabel=()=> '다음 연구 시작'}){
+export function mountActivity(host,{index,state,save,teacherPlayback,complete,icon=()=>'',asset=name=>`/assets/${name}.webp`,announce=()=>{},effect=()=>{},watchConcept=()=>{},continueActivity=()=>{},continueLabel=()=> '다음 연구 시작'}){
   if(!Number.isInteger(index)||index<0||index>9)throw new RangeError('Unknown activity');
   state.records??={};
   if(!state.records[index]||typeof state.records[index]!=='object')state.records[index]={};
@@ -67,21 +67,19 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
   // A fresh run of a stage's first activity starts with one prediction (saved as rec.guess, a new key; older progress is never asked again).
   function predicting(){return Object.hasOwn(stageGuesses,index)&&rec.guess===undefined&&!rec.workComplete&&!(index===0?arr(rec.collected).length||arr(rec.compared).length||rec.reveal>0:arr(rec.collected).length);}
   function instruction(){return predicting()?'내 생각대로 표시해요. 맞고 틀림은 없어요.':activityAction(index,rec);}
-  function playbackAvailable(){return !rec.workComplete&&!predicting()&&((index===0&&rec.collected?.length!==observedSites.length)||(index===4&&!(rec.ran&&rec.round===experimentLevels.length-1))||(index===9&&!rec.weather&&!(rec.checked?.heat&&rec.checked?.rain)));}
-  function playbackTools(){if(!playbackAvailable())return '';const speed=playback?.snapshot.speed||1;return `<div class="playback-tools" role="group" aria-label="실험 자동재생"><button type="button" class="button playback-toggle" data-playback aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span>속도</span><select aria-label="재생 속도">${[.5,1,2].map(n=>`<option value="${n}" ${n===speed?'selected':''}>${n}배</option>`).join('')}</select></label></div>`;}
   function frame(title,brief,body,progress,action='',note='가상 교육용 자료예요. 실제 측정값이나 특정 지역의 미래 예측이 아니에요.'){
     // The concept is named only after the child has found it; before that the bubble asks where to look.
     const guide=activityGuide(index,rec),learning=activityLearning[index],found=Boolean(rec.workComplete);
     const teacherTools=host.closest('.screen')?.querySelector('.teacher-dock');
     if(teacherTools&&host.contains(teacherTools))host.parentElement.append(teacherTools);
-    host.innerHTML=`<section class="activity-page activity-${index}" aria-label="${escapeText(activityTitles[index])}" aria-description="${escapeText(title)}"><header class="activity-heading"><h1>${escapeText(activityTitles[index])}</h1><span class="round-progress">${escapeText(progress)}${example?' · 교사용 예시':''}</span></header><div class="activity-workspace">${body}</div><footer class="activity-footer-wrap"><dialog class="activity-help" aria-label="탐구 도움말"><button class="help-close icon-button" aria-label="도움말 닫기">${icon('close')}</button><h2>${guide.name}의 탐구 도움</h2>${found?`<p class="learning-key" aria-label="기억할 개념">${escapeText(learning.lead)}<strong>${escapeText(learning.key)}</strong>${escapeText(learning.tail)}</p>`:''}<div class="npc-dialogue-grid">${npcPortrait(guide.character==='otter'?'mulbangul':'ipsae')}<div class="npc-dialogue-copy"><p class="guide-deeper"><span class="guide-spoken">${escapeText(guide.deeper)}</span></p>${index===6||index===7?`<p class="earth-tip">${escapeText(guide.basic)}</p>`:''}</div></div><details class="help-more"><summary>${found?'개념 더 보기':'낱말·자료 안내'}</summary>${[4,5].includes(index)?artImage(index===4||(rec.round||0)<4?'scene-coast-landscape':effectArt[Math.min(rec.round||0,effectArt.length-1)],'learning-illustration'): ''}${found?`<h3>기억할 개념</h3><p>${escapeText(learning.detail)}</p><h3>내 말로 설명해 봐요</h3><p>${escapeText(learning.question)}</p><h3>다음 탐구와 연결해요</h3><p>${escapeText(learning.bridge)}</p>`:learning.words?`<h3>낱말 풀이</h3><p>${escapeText(learning.words)}</p>`:''}<h3>자료 안내</h3><p>${escapeText(note)}</p>${example?'<p>교사용 예시이며 실제 완료 기록에는 반영되지 않아요.</p>':''}</details></dialog><div class="activity-footer"><button class="guide-avatar" aria-label="${guide.name}의 힌트" aria-haspopup="dialog"><img src="${guide.character==='parrot'?ipsaeArt:asset(guide.character)}" alt=""><span>도움</span></button><div class="guide-message"><p class="activity-feedback" role="status">${escapeText(rec.feedback||instruction())}</p><p class="learning-action" hidden></p></div>${playbackTools()}${action?`<div class="activity-next">${action}</div>`:''}</div></footer></section>`;
+    host.innerHTML=`<section class="activity-page activity-${index}" aria-label="${escapeText(activityTitles[index])}" aria-description="${escapeText(title)}"><header class="activity-heading"><h1>${escapeText(activityTitles[index])}</h1><span class="round-progress">${escapeText(progress)}${example?' · 교사용 예시':''}</span></header><div class="activity-workspace">${body}</div><footer class="activity-footer-wrap"><dialog class="activity-help" aria-label="탐구 도움말"><button class="help-close icon-button" aria-label="도움말 닫기">${icon('close')}</button><h2>${guide.name}의 탐구 도움</h2>${found?`<p class="learning-key" aria-label="기억할 개념">${escapeText(learning.lead)}<strong>${escapeText(learning.key)}</strong>${escapeText(learning.tail)}</p>`:''}<div class="npc-dialogue-grid">${npcPortrait(guide.character==='otter'?'mulbangul':'ipsae')}<div class="npc-dialogue-copy"><p class="guide-deeper"><span class="guide-spoken">${escapeText(guide.deeper)}</span></p>${index===6||index===7?`<p class="earth-tip">${escapeText(guide.basic)}</p>`:''}</div></div><details class="help-more"><summary>${found?'개념 더 보기':'낱말·자료 안내'}</summary>${[4,5].includes(index)?artImage(index===4||(rec.round||0)<4?'scene-coast-landscape':effectArt[Math.min(rec.round||0,effectArt.length-1)],'learning-illustration'): ''}${found?`<h3>기억할 개념</h3><p>${escapeText(learning.detail)}</p><h3>내 말로 설명해 봐요</h3><p>${escapeText(learning.question)}</p><h3>다음 탐구와 연결해요</h3><p>${escapeText(learning.bridge)}</p>`:learning.words?`<h3>낱말 풀이</h3><p>${escapeText(learning.words)}</p>`:''}<h3>자료 안내</h3><p>${escapeText(note)}</p>${example?'<p>교사용 예시이며 실제 완료 기록에는 반영되지 않아요.</p>':''}</details></dialog><div class="activity-footer"><button class="guide-avatar" aria-label="${guide.name}의 힌트" aria-haspopup="dialog"><img src="${guide.character==='parrot'?ipsaeArt:asset(guide.character)}" alt=""><span>도움</span></button><div class="guide-message"><p class="activity-feedback" role="status">${escapeText(rec.feedback||instruction())}</p><p class="learning-action" hidden></p></div>${action?`<div class="activity-next">${action}</div>`:''}</div></footer></section>`;
   }
   function draw(){
     if(disposed)return;
     const active=host.contains(document.activeElement)?document.activeElement:null;
     const key=active&&Object.keys(active.dataset).find(k=>['site','find','answer','resource','link','predict','part','remove','choice','pin','practice','compare','tool','district','weather','pick','period','reason'].includes(k));
     const action=active&&['check','next','run','submit','retest','redesign','finish','replay','next-site'].find(c=>active.classList.contains(c));
-    const focusSelector=active?.matches('[data-playback]')?'[data-playback]':active?.matches('.playback-speed select')?'.playback-speed select':key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
+    const focusSelector=key?`[data-${key}="${active.dataset[key]}"]`:action?`.${action}`:null;
     controller?.abort();controller=new AbortController();again.leave();
     STAGES[index](ctx,predicting());
     enhance();
@@ -91,12 +89,12 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     // The control that was in use may be gone: the keyboard then goes on from the next step, never from the top of the page.
     if(focusSelector||active&&host.ownerDocument.activeElement===host.ownerDocument.body){const target=focusSelector&&host.querySelector(focusSelector);(target&&!target.disabled?target:host.querySelector('.activity-next .button:not(:disabled)')||host.querySelector('[data-pick]:not(:disabled),[data-answer]:not(:disabled)')||host.querySelector('.stage button:not(:disabled)'))?.focus({preventScroll:true});}
   }
-  function reset(){finishing=false;rec=freshActivityRecord(rec,example);state.records[index]=rec;commit();draw();}
+  function reset(){finishing=false;rec=freshActivityRecord(rec,example);state.records[index]=rec;commit();draw();disconnect?.();disconnect=teacherPlayback?.connect(playback,index);}
   function enhance(){
     const signal=controller.signal;
     if(rec.workComplete&&rec.done){const next=host.querySelector('.activity-next');if(next){next.innerHTML=b(escapeText(continueLabel()),'primary continue-activity');on('.continue-activity','click',()=>{if(!presenting)continueActivity();});host.querySelector('.activity-feedback').textContent='기록을 마쳤어요!';}}
     on('.guide-avatar','click',()=>{
-      playback?.pause();const help=host.querySelector('.activity-help'),tools=host.closest('.screen')?.querySelector('.teacher-dock');
+      pauseDemo();const help=host.querySelector('.activity-help'),tools=host.closest('.screen')?.querySelector('.teacher-dock');
       if(tools&&!help.contains(tools)){const title=document.createElement('h3');title.textContent='교사 단계 이동';help.append(title,tools);}
       // The hint is a speech bubble above the avatar: the activity stays visible and usable.
       if(help.open){help.close();return;}
@@ -108,8 +106,6 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     // A tap outside the bubble closes it, so the HUD and the activity never meet an "open dialog" guard.
     document.addEventListener('pointerdown',e=>{const help=host.querySelector('.activity-help');if(help?.open&&!help.contains(e.target)&&!e.target.closest?.('.guide-avatar'))help.close();},{signal,capture:true});
     on('.activity-help','keydown',e=>{if(e.key!=='Escape')return;e.preventDefault();e.currentTarget.close();host.querySelector('.guide-avatar')?.focus({preventScroll:true});});
-    on('[data-playback]','click',()=>playback.toggle());
-    on('.playback-speed select','change',e=>playback.setSpeed(Number(e.target.value)));
     if(rec.done&&!rec.example){const watch=document.createElement('button');watch.className='concept-revisit';watch.textContent='개념 영상 다시 보기';watch.onclick=()=>{host.querySelector('.activity-help').close();watchConcept();};host.querySelector('.guide-deeper').after(watch);}
     host.querySelectorAll('.activity-next .button:disabled').forEach(el=>el.setAttribute('aria-description',activityGuide(index,rec).basic));
     // One local feedback per action; no delayed state updates or duplicated rewards. data-quiet: the stage plays its own sound.
@@ -141,8 +137,6 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
     return {key,kind:'stop'};
   }
   function playbackChange(snapshot){
-    const button=host.querySelector('[data-playback]');
-    if(button){button.setAttribute('aria-pressed',String(snapshot.active));button.innerHTML=icon(snapshot.active?'pause':'play')+`<span>${snapshot.waiting?(index===4&&!rec.ran?'예상 대기':'답 기다림'):snapshot.active?'일시정지':'자동재생'}</span>`;}
     host.querySelector('.activity-page')?.classList.toggle('is-playing',snapshot.playing);
   }
   function presentAction(){
@@ -181,14 +175,16 @@ export function mountActivity(host,{index,state,save,complete,icon=()=>'',asset=
       if(step.progress===1)slider.dispatchEvent(new Event('change',{bubbles:true}));
     }else{const target=host.querySelector(step.target);if(target&&!target.disabled)target.click();}
   }});
-  host.ownerDocument.addEventListener('visibilitychange',()=>playback.setVisible(!host.ownerDocument.hidden),{signal:lifetime.signal});
+  host.ownerDocument.addEventListener('visibilitychange',()=>playback.setVisible(!host.ownerDocument.hidden&&!host.ownerDocument.querySelector('.settings-dialog[open]')),{signal:lifetime.signal});
   // The next step's button takes the place of the one just pressed: rapid tapping there counts as one tap (2026-12-24).
   let footerTap=-1e9;
   host.addEventListener('click',e=>{const footer=!!e.detail&&!!e.target.closest('.activity-next .button'),quick=footer&&e.timeStamp-footerTap<500;footerTap=footer?e.timeStamp:-1e9;if(quick){e.preventDefault();e.stopImmediatePropagation();}},{signal:lifetime.signal,capture:true});
   // The learner's own hand takes over from autoplay; answering the question it waits for does not.
+  const pauseDemo=()=>teacherPlayback?teacherPlayback.pause(playback):playback.pause();
   const byHand=e=>e.isTrusted&&(index===0?e.target.closest('.stage,.activity-next')&&!e.target.closest('[data-pick],.s1-asking [data-period]'):index===4?e.target.closest('.s5-lamp,.run,.next'):index===9&&e.target.closest('[data-weather],[data-district],[data-tool],.run,.retest'));
-  host.addEventListener('pointerdown',e=>{if(byHand(e))playback.pause();},{signal:lifetime.signal,capture:true});
-  host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(e.key)&&byHand(e))playback.pause();},{signal:lifetime.signal,capture:true});
+  host.addEventListener('pointerdown',e=>{if(byHand(e))pauseDemo();},{signal:lifetime.signal,capture:true});
+  host.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','Enter',' '].includes(e.key)&&byHand(e))pauseDemo();},{signal:lifetime.signal,capture:true});
   commit();draw();
-  return ()=>{disposed=true;playback.dispose();lifetime.abort();controller?.abort();};
+  let disconnect=teacherPlayback?.connect(playback,index);
+  return ()=>{disposed=true;disconnect?.();playback.dispose();lifetime.abort();controller?.abort();};
 }
