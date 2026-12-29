@@ -10,7 +10,7 @@ const page=(...things)=>{
  const heard=[],doc={documentElement:{clientWidth:1000},elementFromPoint:(x,y)=>things.findLast(t=>Math.abs(t.x-x)<=50&&Math.abs(t.y-y)<=25)??null,addEventListener:(type,fn)=>heard.push([type,fn])};bindTaps(doc);
  const send=(type,o)=>{const e={type,timeStamp:clock,preventDefault(){},stopImmediatePropagation(){e.stopped=true;},...o};heard.forEach(([t,fn])=>t===type&&fn(e));return e;};
  return {things,click:(wait,o)=>{clock+=wait;return !send('click',{isTrusted:true,detail:1,...o}).stopped;},
-  finger:(pointerId,isPrimary=false,pointerType='touch')=>(type,clientX,clientY)=>send('pointer'+type,{pointerId,isPrimary,pointerType,button:0,clientX,clientY})};
+  finger:(pointerId,isPrimary=false,pointerType='touch')=>(type,clientX,clientY,defaultPrevented=false)=>send('pointer'+type,{pointerId,isPrimary,pointerType,button:0,clientX,clientY,defaultPrevented})};
 };
 const pressed=b=>b.presses.splice(0).length;
 
@@ -44,6 +44,15 @@ test('a palm on the glass keeps no button from being pressed, and presses none i
  palm('down',20,100);clock+=250;hand('down',600,600);hand('up',600,600);palm('up',20,100);assert.deepEqual(all(),[0,0,0]);
  // A let-go that never reached the page counts no longer once another first touch comes.
  palm('down',300,100);const next=p.finger(7,true);next('down',600,600);next('move',610,600);next('up',610,600);assert.deepEqual(all(),[0,1,0]);
+});
+
+test('an attack already handled on release cannot tap the hand tool or the facility under another finger',()=>{
+ const facility=button(450,400),attack=button(900,650),p=page(facility,attack);
+ const palm=p.finger(1,true),finger=p.finger(2);
+ palm('down',450,400);finger('down',900,650);finger('up',900,650,true);
+ assert.equal(p.click(5),false);
+ palm('up',450,400);assert.equal(pressed(facility),0);assert.equal(pressed(attack),0);
+ palm('down',450,400);palm('up',450,400);assert.equal(p.click(5),true);
 });
 
 test('a click that follows at once is no second press; one by a later press, by the keyboard or by code is',()=>{

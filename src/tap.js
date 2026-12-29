@@ -20,7 +20,11 @@ export function bindTaps(doc){
  },true);
  doc.addEventListener('pointermove',e=>{const t=down.get(e.pointerId);if(!t)return;t.now={x:e.clientX,y:e.clientY};t.far=Math.max(t.far,Math.hypot(t.now.x-t.from.x,t.now.y-t.from.y));},true);
  for(const type of ['pointerup','pointercancel'])doc.addEventListener(type,e=>{
-  const t=down.get(e.pointerId);down.delete(e.pointerId);if(type!=='pointerup'||!t||t.out||t.far>SLIDE||e.timeStamp-t.time>500)return;
+  const t=down.get(e.pointerId);down.delete(e.pointerId);
+  if(type!=='pointerup'||!t)return;
+  // A control that handled this release (e.g. attack) owns the gesture. A resting palm must not open a facility.
+  if(e.defaultPrevented){dropClick(e);for(const other of down.values())other.out=true;return;}
+  if(t.out||t.far>SLIDE||e.timeStamp-t.time>500)return;
   tapped=e;if(!t.el||!t.two&&t.far<8||under(t.from)!==t.el)return;
   dropClick(e);t.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
  });

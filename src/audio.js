@@ -16,8 +16,6 @@ export const MAP_CUES={
  // Last villain: the jingle ends (~2.75 s) before the map finale opens the final theme (2.92 s).
  'map-victory':[swing,{src:sfx('hit-heavy-03'),at:.08},{src:sfx('wind-whoosh-03'),at:.3,gain:.6,rate:.85},{src:sfx('victory-jingle-04'),at:.45,gain:.8,rate:1.05}],
  'map-contact':[{src:sfx('hurt-bump-01'),gain:1}],
- // A wrong answer to a villain's concept question: the activities' own try-again cue, not a bump.
- 'map-retry':[{src:sfx('wrong-glide-01'),gain:.64}],
  'map-appear':[{src:sfx('villain-appear-03'),gain:.56}],
  // A map node opens: a quick airy swipe, then small bells 0.12 s later.
  'map-open':[{src:sfx('open-03'),gain:.61},{src:sfx('twinkle-03'),at:.12,gain:.48}],
@@ -106,7 +104,7 @@ export function createAudio(storage){
   if(!unlocked||!settings.bgm||document.hidden){players[name]?.pause();return;}
   const a=player(name);
   // Ducked under character voices and concept films instead of stopping.
-  // A line or a narrated film ducks the music to ×0.75 (-2.5 dB); reading time (activities, the villain question) and the
+  // A line or a narrated film ducks the music to ×0.75 (-2.5 dB); activity reading time and the
   // rest after the final theme step it back to ×0.85 (-1.4 dB). At size 50: main -19.9 / -22.4 / -21.3 LUFS.
   fade(a,Math.max(0,Math.min(1,settings.volume/100))*(quiet||voiceQuiet?.75:focused||rest?.85:1));
   // A suspended context (after the tab was hidden) would keep the routed music silent.

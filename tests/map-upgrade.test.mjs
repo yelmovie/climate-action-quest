@@ -24,16 +24,14 @@ test('cleared districts grow their props; others keep empty sites; workbench lay
  assert.equal(plotItem(2,0,{2:{0:2}}),2);assert.equal(plotItem(2,0,{2:{0:9}}),FUTURE_PLOTS[2][0][2]);
 });
 
-test('every villain asks three concept questions with one answer and a hint that does not give it away',async()=>{
-  const {encounterQuiz,encounterStage}=await import('../src/map-encounter-theme.js');
-  assert.equal(encounterQuiz.length,5);
-  for(const [stage,set] of encounterQuiz.entries()){
-    assert.equal(encounterStage(stage,stage,'x',{x:0,y:0}).quiz,set);
-    assert.equal(set.length,3);
-    for(const {q,options,hint} of set){
-      assert.ok(q&&hint);assert.equal(options.length,3);assert.equal(new Set(options).size,3);
-      assert.ok(!hint.includes(options[0]),`hint gives away: ${q}`);
-    }
+test('each map villain has two hit lines and a goodbye without a question prompt',async()=>{
+  const {stages}=await import('../src/state.js');
+  const {encounterStage}=await import('../src/map-encounter-theme.js');
+  for(const {id,name} of stages){
+    const foe=encounterStage(id,id,name,{x:0,y:0});
+    assert.equal('quiz' in foe,false,name);
+    assert.equal(foe.hit.length,2,name);
+    assert.equal(new Set([...foe.hit,foe.finish]).size,3,name);
   }
 });
 

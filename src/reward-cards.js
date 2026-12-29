@@ -282,7 +282,7 @@ export function createRewardCards(config) {
     layer.querySelector('.rc-sr').textContent = `${config.setName}를 모두 모았어요!`;
     sound('complete');
     if (fx) { fx.burst(innerWidth / 2, innerHeight * .45, 120, 1.6); fx.rain(110); setTimeout(() => fx.burst(innerWidth * .25, innerHeight * .5, 50, 1.1), 380); setTimeout(() => fx.burst(innerWidth * .75, innerHeight * .5, 50, 1.1), 620); }
-    await wait(rm ? 100 : 700);
+    // The collection button is already visible during the fan animation. Accept its first tap.
     ok.focus({ preventScroll: true });
     await new Promise(done => {
       const finish = () => { ok.removeEventListener('click', finish); layer.removeEventListener('keydown', onKey); removeEventListener('popstate', finish); done(); };

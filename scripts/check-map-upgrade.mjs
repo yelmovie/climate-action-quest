@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir} from 'node:fs/promises';
 import {world,nodePoint} from '../src/world.js';
-import {encounterQuiz} from '../src/map-encounter-theme.js';
+import {stages} from '../src/state.js';
+import {encounterStage} from '../src/map-encounter-theme.js';
 const {chromium}=createRequire(import.meta.url)('../.tools/node_modules/playwright-core');
 const base=(process.env.BASE_URL||'http://127.0.0.1:5357').replace(/\/$/,''),out='.tmp/map-upgrade-20261130/check';
 await mkdir(out,{recursive:true});
@@ -17,15 +18,15 @@ const saves={
  mid:{version:1,introSeen:true,route:'map',completed:[0,1,2,3],records:done(4),mapHits:{1:2},position:{x:500,y:603}},
  finished:{version:1,introSeen:true,route:'map',completed:[0,1,2,3,4,5,6,7,8,9],records:done(10),finalized:true,finalizedAt:1,mapHits:{0:3,1:3,2:3,3:3,4:3},position:{x:500,y:603}},
 };
-// Beside the stage-0 villain (same anchor rule as map.js).
-const villainSpot=()=>{const b=world.buildings[0],anchor=nodePoint(b.node),n=world.edges.find(e=>e.includes(b.node)).find(i=>i!==b.node),q=nodePoint(n),d=Math.hypot(q.x-anchor.x,q.y-anchor.y);
+// Within attack range on the first road from a stage's door.
+const villainSpot=(id=0)=>{const b=world.buildings.find(b=>b.stage===id),anchor=nodePoint(b.node),n=world.edges.find(e=>e.includes(b.node)).find(i=>i!==b.node),q=nodePoint(n),d=Math.hypot(q.x-anchor.x,q.y-anchor.y);
  return {x:anchor.x+(q.x-anchor.x)*Math.min(1,72/d)+12,y:anchor.y+(q.y-anchor.y)*Math.min(1,72/d)};};
 async function open(save,{width=1280,height=800,reduced=false,shot}={}){
  const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:reduced?'reduce':'no-preference'});
  const page=await context.newPage();
  page.on('pageerror',e=>problems.push('pageerror '+e.message));
  page.on('console',m=>{if(m.type()==='error')problems.push('console '+m.text());});
- page.on('response',r=>{requested.add(new URL(r.url()).pathname);if(r.status()>=400)problems.push(r.status()+' '+r.url());});
+ page.on('response',r=>{requested.add(new URL(r.url()).pathname.replace(/^\/app-[a-f0-9]{12}\//,'/src/'));if(r.status()>=400)problems.push(r.status()+' '+r.url());});
  await page.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('climate-future:v1',JSON.stringify(s));sessionStorage.setItem('seeded','1');}},save);
  await page.goto(base+'/#map');await page.locator('.map-node').first().waitFor({timeout:30000});await page.waitForTimeout(900);
  if(shot)await page.screenshot({path:`${out}/${shot}.png`});
@@ -41,6 +42,25 @@ const watchGoodbye=page=>page.evaluate(()=>{const from=performance.now(),seen=wi
 const goodbye=async(page,label)=>{const seen=await page.evaluate(()=>window.goodbye);assert.ok(seen.length,label+': the villain left without a goodbye');
  assert.deepEqual(seen.filter(s=>!s.body).length,0,label+': the goodbye goes on without the villain');
  const time=seen.at(-1).at-seen[0].at;assert.ok(time>=seen[0].text.length*100,`${label}: ${seen[0].text.length} letters shown for ${Math.round(time)} ms`);};
+// Every input should save one hit and show the matching line directly on the map.
+async function fight(page,id,input){
+ const stage=stages[id],foe=encounterStage(id,id,stage.name,{x:0,y:0});
+ const attack=page.locator('[data-map-attack-dock]:not([hidden])');
+ const bubble=page.locator(`[data-encounter="${id}"] .map-encounter-say`);
+ for(const [i,line] of [...foe.hit,foe.finish].entries()){
+  await attack.waitFor({timeout:10000});
+  assert.equal(await attack.getAttribute('aria-label'),`${stage.name}의 악당 공격, ${3-i}번 남음`);
+  if(i===2)await watchGoodbye(page);
+  await input(attack,i);
+  assert.equal(await page.locator('dialog[open],.map-encounter-quiz').count(),0,stage.name);
+  assert.equal(await bubble.isVisible(),true,stage.name);
+  assert.equal(await bubble.textContent(),line,stage.name);
+  assert.equal(await page.evaluate(i=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits[i],id),i+1,stage.name);
+  if(i<2)await page.waitForTimeout(450); // Hit cooldown is 380 ms.
+ }
+ assert.equal(await attack.count(),0,stage.name);
+ assert.equal(await page.locator('[data-map-hand]').getAttribute('aria-pressed'),'false',stage.name+': last tap toggled the hand tool');
+}
 const states=page=>page.locator('.map-node').evaluateAll(d=>d.map(e=>e.dataset.state));
 // The board stays on screen and nothing visible sits on top of anything else (HUD, signs, speech, tools).
 async function layout(page,label){
@@ -81,17 +101,7 @@ async function layout(page,label){
  await page.reload();await page.locator('.map-node').first().waitFor();await page.mouse.click(5,400);
  await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
  await page.waitForTimeout(900);await layout(page,'mid with villain speech');await page.screenshot({path:`${out}/mid-villain-speech.png`});
- // Each attack asks the stage's concept question: a wrong answer lands nothing and takes a landed mark back.
- const hits=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits?.['0']??0);
- const ask=async()=>{await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:5000});await page.locator('[data-map-attack-dock]').click();await page.locator('.map-encounter-quiz[open]').waitFor();};
- const pick=async text=>{await page.locator('.map-encounter-quiz-options button').filter({hasText:new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`)}).click();await page.waitForTimeout(450);};
- await ask();await page.screenshot({path:`${out}/mid-villain-quiz.png`});await pick(encounterQuiz[0][0].options[1]);
- assert.equal(await hits(),0,'a wrong answer lands no hit');assert.match(await page.locator('.map-encounter-quiz-hint').textContent(),/관측 수첩/);
- await pick(encounterQuiz[0][0].options[0]);assert.equal(await hits(),1);
- await ask();await pick(encounterQuiz[0][1].options[2]);assert.equal(await hits(),0,'a wrong answer takes a mark back');
- await page.locator('.map-encounter-quiz-later').click();await page.waitForTimeout(450);
- for(let i=0;i<3;i++){await ask();if(i===2)await watchGoodbye(page);await pick(encounterQuiz[0][i].options[0]);}
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits['0']===3,null,{timeout:5000});
+ await fight(page,0,attack=>attack.click());
  assert.match(await page.locator('.board-trend').getAttribute('aria-label'),/눈송이 카드가 1곳/);
  // Tap the card button where it stands (a locator click scrolls the 1px-taller page and lands on the scrim).
  await page.locator('.rc-take.is-ready').waitFor({timeout:40000});await goodbye(page,'sound on');await page.waitForTimeout(600);
@@ -112,14 +122,31 @@ async function layout(page,label){
  const {page,context}=await open({...saves.mid,mapHits:{0:2,1:2},position:villainSpot()});
  await page.evaluate(()=>localStorage.setItem('climate-future:sound:v1','{"bgm":false,"sfx":false,"voice":false}'));await page.reload();
  await page.locator('[data-map-attack-dock]:not([hidden])').waitFor({timeout:15000});
+ await watchGoodbye(page);
  // Pressed by a finger while a palm lies on the map: the browser makes no click of the second touch.
  {const cdp=await context.newCDPSession(page),r=await page.locator('[data-map-attack-dock]').boundingBox(),finger={id:2,x:r.x+r.width/2,y:r.y+r.height/2},touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
   const palm={id:1,...await page.evaluate(()=>{for(let y=innerHeight*.5;y<innerHeight;y+=20)for(let x=innerWidth*.3;x<innerWidth*.7;x+=20)if(document.elementFromPoint(x,y)?.closest('#map-viewport')&&!document.elementFromPoint(x,y).closest('button,a'))return {x,y};})};
-  await touch('touchStart',palm);await touch('touchStart',palm,finger);await touch('touchEnd',finger);await page.locator('.map-encounter-quiz[open]').waitFor();await touch('touchEnd');
-  // The palm slides on the open question too. If the browser took that for a scroll, it would take every other finger off the page.
-  await page.evaluate(()=>{globalThis.lost=0;addEventListener('pointercancel',()=>globalThis.lost++,true);});await touch('touchStart',palm);for(let i=0;i<10;i++){palm.x+=3;palm.y-=3;await touch('touchMove',palm);}await touch('touchEnd');assert.equal(await page.evaluate(()=>globalThis.lost),0);}
- await watchGoodbye(page);await page.locator('.map-encounter-quiz-options button').evaluateAll((els,text)=>els.find(e=>e.textContent===text).click(),encounterQuiz[0][2].options[0]);
+  await touch('touchStart',palm);await touch('touchStart',palm,finger);await touch('touchEnd',finger);await touch('touchEnd');}
+ assert.equal(await page.locator('dialog[open],.map-encounter-quiz').count(),0);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('climate-future:v1')).mapHits[0]),3);
  await page.locator('.rc-take').waitFor({timeout:20000});await goodbye(page,'sound off');
+ await context.close();
+}
+// Revisit the other four facilities with just their own villain left.
+for(const {id,name} of stages.slice(1)){
+ const count=(id+1)*2;
+ const {page,context}=await open({...saves.mid,position:villainSpot(id),records:done(count),
+  completed:Array.from({length:count},(_,i)=>i),mapHits:Object.fromEntries(stages.slice(0,id).map(s=>[s.id,3]))},
+  {width:1024,height:768});
+ await fight(page,id,(attack,i)=>id===2&&i===1?page.keyboard.press('j'):attack.tap());
+ await page.locator('.rc-take.is-ready').waitFor({timeout:20000});
+ await goodbye(page,name);
+ await page.locator('.rc-take').tap();
+ if(id===stages.length-1){
+  await page.getByRole('button',{name:'멋져요!'}).tap();
+ }
+ await page.locator('.rc-take').waitFor({state:'detached',timeout:5000});
+ assert.equal(await page.locator('.rc-slot.is-filled').count(),id+1);
  await context.close();
 }
 // Finished: everything done and clear, the central dot opens the report.

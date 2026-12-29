@@ -12,7 +12,7 @@ function layoutSpeech(host, entries){
  const sx=bounds.width/w,sy=bounds.height/h;
  const rect=r=>({l:(r.left-bounds.left)/sx,t:(r.top-bounds.top)/sy,r:(r.right-bounds.left)/sx,b:(r.bottom-bounds.top)/sy});
  const occupied=[];
- const selectors='button,a[href],.map-encounter-body,.map-encounter-prop,.map-encounter-meter,.villain-line,.village-sprite,.map-walker,.expedition-player,.expedition-companion,[data-map-resident],[data-hub-resident],.npc-bubble,.companion-bubble,[role="status"],.map-resident,.world-pin,.map-label,.map-node,.building-label,.map-encounter-reaction,.map-next-card,.map-navigation,.map-repair';
+ const selectors='button,a[href],.map-encounter-body,.map-encounter-prop,.map-encounter-meter,.villain-line,.village-sprite,.map-walker,.expedition-player,.expedition-companion,[data-map-resident],[data-hub-resident],.npc-bubble,.companion-bubble,[role="status"],.map-resident,.world-pin,.map-label,.map-node,.building-label,.map-encounter-reaction,.map-next-card,.map-navigation,.map-repair,.climate-board .board-tag';
  for(const part of host.ownerDocument.querySelectorAll(selectors)){
   if(visible.some(({el})=>el===part||part.contains(el))||part.closest('[hidden],[aria-hidden="true"][inert]'))continue;
   const box=part.getBoundingClientRect();
@@ -69,7 +69,7 @@ const CUES={
  */
 export function mountMapEncounters({
   host,controls=host,stages,progress={},onSave=()=>{},blocked=()=>false,reduced=()=>false,
-  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},reading=()=>{},voice=()=>{},ready=()=>true,speaking=()=>false,celebrating=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
+  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},voice=()=>{},ready=()=>true,speaking=()=>false,celebrating=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
 }) {
   const handles=new AbortController(),{signal}=handles;
   const doc=host.ownerDocument,view=doc.defaultView;
@@ -131,43 +131,7 @@ export function mountMapEncounters({
     if(closed||!current||!last||paused())return;
     const time=view?.performance.now()??performance.now();
     if(time-lastHit<REPEAT||current.hits>=HITS||distance(last.hero,current.point)>reach)return;
-    if(current.s.quiz?.length)ask(current);else strike(current,time);
-  }
-  // A hit lands only on a right answer to the stage's concept question; a wrong one shows a hint and
-  // the villain gets one mark back, so pressing at random does not clear it.
-  const quiz=doc.createElement('dialog');
-  quiz.className='map-encounter-quiz';quiz.setAttribute('aria-labelledby','map-encounter-quiz-q');
-  layer.append(quiz);
-  quiz.addEventListener('close',()=>reading(false));
-  function ask(foe){
-    const item=foe.s.quiz[Math.min(foe.hits,foe.s.quiz.length-1)];
-    const tag=doc.createElement('p');tag.className='map-encounter-quiz-tag';tag.textContent=`${foe.s.name} · 개념으로 공격 ${foe.hits+1}/${HITS}`;
-    const question=doc.createElement('h2');question.id='map-encounter-quiz-q';question.textContent=item.q;
-    const list=doc.createElement('div');list.className='map-encounter-quiz-options';
-    const note=doc.createElement('p');note.className='map-encounter-quiz-hint';note.setAttribute('role','status');
-    const later=doc.createElement('button');later.type='button';later.className='map-encounter-quiz-later';later.textContent='나중에 할게요';
-    later.addEventListener('click',()=>quiz.close());
-    const order=item.options.map((_,i)=>i).sort(()=>Math.random()-.5);
-    for(const i of order){
-      const option=doc.createElement('button');option.type='button';option.textContent=item.options[i];
-      option.addEventListener('click',()=>{
-        if(closed||foe.hits>=HITS)return quiz.close();
-        if(i===0){quiz.close();strike(foe,view?.performance.now()??performance.now());return;}
-        option.disabled=true;option.dataset.wrong='';
-        tone('retry',0);
-        const healed=foe.hits>0;
-        if(healed){foe.hits--;saved={...saved,[foe.s.id]:foe.hits};onSave({...saved});}
-        note.textContent=item.hint+(healed?' 악당이 힘을 한 칸 되찾았어요.':'');
-        live.textContent=note.textContent;
-        (list.querySelector('button:not(:disabled)'))?.focus();
-      });
-      list.append(option);
-    }
-    quiz.replaceChildren(tag,question,list,note,later);
-    quiz.showModal();reading(true);
-  }
-  function strike(foe,time){
-    if(closed||foe.hits>=HITS)return;
+    const foe=current;
     const n=++foe.hits;lastHit=time;
     clearUntil=0;callback.hidden=true;
     if(Math.abs(foe.point.x-last.hero.x)>3)foe.facing=last.hero.x<foe.point.x?-1:1;
@@ -194,9 +158,8 @@ export function mountMapEncounters({
   attack.addEventListener('pointerup',event=>{
     if(tap?.id!==event.pointerId)return;
     const start=tap;tap=null;
-    // The camera can settle between touchstart and the synthesized click.
-    // Count a short release on the captured button; the hit cooldown deduplicates click.
-    if(Math.hypot(event.clientX-start.x,event.clientY-start.y)<18)hit();
+    // The last hit hides this button. Do not let the following click reach the hand tool that slides into its place.
+    if(Math.hypot(event.clientX-start.x,event.clientY-start.y)<18){event.preventDefault();hit();}
   },{signal});
   view?.addEventListener('keydown',event=>{
     if(!current||attack.hidden||event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||paused()||
@@ -337,7 +300,7 @@ export function mountMapEncounters({
     }
     return {hero:output('hero',now),ally:output('ally',now)};
   }
-  return {update,destroy(){closed=true;handles.abort();if(quiz.open)quiz.close();attack.remove();layer.remove();}};
+  return {update,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
 }
 
 const STYLES=`
@@ -366,20 +329,6 @@ const STYLES=`
 .map-encounter-layer .map-encounter-attack{position:absolute;z-index:2;transform:translate(-50%,-50%)}
 .map-encounter-attack:focus-visible{outline:3px solid #fbe271;outline-offset:3px}
 .map-encounter-attack:active{background:#5a3873}
-/* Nothing scrolls in it but on a very low screen: a palm that slides, or a finger, starts no scroll that takes every finger off the page. */
-.map-encounter-quiz{pointer-events:auto;touch-action:pinch-zoom;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;margin:auto;padding:16px 18px 14px;border:3px solid var(--encounter-color);border-radius:18px;background:#fffaf2;color:#292137;box-shadow:0 10px 30px #120c1f66;font:500 18px/1.4 NanumSquareNeo,system-ui;word-break:keep-all}
-.map-encounter-quiz::backdrop{background:#170f2499}
-.map-encounter-quiz-tag{margin:0 0 4px;color:#7a4a12;font-size:15px;font-weight:800}
-.map-encounter-quiz h2{margin:0 0 12px;font-size:21px;font-weight:800;line-height:1.35}
-.map-encounter-quiz-options{display:grid;gap:8px}
-.map-encounter-quiz-options button{min-height:48px;padding:8px 14px;border:2px solid #514364;border-radius:12px;background:#fff;color:#292137;font:inherit;font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation}
-.map-encounter-quiz-options button:hover:not(:disabled){background:#fff1d9}
-.map-encounter-quiz-options button[data-wrong]{border-style:dashed;color:#7d7389;background:#f1edf4;text-decoration:line-through;cursor:default}
-.map-encounter-quiz button:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
-.map-encounter-quiz-hint{margin:10px 0 0;color:#6b3a07;font-weight:700}
-.map-encounter-quiz-hint:empty{display:none}
-.map-encounter-quiz-later{display:block;margin:10px 0 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:transparent;color:#5a4d6b;font:inherit;font-size:16px;font-weight:700;text-decoration:underline;cursor:pointer}
-@media(max-height:430px){.map-encounter-quiz{touch-action:auto;padding:10px 14px 8px}.map-encounter-quiz h2{font-size:19px;margin-bottom:8px}.map-encounter-quiz-options{gap:6px}.map-encounter-quiz-options button{min-height:44px;padding:6px 12px}.map-encounter-quiz-later{margin-top:4px}}
 @keyframes map-encounter-prop{35%{transform:translateY(-7px) rotate(17deg)}75%{transform:rotate(-12deg)}}
 @keyframes map-encounter-flinch{28%{transform:scaleX(var(--encounter-face,1)) scale(.84,1.1)}56%{transform:scaleX(var(--encounter-face,1)) scale(1.06,.93)}}
 @keyframes map-encounter-ring{0%{opacity:.95;transform:scale(.55)}100%{opacity:0;transform:scale(1.75)}}
