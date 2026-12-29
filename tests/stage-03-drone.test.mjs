@@ -65,3 +65,10 @@ test('a save opens where it was left; one from before the search existed stays c
 test('a prediction made of lit pictures means a few, about half or almost all; nothing lit is no answer yet',()=>{
  assert.deepEqual(Array.from({length:scannedScenes.length+1},(_,n)=>guessOf(n)),[undefined,0,1,1,2,2]);
 });
+
+test('the repair scene accepts the loop, its loose end and the bag, keeping the sewing tools separate',()=>{
+ const scan=SCANS[7];
+ for(const [x,y] of [[.41,.43],[.443,.484],[.374,.675]])assert.equal(placeAt(scan,x,y),0);
+ assert.equal(placeAt(scan,.59,.84),1);
+ assert.equal(placeAt(scan,.86,.79),2);
+});

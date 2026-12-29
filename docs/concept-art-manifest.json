@@ -242,11 +242,11 @@
       "original": "references/generated/concept-art/scene-repair.png",
       "width": 1280,
       "height": 720,
-      "bytes": 156646,
+      "bytes": 141188,
       "hasAlpha": false,
       "sourceWidth": 1672,
       "sourceHeight": 941,
-      "sourceSha256": "89f2448510327a7a5d798c3be0453596fc931b1418fefe8cd295d76e56cafd39"
+      "sourceSha256": "de0d6b8af209f0656f09d4c0482b09337eb1aaba903f20db4d295db7969079a6"
     },
     {
       "id": "scene-reuse",

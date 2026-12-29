@@ -186,3 +186,8 @@
 | **IMG-19** 위험한 땅·색연필·신문사 그림 6장: `assets/stages/{land-hot,land-flood,one-pencil,one-ring,one-news,bg-press}.webp` | Codex 기본 이미지 도구(GPT 이미지, ChatGPT 로그인). 이 게임의 2026-12-24 놀이 그림을 화풍 참고로 붙였다. 크기 맞춤은 `scripts/build-stage-art.py`(Pillow) | 2026-12-25. 원본 `references/generated/upgrade-20261225/*.png`, 프롬프트 전부 같은 폴더 `prompts.json`, 어느 원본인지 `scripts/stage-art.json` | IMG-17과 같은 도구·계정(`chatgpt-plan-pro`, `openai-terms-output-ownership`) | 위 파일, `assets/CREDITS.md` 「위험한 땅·색연필·까치 신문사 그림」, `docs/rights-evidence/` | 확인됨 · 요금제 캡처는 2026-12-06 시점 |
 
 - 줄 수(12-25): 전체 38줄 · 확인됨 34 · 근거 약함 4 · 출처 미확인 0.
+
+## 2026-12-29 도시 활동 스캐너의 가방 수선 장면
+
+- IMG-06 중 `scene-repair` 한 장을 교체했다. 이 프로젝트의 기존 수선 장면을 참고해 GPT 이미지로 가방 손잡이 고리 한쪽을 다시 다는 모습을 그렸다. 원본과 프롬프트는 `references/generated/concept-art/scene-repair.png`, `references/generated/concept-art/PROMPTS-20261229.txt`에 보관했다. `scripts/prepare-concept-art.mjs`로 WebP를 만들고 `docs/concept-art-manifest.json`에 크기와 원본 해시를 기록했다.
+- VID-01 중 `resources`의 무음 영상 두 형식과 포스터에 같은 그림을 반영했다. 이전 영상의 도시 배경을 유지하기 위해 `node films/build.mjs resources` 실행 후 `assets/city.webp`를 `films/resources/assets/img/stage-bg.webp`로 복사했다. 기존 15초 타임라인과 별도 음성은 유지했다.

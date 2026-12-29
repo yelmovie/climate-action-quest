@@ -46,7 +46,7 @@ export const humanSites = [
   {categoryId:'forest',name:'숲의 변화',scene:'나무가 있던 공간을 넓게 없앴어요.',resource:'숲',mechanism:'한 번 없어진 숲은 다시 자라는 데 오래 걸려요.',answer:3,x:87,y:50},
   {categoryId:'production',name:'학교 급식',scene:'먹을 수 있는 음식이 많이 남았어요.',resource:'음식',mechanism:'먹을 만큼만 받으면 버리는 음식을 줄일 수 있어요.',answer:2,x:73,y:74},
   {categoryId:'transport-fuel',name:'공동 버스',scene:'여러 사람이 버스를 함께 타요.',resource:'연료',mechanism:'따로 차를 탈 때보다 연료를 아낄 수 있어요.',answer:1,x:51,y:72},
-  {categoryId:'production',name:'고쳐 쓰는 가게',scene:'끈이 풀린 가방을 고쳐서 다시 써요.',resource:'물건',mechanism:'고쳐 쓰면 새 물건을 덜 사도 돼요.',answer:2,x:29,y:72},
+  {categoryId:'production',name:'고쳐 쓰는 가게',scene:'가방에서 떨어진 손잡이 고리를 다시 달아요.',resource:'물건',mechanism:'고쳐 쓰면 새 물건을 덜 사도 돼요.',answer:2,x:29,y:72},
   {categoryId:'forest',name:'초록 학교',scene:'학교 안 나무와 작은 숲을 돌봐요.',resource:'숲',mechanism:'나무와 숲을 지키는 일이에요.',answer:3,x:12,y:51},
   {categoryId:'electricity',name:'집의 대기전력',scene:'쓰지 않는 기기의 전원을 정리해요.',resource:'전기',mechanism:'안 쓰는 기기의 전원을 끄면 전기를 아낄 수 있어요.',answer:0,x:49,y:46},
 ];
