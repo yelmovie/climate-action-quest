@@ -112,7 +112,7 @@ export const voiceLines = {
   },
   "hint-4b": {
     "speaker": "mulbangul",
-    "text": "땅 높이와 물 높이를 비교해 봐. 내 예상이 달라도 새로운 발견이야!",
+    "text": "땅 높이와 물높이를 비교해 봐.",
     "target": "assets/audio/voices/el-hint-4b.mp3"
   },
   "hint-5": {

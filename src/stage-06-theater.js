@@ -59,7 +59,7 @@ export function theaterStage(ctx){
 
  const picture=n=>sprite('film-'+film.id,String(n)),reel=n=>`<span class="s6-frame">${picture(n)}</span><span class="s6-cap">${item.parts[n]}</span>`;
  const trial=arr(sourceActivityRecord(state.records[4]).trials).find(t=>arr(t.affected).some(id=>coastDistricts.find(d=>d.id===id)?.name===item.source));
- const scene=trial?`내 실험에서 수위 ${bounded(trial.level,4)}단계일 때 물이 닿은 곳이에요.`:coastDistricts.some(d=>d.name===item.source)?'바닷물이 높아졌을 때를 떠올려 봐요.':'이런 일이 생기면 어떻게 될지 떠올려 봐요.';
+ const scene=trial?'앞 실험에서 바닷물이 닿은 곳이에요.':coastDistricts.some(d=>d.name===item.source)?'바닷물이 높아졌을 때를 떠올려 봐요.':'이런 일이 생기면 어떻게 될지 떠올려 봐요.';
  const board=now==='end'?`<h2>${item.source} 이야기 완성!</h2>`:`<h2>${item.source} 이야기, 어떤 차례로 일어났을까요?</h2><p>${scene}</p>`;
  const look=now==='desk'&&!places.includes(null)&&(rec.tries?.['order:'+rec.round]||0)>1?firstWrong(places):-1;
  const strip=now==='end'?'':`<div class="s6-strip" role="group" aria-label="영사기에 끼운 차례"><i class="s6-gate" aria-hidden="true"></i>${places.map((n,i)=>`<button type="button" class="s6-slot ${n===null?'':'s6-full'} ${look===i?'s6-look':''}" data-remove="${i}" ${show?'disabled':''} aria-label="${i+1}번째 칸, ${labels[i][1]}: ${n===null?'비어 있어요':item.parts[n]+(show?'':' 누르면 빼요.')}"><b class="s6-plate"><i>${i+1}</i>${labels[i][1]}</b><span class="s6-window" data-n="${i+1}" data-name="${labels[i][1]}">${n===null?'':`<span class="s6-film">${reel(n)}</span>`}</span></button>`).join('')}</div>`;

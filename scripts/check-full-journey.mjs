@@ -187,7 +187,7 @@ try{
   await page.locator(`[data-predict="${i===0?'school':'beach'}"]`).tap();await page.locator('.run').tap();
   // The next button opens once the water is still, and waits a moment so the result is read.
   assert.equal((await saved()).records[4].level,level);await page.locator('.next:not(:disabled)').waitFor();await page.waitForTimeout(650);
-  assert.ok(await page.locator('.s5-wet').isVisible(),'the lands the water reached are marked');if(i===1)await capture(page,'water-second');await lookAgain(page,'tap');
+  assert.ok(await page.locator('.s5-wet').isVisible(),'the lands the water reached are marked');if(i===1)await capture(page,'water-second');
   await page.locator('.next').tap();units++;
  }
  await done(4);

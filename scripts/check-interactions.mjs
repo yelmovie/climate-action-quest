@@ -161,8 +161,10 @@ try{
   assert.equal(await page.locator('.run').isDisabled(),true);await page.locator(`[data-predict="${i===0?'school':'beach'}"]`).click();await page.locator('.run').click();
   assert.equal((await record(4)).ran,true);assert.equal((await record(4)).level,experimentLevels[i]);assert.equal(await page.locator('[data-reflect]').count(),0);
   if(i===0){await page.screenshot({path:out+'/water-result.png'});await page.reload();assert.equal((await record(4)).ran,true);}
-  // The next button opens when the water is still, and waits a moment for the result to be read.
-  await page.locator('.next:not(:disabled)').waitFor();await page.waitForTimeout(650);await page.locator('.next').click({force:true});assert.equal((await record(4)).ran,true,'the lands that came out otherwise are looked at first');await lookAgain(page);await page.locator('.next').click();
+  // A different prediction is a comparison, never a reason to require a second tap on each place.
+  await page.locator('.next:not(:disabled)').waitFor();await page.waitForTimeout(650);
+  assert.equal(await page.locator('.s5-land:enabled,.s5 .look-here').count(),0);assert.ok(await page.locator('.s5-different').count()>0);
+  await page.locator('.next').click();assert.equal((await record(4)).round,i+1);
  }
  await video(4);assert.deepEqual((await record(4)).trials.map(t=>t.level),experimentLevels);assert.deepEqual((await record(4)).trials[0].prediction,['school']);checks.push('three preset experiments preserve predictions and result reading across refresh');
  });await part(5,async()=>{

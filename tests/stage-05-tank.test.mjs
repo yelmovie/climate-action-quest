@@ -6,7 +6,7 @@ import {waterAffected} from '../src/activity-core.js';
 
 const hard=/경향|근거|추세|기준점|장기적|확정|가상 모형|상대값/;
 
-test('land, water and the pole share one ruler: the drawn water touches exactly the lands the rule names',()=>{
+test('the guide line, land and water use the same height: the drawn water touches exactly the lands the rule names',()=>{
  for(const level of [0,...experimentLevels]){
   const drawn=coastDistricts.filter(d=>lineAt(level)<=lineAt(d.height)).map(d=>d.id);
   assert.deepEqual(drawn,waterAffected(level),'level '+level);
@@ -21,8 +21,7 @@ test('land, water and the pole share one ruler: the drawn water touches exactly 
 test('every round asks for its own water level and looks different',()=>{
  assert.equal(tankRounds.length,experimentLevels.length);
  for(const key of ['ask','sky','ice','flow'])assert.equal(new Set(tankRounds.map(r=>String(r[key]))).size,tankRounds.length,key);
- const words=['한','두','세','네'];
- tankRounds.forEach((r,i)=>{assert.ok(r.ask.length<=26,r.ask);assert.ok(r.ask.includes(words[experimentLevels[i]-1]+' 칸'),r.ask);assert.doesNotMatch(r.ask,hard);});
+ for(const round of tankRounds){assert.ok(round.ask.length<=26,round.ask);assert.match(round.ask,/물/);assert.doesNotMatch(round.ask,/칸|단계|수위/);assert.doesNotMatch(round.ask,hard);}
  for(let i=1;i<tankRounds.length;i++)assert.ok(tankRounds[i].ice>tankRounds[i-1].ice,'more ice melts for higher water');
 });
 
@@ -30,14 +29,27 @@ test('results compare flags with the water, never judge, and stay quiet about fl
  const wet=waterAffected(2);
  assert.ok(landResults(2,wet).every(d=>d.same));assert.match(resultWords(2,wet).line,/모두 같아요/);
  const mixed=landResults(2,['beach','school']);assert.deepEqual(mixed.filter(d=>!d.same).map(d=>d.id),['road','wetland','school']);
- assert.match(resultWords(2,['beach','school']).line,/다른 세 곳을 눌러 확인/);
+ assert.match(resultWords(2,['beach','school']).line,/깃발/);
  assert.ok(landResults(2,undefined).every(d=>d.same===null));assert.doesNotMatch(resultWords(2,undefined).line,/예상/);
- for(const level of experimentLevels)for(const p of [undefined,['beach'],coastDistricts.map(d=>d.id)]){const w=resultWords(level,p);assert.ok(w.title.includes('곳'));assert.doesNotMatch(w.title+w.line,/틀렸|점수|실패/);assert.doesNotMatch(w.title+w.line,hard);}
+ for(const level of experimentLevels)for(const p of [undefined,['beach'],coastDistricts.map(d=>d.id)]){const w=resultWords(level,p);assert.ok(w.title.includes('곳'));assert.doesNotMatch(w.title+w.line,/틀렸|점수|실패|새 발견|눌러|칸/);assert.doesNotMatch(w.title+w.line,hard);}
 });
 
-test('the first result tells both causes of rising sea water; the later ones tell the height rule',()=>{
+test('all six flag choices agree with the guide line across all three experiments',()=>{
+ for(const level of experimentLevels)for(let mask=0;mask<2**coastDistricts.length;mask++){
+  const flags=coastDistricts.filter((d,i)=>mask&(1<<i)).map(d=>d.id);
+  const results=landResults(level,flags);
+  for(const [i,d] of coastDistricts.entries()){
+   const wet=lineAt(d.height)>=lineAt(level);
+   assert.deepEqual(results[i],{id:d.id,wet,same:flags.length?flags.includes(d.id)===wet:null});
+  }
+ }
+});
+
+test('the results link rising water to the shore, a road and the people living nearby',()=>{
  assert.match(waterFeedback(0),/육지의 얼음.*녹/);assert.match(waterFeedback(0),/데워져/);
- experimentLevels.forEach((level,i)=>{const text=waterFeedback(i),dry=coastDistricts.find(d=>d.height>level);assert.doesNotMatch(text,hard);if(i)assert.ok(text.includes(dry.name),text);});
+ for(const i of experimentLevels.keys()){assert.doesNotMatch(waterFeedback(i),hard);assert.doesNotMatch(waterFeedback(i),/칸|단계|새 발견/);}
+ assert.match(waterFeedback(1),/해안 도로.*하구 습지/);
+ assert.match(waterFeedback(2),/주택가.*(생활|불편)/);
 });
 
 const fake=rec=>{const calls=[];return {calls,ctx:{rec,commit:()=>calls.push('commit'),draw:()=>calls.push('draw')}};};
